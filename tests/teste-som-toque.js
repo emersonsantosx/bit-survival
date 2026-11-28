@@ -1,4 +1,4 @@
-/* Som de toque da interface: audivel no alto-falante do celular (energia acima de 300 Hz), sem estourar, respeitando o volume,
+/* Som de toque da interface: audivel no alto-falante do celular (energia acima de 300 Hz), suave, respeitando o volume,
    e tocando uma vez em cada botao de menu/tela (os controles de acao do jogo nao tocam).
    Uso: node tests/teste-som-toque.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
 const path = require('path');
@@ -23,8 +23,8 @@ const { chromium } = require('playwright');
     return { cheio: await render(1), meio: await render(.5), mudo: await render(0) };
   });
   console.log(JSON.stringify(m));
-  ok(m.cheio.cel > .2, 'audivel no celular (pico acima de 300 Hz): ' + m.cheio.cel.toFixed(3));
-  ok(m.cheio.peak > .4 && m.cheio.peak < .95, 'forte e sem estourar: ' + m.cheio.peak.toFixed(3));
+  ok(m.cheio.cel > .12, 'audivel no celular (pico acima de 300 Hz): ' + m.cheio.cel.toFixed(3));
+  ok(m.cheio.peak > .22 && m.cheio.peak < .55, 'presente mas suave: ' + m.cheio.peak.toFixed(3));
   ok(m.meio.peak < m.cheio.peak * .65 && m.mudo.peak === 0, 'respeita o volume de efeitos');
   await pg.evaluate(() => { window.__n = 0; const o = sndThrottle; sndThrottle = (k, ms) => { const r = o(k, ms); if (k === 'ui' && r) window.__n++; return r; }; });
   const tap = async sel => { await pg.waitForTimeout(520); await pg.evaluate(() => window.__n = 0); await pg.locator(sel).first().tap(); await pg.waitForTimeout(150); return pg.evaluate(() => window.__n); };

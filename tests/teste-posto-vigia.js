@@ -58,6 +58,10 @@ const path=require('path');
     updateP(1/30);ok('continua no alto',P.tw===2);
     // descer
     zombies=[];animals=[];goX(t.cx);goY(t.db-12);walk(0,1,40);goY(t.foot+20);ok('desceu',!P.tw&&P.y>t.foot);
+    // no pe da escada, o personagem no chao e desenhado por cima dela
+    {const ord=[],ds=window.drawTowerStairs,hu=window.human;window.drawTowerStairs=()=>{ord.push('escada');ds();};window.human=(x,y,...a)=>{if(x===P.x&&y===P.y)ord.push('eu');return hu(x,y,...a);};
+     for(const dy of [3,16]){put(t.cx,t.foot+dy);for(let i=0;i<3;i++)updateP(1/30);ord.length=0;render();ok('pe da escada nao corta '+dy,!P.tw&&ord.join()==='escada,eu');}
+     window.drawTowerStairs=ds;window.human=hu;}
     // renascer longe volta ao chao
     P.tw=2;P.x=100;P.y=100;updateP(1/30);ok('longe da torre fica no chao',!P.tw);
     return out;

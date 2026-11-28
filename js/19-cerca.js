@@ -189,7 +189,7 @@ function furnHit(st,w){
   if(f.hp===undefined)f.hp=fb.hp;
   f.hp-=Math.max(.5,w.chopRate||.5);shake=2;
   const metal=fb.tool==='pickaxe';
-  if(metal)chopStone();else chopWood();
+  if(f.k==='plant')chopPlant();else if(metal)chopStone();else chopWood();
   f._hit=T;for(let i=0,n=3+Math.round((w.chopRate||.5)*3);i<n;i++)parts.push({x:st.x,y:st.y-4,vx:rnd(-30,30),vy:rnd(-40,-5),t:.35,c:metal?'#9a9a9a':'#9a6a3a'});
   makeNoise(P.x,P.y,50);
   if(f.hp>0){const bi0=blds.indexOf(b);if(bi0>=0)structDmgSend(mk(bi0,f),f.hp);return;}
@@ -212,7 +212,7 @@ function structHit(st,w){
   o.hp-=Math.max(.5,w.chopRate||.5);
   P.cd=w.cd;P.swing=.18;shake=2;
   const metal=!!(def&&def.s),green=st.plant?(def.c?'#5a8a42':o.type==='drybush'?'#9a7a4a':o.type==='frozen_bush'?'#9cc0b8':'#4a8f3a'):null;
-  if(metal)chopStone();else chopWood();
+  if(st.plant)chopPlant(def.c);else if(metal)chopStone();else chopWood();
   o._hit=T;for(let i=0,n=3+Math.round((w.chopRate||.5)*3);i<n;i++)parts.push({x:st.x,y:st.y-4,vx:rnd(-30,30),vy:rnd(-40,-5),t:.35,c:green||(metal?'#9a9a9a':st.kind==='f'&&o.s?'#e8e4d8':'#9a6a3a')});
   makeNoise(P.x,P.y,50);
   const key=st.kind==='f'?fk(o):st.kind==='c'?ck(o):dk(o);
@@ -223,7 +223,8 @@ function structHit(st,w){
   removeKey(key);if(st.kind!=='f'||o.s)broken.add(key);
   if(MP.active)sendEvt('structBreak',{k:key});
   giveWood(wood,st.x,st.y);
-  toast(nm+(def&&def.p?' destruído':' destruído(a)')+(wood?'! +'+wood+' Madeira':'')+fruit);beep(240,.14,'triangle',.08,-60);
+  toast(nm+(def&&def.p?' destruído':' destruído(a)')+(wood?'! +'+wood+' Madeira':'')+fruit);
+  if(st.plant)chopPlant(def.c,true);else beep(240,.14,'triangle',.08,-60);
 }
 /* tronco do jogador: 4 pancadas de machado-ish (hp 4), devolve as 4 madeiras do custo */
 function logHit(st,w){

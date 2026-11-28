@@ -52,28 +52,24 @@ function beep(f,d,type,v,slide,cat){
     o.connect(g);g.connect(AOUT);o.start();o.stop(AC.currentTime+d);
   }catch(e){}
 }
-/* Som de toque da interface: um "toc" grave e encorpado.
-   O alto-falante do celular quase nao reproduz abaixo de uns 250 Hz (o toque antigo, de 150 e 75 Hz, sumia), entao o grave e percebido por um corpo
-   que comeca em 420 Hz e despenca para 190 Hz, com um estalinho curto no ataque; o subgrave fica de reforco para fones.
+/* Som de toque da interface: um "toc" suave e arredondado.
+   O alto-falante do celular quase nao reproduz abaixo de uns 250 Hz, entao o toque e percebido por um corpo que comeca em 400 Hz e desce
+   para 230 Hz. Entrada de 14 ms e sem estalo, para nao soar como batida; o grave e so um reforco leve para fones.
    Sai direto no destino (sem o limitador geral), para o volume nao ser abaixado pelos outros sons. */
 function uiTap(){
   aud();
   const vol=volFor('sfx');if(!AC||vol<=0||!sndThrottle('ui',70))return;   // um toque por clique, mesmo se dois pontos do codigo pedirem
   try{
     const t=AC.currentTime+.005,out=AC.destination;
-    const tone=(type,f0,f1,fall,d,v)=>{
+    const tone=(f0,f1,fall,d,v)=>{
       const o=AC.createOscillator(),g=AC.createGain();
-      o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+fall);
-      gAtk(g.gain,v*vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+fall);
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*vol,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+d);
       o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02);
     };
-    tone('triangle',420,190,.045,.12,.42);   // corpo: e o que se ouve no celular
-    tone('sine',190,85,.07,.14,.24);         // peso grave
-    tone('sine',840,380,.03,.05,.11);        // brilho curto que da definicao
-    const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();   // estalo do contato
-    s.buffer=nbuf;f.type='bandpass';f.frequency.value=1500;f.Q.value=1.1;
-    gAtk(g.gain,.22*vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.018);
-    s.connect(f);f.connect(g);g.connect(out);s.start(t,.05);s.stop(t+.03);
+    tone(400,230,.06,.12,.36);   // corpo: e o que se ouve no celular
+    tone(200,130,.07,.12,.08);   // peso leve
+    tone(800,460,.04,.07,.04);   // um pouco de definicao
   }catch(e){}
 }
 /* todo botao de menu e de tela dentro do jogo da o toque; os controles de acao (atacar, pegar, correr, volante...) ficam sem */
@@ -246,6 +242,27 @@ function chopWood(){
     g2.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.03);
     o2.connect(g2);g2.connect(AOUT);o2.start();o2.stop(AC.currentTime+.04);
   }catch(e){}
+}
+/* golpe em planta: farfalhar das folhas e estalo macio de talo; no cacto, pancada abafada e umida */
+function chopPlant(cactus,broke){
+  if(!AC||!nbuf)return;
+  const v=volFor('sfx');if(v<=0)return;
+  const t=AC.currentTime,p=.9+Math.random()*.2;
+  if(broke){   // a planta caindo: farfalhar mais longo, depois do golpe
+    stepNoise(t+.13,.22,cactus?'lowpass':'bandpass',(cactus?700:2200)*p,.8,.13*v);
+    stepNoise(t+.22,.2,cactus?'bandpass':'highpass',(cactus?1300:3300)*p,cactus?2:.6,.07*v);
+    return;
+  }
+  if(cactus){
+    gunTone(t,.09,'sine',170*p,60,.2*v);
+    stepNoise(t,.07,'lowpass',900*p,.8,.22*v);
+    stepNoise(t+.025,.09,'bandpass',1700*p,2.5,.07*v);
+    return;
+  }
+  stepNoise(t,.09,'bandpass',2600*p,.9,.2*v);
+  stepNoise(t+.045,.11,'highpass',3800*p,.6,.11*v);
+  stepNoise(t+.11,.08,'bandpass',3100*p,1.4,.05*v);
+  stepNoise(t+.005,.022,'bandpass',1100*p,3,.17*v);
 }
 function chopStone(){
   if(!AC)return;
