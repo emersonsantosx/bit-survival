@@ -247,6 +247,27 @@ function chopWood(){
     o2.connect(g2);g2.connect(AOUT);o2.start();o2.stop(AC.currentTime+.04);
   }catch(e){}
 }
+/* golpe em planta: farfalhar das folhas e estalo macio de talo; no cacto, pancada abafada e umida */
+function chopPlant(cactus,broke){
+  if(!AC||!nbuf)return;
+  const v=volFor('sfx');if(v<=0)return;
+  const t=AC.currentTime,p=.9+Math.random()*.2;
+  if(broke){   // a planta caindo: farfalhar mais longo, depois do golpe
+    stepNoise(t+.13,.22,cactus?'lowpass':'bandpass',(cactus?700:2200)*p,.8,.13*v);
+    stepNoise(t+.22,.2,cactus?'bandpass':'highpass',(cactus?1300:3300)*p,cactus?2:.6,.07*v);
+    return;
+  }
+  if(cactus){
+    gunTone(t,.09,'sine',170*p,60,.2*v);
+    stepNoise(t,.07,'lowpass',900*p,.8,.22*v);
+    stepNoise(t+.025,.09,'bandpass',1700*p,2.5,.07*v);
+    return;
+  }
+  stepNoise(t,.09,'bandpass',2600*p,.9,.2*v);
+  stepNoise(t+.045,.11,'highpass',3800*p,.6,.11*v);
+  stepNoise(t+.11,.08,'bandpass',3100*p,1.4,.05*v);
+  stepNoise(t+.005,.022,'bandpass',1100*p,3,.17*v);
+}
 function chopStone(){
   if(!AC)return;
   const vol=volFor('sfx');if(vol<=0)return;

@@ -132,11 +132,14 @@ function drawTowerLegs(){
   for(const i of [0,1,2,3]){const q=L[i],top=i<2?t.dy+14:t.db-4;R2(q[0]-4,top,8,q[1]-top-1,INK);R2(q[0]-3,top,6,q[1]-top-2,WOOD);R2(q[0]-3,top,2,q[1]-top-2,HI);R2(q[0]+1,top,2,q[1]-top-2,LO);}
   ctx.restore();
 }
+/* escada: entra na ordem de profundidade do mundo (logo apos as pernas), para quem esta no chao na frente dela nao ficar cortado */
 function drawStairs(){
-  const t=TW,x=t.cx-SW/2,y0=t.db-2,y1=t.foot,H=y1-y0;
+  const t=TW;if(!t)return;const x=t.cx-SW/2,y0=t.db-2,y1=t.foot,H=y1-y0;
+  ctx.save();ctx.globalAlpha=topA;
   R2(x-3,y0,SW+6,H,INK);R2(x,y0,SW,H-1,'#33231a');
   for(let y=y0+2,i=0;y<y1-1;y+=6,i++){R2(x,y,SW,4,i&1?'#8a6439':'#946d3f');R2(x,y,SW,1,'#bd9159');R2(x,y+3,SW,1,LO);}
   for(const sx of [x-3,x+SW]){R2(sx,y0,3,H,WOOD);R2(sx,y0,1,H,HI);for(let y=y0+6;y<y1;y+=20){R2(sx-1,y-7,5,8,INK);R2(sx,y-6,3,6,HI);}}
+  ctx.restore();
 }
 function drawDeck(){
   const t=TW,x=t.dx,y=t.dy;
@@ -212,14 +215,14 @@ function drawCabShell(a){
   R2(x1-16,y0+5,7,8,INK);R2(x1-15,y0+6,5,6,'#6a6c72');R2(x1-15,y0+6,5,2,'#9a9ea6');         // chamine do fogao
   ctx.restore();
 }
-/* tudo o que fica no alto, desenhado depois do mundo: escada, deck, cabine e quem esta la em cima (em ordem de profundidade) */
+/* tudo o que fica no alto, desenhado depois do mundo: deck, cabine e quem esta la em cima (em ordem de profundidade) */
 function drawTowerTop(vx0,vx1,vy0,vy1){
   const t=TW;if(!t||t.dx>vx1+40||t.dx+DW<vx0-40||t.dy-40>vy1||t.foot+20<vy0)return;
   const ups=[];
   if(P.tw&&!P.inVehicle)ups.push({y:P.y,me:1});
   for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.tw&&rp.alive!==false&&!rp.inVehicle)ups.push({y:rp.y,rp});}
   ctx.save();ctx.globalAlpha=topA;
-  drawStairs();drawDeck();railsBack();drawFloor();
+  drawDeck();railsBack();drawFloor();
   for(const w of t.walls)drawWall(w);
   const list=t.furn.map(f=>({y:f.y+f.h-3,f}));
   const man=e=>{ctx.save();ctx.globalAlpha=1;drawTowerPerson(e);ctx.restore();};
@@ -243,6 +246,6 @@ function towerMapMark(g,s){
 }
 
 window.towerReset=()=>{TW=null;};window.towerGen=towerGen;window.towerArea=towerArea;window.towerPush=towerPush;window.towerHitVehicle=towerHitVehicle;window.towerTick=towerTick;window.towerAim=towerAim;
-window.drawTowerShadow=drawTowerShadow;window.drawTowerLegs=drawTowerLegs;window.drawTowerTop=drawTowerTop;window.towerDry=towerDry;window.towerMapMark=towerMapMark;
+window.drawTowerShadow=drawTowerShadow;window.drawTowerLegs=drawTowerLegs;window.drawTowerTop=drawTowerTop;window.drawTowerStairs=drawStairs;window.towerDry=towerDry;window.towerMapMark=towerMapMark;
 window.towerInfo=()=>TW;window.towerDepth=()=>TW.db+LIFT-6;window.towerSheltered=(x,y)=>!!(P&&P.tw===2&&inCab(x,y));
 })();

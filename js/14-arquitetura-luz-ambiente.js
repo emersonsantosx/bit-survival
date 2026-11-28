@@ -1594,7 +1594,7 @@ function render(){
   if(OBS.on&&!P.inside)list.push({y:OBS.y,k:8,o:OBS});
   if(!P.inside)for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.ob&&rp.alive!==false&&!rp.inVehicle)list.push({y:rp.ob[1],k:8,o:{x:rp.ob[0],y:rp.ob[1],alpha:1,glitch:rp.ob[2]?.3:0}});}
   if(!P.inVehicle&&!P.tw&&!(P.sleeping&&P.sleeping.tent))list.push({y:P.y,k:2,o:P});
-  if(window.towerInfo&&towerInfo())list.push({y:towerDepth(),k:21,o:null});   // pernas do posto de vigia
+  if(window.towerInfo&&towerInfo())list.push({y:towerDepth(),k:21,o:null},{y:towerDepth()+1,k:22,o:null});   // pernas e escada do posto de vigia
   /* o telhado entra na ordem de profundidade pela base da casa: o que está na frente dela (copa de árvore) passa por cima, o resto fica coberto */
   for(const b of blds)if(vis(b)&&b.roofA>.02)list.push({y:b.y+b.h,k:20,o:b});
   list.sort((a,b)=>a.y-b.y);
@@ -1607,7 +1607,7 @@ function render(){
     else if(e.k===17)drawStash(e.o);
     else if(e.k===18)drawWell(e.o);
     else if(e.k===19)drawLog(e.o);
-    else if(e.k===21)drawTowerLegs();
+    else if(e.k===21)drawTowerLegs();else if(e.k===22)drawTowerStairs();
     else if(e.k===6){drawDecoration(e.o);fruitOver(e.o);}
     else if(e.k===7){ drawAnimal(e.o); }
     else if(e.k===8){ drawObserver(e.o); }
