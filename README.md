@@ -5,7 +5,7 @@ Jogo de sobrevivência 2D em pixel art, feito com HTML, CSS e JavaScript puros (
 ## O que tem no jogo
 
 - **Sobrevivência:** fome, sede, frio e vida; coleta, criação de itens, construção (cercas, portões, paredes, baús, poços, plantações, lareiras), pesca, árvores frutíferas e clima (chuva, neve, poças); quem sangra deixa gotas de sangue no chão, que secam e somem (no multiplayer os aliados veem o sangramento uns dos outros).
-- **Mundo:** predios com interior (lojas da cidade com interior do ramo: pizzaria, bar, café, farmácia, mercado 24h e loja de roupas), vilas, cidade com ruas e carros, veículos (carro, moto de neve, quadriciclo, buggy; levam até 2 jogadores, motorista e passageiro), animais, zumbis, missões e mapa.
+- **Mundo:** predios com interior (prédios da cidade com interior do ramo: pizzaria, bar, café, farmácia, mercado 24h, loja de roupas, posto, oficina, hotel, banco e clínica), vilas, cidade com ruas e carros, veículos (carro, moto de neve, quadriciclo, buggy; levam até 2 jogadores, motorista e passageiro), animais, zumbis, missões e mapa.
 - **Multiplayer P2P (até 4 jogadores):** o host cria a sala e passa o código de 6 caracteres; os amigos entram, marcam **PRONTO** e só o host inicia a partida. Sala cheia e partida já iniciada são recusadas; quem cai durante a partida mantém a vaga e volta pelo mesmo nome. Usa PeerJS (WebRTC), sem servidor próprio.
 - **Celular e computador:** o jogo detecta o dispositivo. No celular usa os controles de toque; no computador usa teclado e mouse (a tela de controles mostra as teclas).
 - **Desempenho:** chão, ruas e cercas em blocos/figurinhas prontos e bichos distantes em passo maior, sem alterar o visual.

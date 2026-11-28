@@ -134,7 +134,13 @@ const FBREAK={
   checkout:{tool:'pickaxe',hp:5,mat:[['stone',2,2]],n:'Caixa'},freezer:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Freezer'},produce:{tool:'axe',hp:4,mat:[['wood',2,3]],n:'Banca de frutas'},
   drinks:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Geladeira de bebidas'},
   clothrack:{tool:'axe',hp:3,mat:[['cloth',2,3]],n:'Arara de roupas'},mannequin:{tool:'axe',hp:2,mat:[['wood',0,1],['cloth',1,1]],n:'Manequim'},
-  fitting:{tool:'axe',hp:5,mat:[['wood',2,2],['cloth',1,1]],n:'Provador'},display:{tool:'axe',hp:5,mat:[['wood',2,3],['cloth',1,2]],n:'Expositor'}
+  fitting:{tool:'axe',hp:5,mat:[['wood',2,2],['cloth',1,1]],n:'Provador'},display:{tool:'axe',hp:5,mat:[['wood',2,3],['cloth',1,2]],n:'Expositor'},
+  oilrack:{tool:'pickaxe',hp:4,mat:[['stone',2,2]],n:'Estante de óleo'},coffee:{tool:'pickaxe',hp:3,mat:[['stone',1,1]],n:'Máquina de café'},tires:{tool:'axe',hp:3,mat:[['cloth',0,1]],n:'Pneus'},
+  carlift:{tool:'pickaxe',hp:12,mat:[['stone',4,5]],n:'Carro no elevador'},toolchest:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Armário de ferramentas'},engine:{tool:'pickaxe',hp:5,mat:[['stone',2,2]],n:'Motor'},
+  hdesk:{tool:'axe',hp:7,mat:[['wood',3,4]],n:'Balcão da recepção'},luggage:{tool:'axe',hp:3,mat:[['cloth',1,2]],n:'Carrinho de malas'},vending:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Máquina de bebidas'},suitcase:{tool:'axe',hp:2,mat:[['cloth',1,1]],n:'Mala'},
+  teller:{tool:'axe',hp:8,mat:[['wood',3,4]],n:'Guichê'},atm:{tool:'pickaxe',hp:6,mat:[['stone',2,3]],n:'Caixa eletrônico'},rope:{tool:'pickaxe',hp:2,mat:[['stone',0,1]],n:'Corda de fila'},
+  safe:{tool:'pickaxe',hp:14,mat:[['stone',4,5]],n:'Cofre'},lockboxes:{tool:'pickaxe',hp:6,mat:[['stone',2,3]],n:'Cofres de aluguel'},cashpile:{tool:'axe',hp:3,mat:[['wood',1,2]],n:'Palete de dinheiro'},
+  reception:{tool:'axe',hp:6,mat:[['wood',2,3]],n:'Balcão da recepção'},seats:{tool:'axe',hp:3,mat:[['wood',1,1],['cloth',1,1]],n:'Cadeiras'},ivstand:{tool:'pickaxe',hp:2,mat:[['stone',0,1]],n:'Suporte de soro'},monitor:{tool:'pickaxe',hp:3,mat:[['stone',1,1]],n:'Monitor'}
 };
 const FBREAK_DEF={tool:'axe',hp:4,mat:[['wood',1,2]],n:'Móvel'};
 const fbOf=f=>FBREAK[f.k]||FBREAK_DEF;

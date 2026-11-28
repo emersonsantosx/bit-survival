@@ -420,7 +420,7 @@ function organizeFurn(b,rooms,zones,keys,baseUn){
 function intBlocked(b,x1,y1,x2,y2){const a=b.iw;for(let i=0;i<a.length;i++)if(segRectHit(x1,y1,x2,y2,a[i]))return true;return false;}
 /* próximo ponto por onde o zumbi deve andar para ir de (fx,fy) a (tx,ty) dentro do prédio; null = pode ir reto */
 function intRoute(b,fx,fy,tx,ty){
-  const G=b.gaps;
+  const G=b.nav||b.gaps;   // nav: passagens + pontos de corredor (hotel, arquivo 37)
   if(!G||!G.length||!intBlocked(b,fx,fy,tx,ty))return null;
   const n=G.length,dist=new Array(n).fill(1e9),prev=new Array(n).fill(-2),done=new Array(n).fill(false);
   for(let i=0;i<n;i++)if(!intBlocked(b,fx,fy,G[i].x,G[i].y)){dist[i]=Math.hypot(G[i].x-fx,G[i].y-fy);prev[i]=-1;}
