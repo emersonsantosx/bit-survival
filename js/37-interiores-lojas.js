@@ -146,11 +146,11 @@ function buildPlan(b,theme,lr,plain){
 }
 
 /* ---- colocacao dos moveis: cada peca so entra se nao tapar porta/passagem nem criar canto inalcancavel ---- */
-function placer(b,bottom,lr){
+function placer(b,bottom,lr,check){   // check (opcional): teste de passagem proprio no lugar das buscas no predio inteiro
   const zones=[{x:b.doorX-4,y:bottom-30,w:b.door+8,h:32}];
   for(const g of b.gaps)zones.push({x:g.r.x-(g.v?14:0),y:g.r.y-(g.v?0:14),w:g.r.w+(g.v?28:0),h:g.r.h+(g.v?0:28)});
   const keys=[{x:b.doorX+b.door/2,y:bottom-8}];for(const g of b.gaps)keys.push({x:g.x,y:g.y});
-  const baseUn=intUnreached(b,keys[0]);
+  const baseUn=check?0:intUnreached(b,keys[0]);
   const isFree=k=>FURN[k][2]==='free';
   function tryAdd(r,f,near){
     if(f.x<r.x||f.y<r.y||f.x+f.w>r.x+r.w||f.y+f.h>r.y+r.h)return false;
@@ -164,7 +164,7 @@ function placer(b,bottom,lr){
       else if(g>6&&g<12)return false;
     }
     b.furn.push(f);
-    if(!intConnected(b,keys)||intUnreached(b,keys[0])>baseUn){b.furn.pop();return false;}
+    if(check?!check(r,f):(!intConnected(b,keys)||intUnreached(b,keys[0])>baseUn)){b.furn.pop();return false;}
     return true;
   }
   const make=(r,k,x,y,w,h,s)=>({x:Math.round(x),y:Math.round(y),w,h,k,s,loot:!!FURN[k][3],sd:Math.floor(lr()*997),room:r});
@@ -205,7 +205,7 @@ function placer(b,bottom,lr){
       tryAdd(r,make(r,'stool',x,y,7,7,s),bar);
     }
   }
-  return {wall,free,stools};
+  return {wall,free,stools,tryAdd,make};
 }
 
 function furnish(b,theme,plan,lr){
@@ -545,4 +545,5 @@ furnDraw=function(c,f,ox,oy){
   }
 };
 window.shopTheme=shopTheme;window.shopsTheme=shopsTheme;window.shopsFixItems=shopsFixItems;
+window.intPlacer=placer;window.FURN_ART={DRAW,OPEN,disc};   // usados pelos interiores das casas, cabanas, celeiros, galpoes e bases (arquivo 38)
 })();

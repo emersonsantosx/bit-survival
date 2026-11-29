@@ -140,7 +140,21 @@ const FBREAK={
   hdesk:{tool:'axe',hp:7,mat:[['wood',3,4]],n:'Balcão da recepção'},luggage:{tool:'axe',hp:3,mat:[['cloth',1,2]],n:'Carrinho de malas'},vending:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Máquina de bebidas'},suitcase:{tool:'axe',hp:2,mat:[['cloth',1,1]],n:'Mala'},
   teller:{tool:'axe',hp:8,mat:[['wood',3,4]],n:'Guichê'},atm:{tool:'pickaxe',hp:6,mat:[['stone',2,3]],n:'Caixa eletrônico'},rope:{tool:'pickaxe',hp:2,mat:[['stone',0,1]],n:'Corda de fila'},
   safe:{tool:'pickaxe',hp:14,mat:[['stone',4,5]],n:'Cofre'},lockboxes:{tool:'pickaxe',hp:6,mat:[['stone',2,3]],n:'Cofres de aluguel'},cashpile:{tool:'axe',hp:3,mat:[['wood',1,2]],n:'Palete de dinheiro'},
-  reception:{tool:'axe',hp:6,mat:[['wood',2,3]],n:'Balcão da recepção'},seats:{tool:'axe',hp:3,mat:[['wood',1,1],['cloth',1,1]],n:'Cadeiras'},ivstand:{tool:'pickaxe',hp:2,mat:[['stone',0,1]],n:'Suporte de soro'},monitor:{tool:'pickaxe',hp:3,mat:[['stone',1,1]],n:'Monitor'}
+  reception:{tool:'axe',hp:6,mat:[['wood',2,3]],n:'Balcão da recepção'},seats:{tool:'axe',hp:3,mat:[['wood',1,1],['cloth',1,1]],n:'Cadeiras'},ivstand:{tool:'pickaxe',hp:2,mat:[['stone',0,1]],n:'Suporte de soro'},monitor:{tool:'pickaxe',hp:3,mat:[['stone',1,1]],n:'Monitor'},
+  // casas, cabanas, celeiros, galpoes e bases (arquivo 38)
+  dinset:{tool:'axe',hp:5,mat:[['wood',2,3]],n:'Mesa com cadeiras'},ctable:{tool:'axe',hp:3,mat:[['wood',1,1]],n:'Mesa de centro'},armchair:{tool:'axe',hp:4,mat:[['cloth',1,2],['wood',1,1]],n:'Poltrona'},
+  washer:{tool:'pickaxe',hp:4,mat:[['stone',1,2]],n:'Máquina de lavar'},shower:{tool:'pickaxe',hp:5,mat:[['stone',2,2]],n:'Chuveiro'},toybox:{tool:'axe',hp:2,mat:[['wood',1,1]],n:'Baú de brinquedos'},
+  coatrack:{tool:'axe',hp:2,mat:[['cloth',1,2]],n:'Cabideiro'},woodpile:{tool:'axe',hp:3,mat:[['wood',3,4]],n:'Pilha de lenha'},heater:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Aquecedor'},
+  skis:{tool:'axe',hp:2,mat:[['wood',1,1]],n:'Esquis'},trunk:{tool:'axe',hp:5,mat:[['wood',2,3]],n:'Baú'},huntrack:{tool:'axe',hp:4,mat:[['wood',2,2]],n:'Suporte de caça'},
+  waterjars:{tool:'pickaxe',hp:2,mat:[['stone',1,2]],n:'Potes de barro'},lowtable:{tool:'axe',hp:4,mat:[['wood',1,2],['cloth',1,1]],n:'Mesa baixa'},fan:{tool:'pickaxe',hp:2,mat:[['stone',0,1]],n:'Ventilador'},
+  bike:{tool:'pickaxe',hp:3,mat:[['stone',1,1]],n:'Bicicleta'},tractor:{tool:'pickaxe',hp:14,mat:[['stone',4,5]],n:'Trator'},haystack:{tool:'axe',hp:4,mat:[['cloth',1,2]],n:'Fardos de feno'},
+  trough:{tool:'axe',hp:4,mat:[['wood',2,2]],n:'Cocho'},stallrail:{tool:'axe',hp:3,mat:[['wood',1,2]],n:'Divisória da baia'},sacks:{tool:'axe',hp:3,mat:[['cloth',1,2]],n:'Sacos de ração'},
+  toolwall:{tool:'axe',hp:3,mat:[['wood',1,2],['stone',0,1]],n:'Ferramentas'},saddle:{tool:'axe',hp:3,mat:[['cloth',1,2]],n:'Sela'},milkcans:{tool:'pickaxe',hp:3,mat:[['stone',1,2]],n:'Latões'},
+  wheelbarrow:{tool:'pickaxe',hp:3,mat:[['stone',1,1],['wood',0,1]],n:'Carrinho de mão'},prack:{tool:'pickaxe',hp:6,mat:[['stone',1,2],['wood',1,2]],n:'Porta-paletes'},
+  forklift:{tool:'pickaxe',hp:12,mat:[['stone',3,4]],n:'Empilhadeira'},boxstack:{tool:'axe',hp:3,mat:[['wood',1,2],['cloth',0,1]],n:'Pilha de caixas'},drums:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Tambores'},
+  filecab:{tool:'pickaxe',hp:4,mat:[['stone',1,2]],n:'Arquivo'},loadcart:{tool:'pickaxe',hp:3,mat:[['stone',1,2]],n:'Carrinho de carga'},footlocker:{tool:'axe',hp:4,mat:[['wood',1,2]],n:'Baú de soldado'},
+  ammobox:{tool:'axe',hp:4,mat:[['wood',1,2],['stone',0,1]],n:'Caixas de munição'},maptable:{tool:'axe',hp:6,mat:[['wood',2,3]],n:'Mesa de mapas'},radio:{tool:'pickaxe',hp:4,mat:[['stone',2,2]],n:'Rádio'},
+  messtable:{tool:'axe',hp:6,mat:[['wood',3,4]],n:'Mesa do refeitório'},sandbags:{tool:'pickaxe',hp:6,mat:[['cloth',1,1],['stone',1,2]],n:'Sacos de areia'},generator:{tool:'pickaxe',hp:6,mat:[['stone',2,3]],n:'Gerador'}
 };
 const FBREAK_DEF={tool:'axe',hp:4,mat:[['wood',1,2]],n:'Móvel'};
 const fbOf=f=>FBREAK[f.k]||FBREAK_DEF;
