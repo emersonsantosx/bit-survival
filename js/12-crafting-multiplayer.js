@@ -259,7 +259,8 @@ function handleEvt(kind, data){
       }
     }
     if(best && Number.isFinite(data.dmg)){
-      damageZ(best, clamp(data.dmg,0,100), 0, 0, true, (typeof data.wp==='string'&&WEAPONS[data.wp])?data.wp:null);
+      damageZ(best, clamp(data.dmg,0,100), 0, 0, true, (typeof data.wp==='string'&&WEAPONS[data.wp])?data.wp:null,
+        {a:Number.isFinite(data.a)?data.a:undefined, ca:(data.ca==='car'||data.ca==='boom')?data.ca:null, near:!!data.nr});
     }
   } else if(kind==='shot'){
     if(MP.isHost&&Number.isFinite(data.x)&&Number.isFinite(data.y))scareBirds(data.x,data.y,(WEAPONS[data.weapon]&&WEAPONS[data.weapon].heavy)?700:420); // tiro do convidado espanta as aves
@@ -1105,7 +1106,8 @@ function applySnapshot(snap){
         if(z.dead||!z.netId||nid.has(z.netId))continue;
         if(Math.abs(z.x-P.x)<W/Z/2+30&&Math.abs(z.y-P.y)<H/Z/2+30){
           decals.push({x:z.x,y:z.y,l:DECAL_LIFE});if(decals.length>24)decals.shift();
-          for(let i=0;i<8;i++)parts.push({x:z.x,y:z.y-5,vx:rnd(-60,60),vy:rnd(-60,20),t:rnd(.3,.7),c:'#7a1010',g:1});
+          if(window.goreDeath&&z._gh&&performance.now()-z._gh.t<2500)goreDeath(z,z._gh);   // golpe recente: destroça como no anfitrião
+          else for(let i=0;i<8;i++)parts.push({x:z.x,y:z.y-5,vx:rnd(-60,60),vy:rnd(-60,20),t:rnd(.3,.7),c:'#7a1010',g:1});
           try{zombieVoice(z,'death');}catch(e){}
         }
       }

@@ -774,7 +774,7 @@ function updateVehicles(dt){
       for(const z of zombies){
         if(z.dead) continue;
         const d=Math.hypot(z.x-v.x,z.y-v.y);
-        if(d<70) damageZ(z, 15, (z.x-v.x)*4, (z.y-v.y)*4);
+        if(d<70) damageZ(z, 15, (z.x-v.x)*4, (z.y-v.y)*4, false, null, {ca:'boom'});
       }
       if(MP.active) sendEvt('vehicleExploded', {id:v.id, x:Math.round(v.x), y:Math.round(v.y)});
     }
@@ -1113,8 +1113,13 @@ function zArmor(z){
 }
 /* Peso: quanto o zumbi resiste a empurrão e atordoamento */
 function zHeavy(z){const k=z.kind|0;return (k===2||k===3||k===7||k===9)?.3:(k===8?.6:1);}
-function damageZ(z,dmg,kx,ky,fromNet,wn){
+function damageZ(z,dmg,kx,ky,fromNet,wn,info){   // info: {ca:'car'|'boom', a: direção do golpe, near} para o gore (arquivo 40)
   if(z.dead)return;
+  // De onde veio o golpe (direção, arma, causa e distância): decide como o zumbi sangra e se despedaça, e viaja no multiplayer
+  const gi={wn:wn||null,ca:(info&&info.ca)||null,
+    a:+((info&&Number.isFinite(info.a))?info.a:((kx||ky)?Math.atan2(ky,kx):Math.random()*6.283)).toFixed(2),   // arredondado como vai pela rede: todas as telas usam o mesmo
+    near:(info&&info.near!==undefined)?!!info.near:!!(!fromNet&&P&&Math.hypot(P.x-z.x,P.y-z.y)<58),t:performance.now()};
+  z._gh=gi;
   const W=wn&&WEAPONS[wn]?WEAPONS[wn]:null;
   let armored=false;
   if(!fromNet){ // armadura é calculada em quem ataca; o valor final vai pela rede
@@ -1126,7 +1131,7 @@ function damageZ(z,dmg,kx,ky,fromNet,wn){
   if(W&&W.stun&&z.hp>0){z.stun=Math.max(z.stun||0,W.stun*hv);z.lunge=0;}
   if(armored){for(let i=0;i<4;i++)parts.push({x:z.x,y:z.y-8,vx:rnd(-60,60),vy:rnd(-50,0),t:.25,c:'#d0d4dc'});try{beep(1100,.04,'square',.04,-300);}catch(e){}}
   z._predT=0.5; // keep local prediction for 0.5s so snapshot doesn't erase guest damage
-  for(let i=0;i<7;i++)parts.push({x:z.x,y:z.y-7,vx:rnd(-50,50),vy:rnd(-60,10),t:rnd(.25,.55),c:'#a01818',g:1});
+  if(window.goreHit)goreHit(z,gi);   // sangue na direção do golpe e lascas
   // Flash no zumbi + número de dano
   addFloater(z.x, z.y-14, Math.round(dmg*10)/10, armored?'#aab4c4':(dmg>=10?'#ff6060':'#ffe080'));
   hitFlesh();
@@ -1137,7 +1142,8 @@ function damageZ(z,dmg,kx,ky,fromNet,wn){
     sendEvt('zombieDmg', {
       id:z.netId,
       x:Math.round(z.x), y:Math.round(z.y),
-      dmg:dmg, kind:z.kind, wp:wn||''
+      dmg:dmg, kind:z.kind, wp:wn||'',
+      a:gi.a, ca:gi.ca||'', nr:gi.near?1:0
     });
   }
   z.hp-=dmg;
@@ -1153,7 +1159,7 @@ function damageZ(z,dmg,kx,ky,fromNet,wn){
     addFloater(z.x, z.y-20, 'KILL', '#ff4040');
     // Manchas: no maximo 24 no mapa; ao passar disso a mais antiga some (como as marcas de tiro nos jogos de FPS)
     decals.push({x:z.x,y:z.y,l:DECAL_LIFE});if(decals.length>24)decals.shift();
-    for(let i=0;i<8;i++)parts.push({x:z.x,y:z.y-5,vx:rnd(-60,60),vy:rnd(-60,20),t:rnd(.3,.7),c:'#7a1010',g:1});
+    if(window.goreDeath)goreDeath(z,gi);   // destroça conforme a arma (arquivo 40)
     // Inchado: explosão tóxica ao morrer
     if(z.bloater || z.kind===7){
       for(let i=0;i<16;i++)parts.push({x:z.x,y:z.y-4,vx:rnd(-90,90),vy:rnd(-90,30),t:rnd(.4,.8),c:'#60c040'});

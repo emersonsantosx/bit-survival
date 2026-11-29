@@ -655,7 +655,7 @@ function updateP(dt){
     for(const z of zombies){
       if(z.dead) continue;
       if(Math.hypot(z.x-v.x,z.y-v.y)<22&&Math.abs(v.spd)>48){
-        damageZ(z, (6+Math.min(6,Math.abs(v.spd)/20))*VS.ram, Math.cos(v.face)*90, Math.sin(v.face)*90);
+        damageZ(z, (6+Math.min(6,Math.abs(v.spd)/20))*VS.ram, Math.cos(v.face)*90, Math.sin(v.face)*90, false, null, {ca:'car',a:v.face+(v.spd<0?Math.PI:0)});   // de ré, os pedaços vão para trás
         v.hp-=3*VS.armor;
         if(v.hp<=0){ startVehicleDeath(v); return; }
       }
@@ -1006,6 +1006,7 @@ function update(dt){
   const decayK=wxMix(weather==='rain'?3.2:(weather==='snow'?1.8:(weather==='sand'?1.6:1)));
   for(let k=decals.length-1;k>=0;k--){decals[k].l-=dt*decayK;if(decals[k].l<=0)decals.splice(k,1);}
   if(window.bloodAge)bloodAge(dt,decayK);   // gotas de sangue do jogador (arquivo 31)
+  if(window.goreUpdate)goreUpdate(dt,decayK);   // pedaços e respingos dos zumbis (arquivo 40)
   if(!MP.active||MP.isHost){
     for(const z of zombies){
       if(z.dead)continue;

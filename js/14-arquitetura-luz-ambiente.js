@@ -1354,6 +1354,7 @@ function render(){
       human(z.x,z.y,z.face,{skin:z.hit>0?'#ffd0d0':z.skin,shirt:z.shirt,zv:z.si|0,moving:z.moving,anim:z.anim,zombie:true,lunge:z.lunge>0,s:zombieScale(z),kind:z.kind,spitter:z.ranged,wind:z.windT>0,screamer:z.screams,crawler:z.crawler,brute:z.kind===2,boss:z.kind===3,yeti:z.kind===9,bloater:z.bloater||z.kind===7});
       if(z.hp<z.max){R(z.x-6,z.y-20,12,2,'#300000');R(z.x-6,z.y-20,Math.max(1,12*z.hp/z.max),2,'#dd3333');}
     }
+    if(window.goreInteriorAir)goreInteriorAir(b);   // pedaços e sangue voando dentro da casa
     if(GH.on&&GH.b===b)drawGhost();
     for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.gh&&rp.alive!==false&&rp.gh[0]===(b.x|0)&&rp.gh[1]===(b.y|0)&&!(GH.on&&GH.b===b))drawGhostAt(rp.gh[2],rp.gh[3],!!rp.gh[4]);}
     drawPingsWorld();
@@ -1481,6 +1482,7 @@ function render(){
   }
   ctx.globalAlpha=1;
   if(window.drawBloodDrops)drawBloodDrops(vx0,vx1,vy0,vy1,false);   // gotas do jogador sangrando, fora de prédios (arquivo 31)
+  if(window.goreDrawGround)goreDrawGround(vx0,vx1,vy0,vy1,false);   // manchas e pedaços de zumbi no chão (arquivo 40)
   for(const p of parts)if(p.g)R(p.x,p.y,2,2,p.c);
   for(const b of blds)if(b.x-12<vx1&&b.x+b.w+12>vx0&&b.y<vy1&&b.y+b.h+10>vy0)drawBldGround(b);   // varanda, degraus e enfeites no chão, antes de veículos e itens
   drawCornFlat(vx0,vx1,vy0,vy1);   // terreno dos marcos/milharal ANTES dos veículos (carro nunca some embaixo)
@@ -1550,7 +1552,7 @@ function render(){
     const d=Math.hypot(it.x-P.x,it.y-P.y);
     if(d<nd){nd=d;nearIt=it;}
   }
-  drawGreenhouses(vx0,vx1,vy0,vy1);drawPlots(vx0,vx1,vy0,vy1);drawFloors(vx0,vx1,vy0,vy1);if(window.drawBloodDrops)drawBloodDrops(vx0,vx1,vy0,vy1,true);drawBeds(vx0,vx1,vy0,vy1);
+  drawGreenhouses(vx0,vx1,vy0,vy1);drawPlots(vx0,vx1,vy0,vy1);drawFloors(vx0,vx1,vy0,vy1);if(window.drawBloodDrops)drawBloodDrops(vx0,vx1,vy0,vy1,true);if(window.goreDrawGround)goreDrawGround(vx0,vx1,vy0,vy1,true);drawBeds(vx0,vx1,vy0,vy1);
   const fv=fencesInView(vx0,vx1,vy0,vy1);drawFenceShadows(fv);drawRoofShadows(vx0,vx1,vy0,vy1);   // sombras de cerca, parede e telhado: no chao, antes de tudo que fica de pe
   if(window.drawTowerShadow)drawTowerShadow(vx0,vx1,vy0,vy1);
   drawPlantShadows(vx0,vx1,vy0,vy1);drawCornShadows(vx0,vx1,vy0,vy1);   // sombras das culturas e do milharal (pes, cerca e fardos)
@@ -1580,6 +1582,7 @@ function render(){
   for(const z of zombies)if(!z.dead&&z.x>vx0&&z.x<vx1&&z.y>vy0&&z.y<vy1)list.push({y:z.y,k:1,o:z});
   for(const a of animals)if(!a.dead&&a.x>vx0&&a.x<vx1&&a.y>vy0&&a.y<vy1)list.push({y:a.y,k:7,o:a});
   drawBirdsGround(vx0,vx1,vy0,vy1,list);
+  if(window.goreList)goreList(list,vx0,vx1,vy0,vy1);   // pedaços voando, na ordem de profundidade
   for(const id in remotePlayers){
     const rp=remotePlayers[id];
     // Hide character sprite while remote is driving — only the car is shown
@@ -1608,6 +1611,7 @@ function render(){
     else if(e.k===18)drawWell(e.o);
     else if(e.k===19)drawLog(e.o);
     else if(e.k===21)drawTowerLegs();else if(e.k===22)drawTowerStairs();
+    else if(e.k===23)goreDrawPiece(e.o);
     else if(e.k===6){drawDecoration(e.o);fruitOver(e.o);}
     else if(e.k===7){ drawAnimal(e.o); }
     else if(e.k===8){ drawObserver(e.o); }
@@ -1629,6 +1633,7 @@ function render(){
       drawListMe();
     }
   }
+  if(window.goreDrawAir)goreDrawAir(vx0,vx1,vy0,vy1);   // sangue espirrando
   if(window.drawTowerTop)drawTowerTop(vx0,vx1,vy0,vy1);
   drawRoofs(vx0,vx1,vy0,vy1);
   drawIceFx();drawMirage(vx0,vx1,vy0,vy1);drawFog(vx0,vx1,vy0,vy1);
