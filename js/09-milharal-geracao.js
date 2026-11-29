@@ -234,7 +234,7 @@ function genWorld(seed) {
   try {
   roadReset();cityGardens=[];cityYards=[];cityPaths=[];cityDecor=[];fenceCityClear();ghLoad([]);
   if(window.towerReset)towerReset();   // o posto do mundo anterior nao pode interferir na geracao deste
-  trees=[];rocks=[];blds=[];walls=[];items=[];zombies=[];roads=[];decals=[];parts=[];tracers=[];towns=[];lakes=[];vehicles=[];campfires=[];tents=[];spits=[];decorations=[];animals=[];if(window.stashReset)stashReset();if(window.bloodReset)bloodReset();if(window.wellReset)wellReset();if(window.logReset)logReset();
+  trees=[];rocks=[];blds=[];walls=[];items=[];zombies=[];roads=[];decals=[];parts=[];tracers=[];towns=[];lakes=[];vehicles=[];campfires=[];tents=[];spits=[];decorations=[];animals=[];if(window.stashReset)stashReset();if(window.bloodReset)bloodReset();if(window.goreReset)goreReset();if(window.wellReset)wellReset();if(window.logReset)logReset();
   cityInter=[];cityCrash=null;lampList=[];ORLA=null;
   plane=null;
 
