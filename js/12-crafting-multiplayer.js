@@ -1053,7 +1053,7 @@ function applySnapshot(snap){
     for(const a of snap.tents){if(Array.isArray(a)&&isFiniteNum(a[0])&&isFiniteNum(a[1])&&!tents.some(t=>Math.abs(t.x-a[0])<10&&Math.abs(t.y-a[1])<10)){tents.push({x:a[0],y:a[1]});ch=true;}}
     if(ch)rebuildSolidGrid();
   }
-  const zin = Array.isArray(snap.zs) ? snap.zs.map(a=>({netId:'z'+a[0],x:a[1],y:a[2],kind:a[3],face:a[4]/100,hp:a[5],moving:!!a[6],si:a[7],anim:a[8]/10,lg:a[9]|0,ht:a[10]|0})) : snap.zombies;
+  const zin = Array.isArray(snap.zs) ? snap.zs.map(a=>({netId:'z'+a[0],x:a[1],y:a[2],kind:a[3],face:a[4]/100,hp:a[5],moving:!!a[6],si:a[7],anim:a[8]/10,lg:a[9]|0,ht:a[10]|0,mu:a[11]|0})) : snap.zombies;
   if(Array.isArray(zin)){
     const byId = new Map();
     for(const z of zombies) if(z.netId) byId.set(z.netId, z);
@@ -1091,6 +1091,7 @@ function applySnapshot(snap){
         tx: sz.x, ty: sz.y, _nx: sz.x, _ny: sz.y, spitT: prev ? prev.spitT : 0, screamT: prev ? prev.screamT : 0,
         _predT: predT, _hitCD: prev ? prev._hitCD : 0
       });
+      if(window.goreNet)goreNet(next[next.length-1],sz.mu,prev);   // braço e ferimentos decididos no anfitrião; mantém o último golpe visto
     }
     // Keep briefly-predicted-dead zombies so they don't flicker back
     for(const z of zombies){
@@ -1260,7 +1261,7 @@ function packSnapshot(){
   // Formato compacto (arrays): ~3x menor que objetos — na cidade o snapshot grande travava o canal e o convidado não via zumbis
   const zPack=ordered.slice(0,zCapF).map(({z})=>[
     (typeof z.netId==='string'&&z.netId[0]==='z')?(+z.netId.slice(1)||0):0,
-    Math.round(z.x),Math.round(z.y),z.kind|0,Math.round((z.face||0)*100),Math.round(z.hp),z.moving?1:0,z.si|0,Math.round((z.anim||0)*10),z.lunge>0?1:0,z.hit>0?1:0
+    Math.round(z.x),Math.round(z.y),z.kind|0,Math.round((z.face||0)*100),Math.round(z.hp),z.moving?1:0,z.si|0,Math.round((z.anim||0)*10),z.lunge>0?1:0,z.hit>0?1:0,window.goreNetPack?goreNetPack(z):0
   ]);
   // Itens: os mais próximos de CADA jogador (antes, quem estava numa área cheia de itens roubava a vaga do outro)
   const iSet=new Set();

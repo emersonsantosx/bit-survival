@@ -92,7 +92,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 37-interiores-lojas | 7 |  | 2 | 9 |  | 97 |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  | . |  |  |  |
 | 38-interiores-casas | 5 |  |  | 5 |  | 14 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
 | 39-interiores-genericos |  |  |  | 1 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |
-| 40-gore | 23 |  | 2 | 4 | 7 |  |  |  | 2 |  |  |  | 8 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
+| 40-gore | 23 |  | 2 | 12 | 7 |  |  |  | 4 |  |  |  | 9 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
 
@@ -101,8 +101,8 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
 | selectedMap | let | 04-estado:3 | 27 | 240 |
-| P | let | 04-estado:15 | 25 | 2123 |
-| MP | let | 04-estado:20 | 25 | 722 |
+| P | let | 04-estado:15 | 26 | 2126 |
+| MP | let | 04-estado:20 | 25 | 725 |
 | ctx | const | 01-base:28 | 22 | 1211 |
 | rnd | const | 01-base:16 | 20 | 436 |
 | beep | funcao | 02-audio:42 | 20 | 143 |
@@ -111,7 +111,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | WW | let | 03-dados:2 | 19 | 107 |
 | WH | let | 03-dados:2 | 19 | 96 |
 | sendEvt | funcao | 12-crafting-multiplayer:114 | 19 | 64 |
-| R | funcao | 13-render-personagens:2 | 18 | 1258 |
+| R | funcao | 13-render-personagens:2 | 18 | 1267 |
 | toast | funcao | 11-pesca-update:1378 | 18 | 118 |
 | parts | let | 04-estado:11 | 18 | 75 |
 | items | let | 04-estado:11 | 18 | 69 |
@@ -122,10 +122,10 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | trees | let | 04-estado:11 | 13 | 57 |
 | bldAt | funcao | 05-geometria:635 | 13 | 33 |
 | remotePlayers | let | 04-estado:12 | 12 | 107 |
+| zombies | let | 04-estado:11 | 12 | 60 |
 | state | let | 04-estado:2 | 11 | 106 |
 | ITEMS | const | 03-dados:182 | 11 | 70 |
 | dark | let | 04-estado:15 | 11 | 68 |
-| zombies | let | 04-estado:11 | 11 | 58 |
 | campfires | let | 04-estado:11 | 11 | 41 |
 | onCityRoad | funcao | 08-cidade-vilas-marcos:9 | 11 | 23 |
 | say | funcao | 11-pesca-update:1327 | 10 | 92 |
