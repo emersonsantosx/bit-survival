@@ -435,6 +435,7 @@ function genWorld(seed) {
     trees=trees.filter(t=>!inY(t,12));rocks=rocks.filter(t=>!inY(t,6));decorations=decorations.filter(d=>!inY(d,6));
   }
   if(window.shopsTheme)shopsTheme();   // lojas da cidade com interior do ramo (arquivo 37); gerador proprio, nao mexe no _rng
+  if(window.homesTheme)homesTheme();   // casas, cabanas, celeiros, galpoes e bases com moveis por comodo (arquivo 38); gerador proprio
   rebuildSolidGrid();
   try{gardensGen();}catch(e){console.warn('[hortas]',e);}
   try{wellsGen();}catch(e){console.warn('[pocos]',e);}

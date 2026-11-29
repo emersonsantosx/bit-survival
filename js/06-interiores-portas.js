@@ -50,6 +50,9 @@ const BLD_ROOMS={
 };
 const ROOM_FLOOR={living:'wood',bedroom:'wood',kitchen:'tile',storage:'conc',shop:'tile',office:'carpet',meeting:'carpet2',waiting:'tile',exam:'tile2',bathroom:'tile2',workshop:'conc',hall:'conc',barracks:'conc',armory:'conc2',stall:'straw'};
 function rectsHit(a,b,m){return a.x<b.x+b.w+m&&a.x+a.w+m>b.x&&a.y<b.y+b.h+m&&a.y+a.h+m>b.y;}
+/* fila das buscas abaixo, reaproveitada: elas rodam milhares de vezes ao gerar o mundo */
+let INTQ=new Int32Array(8192);
+function intQueue(n){if(INTQ.length<n)INTQ=new Int32Array(n*2);return INTQ;}
 /* a ligação porta -> passagens continua livre? (grade de 4px; cada peça "engorda" 5px por causa do corpo do jogador) */
 function intConnected(b,keys){
   const gs=4,nx=Math.ceil(b.w/gs),ny=Math.ceil(b.h/gs),bl=new Uint8Array(nx*ny);
@@ -66,15 +69,15 @@ function intConnected(b,keys){
   const cell=p=>{const cx=Math.floor((p.x-b.x)/gs),cy=Math.floor((p.y-b.y)/gs);return (cx<0||cy<0||cx>=nx||cy>=ny)?-1:cy*nx+cx;};
   const ids=keys.map(cell);
   for(const id of ids)if(id<0||bl[id])return false;
-  const seen=new Uint8Array(nx*ny),st=[ids[0]];seen[ids[0]]=1;
-  while(st.length){
-    const c=st.pop(),cx=c%nx,cy=(c/nx)|0;
-    if(cx>0&&!bl[c-1]&&!seen[c-1]){seen[c-1]=1;st.push(c-1);}
-    if(cx<nx-1&&!bl[c+1]&&!seen[c+1]){seen[c+1]=1;st.push(c+1);}
-    if(cy>0&&!bl[c-nx]&&!seen[c-nx]){seen[c-nx]=1;st.push(c-nx);}
-    if(cy<ny-1&&!bl[c+nx]&&!seen[c+nx]){seen[c+nx]=1;st.push(c+nx);}
+  const st=intQueue(nx*ny),NN=nx*ny;let sp=0;st[sp++]=ids[0];bl[ids[0]]=2;   // 2 = ja visitada
+  while(sp){
+    const c=st[--sp],cx=c%nx;
+    if(cx>0&&!bl[c-1]){bl[c-1]=2;st[sp++]=c-1;}
+    if(cx<nx-1&&!bl[c+1]){bl[c+1]=2;st[sp++]=c+1;}
+    if(c>=nx&&!bl[c-nx]){bl[c-nx]=2;st[sp++]=c-nx;}
+    if(c+nx<NN&&!bl[c+nx]){bl[c+nx]=2;st[sp++]=c+nx;}
   }
-  for(const id of ids)if(!seen[id])return false;
+  for(const id of ids)if(bl[id]!==2)return false;
   return true;
 }
 /* quantas células livres do piso NÃO dá pra alcançar a partir da porta (bolsões atrás de móveis) */
@@ -94,24 +97,24 @@ function intUnreached(b,st0){
   for(const f of b.furn){mark(bl,f,6.2);mark(b5,f,5);}
   const sx=Math.floor((st0.x-b.x)/gs),sy=Math.floor((st0.y-b.y)/gs);
   if(sx<0||sy<0||sx>=nx||sy>=ny||bl[sy*nx+sx])return 0;
-  const seen=new Uint8Array(nx*ny),st=[sy*nx+sx];seen[st[0]]=1;
-  while(st.length){
-    const c=st.pop(),cx=c%nx,cy=(c/nx)|0;
-    if(cx>0&&!bl[c-1]&&!seen[c-1]){seen[c-1]=1;st.push(c-1);}
-    if(cx<nx-1&&!bl[c+1]&&!seen[c+1]){seen[c+1]=1;st.push(c+1);}
-    if(cy>0&&!bl[c-nx]&&!seen[c-nx]){seen[c-nx]=1;st.push(c-nx);}
-    if(cy<ny-1&&!bl[c+nx]&&!seen[c+nx]){seen[c+nx]=1;st.push(c+nx);}
+  const NN=nx*ny,seen=new Uint8Array(NN),st=intQueue(NN*2);let sp=0;st[sp++]=sy*nx+sx;seen[st[0]]=1;
+  while(sp){
+    const c=st[--sp],cx=c%nx;
+    if(cx>0&&!bl[c-1]&&!seen[c-1]){seen[c-1]=1;st[sp++]=c-1;}
+    if(cx<nx-1&&!bl[c+1]&&!seen[c+1]){seen[c+1]=1;st[sp++]=c+1;}
+    if(c>=nx&&!bl[c-nx]&&!seen[c-nx]){seen[c-nx]=1;st[sp++]=c-nx;}
+    if(c+nx<NN&&!bl[c+nx]&&!seen[c+nx]){seen[c+nx]=1;st[sp++]=c+nx;}
   }
   // margem: células a até ~6px de um ponto alcançável (encostado no móvel) também contam como alcançáveis
-  let fr=[];for(let i=0;i<nx*ny;i++)if(seen[i])fr.push(i);
-  for(let d=0;d<3;d++){
-    const nf=[];
-    for(const c of fr){const cx=c%nx,cy=(c/nx)|0;
-      if(cx>0&&!b5[c-1]&&!seen[c-1]){seen[c-1]=1;nf.push(c-1);}
-      if(cx<nx-1&&!b5[c+1]&&!seen[c+1]){seen[c+1]=1;nf.push(c+1);}
-      if(cy>0&&!b5[c-nx]&&!seen[c-nx]){seen[c-nx]=1;nf.push(c-nx);}
-      if(cy<ny-1&&!b5[c+nx]&&!seen[c+nx]){seen[c+nx]=1;nf.push(c+nx);}}
-    fr=nf;
+  let end=0;for(let i=0;i<NN;i++)if(seen[i])st[end++]=i;
+  for(let d=0,from=0;d<3;d++){
+    const to=end;
+    for(let k=from;k<to;k++){const c=st[k],cx=c%nx;
+      if(cx>0&&!b5[c-1]&&!seen[c-1]){seen[c-1]=1;st[end++]=c-1;}
+      if(cx<nx-1&&!b5[c+1]&&!seen[c+1]){seen[c+1]=1;st[end++]=c+1;}
+      if(c>=nx&&!b5[c-nx]&&!seen[c-nx]){seen[c-nx]=1;st[end++]=c-nx;}
+      if(c+nx<NN&&!b5[c+nx]&&!seen[c+nx]){seen[c+nx]=1;st[end++]=c+nx;}}
+    from=to;
   }
   let n=0;const lim=Math.floor(b.h/gs);
   for(let cy=0;cy<lim;cy++)for(let cx=0;cx<nx;cx++){const i=cy*nx+cx;if(!b5[i]&&!seen[i])n++;}
