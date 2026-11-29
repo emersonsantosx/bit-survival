@@ -154,7 +154,13 @@ const FBREAK={
   forklift:{tool:'pickaxe',hp:12,mat:[['stone',3,4]],n:'Empilhadeira'},boxstack:{tool:'axe',hp:3,mat:[['wood',1,2],['cloth',0,1]],n:'Pilha de caixas'},drums:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Tambores'},
   filecab:{tool:'pickaxe',hp:4,mat:[['stone',1,2]],n:'Arquivo'},loadcart:{tool:'pickaxe',hp:3,mat:[['stone',1,2]],n:'Carrinho de carga'},footlocker:{tool:'axe',hp:4,mat:[['wood',1,2]],n:'Baú de soldado'},
   ammobox:{tool:'axe',hp:4,mat:[['wood',1,2],['stone',0,1]],n:'Caixas de munição'},maptable:{tool:'axe',hp:6,mat:[['wood',2,3]],n:'Mesa de mapas'},radio:{tool:'pickaxe',hp:4,mat:[['stone',2,2]],n:'Rádio'},
-  messtable:{tool:'axe',hp:6,mat:[['wood',3,4]],n:'Mesa do refeitório'},sandbags:{tool:'pickaxe',hp:6,mat:[['cloth',1,1],['stone',1,2]],n:'Sacos de areia'},generator:{tool:'pickaxe',hp:6,mat:[['stone',2,3]],n:'Gerador'}
+  messtable:{tool:'axe',hp:6,mat:[['wood',3,4]],n:'Mesa do refeitório'},sandbags:{tool:'pickaxe',hp:6,mat:[['cloth',1,1],['stone',1,2]],n:'Sacos de areia'},generator:{tool:'pickaxe',hp:6,mat:[['stone',2,3]],n:'Gerador'},
+  // apartamentos, escritorios e lojas sem letreiro (arquivo 39)
+  mailbox:{tool:'pickaxe',hp:5,mat:[['stone',1,2]],n:'Caixas de correio'},stairs:{tool:'axe',hp:12,mat:[['wood',4,5]],n:'Escada'},
+  cubicle:{tool:'axe',hp:5,mat:[['wood',2,3]],n:'Baia'},recdesk:{tool:'axe',hp:6,mat:[['wood',2,3]],n:'Balcão'},conftable:{tool:'axe',hp:8,mat:[['wood',4,4]],n:'Mesa de reunião'},
+  bossdesk:{tool:'axe',hp:7,mat:[['wood',3,4]],n:'Mesa da chefia'},printer:{tool:'pickaxe',hp:3,mat:[['stone',1,2]],n:'Copiadora'},server:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Servidor'},
+  cooler:{tool:'pickaxe',hp:2,mat:[['stone',0,1]],n:'Bebedouro'},whiteboard:{tool:'axe',hp:2,mat:[['wood',1,1]],n:'Quadro branco'},
+  tentshow:{tool:'axe',hp:3,mat:[['cloth',2,3],['wood',0,1]],n:'Barraca de mostruário'},paint:{tool:'axe',hp:4,mat:[['wood',2,2],['stone',0,1]],n:'Estante de tintas'}
 };
 const FBREAK_DEF={tool:'axe',hp:4,mat:[['wood',1,2]],n:'Móvel'};
 const fbOf=f=>FBREAK[f.k]||FBREAK_DEF;

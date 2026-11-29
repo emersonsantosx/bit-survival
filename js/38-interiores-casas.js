@@ -45,7 +45,9 @@ const FLOORS={living:'wood',bedroom:'wood',dining:'wood',kitchen:'tile',bathroom
   command:'milfloor',barracks:'milfloor',armory:'conc2',mess:'miltile',infirmary:'tile2','mil:bathroom':'tile','mil:storage':'conc'};
 const CABIN_FLOOR={living:'logfloor',bedroom:'logfloor',kitchen:'barnwood',storage:'barnwood',bathroom:'barnwood'};
 /* uso dos comodos: o primeiro e o da porta da frente; o banheiro fica com o menor; os outros seguem do maior para o menor */
-function roles(type,n){
+const ROLES={},ROOMS={};   // usos de comodo e mobilia de outros tipos de predio (arquivo 39)
+function roles(type,n,b){
+  if(ROLES[type])return ROLES[type](n,b);
   if(type==='house')return ['living','kitchen','bedroom','bathroom','bedroom','laundry','dining','bedroom'].slice(0,n);
   if(type==='cabin')return ['living','bedroom','kitchen','bathroom','storage','bedroom'].slice(0,n);
   if(type==='barn')return ['barnhall','stall','hayroom','stall','tack','feed','stall','stall'].slice(0,n);
@@ -55,7 +57,7 @@ function roles(type,n){
   return M[n]||['command','barracks','armory'].slice(0,n);
 }
 function assignRoles(b,lr){
-  const rs=b.rooms,list=roles(b.type,rs.length),front=rs[0];
+  const rs=b.rooms,list=roles(b.type,rs.length,b),front=rs[0];
   const rest=rs.slice(1).sort((a,c)=>c.w*c.h-a.w*a.h);
   front.k=list[0];
   const kinds=list.slice(1),bi=kinds.indexOf('bathroom');
@@ -244,11 +246,12 @@ function furnishRoom(b,r,T_,lr,st){
         const w1=put(r,'sink',[B,C,D,A],.5);beside(r,w1,'sink');
         put(r,'locker',[C,D,B,A],1);
       }else{
-        const tub=b.type!=='warehouse'&&area>=2600?put(r,lr()<.5?'tub':'shower',[A,B,C,D],1):null;
-        if(!tub&&b.type!=='warehouse')put(r,'shower',[A,B,C,D],1);
+        const work=b.type==='warehouse'||b.type==='office'||b.type==='shop';        // banheiro de trabalho: sem banho
+        const tub=!work&&area>=2600?put(r,lr()<.5?'tub':'shower',[A,B,C,D],1):null;
+        if(!tub&&!work)put(r,'shower',[A,B,C,D],1);
         const t=put(r,'toilet',[B,C,D,A],0);
         const w=near(r,t,'sink',[B,C,D,A]);mat(r,w,8,2,'mat');
-        if(b.type==='warehouse'){beside(r,t,'toilet');put(r,'locker',[C,D,A],1);}
+        if(work){beside(r,t,'toilet');if(b.type==='warehouse')put(r,'locker',[C,D,A],1);}
         if((b.type==='house'||cabin)&&lr()<.55)put(r,'medcab',[C,D,B,A],.5);
         if(b.type==='house'&&area>=3600&&!st.washer&&!st.laundry&&put(r,'washer',[D,C,B,A],.3))st.washer=true;
       }
@@ -376,6 +379,7 @@ function furnishRoom(b,r,T_,lr,st){
       const c1=put(r,'medcab',['l','r','b','t'],.5);beside(r,c1,'medcab');
       put(r,'ivstand',['r','l','t','b'],.4);put(r,'shelf',['b','r','l'],.8);put(r,'sink',['b','l','r'],.2);
       break;}
+    default:if(ROOMS[r.k])ROOMS[r.k]({b,r,put,beside,near,facing,free,A,B,C,D,area,many,corners,spread,lr,st,map});
   }
 }
 /* comodos essenciais nunca ficam sem a peca principal */
@@ -405,7 +409,13 @@ function homeFurnish(b,lr,full){
   }
   /* todo comodo tem pelo menos um movel e todo predio pelo menos um que guarde loot */
   for(const r of b.rooms)if(!b.furn.some(f=>f.room===r)){for(const k of ['crate','barrel','lamp'])if(T_.put(r,k,['t','l','r','b'],0))break;}
-  if(!b.furn.some(f=>f.loot))for(const k of ['crate','footlocker','nightstand'])if(T_.put(b.rooms[0],k,['t','l','r','b'],0))break;
+  const has=()=>b.furn.some(f=>f.loot);
+  if(!has())for(const k of ['crate','footlocker','nightstand'])if(T_.put(b.rooms[0],k,['t','l','r','b'],0))break;
+  /* predio apertado: tenta nos outros comodos e, se preciso, tira a peca mais nova para abrir espaco */
+  const place=()=>b.rooms.some(r=>['crate','nightstand'].some(k=>T_.put(r,k,['t','l','r','b'],0)));
+  const out=[];
+  while(!has()&&!place()&&b.furn.length)out.push(b.furn.pop());
+  for(const f of out.reverse())if(f!==b._hearth)T_.tryAdd(f.room,f);else if(!T_.tryAdd(f.room,f))b._hearth=null;
 }
 /* os itens da casa mudam para o movel que combina com eles; o tipo de cada item continua o mesmo */
 /* movel que o jogador consegue alcancar andando desde a porta (grade de 2 px): o resto fica sem loot, tambem na reposicao */
@@ -590,5 +600,5 @@ Object.assign(DRAW,{
   sandbags(R,L,n){for(let j=0;j<2;j++)for(let u=j?3:0;u+7<=n.len;u+=7){const v=j*4;L(u,v,7,5,'#5a5230');L(u,v,6,4,'#a89a62');L(u+1,v,4,1,'#c8bc86');L(u+3,v+1,1,2,'#887a48');}},
   generator(R,L,n){L(0,0,n.len,n.dep,'#20240f');L(1,1,n.len-2,n.dep-2,'#6a762e');L(1,1,n.len-2,1,'#909e48');for(let u=3;u<10;u+=2)L(u,3,1,n.dep-6,'#2a2e18');L(12,3,6,4,'#2a2c30');L(13,4,1,1,'#4ae080');L(15,4,1,1,'#e8c040');L(13,n.dep-4,3,3,'#c83a2a');L(14,n.dep-3,1,1,'#f0f0e8');}
 });
-window.homesTheme=homesTheme;
+window.homesTheme=homesTheme;window.HOME_KIT={HOME,ROLES,ROOMS,FLOORS,rug,rugMid,mat};
 })();
