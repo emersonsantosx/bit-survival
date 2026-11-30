@@ -10,6 +10,8 @@
    Prédios: o que cai dentro só aparece para quem está dentro (e no cômodo visível); o que cai sobre piso construído é desenhado por cima do piso. */
 (function(){
 const PIECE_LIFE=28,STAIN_LIFE=32,GRAV=240;
+const BILE=['#6e8a1c','#47590f','#a8c23a'];   // fresca, seca e brilho
+function sfx(n,x,y){if(window.goreSfx)goreSfx(n,x,y);}
 let pieces=[],drops=[],stains=[],trail=[];
 /* limites pela qualidade do aparelho (a mesma que limita as partículas) */
 function caps(){const k=((window.perf?perf().partsCap:140)||140)/180;return{p:Math.round(110*k),d:Math.round(180*k),s:Math.round(150*k),t:Math.round(110*k)};}
@@ -73,7 +75,10 @@ const GRIDS={
   cloth:['cc.','.cc'],
   skin:['ss','.m']
 };
-const BLOOD={m:'#9c1c1c',M:'#5c0c0c',o:'#e4dcc4',g:'#c2566a',w:'#d8909a',e:'#140c0a'};
+const BLOOD={m:'#9c1c1c',M:'#5c0c0c',o:'#e4dcc4',g:'#c2566a',w:'#d8909a',e:'#140c0a',
+  t:'#a8c23a',T:'#5e7a18',r:'#ff3030'};   // bile do Inchado e olho do Yeti
+/* peças que são o que sobrou do corpo: fazem poça ao parar (o arquivo 41 acrescenta as dele) */
+const CORPSE={body:1,upper:1,lower:1};
 /* variações do corpo e das metades: editam a grade base */
 function variantGrid(type,v){
   const g=GRIDS[type].map(r=>r.split(''));
@@ -129,7 +134,7 @@ function sprite(p){
   for(let y=0;y<g.length;y++)for(let x=0;x<g[y].length;x++){
     if(empty(x,y))continue;
     const ch=g[y][x];let col=colorOf(ch,p.pal)||'#6a1010';
-    if(ch!=='e'){
+    if(ch!=='e'&&ch!=='r'){
       if(empty(x,y-1)||empty(x-1,y))col=Sh(col,.18);
       else if(empty(x,y+1)||empty(x+1,y))col=Sh(col,-.3);
     }
@@ -163,7 +168,7 @@ function blocked(x1,y1,x2,y2){return wallBlocks(x1,y1,x2,y2);}
 function onFloor(x,y){return window.floorAt?!!floorAt(Math.floor(x/16),Math.floor(y/16)):false;}
 function place(o){o.b=bldAt(o.x,o.y);o.top=!o.b&&onFloor(o.x,o.y);}
 /* mancha no chão: lista de retângulos [dx,dy,largura,altura] calculada uma vez */
-function stain(x,y,kind,ang,rng,len){
+function stain(x,y,kind,ang,rng,len,col){
   if(pointInLake(x,y))return;
   const px=[];
   if(kind==='dot'){px.push([0,0,rng()<.5?2:1,1]);}
@@ -180,13 +185,13 @@ function stain(x,y,kind,ang,rng,len){
     px.push([-3,-1,6,3],[-2,-2,3,1],[-1,2,4,1]);
     for(let i=0;i<9;i++){const a=rng()*6.283,d=4+rng()*7;px.push([Math.round(Math.cos(a)*d),Math.round(Math.sin(a)*d*.7),rng()<.35?2:1,1]);}
   }
-  const o={x:x,y:y,px:px,l:STAIN_LIFE*(.8+rng()*.4)};place(o);stains.push(o);
+  const o={x:x,y:y,px:px,l:STAIN_LIFE*(.8+rng()*.4),col:col||null,wet:col?0:(kind==='blob'?4:(kind==='splat'?7:0))};place(o);stains.push(o);
   const c=caps().s;if(stains.length>c)stains.splice(0,stains.length-c);
 }
 /* poça que vai crescendo embaixo do corpo caído */
-function pool(x,y,rx){
+function pool(x,y,rx,col){
   if(pointInLake(x,y))return;
-  const o={x:x,y:y,pool:rx,age:0,seed:(Math.random()*997)|0,px:null,l:STAIN_LIFE*1.15};place(o);stains.push(o);
+  const o={x:x,y:y,pool:rx,age:0,seed:(Math.random()*997)|0,px:null,l:STAIN_LIFE*1.15,col:col||null};place(o);stains.push(o);
   const c=caps().s;if(stains.length>c)stains.splice(0,stains.length-c);
 }
 function poolRows(o){
@@ -241,6 +246,7 @@ window.goreHit=function(z,i){
   const k=goreKind(i),h=HIT[k],a=dirOf(i),y=z.y;
   spray(z.x,y,a,h.n,h.sp,h.v[0],h.v[1]);
   if(k==='bullet'||k==='rifle'||k==='stab'){spray(z.x,y,a+Math.PI,2,.7,20,45);if(Math.random()<.5)stain(z.x+Math.cos(a)*(11+Math.random()*8),y+Math.sin(a)*(9+Math.random()*6),'dot',a,Math.random);}   // entrada pequena, saída pelas costas
+  sfx('hit_'+k,z.x,y);
   if(Math.random()<h.chip){
     const pal=palOf(z),t=pick(['bit','bit','meat2',Math.random()<.5?'cloth':'skin']),an=a+(Math.random()-.5)*h.sp,v=30+Math.random()*55;
     piece(t,z.x,y,{pal:pal,z:9,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.8,vz:35+Math.random()*50,spin:true});
@@ -257,6 +263,8 @@ function deathRng(z){
 }
 window.goreDeath=function(z,i){
   if(z._gored)return;z._gored=true;
+  if(window.goreSpecial&&goreSpecial(z,i))return;   // Inchado, Yeti e Chefe morrem do jeito deles (arquivo 41)
+  sfx('die_'+goreKind(i),z.x,z.y);
   const rng=deathRng(z),rn=(a,b)=>a+rng()*(b-a);
   const k=goreKind(i),a=i&&Number.isFinite(i.a)?i.a:rn(0,6.283),x=z.x,y=z.y,pal=palOf(z),s=zombieScale(z),big=s>1.15;
   const crawl=!!z.crawler||(z.kind|0)===5||!!z.nl,fists=i&&i.wn==='fists';
@@ -367,6 +375,7 @@ function woundLv(z){
 function sever(z,i){
   const a=dirOf(i),s=zombieScale(z),an=a+(Math.random()-.5)*1.6,v=45+Math.random()*45;
   piece('arm',z.x,z.y,{pal:palOf(z),s:s,z:9*s,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.8,vz:55+Math.random()*45,spin:true});
+  sfx('tear',z.x,z.y);
   spray(z.x,z.y,a,14,1.5,35,100,9*s);stain(z.x+Math.cos(a)*7,z.y+Math.sin(a)*5,'blob',a,Math.random);
   z._bt=BLEED_T;
 }
@@ -376,6 +385,7 @@ function legsOff(z,i){
   for(let n=0;n<2;n++){const an=a+(n?.9:-.9)+(Math.random()-.5)*.6,v=35+Math.random()*45;
     piece('leg',z.x,z.y,{pal:pal,s:s,z:3*s,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.8,vz:40+Math.random()*45,spin:true});}
   piece(Math.random()<.5?'guts':'meat',z.x,z.y,{pal:pal,s:s,z:4*s,vx:Math.cos(a)*30,vy:Math.sin(a)*24,vz:35});
+  sfx('tear',z.x,z.y);
   spray(z.x,z.y,a,22,3,30,100,5*s);stain(z.x,z.y,'splat',a,Math.random);pool(z.x,z.y+1,9*s);
   z._bt=BLEED_T;
 }
@@ -398,7 +408,7 @@ window.goreDrag=function(z){return z.nl?.4+.94*Math.abs(Math.sin(z.anim*.6)):1;}
 window.goreNet=function(z,v,prev){
   v=v|0;const arm=v&3;z.mut=arm===1||arm===2?arm:0;z.wl=(v>>2)&3;z.nl=!!(v&16);
   if(prev){
-    z._gh=prev._gh;z._bt=prev._bt;z._lx=prev._lx;z._ly=prev._ly;
+    z._gh=prev._gh;z._bt=prev._bt;z._lx=prev._lx;z._ly=prev._ly;z._fp=prev._fp;
     const gi=prev._gh&&performance.now()-prev._gh.t<2500?prev._gh:null;
     if(z.nl&&!prev.nl)legsOff(z,gi);
     if(z.mut&&!prev.mut)sever(z,gi);
@@ -562,6 +572,7 @@ window.goreUpdate=function(dt,k){
   for(let i=pieces.length-1;i>=0;i--){
     const p=pieces[i];
     p.l-=wear;if(p.l<=0){pieces.splice(i,1);continue;}
+    if(p.stand){if(!goreStandStep(p,dt))pieces.splice(pieces.indexOf(p),1);continue;}   // o Chefe ainda de pé (arquivo 41)
     if(p.jet){
       const j=p.jet;j.t-=dt;
       if(j.t<=0||p.water)p.jet=null;
@@ -571,20 +582,24 @@ window.goreUpdate=function(dt,k){
     const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;
     if((p.vx||p.vy)&&blocked(p.x,p.y,nx,ny)){p.vx*=-.2;p.vy*=-.2;}else{p.x=nx;p.y=ny;}
     if(p.air){
-      p.vz-=GRAV*dt;p.z+=p.vz*dt;
+      p.vz-=GRAV*(p.g||1)*dt;
+      if(p.g){if(p.vz<-24)p.vz=-24;const d=Math.exp(-2.2*dt);p.vx*=d;p.vy*=d;}   // leve (tufo de pelo): perde o embalo e desce planando
+      p.z+=p.vz*dt;
       if(p.spin){p.spinT-=dt;if(p.spinT<=0){p.spinT=.07;p.rot=(p.rot+p.spin)&3;}}
       if(p.z<=0){
         p.z=0;place(p);
         if(pointInLake(p.x,p.y)){   // caiu na água: afunda e some logo
-          p.water=true;p.air=false;p.vx=p.vy=0;p.jet=null;p.l=Math.min(p.l,3.5);
+          p.water=true;p.air=false;p.vx=p.vy=0;p.jet=null;p.heavy=null;p.l=Math.min(p.l,3.5);
           for(let n=0;n<3;n++)parts.push({x:p.x+rnd(-3,3),y:p.y,vx:rnd(-20,20),vy:rnd(-35,-10),t:.35,c:'#8cc8f0'});
           continue;
         }
-        const big=p.type==='body'||p.type==='upper'||p.type==='lower'||p.type==='head';
-        if(p.vz<-75){p.vz=-p.vz*.3;p.vx*=.6;p.vy*=.6;stain(p.x,p.y,big?'blob':'dot',0,Math.random);}
+        const big=!!CORPSE[p.type]||p.type==='head'||p.type==='yHead';
+        if(p.g){p.air=false;p.vx=p.vy=p.vz=0;p.spin=0;continue;}   // pelo pousa sem sujar o chão
+        if(p.heavy){window.goreHeavy&&goreHeavy(p);p.heavy=null;}
+        if(p.vz<-75){p.vz=-p.vz*.3;p.vx*=.6;p.vy*=.6;stain(p.x,p.y,big?'blob':'dot',0,Math.random);if(big)sfx('land',p.x,p.y);}
         else{p.air=false;p.vz=0;p.spin=0;
-          if(p.type==='body'||p.type==='upper'||p.type==='lower')pool(p.x+(p.jet?p.jet.ox:0),p.y+1+(p.jet?p.jet.oy:0),(p.type==='body'?12:9)*p.s);
-          else stain(p.x,p.y+(big?1:0),big?'blob':'dot',0,Math.random);}
+          if(CORPSE[p.type]){sfx('land',p.x,p.y);pool(p.x+(p.jet?p.jet.ox:0),p.y+1+(p.jet?p.jet.oy:0),(p.type==='upper'||p.type==='lower'?9:12)*p.s);}
+          else stain(p.x,p.y+(big?1:0),big?'blob':'dot',0,Math.random,0,p.bile?BILE:null);}
       }
     }else{
       const f=Math.exp(-p.fr*dt);p.vx*=f;p.vy*=f;
@@ -601,13 +616,14 @@ window.goreUpdate=function(dt,k){
 const inView=(o,v)=>o.x>v[0]-14&&o.x<v[1]+14&&o.y>v[2]-14&&o.y<v[3]+30;
 function drawStain(o){
   ctx.globalAlpha=Math.max(0,Math.min(1,o.l/9))*.95;
-  const c=o.l>STAIN_LIFE*.55?'#861313':'#52090b',px=o.pool?poolRows(o):o.px;
+  const fresh=o.l>STAIN_LIFE*.55,c=o.col?o.col[fresh?0:1]:(fresh?'#861313':'#52090b'),px=o.pool?poolRows(o):o.px;
   ctx.fillStyle=c;
   const x=Math.round(o.x),y=Math.round(o.y);
   for(let i=0;i<px.length;i++){const q=px[i];ctx.fillRect(x+q[0],y+q[1],q[2],q[3]);}
-  if(o.pool&&o.l>STAIN_LIFE*.55&&px.length>4){ctx.fillStyle='#b52a2a';ctx.fillRect(x-Math.round(-px[1][0]*.5),y+px[1][1],2,1);}   // brilho de sangue fresco
+  if(o.pool&&fresh&&px.length>4){ctx.fillStyle=o.col?o.col[2]:'#b52a2a';ctx.fillRect(x-Math.round(-px[1][0]*.5),y+px[1][1],2,1);}   // brilho de sangue fresco
 }
 function drawPiece(p){
+  if(p.stand){goreDrawStand(p);return;}
   const cv=sprite(p),w=cv.width*p.s,h=cv.height*p.s;
   ctx.globalAlpha=Math.max(0,Math.min(1,p.l/6));
   if(p.water){ctx.globalAlpha*=.5;}
@@ -653,5 +669,8 @@ window.goreInteriorAir=function(b){
 };
 window.goreReset=function(){pieces=[];drops=[];stains=[];trail=[];};
 window.goreKind=goreKind;
+/* o que o arquivo 41 usa (mortes especiais e pegadas) */
+window.GORE_KIT={GRIDS:GRIDS,CORPSE:CORPSE,OUTLINE:OUTLINE,BILE:BILE,STAIN_LIFE:STAIN_LIFE,piece:piece,spray:spray,stain:stain,pool:pool,drop:drop,
+  place:place,caps:caps,palOf:palOf,deathRng:deathRng,dirOf:dirOf,blocked:blocked,inView:inView,stains:()=>stains};
 window.goreState=()=>({pieces:pieces,drops:drops,stains:stains,trail:trail,caps:caps()});
 })();
