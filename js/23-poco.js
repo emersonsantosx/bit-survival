@@ -65,10 +65,6 @@ function wellSpot(){
   }
   return null;
 }
-function wellWhy(){   // por que nao da para montar aqui (null = da)
-  if(P.inside||bldAt(P.x,P.y))return 'Monte o poço ao ar livre';
-  return wellSpot()?null:'Sem espaço para o poço aqui';
-}
 function wellBuild(sp){
   sp=sp||wellSpot()||{x:Math.round(P.x+30),y:Math.round(P.y)};
   wells.push({x:sp.x,y:sp.y,g:0});rebuildSolidGrid();pushOut(P,P.r);remark();
@@ -175,7 +171,7 @@ function wellSnapshot(a){
   if(ch){rebuildSolidGrid();remark();}
 }
 
-window.wellList=()=>wells;window.wellNearby=wellNearby;window.wellNear=wellNear;window.wellUse=wellUse;window.wellSpot=wellSpot;window.wellWhy=wellWhy;window.wellBuild=wellBuild;
+window.wellList=()=>wells;window.wellNearby=wellNearby;window.wellNear=wellNear;window.wellUse=wellUse;window.wellSpot=wellSpot;window.wellBuild=wellBuild;
 window.wellGenAdd=wellGenAdd;window.wellCand=wellCand;window.WELL_MAX=WELL_MAX;window.wellsGen=wellsGen;window.wellReset=wellReset;window.drawWell=drawWell;window.wellDepth=wellDepth;
 window.wellPack=wellPack;window.wellLoad=wellLoad;window.wellRemote=wellRemote;window.wellSnapshot=wellSnapshot;window.wellFrozen=frozen;
 window.WELL_COST={stone:COST_STONE,wood:COST_WOOD};

@@ -27,7 +27,7 @@ await nw('forest');
 const c=await pg.evaluate(()=>{
   trees.length=0;rocks.length=0;if(window.logList)logList().length=0;if(window.stashList)stashList().length=0;blds.length=0;lakes.length=0;items.length=0;chestList.length=0;rebuildSolidGrid();
   P.x=1600;P.y=1600;P.face=0;P.inv=[{t:'stone',n:8},{t:'wood',n:4}];
-  const n0=wellList().length,r=RECIPES.find(q=>q.out==='well');craft(r);
+  const n0=wellList().length,r=RECIPES.find(q=>q.out==='well');craft(r);placeConfirm();
   const o={rec:!!r,n:wellList().length-n0,left:P.inv.length,built:wellList().filter(w=>!w.g).length};
   const w=wellNearby();o.near=!!w;
   P.water=40;wellUse(w);o.drink=P.water;
@@ -39,7 +39,7 @@ ok(c.near&&c.drink===54&&c.bottle===1,'ÁGUA: bebe quando tem sede (+14) e enche
 ok(c.target==='well','o poco vira alvo de interacao perto dele (alvo: '+c.target+')');
 
 /* 3) quem nao tem material nao monta; poco bloqueia a passagem */
-const d=await pg.evaluate(()=>{const n0=wellList().length;P.inv=[{t:'stone',n:3}];craft(RECIPES.find(q=>q.out==='well'));
+const d=await pg.evaluate(()=>{const n0=wellList().length;P.inv=[{t:'stone',n:3}];craft(RECIPES.find(q=>q.out==='well'));placeConfirm();
   const w=wellList()[wellList().length-1];return {n:wellList().length-n0,solid:querySolidNear(w.x,w.y-3,6).length>0};});
 ok(d.n===0,'sem material nao monta');ok(d.solid,'poco e solido (bloqueia a passagem)');
 
@@ -61,7 +61,7 @@ const dz=await pg.evaluate(()=>{
   trees.length=0;rocks.length=0;if(window.logList)logList().length=0;blds.length=0;rebuildSolidGrid();
   let fx=null,fy=null;for(let k=0;k<800&&fx===null;k++){const x=400+Math.random()*(WW-800),y=400+Math.random()*(WH-800);if(!lakes.some(q=>Math.hypot(x-q.cx,y-q.cy)<q.r+600)&&!solidPoint(x,y,30)&&!pointInLake(x,y)){fx=x;fy=y;}}
   const o={foundFar:fx!==null};P.x=fx;P.y=fy;P.face=0;P.inv=[{t:'stone',n:8},{t:'wood',n:4}];
-  const n0=wellList().length;craft(RECIPES.find(q=>q.out==='well'));o.farBuilt=wellList().length-n0;
+  const n0=wellList().length;craft(RECIPES.find(q=>q.out==='well'));placeConfirm();o.farBuilt=wellList().length-n0;
   const w=wellList().find(q=>!q.g);
   if(w){P.inv=[];P.water=100;let got=0;for(let i=0;i<6;i++){const b=countInv('water');wellUse(w);if(countInv('water')>b)got++;}o.sips=got;
     T+=95;const b2=countInv('water');wellUse(w);o.refill=countInv('water')>b2;}

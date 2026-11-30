@@ -1311,7 +1311,7 @@ window.camOrigin=camOrigin;
 /* aliado e o proprio jogador na ordem de profundidade (tambem usados por quem esta no alto do posto de vigia, arquivo 36) */
 function drawListRemote(rp){
   if(rp.alive!==false){
-    if(rp.sl)drawSleeper(rp.x,rp.y,rp.sl,remoteLook(rp));else human(rp.x,rp.y,rp.face||0,{...remoteLook(rp),vface:lookFace(rp),moving:rp.moving,sit:!!rp.st,anim:rp.anim||0,wpn:rp.hold?null:(rp.weapon||'fists'),hold:rp.hold||null,swing:rp.swing||0,ph:punchHand(rp,rp.swing||0),flash:rp.flash||0});
+    if(rp.sl)drawSleeper(rp.x,rp.y,rp.sl,remoteLook(rp));else human(rp.x,rp.y,rp.face||0,{...remoteLook(rp),vface:lookFace(rp),moving:rp.moving,sit:!!rp.st,anim:rp.anim||0,wpn:rp.kit?'kit':(rp.hold?null:(rp.weapon||'fists')),hold:rp.kit?null:(rp.hold||null),kit:rp.kit||null,swing:rp.swing||0,ph:punchHand(rp,rp.swing||0),flash:rp.flash||0});
     const label=(rp.name||(rp.isHost?'HOST':'AMIGO')).toUpperCase().slice(0,12);
     ctx.font='bold 7px "Courier New",monospace';ctx.textAlign='center';
     ctx.fillStyle=ALLY_COL(rp);ctx.fillText(label,rp.x,rp.y-21);
@@ -1320,7 +1320,7 @@ function drawListRemote(rp){
   }
 }
 function drawListMe(){
-  if(P.sleeping)drawSleeper(P.x,P.y,P.sleeping,myLook());else human(P.x,P.y,P.face,{...myLook(),vface:lookFace(P),sprint:P.sprint,moving:P.moving,sit:!!P.sitting,anim:P.walk,wpn:P.hold?null:(P.tool||P.weapon),hold:P.hold||null,swing:P.swing,ph:punchHand(P,P.swing),flash:P.flash});drawEatBar();
+  if(P.sleeping)drawSleeper(P.x,P.y,P.sleeping,myLook());else human(P.x,P.y,P.face,{...myLook(),vface:lookFace(P),sprint:P.sprint,moving:P.moving,sit:!!P.sitting,anim:P.walk,wpn:placeKit()?'kit':(P.hold?null:(P.tool||P.weapon)),hold:P.hold||null,kit:placeKit()||null,swing:P.swing,ph:punchHand(P,P.swing),flash:P.flash});drawEatBar();
 }
 function drawTowerPerson(e){if(e.me)drawListMe();else drawListRemote(e.rp);}
 window.drawTowerPerson=drawTowerPerson;
@@ -1342,7 +1342,7 @@ function render(){
       const rp=remotePlayers[id];
       if(!rp || rp.alive===false || rp.inVehicle) continue;
       if(rp.x<b.x||rp.x>b.x+b.w||rp.y<b.y||rp.y>b.y+b.h||!seeIn(b,rp.x,rp.y)) continue;
-      if(rp.sl)drawSleeper(rp.x,rp.y,rp.sl,remoteLook(rp));else human(rp.x,rp.y,rp.face||0,{...remoteLook(rp),vface:lookFace(rp),moving:rp.moving,sit:!!rp.st,anim:rp.anim||0,wpn:rp.hold?null:(rp.weapon||'fists'),hold:rp.hold||null,swing:rp.swing||0,ph:punchHand(rp,rp.swing||0),flash:rp.flash||0});
+      if(rp.sl)drawSleeper(rp.x,rp.y,rp.sl,remoteLook(rp));else human(rp.x,rp.y,rp.face||0,{...remoteLook(rp),vface:lookFace(rp),moving:rp.moving,sit:!!rp.st,anim:rp.anim||0,wpn:rp.kit?'kit':(rp.hold?null:(rp.weapon||'fists')),hold:rp.kit?null:(rp.hold||null),kit:rp.kit||null,swing:rp.swing||0,ph:punchHand(rp,rp.swing||0),flash:rp.flash||0});
       const label=(rp.name||(rp.isHost?'HOST':'AMIGO')).toUpperCase().slice(0,12);
       ctx.font='bold 7px "Courier New",monospace';ctx.textAlign='center';
       ctx.fillStyle=ALLY_COL(rp);ctx.fillText(label,rp.x,rp.y-21);
@@ -1350,7 +1350,7 @@ function render(){
       if(rp.bl&&window.drawBleedMark)drawBleedMark(rp);
     }
     for(const an of animals)if(!an.dead&&an.x>=b.x&&an.x<=b.x+b.w&&an.y>=b.y&&an.y<=b.y+b.h&&seeIn(b,an.x,an.y))drawAnimal(an);
-    if(P.sleeping)drawSleeper(P.x,P.y,P.sleeping,myLook());else human(P.x,P.y,P.face,{...myLook(),vface:lookFace(P),sprint:P.sprint,moving:P.moving,sit:!!P.sitting,anim:P.walk,wpn:P.hold?null:(P.tool||P.weapon),hold:P.hold||null,swing:P.swing,ph:punchHand(P,P.swing),flash:P.flash});drawEatBar();
+    if(P.sleeping)drawSleeper(P.x,P.y,P.sleeping,myLook());else human(P.x,P.y,P.face,{...myLook(),vface:lookFace(P),sprint:P.sprint,moving:P.moving,sit:!!P.sitting,anim:P.walk,wpn:placeKit()?'kit':(P.hold?null:(P.tool||P.weapon)),hold:P.hold||null,kit:placeKit()||null,swing:P.swing,ph:punchHand(P,P.swing),flash:P.flash});drawEatBar();
     for(const z of zombies)if(!z.dead&&z.x>=b.x&&z.x<=b.x+b.w&&z.y>=b.y&&z.y<=b.y+b.h&&seeIn(b,z.x,z.y)){
       human(z.x,z.y,z.face,{skin:z.hit>0?'#ffd0d0':z.skin,shirt:z.shirt,zv:z.si|0,moving:z.moving,anim:z.anim,zombie:true,gz:z,lunge:z.lunge>0,s:zombieScale(z),kind:z.kind,spitter:z.ranged,wind:z.windT>0,screamer:z.screams,crawler:z.crawler,brute:z.kind===2,boss:z.kind===3,yeti:z.kind===9,bloater:z.bloater||z.kind===7});
       if(z.hp<z.max){R(z.x-6,z.y-20,12,2,'#300000');R(z.x-6,z.y-20,Math.max(1,12*z.hp/z.max),2,'#dd3333');}
@@ -1575,6 +1575,7 @@ function render(){
   for(const p of plotsInView(vx0,vx1,vy0,vy1))if(p.c)list.push({y:p.cy*16+15,k:13,o:p});
   for(const f of fv)list.push({y:fenceDepth(f),k:15,o:f});
   if(P&&!P.tw&&FENCE_ICON[P.tool])list.push({y:1e9,k:16,o:null});   // fantasma da cerca por cima de tudo
+  if(placeActive())list.push({y:1e9,k:24,o:null});   // prévia da fogueira, poço, barraca ou estufa
   for(const t of tents)if(t.x>vx0-30&&t.x<vx1+30&&t.y>vy0&&t.y<vy1+30)list.push({y:t.y,k:9,o:t});
   if(window.stashList)for(const s of stashList())if(s.x>vx0-20&&s.x<vx1+20&&s.y>vy0&&s.y<vy1+20)list.push({y:stashDepth(s),k:17,o:s});
   if(window.wellList)for(const w of wellList())if(w.x>vx0-20&&w.x<vx1+20&&w.y>vy0&&w.y<vy1+36)list.push({y:wellDepth(w),k:18,o:w});
@@ -1621,6 +1622,7 @@ function render(){
     else if(e.k===13){ drawPlant(e.o); }
     else if(e.k===15){ drawFence(e.o); }
     else if(e.k===16){ drawFenceGhost(); }
+    else if(e.k===24){ placeDraw(); }
     else if(e.k===14){ drawGreenhouseFrame(e.o); }
     else if(e.k===12){ shadow(e.o.x,e.o.y,2*BIRD_SP[e.o.sp].sz,1); drawBirdBody(e.o,e.o.x,e.o.y,false); }
     else if(e.k===1){

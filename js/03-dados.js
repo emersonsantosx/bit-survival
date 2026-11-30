@@ -293,7 +293,7 @@ const RECIPES=[
   {out:'floor',     need:{wood:3},           label:'Piso',            desc:'Ferramenta de construção: põe piso de tábuas no quadrado da frente (1 madeira por quadrado). Não precisa de apoio. Aperte de novo sobre ele para tirar e recuperar a madeira' },
   {out:'roof',      need:{wood:4},           label:'Telhado',         desc:'Ferramenta de construção: põe telhado no quadrado da frente (2 madeiras por quadrado). Precisa encostar numa parede ou porta, ou noutro telhado (até 3 quadrados de distância). Fica transparente quando você está embaixo. Sem a parede, ele cai' },
   {out:'mattress', need:{wood:3,cloth:2},  label:'Cama',         desc:'Ferramenta de construção: monta uma cama no quadrado da frente (2 madeiras e 3 panos por cama). Dorme 1 pessoa, só à noite. Debaixo de um telhado cura mais. Aperte de novo sobre ela para desmontar' },
-  {out:'greenhouse',need:{wood:8,cloth:4},  label:'Estufa',          desc:'Só no mapa de neve (onde o chão congelado não dá para arar): canteiro coberto 3x3 que cresce mais rápido. Monte ao ar livre' },
+  {out:'greenhouse',need:{wood:8,cloth:4},  label:'Estufa',          desc:'Só no mapa de neve (onde o chão congelado não dá para arar): canteiro coberto 3x3 que cresce mais rápido. Você escolhe o lugar, ao ar livre' },
   {out:'spear',    need:{wood:4,stone:3}, label:'Lança',           desc:'Perfura em linha e ignora armadura (alcance 40)' },
   {out:'bat',      need:{wood:3},         label:'Taco',            desc:'Atordoa o zumbi, mas fraca contra blindados (dano 2.5)' },
   {out:'bow',      need:{wood:4,stone:1}, label:'Arco',            desc:'Silencioso, usa flechas (dano 8)' },
@@ -301,11 +301,11 @@ const RECIPES=[
   {out:'fishingrod',need:{wood:3,stone:1}, label:'Vara de Pesca',   desc:'Lance a isca no lago e pesque (só mapas com lago)', lake:true },
   {out:'bandage',  need:{cloth:3},    label:'Bandagem',        desc:'Estanca sangramento e cura um pouco' },
   {out:'backpack', need:{cloth:6,wood:3}, label:'Mochila',        desc:'Carrega 12 itens diferentes em vez de 6', once:true },
-  {out:'well', need:{stone:8,wood:4}, label:'Poço', desc:'Monta um poço ao ar livre na sua frente: beba e encha garrafas com ÁGUA, e a horta perto dele fica úmida. No deserto rende poucos goles; na neve congela à noite e nevando (quebre o gelo).' },
+  {out:'well', need:{stone:8,wood:4}, label:'Poço', desc:'Você escolhe o lugar, ao ar livre: beba e encha garrafas com ÁGUA, e a horta perto dele fica úmida. No deserto rende poucos goles; na neve congela à noite e nevando (quebre o gelo).' },
   {out:'stash', need:{wood:2}, label:'Baú', desc:'Ferramenta de construção, só de madeira: posiciona baús (4 madeiras cada) com 15 espaços para guardar itens (nada se perde). A prévia fica na casa da grade à sua frente e o baú fica virado para você: olhando para cima mostra a frente, para baixo as costas, para os lados o lado. Ande e vire até achar o lugar e aperte o botão de construir. Chegue perto e use ABRIR. Só dá para desmontar vazio.' },
   {out:'log', need:{wood:2}, label:'Tronco', desc:'Ferramenta de construção, só de madeira: coloca um tronco caído (4 madeiras cada) onde você quiser ao ar livre. A prévia fica na sua frente: ande e vire até achar o lugar e aperte o botão de construir. Tem 2 lugares: use SENTAR perto da fogueira, do lago ou de onde quiser.' },
-  {out:'tent', need:{cloth:8,wood:5}, label:'Barraca', desc:'Dorme 2 pessoas (só à noite). Monte ao ar livre' },
-  {out:'campfire', need:{wood:5,stone:3}, label:'Fogueira',        desc:'Cozinha peixe e ilumina à noite' }
+  {out:'tent', need:{cloth:8,wood:5}, label:'Barraca', desc:'Dorme 2 pessoas (só à noite). Você escolhe o lugar, ao ar livre' },
+  {out:'campfire', need:{wood:5,stone:3}, label:'Fogueira',        desc:'Cozinha peixe e ilumina à noite. Você escolhe o lugar, ao ar livre' }
 ];
 const LOOT={
   house:{food:12,water:28,bandage:18,stone:8,wood:6,bat:4,ammo:3,axe:2,medkit:2,arrows:3,backpack:2,katana:4.5,seed:9,flashlight:.7},

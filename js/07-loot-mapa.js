@@ -184,6 +184,7 @@ function bmZoomAt(f,clientX,clientY){   // zoom mantendo fixo o ponto sob o dedo
 function bigMapOpen(){
   if(bigOpen||state!=='play'||!P||P.dead)return;
   const el=$('bigmap');if(!el)return;
+  if(window.placeCancel)placeCancel();
   bigOpen=true;bigPrevState=state;
   atkHeld=false;sprintHeld=false;joy.id=null;joy.active=false;joy.x=joy.y=0;
   if(!MP.active)state='mapview';

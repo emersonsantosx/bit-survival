@@ -48,6 +48,7 @@
 
 /* ---------- estados de cor ---------- */
 #inv .slot.held{--sp:var(--hs-gold-2u);--spd:var(--hs-gold-2d);transform:translateX(calc(2*var(--hu)));box-shadow:none}   /* o item na mao sai um passo da fileira */
+#atk.place{--sp:var(--hs-moss-4u);--spd:var(--hs-moss-4d)}   /* com um kit na mão: COLOCAR */
 #pick.hot{--sp:var(--hs-gold-3u);--spd:var(--hs-gold-3d);box-shadow:none;color:inherit}   /* tem algo para interagir */
 #tools.act,.veh-btn.on{--sp:var(--hs-gold-3u);--spd:var(--hs-gold-3d);box-shadow:none;background:transparent;border-color:transparent;color:inherit}
 .btn.hot .pxi{filter:none}

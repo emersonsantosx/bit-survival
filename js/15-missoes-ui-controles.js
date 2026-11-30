@@ -542,6 +542,7 @@ function updatePackBadge(){
   if(bt){bt.classList.toggle('full',n>=cap);bt.classList.toggle('nopack',!P.pack);bt.classList.toggle('nobp',!P.pack);}   // o ícone da mochila só existe depois de ter uma mochila
 }
 function openInv(){
+  if(window.placeCancel&&state==='play')placeCancel();
   if(state!=='play'||!P||P.dead)return;
   state='craft';craftReadyAt=performance.now()+300;
   const e=$('invscr');if(e)e.classList.remove('hide');
@@ -808,6 +809,7 @@ function updatePauseFSButton(){
 let pauseReadyAt=0; // ignore button presses for a short time after opening pause (mobile touch bleed)
 function pause(){
   if(state!=='play')return;
+  if(window.placeCancel)placeCancel();
   closeWeaponWheel();
   closeChat();
   state='pause';atkHeld=false;sprintHeld=false;joy.id=null;joy.active=false;joy.x=joy.y=0;
@@ -921,6 +923,7 @@ on('bpause','pointerup',e=>{e.preventDefault();e.stopPropagation();uiTap();pause
 /* lanterna: liga e desliga (botao pequeno abaixo de pausa e fabricar, ou a tecla F) */
 function toggleFlash(){
   if(!P||!P.torch||P.dead||state!=='play')return;
+  if(window.placeCancel)placeCancel();
   P.flashOn=!P.flashOn;beep(P.flashOn?900:520,.05,'square',.04);updateFlashBtn();
 }
 function updateFlashBtn(){

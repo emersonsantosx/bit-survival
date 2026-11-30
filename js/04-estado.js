@@ -151,6 +151,7 @@ function fitChatPanel(){
 function openChat(){
   if(!MP.active) return;
   if(state!=='play' && state!=='craft') return;
+  if(window.placeCancel)placeCancel();
   chatOpen=true;
   document.body.classList.add('chatopen');
   const p=$('chat-panel'); if(p) p.classList.add('open');

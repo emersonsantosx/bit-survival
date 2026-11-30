@@ -459,6 +459,7 @@ function addTool(key){
 }
 function cycleTool(){
   if(state!=='play'||!P||P.dead)return;
+  if(window.placeCancel)placeCancel();
   const l=toolList();if(!l.length)return;
   if(P.hold)putAwayHold(true);
   const i=P.tool?l.indexOf(P.tool):-1;
@@ -479,6 +480,7 @@ function closeTool(){   // guarda a ferramenta de construcao (caixa de materiais
 }
 function cycleWeapon(){
   if(state!=='play'||!P)return;
+  if(placeCancel())return;   // com um kit na mão, trocar de arma só cancela e volta à arma que estava
   if(P.tool){closeTool();updateWeaponHud();beep(300,.05,'square',.04);return;}   // fechar a caixa de materiais so volta para a arma que ja estava na mao
   if(P.hold){putAwayHold();return;}
   const l=weaponList();if(!l.length)return;
@@ -554,6 +556,7 @@ function buildWeaponWheel(){
   weaponWheelOpenedAt=performance.now();
 }
 function openWeaponWheel(){
+  if(window.placeCancel)placeCancel();
   if(state!=='play'||!P||P.inVehicle||weaponWheelOpen)return;
   aud();buildWeaponWheel();
 }
@@ -593,6 +596,7 @@ function itemsNear(){
 }
 /* toque num icone extra: pega aquele item, nao o mais perto */
 function pickItemBtn(ref){
+  if(window.placeCancel&&placeCancel())return;
   if(state!=='play'||!P||P.dead||P.inVehicle||P.sleeping||P.sitting||P.fish)return;
   // acha o item pelo que ele e e pelo lugar (no multiplayer a lista de itens e recriada a cada sincronia e o objeto guardado no botao fica velho)
   const it=items.indexOf(ref)>=0?ref:items.find(i=>i.t===ref.t&&Math.abs(i.x-ref.x)<1&&Math.abs(i.y-ref.y)<1);
@@ -790,6 +794,7 @@ function cookOf(t){
 }
 function pickup(){
   if(state!=='play')return;
+  if(placeCancel())return;   // com um kit na mão o botão de pegar é o CANCELAR
   if(P.inVehicle){exitVehicle();return;}
   if(P.fish){cancelFishing(P.fish.ph===2?'Você soltou a linha':'Você recolheu a linha');return;}
   if(P.sleeping){wakeUp(false);return;}
@@ -991,11 +996,13 @@ function carTakeHit(v,dmg){
   if(v.hp<=0&&!v.dying)startVehicleDeath(v);
 }
 function zombieHurt(n,bleedChance){
+  if(window.placeHurt)placeHurt();
   if(P&&P.inVehicle){riderHit(P.inVehicle,n*0.2);} // quem está no veículo não se machuca; só o veículo sofre (20% do dano)
   else hurt(n,bleedChance);
 }
 /* Dano de animal agressivo: igual ao de zumbi — dentro do carro o jogador fica protegido e o carro sofre 20% do dano */
 function animalHurt(n,bleedChance){
+  if(window.placeHurt)placeHurt();
   if(P&&P.inVehicle){riderHit(P.inVehicle,n*0.2);}
   else hurt(n,bleedChance);
 }

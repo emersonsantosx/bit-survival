@@ -200,6 +200,7 @@ function meleeDmg(w){
   return d;
 }
 function attack(){
+  if(state==='play'&&placeActive()){placeConfirm();return;}   // com um kit na mão o botão de atacar coloca a construção
   if(state!=='play'||P.cd>0||P.inVehicle)return;
   if(P.sleeping){wakeUp(false);P.cd=.4;return;}
   if(P.hold){eatStart();return;}
@@ -1003,6 +1004,7 @@ function update(dt){
   updatePings();
   P.cd=Math.max(0,P.cd-dt);P.swing=Math.max(0,P.swing-dt);P.flash=Math.max(0,P.flash-dt);
   if(atkHeld&&!P.dead&&!chatOpen&&(P.hold||!WEAPONS[P.weapon]?.rod))attack();
+  placeTick();
   eatTick(dt);
   // Chuva lava o sangue depressa; a neve e a areia vão cobrindo aos poucos
   const decayK=wxMix(weather==='rain'?3.2:(weather==='snow'?1.8:(weather==='sand'?1.6:1)));
@@ -1429,8 +1431,8 @@ function updateHud(force){
   else if((P._scap||100)<65){st='FRACO';stk='stam';}
   if(!st&&MP.active&&MP.isHost&&MP.guestAway)st='CONVIDADO OFFLINE';
   const stat=$('stat');if(stat){stat.textContent=st;stat.style.opacity=st?'1':'0';stat.className=stk?'s-'+stk:'';} // a cor do aviso segue a cor da barra correspondente
-  {const at=$('atk'),want=(P.hold&&EATABLE(P.hold))?'c_eat':'c_atk';
-   if(at&&at.dataset.ic!==want){at.dataset.ic=want;at.setAttribute('aria-label',(P.hold&&EATABLE(P.hold))?'Comer':'Atacar');at.innerHTML=pxIcon(want,4);}}
+  {const at=$('atk'),pl=placeActive(),want=pl?'check':(P.hold&&EATABLE(P.hold))?'c_eat':'c_atk';
+   if(at&&at.dataset.ic!==want){at.dataset.ic=want;at.classList.toggle('place',pl);at.setAttribute('aria-label',pl?'Colocar construção':(P.hold&&EATABLE(P.hold))?'Comer':'Atacar');at.innerHTML=pxIcon(want,4);}}
   let canInteract=false,btnText='PEGAR';
   const TG=pickTarget();   // o botao sempre mostra o alvo mais perto (mesma regra de pickup)
   if(TG)canInteract=true;
@@ -1455,15 +1457,17 @@ function updateHud(force){
   {const fb=$('bflash');if(fb){const sh=!!P.torch&&!P.dead;if(fb._sh!==sh||fb._on!==!!P.flashOn){fb._sh=sh;fb._on=!!P.flashOn;updateFlashBtn();}}}
   {const hb=$('hoe');if(hb)hb.classList.toggle('hide',!(!!P.tool&&!P.tw&&!P.inVehicle&&!P.dead&&!P.sleeping));}
   {const hb=$('hoe'),want=FENCE_ICON[P.tool]||'hoe';if(hb&&hb.dataset.ic!==want){hb.dataset.ic=want;hb.setAttribute('aria-label',{fence:'Construir cerca',gate:'Construir portão',wall:'Construir parede',door:'Construir porta',floor:'Construir piso',roof:'Construir telhado',mattress:'Montar cama',log:'Colocar tronco'}[want]||'Arar a terra');hb.innerHTML=pxIcon(want,4);}}   // botao de construir: ARAR com a enxada, a peca da ferramenta nas outras
-  {const tb=$('tools');if(tb){const l=toolList(),show=l.length>0&&!P.tw&&!P.inVehicle&&!P.dead&&!P.sleeping,want=P.tool||'toolbox';tb.classList.toggle('hide',!show);tb.classList.toggle('act',!!P.tool);
+  {const tb=$('tools');if(tb){const l=toolList(),show=l.length>0&&!placeActive()&&!P.tw&&!P.inVehicle&&!P.dead&&!P.sleeping,want=P.tool||'toolbox';tb.classList.toggle('hide',!show);tb.classList.toggle('act',!!P.tool);
     if(tb.dataset.ic!==want){tb.dataset.ic=want;tb.setAttribute('aria-label',P.tool?'Guardar ferramenta de construção':'Ferramentas de construção');tb.innerHTML=pxIcon(want,P.tool?3:3);}}}
   {const ve=$('v-exit');if(ve&&P.inVehicle){const ic='a_'+vehKind()+'_out';if(ve.dataset.ic!==ic){ve.dataset.ic=ic;ve.innerHTML=pxIcon(ic,2);}}}   // sair: o veiculo do mapa com a seta para cima
+  const placing_=placeActive();
+  if(placing_){btnText='CANCELAR';canInteract=false;}
   const pick_=$('pick');
-  if(pick_){const ic=actionIcon(btnText,TG,P);if(pick_.dataset.st!==btnText||pick_.dataset.ic!==ic){pick_.dataset.st=btnText;pick_.dataset.ic=ic;pick_.setAttribute('aria-label',(window.plotAria&&plotAria[btnText])||ACTION_ARIA[btnText]||'Pegar');pick_.innerHTML=(TG&&TG.k==='item'?pxFit(ic,38,38):pxIcon(ic,3));}   // o icone mostra o alvo e o resultado (modulo 25)
+  if(pick_){const ic=placing_?'close':actionIcon(btnText,TG,P);if(pick_.dataset.st!==btnText||pick_.dataset.ic!==ic){pick_.dataset.st=btnText;pick_.dataset.ic=ic;pick_.setAttribute('aria-label',placing_?'Cancelar construção':(window.plotAria&&plotAria[btnText])||ACTION_ARIA[btnText]||'Pegar');pick_.innerHTML=(!placing_&&TG&&TG.k==='item'?pxFit(ic,38,38):pxIcon(ic,3));}   // o icone mostra o alvo e o resultado (modulo 25)
     pick_.classList.toggle('hot',canInteract);}
   {const px=$('pickx');   // um icone por item extra ao alcance: toque pega exatamente aquele
    if(px){
-     const off=P.dead||P.inVehicle||P.sleeping||P.sitting||P.fish;
+     const off=P.dead||P.inVehicle||P.sleeping||P.sitting||P.fish||placing_;
      const l=off?[]:itemsNear().filter(it=>!(TG&&TG.k==='item'&&TG.it===it)).slice(0,3);
      const key=l.map(it=>it.t+'@'+it.x+','+it.y).join('|');
      const hb=$('hoe'),right=(hb&&!hb.classList.contains('hide'))?262:190;   // desvia do botao de construir
