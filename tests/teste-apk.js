@@ -57,6 +57,8 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => showScreen('menu')); await voltar();
   ok((await pg.evaluate(() => window.__saiu)) === 0 && await pg.evaluate(() => /fechar/.test(document.getElementById('apkAviso').textContent)), 'no menu, um voltar so avisa');
   await voltar(); ok((await pg.evaluate(() => window.__saiu)) === 1, 'dois voltar seguidos no menu fecham o app');
+  await pg.evaluate(() => { showScreen('menu'); NOVIDADES.abrir(); }); await voltar();
+  ok(!(await vis('newsscr')) && await vis('menu'), 'voltar nas novidades fecha e fica no menu');
   /* ---- voltar na partida ---- */
   await pg.evaluate(() => { localStorage.clear(); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; });
   const st = () => pg.evaluate(() => state);

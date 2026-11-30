@@ -55,6 +55,7 @@
     const campo=document.activeElement;
     if(campo&&campo.tagName==='INPUT'&&campo.type==='text')campo.blur();
     if(visivel('loading'))return;
+    if(visivel('newsscr')){toque('newsClose');return;}
     if(chatOpen){closeChat();return;}
     if(weaponWheelOpen){closeWeaponWheel();return;}
     if(bigOpen){bigMapClose();return;}
