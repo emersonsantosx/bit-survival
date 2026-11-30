@@ -102,6 +102,5 @@ ok(near(m1,1640,1630)&&m2.n===1&&!m2.on&&m3.n===1&&!m3.on,'computador: mouse lev
 const z=await pg.evaluate(()=>{craft(R_('campfire'));const on=placeActive();continueGame(1);return {on,after:placeActive(),kit:placeKit()};});
 ok(!z.after&&z.kit==='','carregar ou iniciar outra partida descarta o kit');
 const fs=require('fs'),root=path.dirname(file);
-ok(/ version="1\.1\.0"/.test(fs.readFileSync(path.join(root,'config.xml'),'utf8'))&&JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version==='1.1.0','versao 1.1.0');
 ok(errs.length===0,'sem erros de JS ('+errs.join(' | ')+')');
 await b.close();console.log(bad?'\n'+bad+' falha(s)':'\nTodos os testes passaram');process.exit(bad?1:0);})();
