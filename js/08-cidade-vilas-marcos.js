@@ -509,7 +509,7 @@ function updateLM(dt){
     }
   };
   if(!P.inVehicle&&!P.inside&&!P.dead&&!pointInLake(P.x,P.y))mark(P,false);
-  for(const z of zombies){if(z.dead||Math.abs(z.x-P.x)>260||Math.abs(z.y-P.y)>200)continue;if(z.moving!==false)mark(z,true);}
+  for(const z of zombies){if(z.dead||Math.abs(z.x-P.x)>260||Math.abs(z.y-P.y)>200)continue;if(z.moving!==false&&!z.nl)mark(z,true);}
   const pdec=selectedMap==='snow'&&weather==='snow'?wxMix(2.2+blizzK*3):1;   // nevando, a neve cobre as pegadas bem mais rápido
   for(let k=prints.length-1;k>=0;k--){prints[k].l-=dt*pdec;if(prints[k].l<=0)prints.splice(k,1);}
   updateTracks(dt);

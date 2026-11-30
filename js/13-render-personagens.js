@@ -461,27 +461,32 @@ window.lookFace=lookFace;
 function human(x,y,face,o){
   humanDraw(x,y,face,o);
   let d=lakeDepth(x,y);
-  if(d>=.04){if(o.crawler)d*=.4;const k=o.s||1;waterSurface(x,y+(3-3*d)*k,d,k);}
+  if(d>=.04){if(o.crawler||(o.gz&&o.gz.nl))d*=.4;const k=o.s||1;waterSurface(x,y+(3-3*d)*k,d,k);}
 }
 function humanDraw(x,y,face,o){
   const fx=Math.cos(face),fy=Math.sin(face);
   ctx.save();
   ctx.translate(Math.round(x),Math.round(y));
   let depth=lakeDepth(x,y);if(depth<.04)depth=0;
-  if(depth&&o.crawler)depth*=.4;                              // quem rasteja fica mais por cima
+  const legless=!!(o.gz&&o.gz.nl);                             // zumbi sem pernas, se arrastando (arquivo 40)
+  if(depth&&(o.crawler||legless))depth*=.4;                    // quem rasteja fica mais por cima
   let scaleM=o.s||1,offsetY=0;
   if(depth){offsetY=depth*9+Math.sin(T*5+x*.07)*.6*depth;}   // afunda até só a cabeça ficar para fora e balança na água
   if(scaleM!==1)ctx.scale(scaleM,scaleM);
   ctx.translate(0,offsetY);
   if(o.sit)ctx.translate(0,3);   // sentado: o quadril desce para o tronco
   if(depth){ctx.beginPath();ctx.rect(-40,-80,80,80+(3-depth*12)-0);ctx.clip();}   // corta tudo abaixo da linha d'água (pescoço quando fundo)
+  if(legless){goreLegless(R,o,face);ctx.restore();return;}
   if(o.crawler){
     shadow(0,2,8,3);
+    const gone=o.gz?o.gz.mut|0:0;
     const bx=fx>=0?-1:1,ca=Math.sin(o.anim*0.5);
     R(bx*9,-2,3,3,'#5a1212');R(bx*11,-1,4,1,'#8a2a2a');R(bx*13,0,3,1,'#6a1a1a');           // tronco cortado e rastro
     R(-7,-3,14,5,o.shirt);R(-7,-3,14,1,Sh(o.shirt,-.25));R(-3,-2,2,2,'#5a1212');R(2,0,1,2,o.skin);R(-1,-3,1,4,'#d8d0b8');
     R(-2,-5,5,4,o.skin);R(-2,-5,5,1,o.hair);R(-2,-4,1,1,'#1a1410');R(1,-4,1,1,'#1a1410');R(-1,-2,2,1,'#7a1010');
-    R(-9+ca*2,-2,3,3,o.skin);R(6-ca*2,-2,3,3,o.skin);R(-10+ca*2,-1,1,1,'#d8d0b8');R(9-ca*2,-1,1,1,'#d8d0b8');
+    if(window.goreWounds)goreWounds(R,o,face);
+    if(gone!==1){R(-9+ca*2,-2,3,3,o.skin);R(-10+ca*2,-1,1,1,'#d8d0b8');}else{R(-8,-2,1,3,'#b01e1e');R(-9,-1,1,1,'#e4dcc4');}   // braço arrancado: fica o toco
+    if(gone!==2){R(6-ca*2,-2,3,3,o.skin);R(9-ca*2,-1,1,1,'#d8d0b8');}else{R(7,-2,1,3,'#b01e1e');R(8,-1,1,1,'#e4dcc4');}
     ctx.restore();return;
   }
   shadowBody(0,0,17,4.2);
@@ -500,9 +505,12 @@ function humanDraw(x,y,face,o){
     const sLx=sv?(fx>0?3:-3):-4,sRx=sv?(fx>0?3:-3):4;
     const aLx=sLx+Math.round(fx*(6+l2))+(sv?0:-1),aLy=-6+Math.round(fy*(3+l2))+(sv?-2:0);
     const aRx=sRx+Math.round(fx*(6+l2))+(sv?0:1),aRy=-6+Math.round(fy*(3+l2))+(sv?2:0);
-    armLine(sLx,-8,aLx,aLy,zsl,o.skin);armLine(sRx,-8,aRx,aRy,zsl,o.skin);
-    R(aLx-1,aLy-1,3,3,o.skin);R(aRx-1,aRy-1,3,3,o.skin);
-    R(aLx,aLy,1,1,Sh(o.skin,-.3));R(aRx,aRy,1,1,Sh(o.skin,-.3));
+    const gone=window.goreArmLost?goreArmLost(o.gz,fx,fy):0;   // 1 ou 2: qual dos dois braços do desenho foi arrancado (arquivo 40)
+    if(window.goreWounds&&!o.yeti)goreWounds(R,o,bface);       // ferimentos no corpo, embaixo dos braços
+    if(gone===1)goreStump(R,sLx,fx,sv,false,zsl);else armLine(sLx,-8,aLx,aLy,zsl,o.skin);
+    if(gone===2)goreStump(R,sRx,fx,sv,true,zsl);else armLine(sRx,-8,aRx,aRy,zsl,o.skin);
+    if(gone!==1){R(aLx-1,aLy-1,3,3,o.skin);R(aLx,aLy,1,1,Sh(o.skin,-.3));}
+    if(gone!==2){R(aRx-1,aRy-1,3,3,o.skin);R(aRx,aRy,1,1,Sh(o.skin,-.3));}
     if(o.spitter)R(hx+fx*2,hy+fy*2-1,3,2,'#40ff40');
     if(o.wind)R(hx+fx*2-2,hy+fy*2-3,6,5,'#b0ff80'); // pré-aviso do cuspe
     if(o.screamer){R(hx+fx*2,hy+fy*2-2,3,3,'#600');R(hx+fx*2,hy+fy*2-1,2,1,'#fff');}
@@ -520,7 +528,7 @@ function humanDraw(x,y,face,o){
       for(let u=14+ph;u<23;u+=3){Q(u,-3,1,1,'#d8d8d8');Q(u,2,1,1,'#d8d8d8');}
       Q(23,-1,2,2,'#2a2a30');
     }
-    if(o.yeti){R(-6,-10,12,3,'#f4f8fb');R(-5,-15,10,3,'#f4f8fb');R(-4,-3,8,3,'#e6edf3');R(-2,-12,1,1,'#ff3030');R(1,-12,1,1,'#ff3030');R(-2,-10,1,2,'#fff');R(1,-10,1,2,'#fff');R(hx-3,hy+1,2,3,'#f4f8fb');R(hx+2,hy+1,2,3,'#f4f8fb');}
+    if(o.yeti){R(-6,-10,12,3,'#f4f8fb');R(-5,-15,10,3,'#f4f8fb');R(-4,-3,8,3,'#e6edf3');R(-2,-12,1,1,'#ff3030');R(1,-12,1,1,'#ff3030');R(-2,-10,1,2,'#fff');R(1,-10,1,2,'#fff');R(hx-3,hy+1,2,3,'#f4f8fb');R(hx+2,hy+1,2,3,'#f4f8fb');if(window.goreWounds)goreWounds(R,o,bface);}   // no Yeti os ferimentos vão por cima do pelo
     if(o.boss){R(hx-3,hy-3,7,2,'#ffe040');R(hx-3,hy-5,2,2,'#ffe040');R(hx+2,hy-5,2,2,'#ffe040');R(hx,hy-6,2,3,'#ffe040');}
   }else{
     {

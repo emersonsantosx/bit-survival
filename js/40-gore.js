@@ -3,15 +3,16 @@
    conforme o que o matou (goreKind): lâmina corta cabeça, braço ou o corpo ao meio; porrada estoura a cabeça; bala fura; shotgun de perto despedaça;
    rifle arranca a cabeça ou abre o peito; atropelamento e explosão espalham os pedaços. Os pedaços têm as cores daquele zumbi, voam (altura falsa z),
    quicam, escorregam, mancham o chão e somem sozinhos (a chuva, a neve e a areia aceleram, mesmo fator das manchas de sangue).
-   Só enfeite: não tem colisão com ninguém, não entra no save, não usa o sorteio da semente do mundo e as três listas têm limite (o mais antigo sai).
+   Só enfeite: não tem colisão com ninguém, não usa o sorteio da semente do mundo e as três listas têm limite (o mais antigo sai). Do gore, só o braço e
+   as pernas arrancados do zumbi vivo entram no save (ver "ZUMBI VIVO" abaixo).
    Multiplayer: cada tela monta o seu gore a partir do golpe (direção, arma e causa vão no evento zombieDmg); na morte o sorteio vem do número do zumbi,
    então as telas espalham os pedaços do mesmo jeito.
    Prédios: o que cai dentro só aparece para quem está dentro (e no cômodo visível); o que cai sobre piso construído é desenhado por cima do piso. */
 (function(){
 const PIECE_LIFE=28,STAIN_LIFE=32,GRAV=240;
-let pieces=[],drops=[],stains=[];
+let pieces=[],drops=[],stains=[],trail=[];
 /* limites pela qualidade do aparelho (a mesma que limita as partículas) */
-function caps(){const k=((window.perf?perf().partsCap:140)||140)/180;return{p:Math.round(110*k),d:Math.round(180*k),s:Math.round(150*k)};}
+function caps(){const k=((window.perf?perf().partsCap:140)||140)/180;return{p:Math.round(110*k),d:Math.round(180*k),s:Math.round(150*k),t:Math.round(110*k)};}
 
 /* ================= SPRITES (vista de cima) =================
    s pele · c camisa · p calça · b bota · h cabelo · e olho · m carne · M carne escura · o osso · g tripa · w miolo
@@ -89,9 +90,6 @@ function variantGrid(type,v){
       noHead();
       [[1,2,'m'],[3,2,'M'],[0,4,'M'],[2,3,'w'],[3,4,'m'],[4,4,'m'],[1,5,'m'],[2,5,'o'],[3,5,'w'],[4,6,'M'],[0,7,'o'],[2,7,'m'],[3,6,'M'],[4,3,'m'],[1,8,'M'],[5,3,'w'],[1,3,'M']].forEach(a=>set(a[0],a[1],a[2]));
     }
-    if(has('A')){   // sem um braço
-      [[9,9],[10,9],[10,10],[11,10],[11,11],[12,11]].forEach(a=>set(a[0],a[1],'.'));set(7,8,'M');set(8,8,'m');set(9,8,'o');set(8,7,'M');
-    }
     if(has('O')){   // peito aberto: costelas e tripas
       [[7,4,'M'],[8,4,'o'],[9,4,'M'],[10,4,'o'],[7,5,'m'],[8,5,'M'],[9,5,'o'],[10,5,'g'],[7,6,'M'],[8,6,'o'],[9,6,'M'],[10,6,'g'],[11,5,'g'],[12,6,'g'],[11,7,'g'],[8,3,'m']].forEach(a=>set(a[0],a[1],a[2]));
     }
@@ -103,6 +101,14 @@ function variantGrid(type,v){
       set(11,4,'M');set(11,5,'o');set(11,6,'m');set(12,5,'g');set(13,6,'g');
     }
   }else if(type==='upper'&&has('H'))noHead();
+  if(type==='body'||type==='upper'){
+    if(has('A')){   // sem um braço
+      [[9,9],[10,9],[10,10],[11,10],[11,11],[12,11]].forEach(a=>set(a[0],a[1],'.'));set(7,8,'M');set(8,8,'m');set(9,8,'o');set(8,7,'M');
+    }
+    if(has('B')){   // sem o outro braço (já tinha perdido um em vida)
+      [[3,0],[4,0],[4,1],[5,1],[6,2],[7,2]].forEach(a=>set(a[0],a[1],'.'));set(7,3,'M');set(8,3,'m');set(9,3,'o');set(8,4,'M');
+    }
+  }
   return g;
 }
 function rotateGrid(g){const h=g.length,w=g[0].length,n=[];for(let r=0;r<w;r++){const row=[];for(let c=0;c<h;c++)row.push(g[h-1-c][r]);n.push(row);}return n;}
@@ -253,17 +259,22 @@ window.goreDeath=function(z,i){
   if(z._gored)return;z._gored=true;
   const rng=deathRng(z),rn=(a,b)=>a+rng()*(b-a);
   const k=goreKind(i),a=i&&Number.isFinite(i.a)?i.a:rn(0,6.283),x=z.x,y=z.y,pal=palOf(z),s=zombieScale(z),big=s>1.15;
-  const crawl=!!z.crawler||(z.kind|0)===5,fists=i&&i.wn==='fists';
+  const crawl=!!z.crawler||(z.kind|0)===5||!!z.nl,fists=i&&i.wn==='fists';
   const facing=(((Math.round(a/(Math.PI/2))%4)+4)%4),lay=[2,3,0,1][facing];   // cabeça cai para o lado de onde o golpe foi (para longe de quem bateu)
+  /* quem perdeu um braço em vida cai sem ele: só sobra um braço para voar, e a morte que arranca braço leva o outro */
+  const lost=!!z.mut;let arms=lost?1:2;
+  const noArm=v=>!lost||v.indexOf('B')>=0?v:v+(v.indexOf('A')>=0?'B':'A');
   /* peça que voa num leque em volta de a */
   const fling=(type,sp,v0,v1,z0,z1,o)=>{
+    if(type==='arm'&&arms--<=0)return null;
+    if(type==='upper')o=Object.assign({},o,{v:noArm((o&&o.v)||'')});
     const an=a+(rng()-.5)*sp,v=rn(v0,v1);
     return piece(type,x+rn(-2,2),y+rn(-2,2),Object.assign({rng:rng,pal:pal,s:s,z:rn(5,11),vx:Math.cos(an)*v,vy:Math.sin(an)*v*.8,vz:rn(z0,z1),spin:true},o||{}));
   };
   const chunks=(n,sp,v0,v1,list)=>{for(let j=0;j<n+(big?3:0);j++)fling(list[(rng()*list.length)|0],sp,v0,v1,30,110);};
   /* o que sobra do corpo: cai deitado e escorrega um pouco */
   const bx=x+Math.cos(a)*9*s,by=y+Math.sin(a)*7*s,back=!blocked(x,y,bx,by);   // cai para trás (o tecido que o zumbi solta fica à vista, nos pés)
-  const corpse=(type,v,push,o)=>piece(type,back?bx:x,back?by:y,Object.assign({rng:rng,pal:pal,s:s,v:v+(crawl&&type==='body'?'C':''),rot:lay,z:6,vx:Math.cos(a)*push,vy:Math.sin(a)*push*.8,vz:0,fr:7},o||{}));
+  const corpse=(type,v,push,o)=>piece(type,back?bx:x,back?by:y,Object.assign({rng:rng,pal:pal,s:s,v:(type==='lower'?v:noArm(v))+(crawl&&type==='body'?'C':''),rot:lay,z:6,vx:Math.cos(a)*push,vy:Math.sin(a)*push*.8,vz:0,fr:7},o||{}));
   const jet=(p,off,t,dir)=>{p.jet={t:t,a:dir===undefined?a:dir,ox:Math.cos(a)*off*s,oy:Math.sin(a)*off*.8*s};};   // off: distância do corte ao centro da peça, no eixo do golpe
   const streaks=(n,sp,from,L)=>{for(let j=0;j<n;j++){const an=a+(rng()-.5)*sp,d=rn(from,from+8);stain(x+Math.cos(an)*d,y+Math.sin(an)*d*.8,'streak',an,rng,Math.round(rn(L*.6,L)));}};
   const legs=n=>{if(!crawl)for(let j=0;j<n;j++)fling('leg',2.2,25,75,40,90);};
@@ -334,17 +345,219 @@ window.goreDeath=function(z,i){
   }
 };
 
+/* ================= ZUMBI VIVO: FERIMENTOS, BRAÇO E PERNAS ARRANCADOS =================
+   Os ferimentos aparecem em três níveis conforme a vida (80%, 50% e 25%). O golpe que não mata pode arrancar um braço (z.mut: 1 direito, 2 esquerdo
+   do zumbi), mais fácil com lâmina, rifle, shotgun de perto e explosão. Braço e ferimentos são só visuais.
+   Um golpe forte também pode arrancar as pernas (z.nl): o zumbi cai e passa a se arrastar com os braços, bem mais lento (goreSpeed), em puxões
+   (goreDrag), deixando um rastro de sangue. Dano e alcance não mudam. Brute, Chefe e Yeti não perdem as pernas; o Crawler já não tem.
+   No máximo um membro por golpe (a explosão pode levar os dois).
+   Quem decide é o anfitrião (ou o jogo solo); o convidado recebe braço, pernas e nível no snapshot. Braço e pernas entram no save; o nível sai da vida. */
+const MAIM={cut:[.8,.65],rifle:[.8,.6],burst:[.8,.7],buck:[.75,.35],boom:[.8,.7],run:[.65,.45],crush:[.55,.25],bullet:[.55,.25],stab:[.45,.15],generic:[.45,.15]};   // [vida máxima para acontecer, chance]
+const LEGS={run:[.8,.7],boom:[.8,.65],burst:[.75,.5],cut:[.7,.4],rifle:[.6,.25],buck:[.6,.2],crush:[.35,.08],bullet:[.35,.05]};   // lança, arco e resto não arrancam
+const NO_LEG_LOSS={2:1,3:1,5:1,9:1};
+const BLEED_T=14,SPURT_T=2,DRIP_LIFE=9,TRAIL_LIFE=14;
+const DRAG=.4,DRAG_MAX=22,DRAG_ONE_ARM=.7;   // arrastando: 40% da velocidade, nunca acima de 22; com um braço só, ainda mais devagar
+const guest=()=>!!(MP&&MP.active&&!MP.isHost);
+function woundLv(z){
+  if(guest())return z.wl|0;
+  const r=z.max>0?z.hp/z.max:1;
+  return r<=.25?3:(r<=.5?2:(r<=.8?1:0));
+}
+/* o braço sai voando na direção do golpe e o toco passa a esguichar */
+function sever(z,i){
+  const a=dirOf(i),s=zombieScale(z),an=a+(Math.random()-.5)*1.6,v=45+Math.random()*45;
+  piece('arm',z.x,z.y,{pal:palOf(z),s:s,z:9*s,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.8,vz:55+Math.random()*45,spin:true});
+  spray(z.x,z.y,a,14,1.5,35,100,9*s);stain(z.x+Math.cos(a)*7,z.y+Math.sin(a)*5,'blob',a,Math.random);
+  z._bt=BLEED_T;
+}
+/* as duas pernas saem voando, o corpo desaba na própria poça */
+function legsOff(z,i){
+  const a=dirOf(i),s=zombieScale(z),pal=palOf(z);
+  for(let n=0;n<2;n++){const an=a+(n?.9:-.9)+(Math.random()-.5)*.6,v=35+Math.random()*45;
+    piece('leg',z.x,z.y,{pal:pal,s:s,z:3*s,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.8,vz:40+Math.random()*45,spin:true});}
+  piece(Math.random()<.5?'guts':'meat',z.x,z.y,{pal:pal,s:s,z:4*s,vx:Math.cos(a)*30,vy:Math.sin(a)*24,vz:35});
+  spray(z.x,z.y,a,22,3,30,100,5*s);stain(z.x,z.y,'splat',a,Math.random);pool(z.x,z.y+1,9*s);
+  z._bt=BLEED_T;
+}
+window.goreMaim=function(z,i){
+  if(guest()||z.dead||!(z.hp>0))return;
+  const k=goreKind(i),r=z.hp/z.max;
+  const L=!z.nl&&!z.crawler&&!NO_LEG_LOSS[z.kind|0]?LEGS[k]:null,A=!z.mut?(MAIM[k]||MAIM.generic):null;
+  const canL=!!L&&r<=L[0],canA=!!A&&r<=A[0];
+  if(!canL&&!canA)return;
+  const now=performance.now();if(z._mt&&now-z._mt<100)return;z._mt=now;   // os chumbos do mesmo disparo contam uma vez só
+  let legs=false;
+  if(canL&&Math.random()<L[1]){z.nl=true;legs=true;legsOff(z,i);}
+  if(canA&&(!legs||k==='boom')&&Math.random()<A[1]){z.mut=Math.random()<.5?1:2;sever(z,i);}
+};
+/* velocidade de quem está sem pernas (sp = a velocidade que ele teria de pé) */
+window.goreSpeed=function(z,sp){return z.nl?Math.min(sp*DRAG,DRAG_MAX)*(z.mut?DRAG_ONE_ARM:1):sp;};
+/* o avanço vem em puxões, no ritmo dos braços (a média continua a mesma) */
+window.goreDrag=function(z){return z.nl?.4+.94*Math.abs(Math.sin(z.anim*.6)):1;};
+/* convidado: aplica o que o anfitrião decidiu (v = braço + nível*4); se o braço acabou de sair, mostra ele voando */
+window.goreNet=function(z,v,prev){
+  v=v|0;const arm=v&3;z.mut=arm===1||arm===2?arm:0;z.wl=(v>>2)&3;z.nl=!!(v&16);
+  if(prev){
+    z._gh=prev._gh;z._bt=prev._bt;z._lx=prev._lx;z._ly=prev._ly;
+    const gi=prev._gh&&performance.now()-prev._gh.t<2500?prev._gh:null;
+    if(z.nl&&!prev.nl)legsOff(z,gi);
+    if(z.mut&&!prev.mut)sever(z,gi);
+  }
+};
+window.goreNetPack=z=>(z.mut|0)+woundLv(z)*4+(z.nl?16:0);
+/* save: braço (1 ou 2) + 4 quando está sem pernas */
+window.goreSavePack=z=>(z.mut|0)+(z.nl?4:0);
+window.goreSaveLoad=function(z,v){v=v|0;const arm=v&3;if(arm===1||arm===2)z.mut=arm;if(v&4)z.nl=true;};
+/* rastro de quem se arrasta: uma lambida de sangue a cada poucos pixels, virada para onde ele veio (lista própria, não apaga as manchas das mortes) */
+function drag(z){
+  if(z._lx===undefined){z._lx=z.x;z._ly=z.y;return;}
+  const dx=z.x-z._lx,dy=z.y-z._ly,d=Math.hypot(dx,dy);
+  if(d<3)return;
+  z._lx=z.x;z._ly=z.y;
+  if(d>30||pointInLake(z.x,z.y))return;
+  const ux=dx/d,uy=dy/d,s=zombieScale(z),px=[];
+  for(let n=0;n<6;n++){
+    const j=Math.round((Math.random()-.5)*3),X=Math.round(-ux*n-uy*j),Y=Math.round(-uy*n+ux*j*.6)+1;
+    px.push([X-1,Y,n<3?3:2,n<2?2:1]);
+  }
+  if(Math.random()<.35)px.push([Math.round(uy*5*s),Math.round(-ux*4*s)+1,1,1]);
+  const o={x:z.x,y:z.y,px:px,l:TRAIL_LIFE*(.85+Math.random()*.3)};place(o);trail.push(o);
+  const c=caps().t;if(trail.length>c)trail.splice(0,trail.length-c);
+}
+/* sangue pingando de quem está muito ferido ou sem braço (com um teto geral, para não apagar as manchas das mortes) */
+let dripCredit=0;
+function bleed(dt){
+  dripCredit=Math.min(2,dripCredit+dt*4);
+  for(let i=0;i<zombies.length;i++){
+    const z=zombies[i];if(z.dead)continue;
+    const fresh=z._bt>0;if(fresh)z._bt-=dt;
+    const lv=woundLv(z);
+    if(!fresh&&!z.mut&&!z.nl&&lv<2)continue;
+    if(!P||Math.abs(z.x-P.x)>420||Math.abs(z.y-P.y)>320)continue;
+    if(z.nl)drag(z);
+    const s=zombieScale(z),h=(z.crawler||z.nl?3:8)*s;
+    if(z._bt>BLEED_T-SPURT_T&&Math.sin(z._bt*17)>0&&Math.random()<dt*30){const an=Math.random()*6.283,v=12+Math.random()*30;drop(z.x,z.y,h,Math.cos(an)*v,Math.sin(an)*v*.8,25+Math.random()*35);}
+    const rate=(fresh?2.4:(lv>=3?1.2:.5))*(z.moving?1:.35);
+    if(dripCredit>=1&&Math.random()<dt*rate){
+      dripCredit--;drop(z.x+(Math.random()-.5)*6*s,z.y+(Math.random()-.5)*2,h*.7,0,0,0);
+      const d=drops[drops.length-1];d.mark=true;d.short=true;
+    }
+  }
+}
+
+/* ----- desenho no corpo (mesmas coordenadas do personagem: tronco x -4..3, y -9..-2; cabeça x -3..2, y -15..-10) ----- */
+const W_A='#6e0c0c',W_B='#b01e1e',W_D='#360505',W_O='#e4dcc4',W_G='#c2566a';
+const BARE_HEAD={short:1,bald:1,long:1,wild:1,spiky:1,band:1,pony:1,buns:1,pig:1,mohawk:1,afro:1};
+/* o lado e o desenho do ferimento variam de um zumbi para outro (e são sempre os mesmos no mesmo zumbi, nas duas telas) */
+function woundSeed(z){const s=String(z.netId||'');let h=z.si|0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h>>>0;}
+window.goreWounds=function(R,o,face){
+  const z=o.gz;if(!z)return;const lv=woundLv(z);if(!lv)return;
+  const h=woundSeed(z),m=!!(h&1),v=(h>>>1)%3,Q=(x,y,w,h,c)=>{if(z.nl&&y>=-1)return;R(m?-x-w:x,y,w,h,c);};
+  if(o.crawler){
+    Q(-5,-2,2,1,W_A);Q(-4,-1,1,1,W_B);
+    if(lv>=2){Q(3,-3,3,2,W_B);Q(4,-2,1,2,W_D);Q(0,1,3,1,W_A);Q(-1,-5,2,1,W_B);}
+    if(lv>=3){Q(-6,-3,5,4,W_D);Q(-5,-2,3,1,W_O);Q(-5,0,3,1,W_O);Q(-2,1,3,2,W_G);Q(0,-5,3,2,W_B);Q(1,-5,1,1,W_O);}
+    return;
+  }
+  const back=Math.sin(face)<-.5,bare=!!BARE_HEAD[(zstyle(o.kind|0,o.zv|0).hs)||'short'];
+  /* nível 1: respingos e um rasgo */
+  Q(-3,-7,2,2,W_A);Q(-2,-6,1,1,W_B);Q(-1,-5,1,1,W_B);Q(2,-4,1,2,W_A);Q(2,-13,1,2,W_A);
+  if(lv>=2){   // talho no tronco, sangue escorrendo até as pernas e a cabeça aberta
+    if(v===0){Q(-1,-9,2,1,W_B);Q(0,-8,2,1,W_D);Q(1,-7,2,1,W_B);Q(2,-6,1,1,W_D);}             // talho no ombro
+    else if(v===1){Q(-3,-4,5,1,W_B);Q(-2,-3,4,1,W_D);Q(0,-5,2,1,W_B);}                        // corte na barriga
+    else{Q(-4,-9,3,2,W_B);Q(-3,-8,2,1,W_D);Q(-4,-7,1,2,W_B);}                                 // mordida no ombro
+    Q(-3,-5,1,3,W_A);Q(1,-3,2,2,W_A);Q(2,-1,1,2,W_A);Q(-3,0,2,1,W_A);
+    Q(1,-15,2,2,W_B);Q(2,-13,1,1,W_D);Q(2,-11,1,1,W_B);
+  }
+  if(lv>=3){
+    if(back){   // costas abertas, a coluna à mostra
+      const y=v===1?-7:-9;Q(-2,y,5,v===2?4:5,W_D);for(let i=0;i<(v===2?2:3);i++)Q(0,y+1+i*2,1,1,W_O);Q(-2,y+2,1,2,W_B);Q(2,y+3,1,1,W_B);
+    }else if(v===0){Q(-4,-8,5,5,W_D);Q(-4,-7,3,1,W_O);Q(-4,-5,3,1,W_O);Q(0,-8,1,4,W_B);Q(-2,-3,3,1,W_G);Q(-1,-2,1,3,W_G);}   // costelas à mostra
+    else if(v===1){Q(-3,-6,6,4,W_D);Q(-3,-6,6,1,W_B);Q(-2,-4,3,2,W_G);Q(1,-3,2,1,W_G);Q(0,-2,1,4,W_G);Q(1,1,1,1,W_G);}      // barriga aberta, tripas caindo
+    else{Q(-4,-9,4,4,W_D);Q(-3,-8,2,1,W_O);Q(-2,-6,1,1,W_O);Q(0,-9,1,3,W_B);Q(-4,-5,3,1,W_B);Q(-3,-4,1,3,W_A);}             // ombro arrancado, osso aparecendo
+    if(bare){Q(0,-15,3,3,W_B);Q(1,-15,2,2,W_O);Q(0,-15,1,1,W_D);}else Q(0,-15,3,2,W_D);                                      // crânio à mostra (com chapéu: só o rombo)
+    Q(-4,1,2,2,W_A);Q(2,0,2,1,W_A);
+  }
+};
+/* o braço arrancado é o "de cima/esquerda" (false) ou o "de baixo/direita" (true) do desenho: depende de para onde o zumbi está virado */
+window.goreArmLost=function(z,fx,fy){
+  if(!z||!z.mut)return 0;
+  const sv=Math.abs(fx)>.6,second=z.mut===1?(sv?fx>0:fy<0):(sv?fx<0:fy>=0);
+  return second?2:1;
+};
+/* toco no lugar do braço: manga rasgada, carne e a ponta do osso */
+window.goreStump=function(R,sx,fx,sv,second,sleeve){
+  if(sv){
+    const d=fx>0?1:-1,y=second?-7:-10,at=(u,w)=>d>0?sx+u:sx-u-w+1;
+    R(at(-1,2),y-1,2,3,sleeve);R(at(1,2),y-1,2,2,W_B);R(at(3,1),y,1,1,W_O);R(at(1,1),y+1,1,2,W_A);
+  }else{
+    const d=sx<0?-1:1,at=(u,w)=>d>0?sx+u:sx-u-w+1;
+    R(at(-1,2),-9,2,3,sleeve);R(at(1,2),-9,2,3,W_B);R(at(2,1),-8,1,1,W_O);R(at(1,1),-6,1,2,W_A);R(at(0,1),-6,1,1,W_D);
+  }
+};
+
+/* ----- sem pernas: só o tronco, caído para a frente, puxado pelos braços ----- */
+const LEG_DROP=4;
+/* quanto a cabeça e o meio do tronco se deslocam: inclinados para onde ele está indo */
+function leanOf(fx,fy){
+  if(Math.abs(fx)>.6){const d=fx>0?1:-1;return{hx:d*3,hy:1,mx:d};}
+  return{hx:0,hy:fy>0?2:1,mx:0};
+}
+window.goreLegless=function(R,o,face){
+  const z=o.gz,fx=Math.cos(face),fy=Math.sin(face),sv=Math.abs(fx)>.6,L=leanOf(fx,fy);
+  const ph=o.moving?o.anim*.6:0,pull=Math.sin(ph),bob=o.moving&&Math.abs(pull)>.7?-1:0,drop=LEG_DROP+bob;
+  const lost=goreArmLost(z,fx,fy),zs=zstyle(o.kind|0,o.zv|0),slv=(zs.os==='bare'||zs.os==='tank'||zs.os==='dress'||zs.os==='gown')?o.skin:o.shirt;
+  shadow(0,2,8,3.2);
+  /* o que sobra arrastando atrás */
+  const bx=-fx,by=-fy*.7,w=Math.round(Math.sin(ph*2));
+  for(let n=1;n<=3;n++){const j=(n===2?1:(n===3?-1:0))+(n>1?w*(n&1?1:-1):0);   // tortuoso, nunca uma linha reta
+    R(Math.round(bx*(2+n*2)-by*j)-1,Math.round(by*(1+n*2)+(sv?j:0))+3,n<3?3:1,n<3?2:1,n===2?W_G:W_A);}
+  /* braços: um puxa enquanto o outro vai à frente; a mão apoia no chão */
+  const arm=second=>{
+    const side=second?1:-1,e=o.lunge?1:pull*side;
+    const sx=sv?(fx>0?3:-3)+L.mx:side*4,sy=-8+drop+(sv?side:0);
+    if(lost===(second?2:1)){ctx.save();ctx.translate(L.mx,drop);goreStump(R,sv?(fx>0?3:-3):side*4,fx,sv,second,slv);ctx.restore();return;}
+    const hx=Math.round((sv?0:side*6)+fx*(7+e*2)),hy=Math.round((sv?side*2+1:1)+fy*(1+e*2));
+    armLine(sx,sy,hx,hy,slv,o.skin);R(hx-1,hy-1,3,3,o.skin);R(hx,hy,1,1,Sh(o.skin,-.3));
+    R(hx+(fx>.3?1:(fx<-.3?-1:0)),hy+(fy<-.3?-1:1),1,1,'#d8d0b8');   // unhas cravadas no chão
+  };
+  const arms=()=>{arm(false);arm(true);};
+  if(fy<-.5)arms();   // indo para cima: os braços passam por trás do tronco
+  /* o tronco é o mesmo desenho do zumbi de pé, em três faixas (baixo, meio e cabeça) sem as pernas */
+  const band=(y0,y1,dx,dy)=>{
+    ctx.save();ctx.translate(dx,drop+dy);ctx.beginPath();ctx.rect(-20,y0,40,y1-y0);ctx.clip();
+    humanBody(R,o,face);goreWounds(R,o,face);ctx.restore();
+  };
+  band(-5,-1,0,0);band(-9,-5,L.mx,0);
+  /* cintura rasgada, com a ponta da coluna */
+  R(-4,drop-1,8,1,W_A);R(-3,drop,6,1,W_B);R(-1,drop-1,2,3,W_O);R(1,drop,2,1,W_G);R(-4,drop,1,1,W_D);R(2,drop+1,1,1,W_A);
+  band(-40,-9,L.hx,L.hy);
+  if(fy>=-.5)arms();
+  if(fy>-.5){   // boca (cuspidor e gritador) na cabeça caída
+    const mx=L.hx+Math.round(fx*2)-1,my=drop+L.hy-10;
+    if(o.spitter){R(mx,my,3,2,'#40ff40');if(o.wind)R(mx-2,my-2,7,5,'#b0ff80');}
+    if(o.screamer){R(mx,my-1,3,3,'#600');R(mx,my,2,1,'#fff');}
+  }
+};
+/* os olhos que brilham no escuro acompanham a cabeça caída */
+window.goreEyeShift=function(z){
+  if(!z.nl)return null;
+  const L=leanOf(Math.cos(z.face||0),Math.sin(z.face||0));return[L.hx,LEG_DROP+L.hy];
+};
+
 /* ================= MOVIMENTO ================= */
 window.goreUpdate=function(dt,k){
   if(dt>.05)dt=.05;
   const wear=dt*(k||1);
+  bleed(dt);
+  for(let i=trail.length-1;i>=0;i--){trail[i].l-=wear;if(trail[i].l<=0)trail.splice(i,1);}
   for(let i=stains.length-1;i>=0;i--){const o=stains[i];o.l-=wear;if(o.pool)o.age+=dt;if(o.l<=0)stains.splice(i,1);}
   for(let i=drops.length-1;i>=0;i--){
     const d=drops[i];d.vz-=GRAV*dt;
     const nx=d.x+d.vx*dt,ny=d.y+d.vy*dt;
     if((d.vx||d.vy)&&blocked(d.x,d.y,nx,ny)){d.vx=0;d.vy=0;}else{d.x=nx;d.y=ny;}
     d.z+=d.vz*dt;
-    if(d.z<=0){drops.splice(i,1);if(d.mark)stain(d.x,d.y,'dot',0,Math.random);}
+    if(d.z<=0){drops.splice(i,1);if(d.mark){const n=stains.length,last=stains[n-1];stain(d.x,d.y,'dot',0,Math.random);if(d.short&&stains[stains.length-1]!==last)stains[stains.length-1].l=DRIP_LIFE;}}
   }
   for(let i=pieces.length-1;i>=0;i--){
     const p=pieces[i];
@@ -407,6 +620,7 @@ const flying=p=>p.z>1.5;
 /* ao ar livre: o que está no chão. top=false junto das manchas (embaixo dos veículos); top=true sobre piso construído */
 window.goreDrawGround=function(vx0,vx1,vy0,vy1,top){
   const v=[vx0,vx1,vy0,vy1];
+  for(let i=0;i<trail.length;i++){const o=trail[i];if(!o.b&&o.top===top&&inView(o,v))drawStain(o);}
   for(let i=0;i<stains.length;i++){const o=stains[i];if(!o.b&&o.top===top&&inView(o,v))drawStain(o);}
   ctx.globalAlpha=1;
   for(let i=0;i<pieces.length;i++){const p=pieces[i];if(!p.b&&p.top===top&&!flying(p)&&inView(p,v))drawPiece(p);}
@@ -427,6 +641,7 @@ window.goreInteriorGround=function(b){
   const vis=o=>o.x>=b.x&&o.x<=b.x+b.w&&o.y>=b.y&&o.y<=b.y+b.h&&seeIn(b,o.x,o.y);
   for(const d of decals)if(vis(d))drawBloodDecal(d);
   ctx.globalAlpha=1;
+  for(let i=0;i<trail.length;i++)if(trail[i].b===b&&vis(trail[i]))drawStain(trail[i]);
   for(let i=0;i<stains.length;i++)if(stains[i].b===b&&vis(stains[i]))drawStain(stains[i]);
   ctx.globalAlpha=1;
   for(let i=0;i<pieces.length;i++){const p=pieces[i];if(p.b===b&&!flying(p)&&vis(p))drawPiece(p);}
@@ -436,7 +651,7 @@ window.goreInteriorAir=function(b){
   for(let i=0;i<pieces.length;i++){const p=pieces[i];if(p.b===b&&flying(p)&&seeIn(b,p.x,p.y))drawPiece(p);}
   for(let i=0;i<drops.length;i++){const d=drops[i];if(d.b===b&&seeIn(b,d.x,d.y))drawDrop(d);}
 };
-window.goreReset=function(){pieces=[];drops=[];stains=[];};
+window.goreReset=function(){pieces=[];drops=[];stains=[];trail=[];};
 window.goreKind=goreKind;
-window.goreState=()=>({pieces:pieces,drops:drops,stains:stains,caps:caps()});
+window.goreState=()=>({pieces:pieces,drops:drops,stains:stains,trail:trail,caps:caps()});
 })();

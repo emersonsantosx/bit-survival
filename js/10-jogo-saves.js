@@ -80,7 +80,7 @@ function saveGame(){
       rocks:rocks.map(r=>[r.x,r.y,_q(r.hp,2)]),
       tn:grownPack(trees), rn:grownPack(rocks),
       items:items.map(i=>{const e=packObj(i);const t=e.t,x=e.x,y=e.y;delete e.t;delete e.x;delete e.y;const a=[t,_q(x,1),_q(y,1)];if(Object.keys(e).length)a.push(e);return a;}),
-      zombies:zombies.filter(z=>!z.dead).map(z=>[_q(z.x,1),_q(z.y,1),z.kind,_q(z.hp,1),_q(z.max,1),_q(z.spd,2),z.dmg,z.si]),
+      zombies:zombies.filter(z=>!z.dead).map(z=>[_q(z.x,1),_q(z.y,1),z.kind,_q(z.hp,1),_q(z.max,1),_q(z.spd,2),z.dmg,z.si,window.goreSavePack?goreSavePack(z):0]),
       vehicles:vehicles.map(packObj), animals:animals.map(packObj), fires:campfires.map(packObj), tents:tents.map(t=>({x:Math.round(t.x),y:Math.round(t.y)})),
       decals:decals.map(d=>[_q(d.x,1),_q(d.y,1),_q(d.l,1)]),
       chests:chestList.map(c=>c.open?1:0), rl:lootStatePack(),
@@ -245,6 +245,7 @@ function restoreZombies(d){
     if(Number.isFinite(a[5])) z.spd=a[5];
     if(Number.isFinite(a[6])) z.dmg=a[6];
     if(Number.isFinite(a[7])){ z.si=a[7]|0; const lk=zombieLook(z.kind,z.si); z.skin=lk.skin; z.shirt=lk.shirt; }
+    if(window.goreSaveLoad) goreSaveLoad(z,a[8]);   // braço e pernas arrancados (save antigo não tem)
   }
 }
 function continueGame(n){
@@ -1147,6 +1148,7 @@ function damageZ(z,dmg,kx,ky,fromNet,wn,info){   // info: {ca:'car'|'boom', a: d
     });
   }
   z.hp-=dmg;
+  if(z.hp>0&&window.goreMaim)goreMaim(z,gi);   // golpe forte pode arrancar um braço (arquivo 40)
   if(z.hp>0){ // reage ao golpe (no maximo ~3 vezes por segundo por zumbi, para nao virar barulheira com SMG)
     const _now=performance.now();
     if(!z._hv||_now-z._hv>320){z._hv=_now;try{zombieVoice(z,'hurt');}catch(e){}}

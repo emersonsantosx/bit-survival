@@ -850,11 +850,13 @@ function updateZ(z,dt){
   if(dark>.58 && sp>0) sp*=1+Math.min(.22,(dark-.58)*.55);
   // Perseguindo alguem de carro: nenhum zumbi passa de 70% da velocidade maxima do carro no terreno em que ele esta
   if(sp>0&&targetInCar&&mode!=='wander'){const cap=carTopAt(targetX,targetY)*0.7;if(sp>cap)sp=cap;}
+  if(window.goreSpeed)sp=goreSpeed(z,sp);   // sem pernas: se arrasta bem mais devagar (arquivo 40)
   z.moving=sp>0;
   if(sp>0){
     let a=Math.atan2(ty-z.y,tx-z.x);
     if(z._det>0){z._det-=dt;a+=z._ds*1.3;}      // desvio lateral quando travado
-    z.face=a;stepMove(z,Math.cos(a)*sp*dt,Math.sin(a)*sp*dt,z.r);
+    const go=sp*(window.goreDrag?goreDrag(z):1);   // quem se arrasta avança em puxões
+    z.face=a;stepMove(z,Math.cos(a)*go*dt,Math.sin(a)*go*dt,z.r);
   }
   pushOut(z,z.r);
   if(sp>0){

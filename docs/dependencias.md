@@ -20,7 +20,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 10-jogo-saves | 117 | 83 | 34 | 0 | 14 | 15 |
 | 11-pesca-update | 48 | 14 | 34 | 0 | 14 | 18 |
 | 12-crafting-multiplayer | 75 | 27 | 48 | 0 | 14 | 21 |
-| 13-render-personagens | 119 | 57 | 62 | 0 | 14 | 23 |
+| 13-render-personagens | 119 | 59 | 60 | 0 | 14 | 23 |
 | 14-arquitetura-luz-ambiente | 0 | 0 | 0 | 0 | 15 | 0 |
 | 15-missoes-ui-controles | 88 | 19 | 69 | 0 | 10 | 13 |
 | 16-orientacao | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -65,7 +65,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 10-jogo-saves | 85 | 51 | 60 | 709 | 18 | 3 | 12 | 7 | 7 | . | 87 | 23 | 10 |  | 17 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 11-pesca-update | 280 | 41 | 88 | 923 | 63 | 2 | 3 | 5 | 20 | 66 | . | 14 | 16 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 12-crafting-multiplayer | 65 | 37 | 32 | 751 | 12 | 1 | 11 | 5 | 11 | 48 | 40 | . | 18 |  | 11 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |
-| 13-render-personagens | 301 | 39 | 25 | 256 | 13 | 22 | 2 | 2 |  | 4 | 9 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |
+| 13-render-personagens | 302 | 39 | 25 | 256 | 13 | 22 | 2 | 2 |  | 4 | 9 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |
 | 14-arquitetura-luz-ambiente | 702 | 13 | 28 | 329 | 17 |  | 10 | 8 | 24 | 8 | 6 | 1 | 167 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |
 | 15-missoes-ui-controles | 181 | 62 | 21 | 255 |  |  | 17 |  |  | 68 | 10 | 24 | 6 |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |
 | 16-orientacao | 2 |  |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -92,7 +92,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 37-interiores-lojas | 7 |  | 2 | 9 |  | 97 |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  | . |  |  |  |
 | 38-interiores-casas | 5 |  |  | 5 |  | 14 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
 | 39-interiores-genericos |  |  |  | 1 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |
-| 40-gore | 23 |  | 2 | 4 | 7 |  |  |  | 2 |  |  |  | 8 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
+| 40-gore | 32 |  | 2 | 12 | 8 |  |  |  | 6 |  |  |  | 13 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
 
@@ -101,9 +101,9 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
 | selectedMap | let | 04-estado:3 | 27 | 240 |
-| P | let | 04-estado:15 | 25 | 2123 |
-| MP | let | 04-estado:20 | 25 | 722 |
-| ctx | const | 01-base:28 | 22 | 1211 |
+| P | let | 04-estado:15 | 26 | 2126 |
+| MP | let | 04-estado:20 | 25 | 725 |
+| ctx | const | 01-base:28 | 22 | 1221 |
 | rnd | const | 01-base:16 | 20 | 436 |
 | beep | funcao | 02-audio:42 | 20 | 143 |
 | clamp | const | 01-base:4 | 20 | 125 |
@@ -111,24 +111,24 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | WW | let | 03-dados:2 | 19 | 107 |
 | WH | let | 03-dados:2 | 19 | 96 |
 | sendEvt | funcao | 12-crafting-multiplayer:114 | 19 | 64 |
-| R | funcao | 13-render-personagens:2 | 18 | 1258 |
-| toast | funcao | 11-pesca-update:1378 | 18 | 118 |
+| R | funcao | 13-render-personagens:2 | 18 | 1268 |
+| toast | funcao | 11-pesca-update:1380 | 18 | 118 |
 | parts | let | 04-estado:11 | 18 | 75 |
 | items | let | 04-estado:11 | 18 | 69 |
 | blds | let | 04-estado:11 | 17 | 64 |
-| pointInLake | funcao | 05-geometria:147 | 15 | 54 |
+| pointInLake | funcao | 05-geometria:147 | 15 | 55 |
 | solidPoint | funcao | 05-geometria:361 | 15 | 35 |
 | weather | let | 04-estado:6 | 13 | 91 |
 | trees | let | 04-estado:11 | 13 | 57 |
 | bldAt | funcao | 05-geometria:635 | 13 | 33 |
 | remotePlayers | let | 04-estado:12 | 12 | 107 |
+| zombies | let | 04-estado:11 | 12 | 60 |
 | state | let | 04-estado:2 | 11 | 106 |
 | ITEMS | const | 03-dados:182 | 11 | 70 |
 | dark | let | 04-estado:15 | 11 | 68 |
-| zombies | let | 04-estado:11 | 11 | 58 |
 | campfires | let | 04-estado:11 | 11 | 41 |
 | onCityRoad | funcao | 08-cidade-vilas-marcos:9 | 11 | 23 |
-| say | funcao | 11-pesca-update:1327 | 10 | 92 |
+| say | funcao | 11-pesca-update:1329 | 10 | 92 |
 | animals | let | 04-estado:11 | 10 | 40 |
 | tents | let | 04-estado:11 | 10 | 23 |
 | rint | const | 01-base:17 | 9 | 70 |
@@ -177,7 +177,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 - **10-jogo-saves** (34): SAVE_KEY, SAVE_PREFIX, SAVE_VER, slotKey, autoSlot, packObj, canSave, saveWorldOk, saveDayScale, iceLoad, doorsLoad, normalizeLoadout, GUEST_SKIP, guestKey, guestForget, FRUIT_FOOD, eatLock, SEED_OF, seedGain, giveSeedFor, applyUse, consumeOne, putAwayHold, closeTool, chooseWeapon, ...
 - **11-pesca-update** (34): fishPop, reelHeld, rr, fishCastWait, fishPickSpecies, tryFish, fishStartReel, fishEnd, drawFishLine, autoSwitchMelee, meleeDmg, TEMP_MAP, envTemp, tempTick, BURN_R, BURN_T, BURN_DPS, burnTick, updateP, updateZ, CHAINSAW_LEN, CHAINSAW_R, chainsawHit, CAM_FAR, camSpeedZoom, ...
 - **12-crafting-multiplayer** (48): canCraft, craft, STRUCT_EVT, LOCAL_GRACE, handleEvt, loadPeerJS, makeRoomCode, joinFormSync, joinErrMsg, lastRoomSet, lastRoomForget, hostRetryTimer, hostOpenPeer, hostSignalRetry, RECONN_MAX_MS, showReconnectUI, updateReconnectUI, hideReconnectUI, mpReconnectFail, mpGuestReconnectAttempt, hostResumeGuest, guestResumed, hostBuildWorld, MAP_NOME, hostSync, ...
-- **13-render-personagens** (62): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, humanBody, meleeLeft, swingAngle, _heldCv, _heldG, _heldZ, drawHeld, armLine, TWO_HAND, TURN_K, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, TREE_ALTS, ...
+- **13-render-personagens** (60): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, meleeLeft, swingAngle, _heldCv, _heldG, _heldZ, drawHeld, TWO_HAND, TURN_K, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, TREE_ALTS, treeAlt, SNOWTOP, ...
 - **15-missoes-ui-controles** (69): MS_GROUPS, MS_DEF, msRng, MS, msDef, msRender, ACH, ACH_MAPS, ACHD, achSave, achChime, achCheck, achSet, achMeta, _statPx, _statPy, _statSaveT, fmtDur, renderStats, achTab, achRow, renderAch, renderHostWorlds, bindSlider, bindToggle, ...
 - **29-sala-multiplayer** (2): LOB_COL, lobbyLeave
 - **30-desempenho** (8): GC_SZ, GC_M, GC_MAX, GC, layerBlock, layerDraw, layerWarm, groundPaint
