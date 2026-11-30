@@ -461,20 +461,22 @@ window.lookFace=lookFace;
 function human(x,y,face,o){
   humanDraw(x,y,face,o);
   let d=lakeDepth(x,y);
-  if(d>=.04){if(o.crawler)d*=.4;const k=o.s||1;waterSurface(x,y+(3-3*d)*k,d,k);}
+  if(d>=.04){if(o.crawler||(o.gz&&o.gz.nl))d*=.4;const k=o.s||1;waterSurface(x,y+(3-3*d)*k,d,k);}
 }
 function humanDraw(x,y,face,o){
   const fx=Math.cos(face),fy=Math.sin(face);
   ctx.save();
   ctx.translate(Math.round(x),Math.round(y));
   let depth=lakeDepth(x,y);if(depth<.04)depth=0;
-  if(depth&&o.crawler)depth*=.4;                              // quem rasteja fica mais por cima
+  const legless=!!(o.gz&&o.gz.nl);                             // zumbi sem pernas, se arrastando (arquivo 40)
+  if(depth&&(o.crawler||legless))depth*=.4;                    // quem rasteja fica mais por cima
   let scaleM=o.s||1,offsetY=0;
   if(depth){offsetY=depth*9+Math.sin(T*5+x*.07)*.6*depth;}   // afunda até só a cabeça ficar para fora e balança na água
   if(scaleM!==1)ctx.scale(scaleM,scaleM);
   ctx.translate(0,offsetY);
   if(o.sit)ctx.translate(0,3);   // sentado: o quadril desce para o tronco
   if(depth){ctx.beginPath();ctx.rect(-40,-80,80,80+(3-depth*12)-0);ctx.clip();}   // corta tudo abaixo da linha d'água (pescoço quando fundo)
+  if(legless){goreLegless(R,o,face);ctx.restore();return;}
   if(o.crawler){
     shadow(0,2,8,3);
     const gone=o.gz?o.gz.mut|0:0;

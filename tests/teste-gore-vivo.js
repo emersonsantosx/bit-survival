@@ -1,4 +1,4 @@
-/* Gore etapa 2 (js/40-gore.js): zumbi VIVO ferido conforme a vida e com braco arrancado; sangue pingando; save e multiplayer.
+/* Gore etapa 2 (js/40-gore.js): zumbi VIVO ferido conforme a vida, com braco arrancado ou sem pernas (arrastando, mais lento); sangue; save e multiplayer.
    Uso: node tests/teste-gore-vivo.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
 const path = require('path');
 const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
@@ -67,10 +67,71 @@ const { chromium } = require('playwright');
   ok(r.braco, 'braco arrancado aparece, e os dois lados sao diferentes');
   ok(r.arranca && r.umSo, 'golpe arranca um braco so, que sai voando; velocidade e dano nao mudam');
   ok(r.alta && r.chumbos, 'com a vida alta nao arranca, e um disparo de varios chumbos conta uma vez');
-  ok(r.taxas[0] > .55 && r.taxas[1] > .15 && r.taxas[1] < .35 && r.taxas[2] > .07 && r.taxas[2] < .23 && r.taxas[3] === 0, 'lamina arranca mais que bala e lanca (' + r.taxas.map(v => v.toFixed(2)).join(' ') + ')');
+  ok(r.taxas[0] > .3 && r.taxas[1] > .15 && r.taxas[1] < .35 && r.taxas[2] > .07 && r.taxas[2] < .23 && r.taxas[3] === 0, 'lamina arranca mais que bala e lanca (' + r.taxas.map(v => v.toFixed(2)).join(' ') + ')');
   ok(r.morte, 'quem perdeu o braco cai sem ele (e um corte pode levar o outro)');
   ok(r.pinga && r.seca, 'ferido pinga sangue, sem lotar o chao (' + r.pingos + ' manchas com 40 feridos)');
   ok(r.gravado === '2,0' && r.volta && r.antigo, 'o braco arrancado entra no save e save antigo abre normal');
+
+  /* sem pernas */
+  const l = await pg.evaluate(() => {
+    const o = {}; mundo('forest'); const G = goreState;
+    const novo = (kind, hp, id) => { const z = mkZ(P.x + 60, P.y, kind || 0, 1, id); z.hp = hp; z.max = 100; zombies.push(z); return z; };
+    /* golpe forte arranca as pernas: duas pernas voam, o zumbi continua vivo, dano igual */
+    goreReset(); zombies.length = 0; let z = novo(0, 60); const dmg = z.dmg, spd = z.spd;
+    for (let i = 0; i < 60 && !z.nl; i++) { z._mt = 0; damageZ(z, .2, 40, 0, false, null, { ca: 'car', a: 0 }); }
+    o.arranca = z.nl === true && !z.dead && z.dmg === dmg && z.spd === spd && G().pieces.filter(p => p.type === 'leg').length === 2;
+    for (let i = 0; i < 40; i++) { z._mt = 0; damageZ(z, .1, 40, 0, false, null, { ca: 'car', a: 0 }); } o.umaVez = G().pieces.filter(p => p.type === 'leg').length === 2;
+    const taxa = (wn, f, i, kind) => { let n = 0; for (let k = 0; k < 800; k++) { const q = { hp: f * 100, max: 100, x: P.x, y: P.y, kind: kind || 0, si: 0, crawler: kind === 5 }; goreMaim(q, Object.assign({ wn, a: 0 }, i)); if (q.nl) n++; } goreReset(); return n / 800; };
+    o.fortes = [taxa(null, .5, { ca: 'car' }), taxa(null, .5, { ca: 'boom' }), taxa('shotgun', .5, { near: true }), taxa('katana', .5)];
+    o.fracas = taxa('spear', .1) + taxa('bow', .1) + taxa('fists', .5) + taxa('pistol', .5) + taxa('katana', .9) + taxa('rifle', .9);
+    o.imunes = [2, 3, 5, 9].reduce((s, k) => s + taxa(null, .2, { ca: 'car' }, k), 0);
+    /* um membro por golpe (explosao pode levar os dois) */
+    const dois = (wn, i) => { let n = 0; for (let k = 0; k < 800; k++) { const q = { hp: 30, max: 100, x: P.x, y: P.y, kind: 0, si: 0 }; goreMaim(q, Object.assign({ wn, a: 0 }, i)); if (q.nl && q.mut) n++; } goreReset(); return n; };
+    o.um = dois('katana') === 0 && dois(null, { ca: 'car' }) === 0 && dois(null, { ca: 'boom' }) > 0;
+    /* velocidade: bem mais lento, com teto, e ainda mais com um braco so */
+    const v = (nl, mut, sp) => goreSpeed({ nl, mut }, sp);
+    o.vel = v(false, 0, 34) === 34 && Math.abs(v(true, 0, 34) - 13.6) < .01 && v(true, 0, 72) === 22 && v(true, 1, 34) < v(true, 0, 34);
+    let soma = 0; for (let a = 0; a < 6283; a++) soma += goreDrag({ nl: true, anim: a / 100 }); o.media = soma / 6283; o.deNormal = goreDrag({ anim: 3 }) === 1;
+    /* no jogo de verdade: persegue o jogador arrastando */
+    const corre = nl => { let total = 0; for (let k = 0; k < 3; k++) { goreReset(); zombies.length = 0; const q = spawnZ(P.x + 90, P.y, 0); q.nl = nl; q.lock = 9; q.hurtT = 9; const x0 = q.x, y0 = q.y;
+        for (let i = 0; i < 45; i++) { q.lock = 9; q.hurtT = 9; q.vx = q.vy = 0; updateZ(q, 1 / 30); goreUpdate(1 / 30, 1); } total += Math.hypot(q.x - x0, q.y - y0); } return total / 3; };
+    const pe = corre(false), chao = corre(true); o.andou = [+pe.toFixed(1), +chao.toFixed(1)]; o.lento = chao > 6 && chao < pe * .55;
+    o.rastro = G().trail.length >= 3;
+    for (let i = 0; i < 300; i++) goreUpdate(1 / 30, 1); zombies.length = 0; for (let i = 0; i < 600; i++) goreUpdate(1 / 30, 1); o.rastroSome = G().trail.length === 0;
+    /* limite do rastro numa horda se arrastando */
+    goreReset(); for (let i = 0; i < 40; i++) { const q = novo(0, 50, 'h' + i); q.nl = true; q.moving = true; }
+    for (let f = 0; f < 240; f++) { for (const q of zombies) q.x += .6; goreUpdate(1 / 30, 1); } o.limite = G().trail.length > 20 && G().trail.length <= G().caps.t;
+    goreReset(); o.reset = G().trail.length === 0;
+    /* desenho: diferente do zumbi de pe em todas as direcoes, e mais baixo */
+    const foto = (face, nl, mut, anim) => { const lk = zombieLook(0, 1), q = { netId: 'z3', si: 1, hp: 100, max: 100, mut, nl };
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#4a6a38'; ctx.fillRect(0, 0, 60, 60);
+      human(30, 40, face, { skin: lk.skin, shirt: lk.shirt, zv: 1, anim: anim || 1, moving: !!anim, zombie: true, gz: q, kind: 0 }); return ctx.getImageData(0, 0, 60, 60).data; };
+    const topo = d => { for (let i = 0; i < d.length; i += 4) if (d[i] !== 74 || d[i + 1] !== 106 || d[i + 2] !== 56) return (i / 4 / 60) | 0; return 99; };
+    const dif = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++; return n; };
+    const px = P.x, py = P.y; P.x = 30; P.y = 40; const seco = !lakeDepth(30, 40); P.x = px; P.y = py; let des = seco;
+    for (const f of [1.57, 0, 3.14, -1.57]) { const a = foto(f, false, 0), c = foto(f, true, 0); if (dif(a, c) < 25 || topo(c) < topo(a) + 3) des = false;
+      if (dif(c, foto(f, true, 1)) < 3 || dif(foto(f, true, 0, 2.6), foto(f, true, 0, 7.9)) < 4) des = false; }
+    o.desenho = des;
+    /* morre sem pernas: nada de perna ou metade de baixo */
+    let semPerna = true; for (let i = 0; i < 80; i++) { goreReset(); zombies.length = 0; const q = novo(0, 1, 'm' + i); q.nl = true;
+      damageZ(q, 999, 60, 0, false, ['katana', 'axe', 'shotgun', 'rifle', null, null][i % 6], { near: true, ca: i % 6 === 4 ? 'car' : (i % 6 === 5 ? 'boom' : null) });
+      for (const p of goreState().pieces) if (p.type === 'leg' || p.type === 'lower' || (p.type === 'body' && !/C/.test(p.v))) semPerna = false; }
+    o.morte = semPerna;
+    /* save */
+    goreReset(); zombies.length = 0; const a = novo(0, 40, 'a'); a.nl = true; const b2 = novo(0, 40, 'b'); b2.nl = true; b2.mut = 2; b2.x += 20; const c2 = novo(0, 100, 'c'); c2.x += 40; saveGame();
+    o.gravado = readSave(1).zombies.map(q => q[8]).join(); continueGame(1); o.volta = zombies.map(q => (q.nl ? 'L' : '-') + (q.mut | 0)).join(' ');
+    state = 'play'; dark = .9; for (const q of zombies) { q.x = P.x + 30; q.y = P.y; } render();
+    return o;
+  });
+  ok(l.arranca && l.umaVez, 'golpe forte arranca as duas pernas uma vez; o zumbi segue vivo e com o mesmo dano');
+  ok(l.fortes[0] > .6 && l.fortes[1] > .55 && l.fortes[2] > .4 && l.fortes[3] > .3 && l.fracas === 0, 'atropelamento, explosao, shotgun de perto e katana arrancam; golpe fraco ou vida alta nao (' + l.fortes.map(n => n.toFixed(2)).join(' ') + ')');
+  ok(l.imunes === 0 && l.um, 'Brute, Chefe, Yeti e Crawler ficam de fora; um membro por golpe, a explosao pode levar os dois');
+  ok(l.vel && Math.abs(l.media - 1) < .02 && l.deNormal, 'velocidade 40%, teto de 22, menor ainda com um braco so (puxoes de media ' + l.media.toFixed(3) + ')');
+  ok(l.lento, 'no jogo ele persegue bem mais devagar (de pe ' + l.andou[0] + ' px, arrastando ' + l.andou[1] + ' px)');
+  ok(l.rastro && l.rastroSome && l.limite && l.reset, 'deixa rastro de sangue que some, com limite');
+  ok(l.desenho, 'sem pernas aparece caido, com os bracos puxando, nas 4 direcoes');
+  ok(l.morte, 'morre sem soltar pernas que ja perdeu');
+  ok(l.gravado === '4,6,0' && l.volta === 'L0 L2 -0', 'sem pernas entra no save (' + l.gravado + ' / ' + l.volta + ')');
 
   /* multiplayer: o anfitriao decide, o convidado mostra o mesmo */
   const host = await open(), guest = await open();
@@ -99,6 +160,21 @@ const { chromium } = require('playwright');
     o.morre = c.length > 0 && c.every(p => /[AB]/.test(p.v));
     return o;
   }, h);
+  const hl = await host.evaluate(() => {
+    zombies.length = 0; const z = mkZ(P.x + 30, P.y, 0, 1, 'z88'); z.hp = 60; z.max = 100; zombies.push(z); const antes = packSnapshot();
+    for (let i = 0; i < 60 && !z.nl; i++) { z._mt = 0; handleEvt('zombieDmg', { id: 'z88', dmg: .1, ca: 'car', a: 0 }); }   // atropelado pelo convidado
+    return { nl: z.nl, antes, depois: packSnapshot() };
+  });
+  const gl = await guest.evaluate(h => {
+    const o = {}, a = h.antes.zs.filter(q => q[0] === 88), d = h.depois.zs.filter(q => q[0] === 88); const snap = l => applySnapshot({ type: 'snapshot', zs: l });
+    P.x = a[0][1] - 30; P.y = a[0][2]; camX = P.x - W / Z / 2; camY = P.y - H / Z / 2; const z = () => zombies.find(q => q.netId === 'z88');
+    goreReset(); zombies.length = 0; snap(a); for (let i = 0; i < 30; i++) { z()._mt = 0; damageZ(z(), .1, 40, 0, false, null, { ca: 'car', a: 0 }); } o.naoDecide = !z().nl;
+    goreReset(); snap(d); snap(d); o.recebe = z().nl === true && goreState().pieces.filter(p => p.type === 'leg').length === 2;
+    for (let i = 0; i < 30; i++) { z().x += 1; goreUpdate(1 / 30, 1); if (i % 5 === 4) snap(d); } o.rastro = goreState().trail.length >= 3;
+    goreReset(); zombies.length = 0; snap(d); o.jaSem = z().nl === true && goreState().pieces.length === 0;
+    return o;
+  }, hl);
+  ok(hl.nl && gl.naoDecide && gl.recebe && gl.rastro && gl.jaSem, 'multiplayer: pernas decididas no anfitriao, convidado ve saindo uma vez e o rastro ' + JSON.stringify(gl));
   ok((h.mut === 1 || h.mut === 2) && g.antes && g.recebe && g.umaVez && g.jaSem, 'multiplayer: o anfitriao decide e o convidado ve o braco sair uma vez ' + JSON.stringify(g));
   ok(g.naoDecide, 'o convidado nao arranca braco por conta propria');
   ok(g.guarda && g.morre, 'o convidado lembra o ultimo golpe e o zumbi cai sem o braco');

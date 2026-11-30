@@ -1146,7 +1146,8 @@ function drawLighting(sx,sy){
         if(Math.sin(z.face||0)<-.5)continue; // de costas
         const zbd=bldAt(z.x,z.y);if(zbd&&P.inside!==zbd&&zbd.roofA>.2)continue; // dentro de uma casa com o teto fechado: os olhos não aparecem através da parede
         ctx.globalAlpha=Math.min(1,(dark-.4)*2)*(z.kind===9?1:.8);
-        ctx.fillRect(zx-2.5*Z*sc,zy-12*Z*sc,1.6*Z,1.3*Z);ctx.fillRect(zx+1*Z*sc,zy-12*Z*sc,1.6*Z,1.3*Z);
+        const low=window.goreEyeShift&&goreEyeShift(z),ex=zx+(low?low[0]*Z*sc:0),ey=zy-(12-(low?low[1]:0))*Z*sc;   // sem pernas: olhos mais baixos
+        ctx.fillRect(ex-2.5*Z*sc,ey,1.6*Z,1.3*Z);ctx.fillRect(ex+1*Z*sc,ey,1.6*Z,1.3*Z);
       }
       ctx.globalAlpha=1;
     }
