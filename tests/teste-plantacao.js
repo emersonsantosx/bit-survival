@@ -17,9 +17,9 @@ for(const m of ['forest','snow','desert','city']){
   if(window.logList){logList().length=0;rebuildSolidGrid();}   // troncos gerados ao acaso podem cair em cima do ponto sorteado
   for(let tr=0;tr<(m==='snow'?1:25);tr++){   // se o ponto sorteado nao aceita os 3 canteiros (poco, cerca, etc. por perto), sorteia outro
   let sx,sy;
-  for(let k=0;k<60000;k++){const x=200+Math.random()*(WW-400),y=200+Math.random()*(WH-400);if(pointInLake(x,y)||solidPoint(x,y,selectedMap==='city'?14:40)||bldNear(x,y,selectedMap==='city'?20:60))continue;if(selectedMap==='city'&&!(inCityGarden(x,y)&&inCityGarden(x-14,y-14)&&inCityGarden(x+14,y+14)))continue;if(onCityRoad(x,y,40))continue;if(selectedMap!=='snow'&&[0,16,-16].some(dx=>soilBad((Math.floor((x+dx)/16))*16+8,Math.floor(y/16)*16+8)))continue;if(m==='snow'){P.x=x;P.y=y;P.face=0;P.inside=null;if(!ghSpot())continue;}sx=Math.round(x);sy=Math.round(y);break;}
+  for(let k=0;k<60000;k++){const x=200+Math.random()*(WW-400),y=200+Math.random()*(WH-400);if(pointInLake(x,y)||solidPoint(x,y,selectedMap==='city'?14:40)||bldNear(x,y,selectedMap==='city'?20:60))continue;if(selectedMap==='city'&&!(inCityGarden(x,y)&&inCityGarden(x-14,y-14)&&inCityGarden(x+14,y+14)))continue;if(onCityRoad(x,y,40))continue;if(selectedMap!=='snow'&&[0,16,-16].some(dx=>soilBad((Math.floor((x+dx)/16))*16+8,Math.floor(y/16)*16+8)))continue;if(m==='snow'){P.x=x;P.y=y;P.face=0;P.inside=null;const g=ghSpot();if(!g||placeWhy('greenhouse',g.x,g.y))continue;}sx=Math.round(x);sy=Math.round(y);break;}
   P.x=sx;P.y=sy;P.face=0;P.inside=null;P.tool='hoe';
-  if(m==='snow'){craft(RECIPES.find(r=>r.out==='greenhouse'));o.gh=ghList().length;const g=ghList()[0];P.x=g.x+24;P.y=g.y+24;P.face=0;}
+  if(m==='snow'){const sp=ghSpot();craft(RECIPES.find(r=>r.out==='greenhouse'));placePin(sp.x+24,sp.y+24);placeConfirm();o.gh=ghList().length;const g=ghList()[0];P.x=g.x+24;P.y=g.y+24;P.face=0;}
   p1=ar(0);p2=ar(16);p3=ar(-16);if(p1&&p2&&p3)break;plotsLoad([]);}
   o.plots=plotList().length;
   P.hold=null;plotDo({act:'PLANTAR',p:p1});o.noHand=p1.c===null&&!plotCands().some(c=>c.act==='PLANTAR');   // sem semente na mao nao planta

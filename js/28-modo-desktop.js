@@ -62,6 +62,8 @@ document.addEventListener('pointermove',e=>{
   if(!KBM)return;
   const p=toCanvasXY(e);M.x=p.x;M.y=p.y;M.has=true;
 },true);
+/* ponto do mundo sob o mouse (a prévia de construção do js/42 segue o mouse) */
+window.kbmMouseWorld=()=>KBM&&M.has?{x:camX+M.x/Z,y:camY+M.y/Z}:null;
 /* ---- mouse no jogo ---- */
 cv.addEventListener('pointerdown',e=>{
   if(!KBM||e.pointerType!=='mouse')return;

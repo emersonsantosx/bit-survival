@@ -445,7 +445,7 @@ function armLine(sx,sy,ex,ey,sleeve,skin,fr){
   ctx.restore();
 }
 function punchHand(h,sw){if(sw>0&&!h._pon)h._ph=(h._ph|0)^1;h._pon=sw>0;return h._ph|0;} // alterna soco direito/esquerdo a cada golpe
-const TWO_HAND={pistol:1,rifle:1,shotgun:1,smg:1,bow:1,bat:1,axe:1,pickaxe:1,katana:1,spear:1,fishingrod:1,hoe:1,fence:1,gate:1,wall:1,door:1,floor:1,roof:1,mattress:1,log:1}; // armas de duas mãos
+const TWO_HAND={pistol:1,rifle:1,shotgun:1,smg:1,bow:1,bat:1,axe:1,pickaxe:1,katana:1,spear:1,fishingrod:1,hoe:1,fence:1,gate:1,wall:1,door:1,floor:1,roof:1,mattress:1,log:1,kit:1}; // armas de duas mãos
 /* Direcao so do DESENHO do corpo (jogador e aliados): gira aos poucos pelo caminho mais curto (passa pelas poses de frente/costas/lado em vez de saltar de uma vez).
    e.face continua valendo na hora para mira, golpe e tiro; mao e arma tambem usam a direcao real. Guarda o estado em e._vf (campos com _ nao vao para o save). */
 const TURN_K=18;
@@ -574,6 +574,7 @@ function humanDraw(x,y,face,o){
     const a=swingAngle(o,face);
     const wx=Math.cos(a),wy=Math.sin(a);
     drawHeld(o.wpn,hx,hy,a,meleeLeft(o.wpn,face));
+    if(o.kit&&wy>-.7){const kc=pxCanvasLit(o.kit);if(kc){ctx.imageSmoothingEnabled=false;ctx.drawImage(kc,Math.round(hx+wx*5-kc.width/2),Math.round(hy+wy*3-kc.height/2-1));}}   // kit de construção carregado com as duas mãos (de costas, o corpo esconde)
     if(o.hold&&ITEMS[o.hold]){const hc=pxCanvas(ITEMS[o.hold].e);if(hc){ctx.imageSmoothingEnabled=false;ctx.drawImage(hc,Math.round(hx+wx*5-hc.width/2),Math.round(hy+wy*4-hc.height/2));}}
     const _fl={pistol:8,smg:10,shotgun:11,rifle:13}[o.wpn];
     if(_fl&&o.flash>0)R(hx+wx*_fl-2,hy+wy*_fl-2,5,4,'#ffe27a');
@@ -1665,22 +1666,6 @@ function updateObserver(dt){
 const SLC={t:0,b:1,l:2,r:3},SLI=['t','b','l','r'],SLEEP_BED={bed:1,bed2:2,bunk:1,mattress:1};
 const SLP={fade:0,total:1,asleep:1};
 function nearTent(x,y,r){for(const t of tents)if(Math.hypot(t.x-x,t.y-y)<r)return true;return false;}
-function tentSpot(){
-  if(P.inside||bldAt(P.x,P.y))return null;
-  for(const m of [22,14]){
-    for(const d of [40,52,64]){
-      for(const da of [0,.6,-.6,1.2,-1.2,1.9,-1.9,3.14]){
-        const a=(P.face||0)+da,x=Math.round(P.x+Math.cos(a)*d),y=Math.round(P.y+Math.sin(a)*d);
-        if(x<40||y<40||x>WW-40||y>WH-40)continue;
-        if(solidPoint(x,y,m)||pointInLake(x,y+12))continue;
-        if(selectedMap==='city'&&onCityRoad(x,y,24))continue;
-        if(tents.some(t=>Math.hypot(t.x-x,t.y-y)<56))continue;
-        return {x,y};
-      }
-    }
-  }
-  return null;
-}
 function tentSlots(t){return [{x:t.x-5,y:t.y-2,s:'t',hx:0,hy:-4,tent:1},{x:t.x+5,y:t.y-2,s:'t',hx:0,hy:-4,tent:1}];}
 function bedSlots(f){
   const n=SLEEP_BED[f.k],out=[],horiz=(f.s==='t'||f.s==='b');

@@ -10,55 +10,12 @@ function craft(r){
   }
   if(out==='bow'&&P.firearms.bow){say('Você já tem um arco');beep(120,.1,'square',.05);return;}
   if(out==='backpack'&&P.pack){say('Você já tem uma mochila');beep(120,.1,'square',.05);return;}
-  if(out==='greenhouse'&&!GREENHOUSE_OK()){toast('A estufa só é necessária no mapa de neve');beep(120,.1,'square',.05);return;}
-  if(out==='greenhouse'){
-    const sp=ghSpot();
-    if(!sp){toast(P.inside?'Monte a estufa ao ar livre':'Sem espaço livre para a estufa aqui');beep(120,.1,'square',.05);return;}
-    P._gh=sp;
-  }
-  if(out==='well'){
-    const why=wellWhy();
-    if(why){toast(why);beep(120,.1,'square',.05);return;}
-    P._wp=wellSpot();
-  }
-  if(P.tw&&(out==='campfire'||out==='tent'||out==='stash'||out==='well'||out==='greenhouse')){toast('Desça do posto de vigia para montar');beep(120,.1,'square',.05);return;}
-  if(out==='tent'){
-    const tp=tentSpot();
-    if(!tp){toast(P.inside?'Monte a barraca ao ar livre':'Sem espaço para a barraca aqui');beep(120,.1,'square',.05);return;}
-    P._tp=tp;
-  }
-  if(out!=='campfire'&&out!=='tent'&&out!=='stash'&&out!=='well'&&out!=='greenhouse'&&!['pickaxe','axe','katana','spear','bow','arrows','bat','fishingrod'].includes(out)&&!BUILD_TOOLS.includes(out)&&out!=='backpack'&&P.inv.length>=invCap()&&!P.inv.some(slot=>slot.t===out)){say('Inventário cheio');beep(120,.1,'square',.05);return;}
+  // fogueira, poço, barraca e estufa: o kit vai para a mão e o jogador escolhe o lugar (js/42); o material só sai quando for colocado
+  if(placeKinds[out]){placeStart(r);return;}
+  if(P.tw&&out==='stash'){toast('Desça do posto de vigia para montar');beep(120,.1,'square',.05);return;}
+  if(!['pickaxe','axe','katana','spear','bow','arrows','bat','fishingrod'].includes(out)&&!BUILD_TOOLS.includes(out)&&out!=='backpack'&&P.inv.length>=invCap()&&!P.inv.some(slot=>slot.t===out)){say('Inventário cheio');beep(120,.1,'square',.05);return;}
   for(const k in r.need)removeInv(k,r.need[k]);
-  if(out==='greenhouse'){
-    const sp=P._gh||ghSpot();P._gh=null;
-    if(sp){ghBuild(sp);toast('Estufa montada! Use a enxada dentro dela para arar');buildSound();}
-  }else if(out==='well'){
-    const sp=P._wp||wellSpot();P._wp=null;wellBuild(sp);
-
-  }else if(out==='tent'){
-    const tp=P._tp||tentSpot()||{x:P.x+40,y:P.y};P._tp=null;
-    tents.push({x:tp.x,y:tp.y});rebuildSolidGrid();
-    if(MP.active){
-      sendEvt('tentAdded',{x:tp.x,y:tp.y});
-      if(MP.isHost&&MP.conn&&MP.conn.open){try{MP.conn.send(packSnapshot());}catch(e){}}
-    }
-    toast('Barraca montada! Chegue perto e use DORMIR à noite');buildSound();
-    for(let i=0;i<10;i++)parts.push({x:tp.x+rnd(-14,14),y:tp.y,vx:rnd(-20,20),vy:rnd(-30,-8),t:.5,c:'#b8b090'});
-  }else if(out==='campfire'){
-    const fx=Math.cos(P.face),fy=Math.sin(P.face);
-    let cx=P.x+fx*22,cy=P.y+fy*22;
-    if(solidPoint(cx,cy,4)){cx=P.x+10;cy=P.y+10;}
-    campfires.push({x:cx,y:cy,t:0,flicker:0});
-    if(MP.active){
-      sendEvt('campfireAdded', {x:cx, y:cy});
-      if(MP.isHost && MP.conn && MP.conn.open){
-        try{ MP.conn.send(packSnapshot()); }catch(e){}
-      }
-    }
-    pushOut(P,P.r);
-    toast('Fogueira acesa!');buildSound();boom(.3,.15,400);
-    for(let i=0;i<15;i++)parts.push({x:cx,y:cy-4,vx:rnd(-30,30),vy:rnd(-70,-20),t:rnd(.5,1),c:'#ffb040'});
-  }else if(out==='pickaxe'||out==='axe'||out==='katana'||out==='spear'||out==='bat'||out==='fishingrod'||out==='hoe'||BUILD_TOOLS.includes(out)){
+  if(out==='pickaxe'||out==='axe'||out==='katana'||out==='spear'||out==='bat'||out==='fishingrod'||out==='hoe'||BUILD_TOOLS.includes(out)){
     if(BUILD_TOOLS.includes(out)){addTool(out);toast('Fabricou: '+ITEMS[out].n+'! Use o botão de construção (ao lado do de pegar).');buildSound();}
     else{addMeleeWeapon(out);P.weapon=out;updateWeaponHud();
     toast(out==='fishingrod'?'Fabricou: Vara de Pesca! Mire no lago e use ATACAR.':'Fabricou: '+ITEMS[out].n+'! Arma adicionada ao arsenal.');buildSound();}
@@ -74,12 +31,12 @@ function craft(r){
     if(!addItem(out,r.qty||1)){say('Inventário cheio');return;}
     say('Fabricou: '+ITEMS[out].n+(r.qty>1?' x'+r.qty:''));buildSound();
   }
-  track('craft');if(out==='bandage')achStat('craft_bandage',1);if(out==='campfire')track('campfire');
+  track('craft');if(out==='bandage')achStat('craft_bandage',1);
   refreshCraft();
   closeCraft(); // fecha a tela para confirmar que o item foi fabricado
 }
 let craftReadyAt=0; // ignora toques logo apos abrir o crafting (o mesmo toque do martelo nao pode acionar CRIAR)
-function openCraft(){if(state!=='play')return;state='craft';craftReadyAt=performance.now()+450;const e=$('craftscr');if(e)e.classList.remove('hide');refreshCraft();}
+function openCraft(){if(state!=='play')return;if(window.placeCancel)placeCancel();state='craft';craftReadyAt=performance.now()+450;const e=$('craftscr');if(e)e.classList.remove('hide');refreshCraft();}
 function closeCraft(){if(state!=='craft')return;if(window.stashIsOpen&&stashIsOpen()){closeStash();return;}const e=$('craftscr');if(e)e.classList.add('hide');const iv=$('invscr');if(iv)iv.classList.add('hide');state='play';}
 function refreshCraft(){
   const cw=$('cw'),cs=$('cs'),cc=$('cc');if(cw)cw.textContent=countInv('wood');if(cs)cs.textContent=countInv('stone');if(cc)cc.textContent=countInv('cloth');
@@ -876,6 +833,7 @@ function handleNetData(data,isHostSide,conn){
     rp.id=data.id;rp.name=sanitizeName(data.name);
     rp.skin=(Number.isInteger(data.skin)&&data.skin>=0&&data.skin<SKINS.length)?data.skin:0;
     rp.pk=data.pk?1:0;rp.lt=data.lt?1:0;
+    rp.kit=(typeof data.kt==='string'&&Object.values(placeKinds).some(k=>k.icon===data.kt))?data.kt:'';   // kit de construção na mão
     rp.tx=pos.x;rp.ty=pos.y;
     if(rp.x===undefined){rp.x=pos.x;rp.y=pos.y;}
     rp.face=isFiniteNum(data.face)?data.face:rp.face;
@@ -1319,7 +1277,7 @@ function packMyPlayer(){
   const p = {type:'player',id:myNetId(),name:MP.playerName||'Jogador',
     x:Math.round(P.x),y:Math.round(P.y),face:+P.face.toFixed(2),
     moving:!!P.moving,sprint:!!P.sprint,weapon:P.tool||P.weapon||'fists',swing:+(P.swing||0).toFixed(2),
-    hp:Math.round(P.hp),alive:!P.dead,inVehicle:!!P.inVehicle,skin:SKIN_SEL,pk:P.pack?1:0,lt:(P.torch&&P.flashOn&&!P.sleeping)?1:0,hold:P.hold||'',fw:Object.keys(P.firearms||{}).filter(k=>P.firearms[k])};
+    hp:Math.round(P.hp),alive:!P.dead,inVehicle:!!P.inVehicle,skin:SKIN_SEL,pk:P.pack?1:0,lt:(P.torch&&P.flashOn&&!P.sleeping)?1:0,hold:P.hold||'',kt:placeKit(),fw:Object.keys(P.firearms||{}).filter(k=>P.firearms[k])};
   if(OBS.on&&!P.inside&&!P.inVehicle)p.ob=[Math.round(OBS.x),Math.round(OBS.y),OBS.glitch>0?1:0];
   if(GH.on&&GH.b)p.gh=[GH.b.x|0,GH.b.y|0,Math.round(GH.x),Math.round(GH.y),GH.kill>0?1:0];
   if(P.sitting)p.st=1;
