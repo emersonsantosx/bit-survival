@@ -8,6 +8,9 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+{v:'1.3.1',data:'30/11/2026',titulo:'Música no app',corr:[
+  'No app Android, a música começa a tocar assim que o jogo abre.'
+]},
 {v:'1.3.0',data:'30/11/2026',titulo:'Aviso de versão antiga',novo:[
   'O multiplayer avisa quando o seu jogo está desatualizado.',
   'No navegador, o botão ATUALIZAR AGORA baixa a versão nova sem apagar o progresso.',
@@ -85,7 +88,7 @@ function montar(){
 const aberta=()=>!el('newsscr').classList.contains('hide');
 function abrir(){montar();el('newsscr').classList.remove('hide');el('newsList').scrollTop=0;}
 function fechar(){if(!aberta())return;marcar();el('newsscr').classList.add('hide');}
-el('btnNews').firstElementChild.textContent='v'+VERSAO;
+el('btnNews').querySelector('b').textContent='v'+VERSAO;
 el('btnNews').addEventListener('click',()=>{try{aud();}catch(e){}abrir();});
 el('newsClose').addEventListener('click',fechar);
 window.addEventListener('keydown',e=>{

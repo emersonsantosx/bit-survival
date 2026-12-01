@@ -14,6 +14,7 @@
     'html.apk #hud{left:var(--apk-l);right:var(--apk-r)}',
     'html.apk #bchat,html.apk #missions{margin-right:var(--apk-r)}',
     'html.apk #chat-msgs,html.apk #fpsHud{margin-left:var(--apk-l)}',
+    'html.apk #btnNews{left:calc(8px*var(--ui,1) + var(--apk-l))}',
     'html.apk #chat-panel{box-sizing:border-box;padding-right:var(--apk-r)}',
     'html.apk .screen{padding-left:calc(8px*var(--ui,1) + var(--apk-l));padding-right:calc(8px*var(--ui,1) + var(--apk-r))}',
     '#apkAviso{position:fixed;left:50%;bottom:calc(16px*var(--ui,1));transform:translateX(-50%);z-index:100000;pointer-events:none;white-space:nowrap;'+
@@ -86,6 +87,12 @@
     try{if(musicWanted&&!musicOn)musicStart();}catch(e){}
   }
 
+  /* ---------- musica ao abrir ---------- */
+  /* no app nao precisa esperar o primeiro toque (isso e regra do navegador; android/plugin-bit libera o som no Android) */
+  function musicaInicial(){
+    try{if(document.hidden||!visivel('menu'))return;aud();musicStart();}catch(e){console.error('[musica]',e);}
+  }
+
   /* ---------- camera e teclado (avisados pelo Android, em px do jogo) ---------- */
   let tela={esq:0,dir:0,teclado:0,altura:0},movida=null;
   function ajustarTeclado(){
@@ -122,5 +129,6 @@
     document.addEventListener('pause',minimizou,false);
     document.addEventListener('resume',reabriu,false);
     if(window.cordova&&cordova.exec)cordova.exec(aplicarTela,()=>{},'BitApp','observar',[]);
+    musicaInicial();
   },false);
 })();

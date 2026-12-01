@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.webkit.WebView;
 
 import org.apache.cordova.CallbackContext;
 import org.apache.cordova.CordovaPlugin;
@@ -34,6 +35,10 @@ public class BitApp extends CordovaPlugin {
                 janela.setAttributes(p);
             }
             telaCheia();
+            // a musica do menu toca ao abrir o app, sem esperar um toque na tela
+            if (webView.getView() instanceof WebView) {
+                ((WebView) webView.getView()).getSettings().setMediaPlaybackRequiresUserGesture(false);
+            }
             View raiz = janela.getDecorView();
             raiz.getViewTreeObserver().addOnGlobalLayoutListener(() -> avisar(false));
             raiz.setOnApplyWindowInsetsListener((v, insets) -> {
