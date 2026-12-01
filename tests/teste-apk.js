@@ -36,6 +36,7 @@ const { chromium } = require('playwright');
   const vis = id => pg.evaluate(id => !document.getElementById(id).classList.contains('hide'), id);
   const css = (q, p) => pg.evaluate(([q, p]) => getComputedStyle(document.querySelector(q))[p], [q, p]);
   ok((await pg.evaluate(() => window.__plug.join())) === 'BitApp.observar', 'o jogo pede ao Android os dados da camera e do teclado');
+  ok(await pg.evaluate(() => musicWanted && musicOn && !!AC), 'no app a musica ja toca ao abrir, sem toque na tela');
   ok(await pg.evaluate(() => typeof Peer === 'function' && !document.querySelector('script[src^="http"]')), 'o PeerJS ja esta carregado, sem internet');
   await pg.context().setOffline(true);
   for (const [tela, id, fn] of [['mphostscreen', 'hostStatus', 'mpHostStart()'], ['mpjoinscreen', 'joinStatus', "mpJoinStart('ABCDEF')"]]) {
