@@ -8,6 +8,11 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+{v:'1.4.0',data:'01/12/2026',titulo:'Novas assombrações',novo:[
+  'Três assombrações diferentes rondam casas, cabanas e apartamentos. Cada construção assombrada tem sempre a mesma.'
+],melhor:[
+  'Elas têm a altura do personagem, viram o rosto para quem está olhando e fazem sombra no chão.'
+]},
 {v:'1.3.1',data:'30/11/2026',titulo:'Música no app',corr:[
   'No app Android, a música começa a tocar assim que o jogo abre.'
 ]},
