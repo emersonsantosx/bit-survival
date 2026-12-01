@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
     o.msgs = ['peer-unavailable', 'network', 'socket-closed', 'webrtc', 'xyz'].map(joinErrMsg);
     // 4. entrou numa sala: guarda o codigo; ENTRAR EM SALA ja vem preenchido
     MP.roomCode = 'MINISURV-K7QX2M'; MP.isHost = false; MP.active = true; state = 'menu';
-    guestRoomMsg({ type: 'welcome', id: 'g1' });
+    guestRoomMsg({ type: 'welcome', ver: GAME_VERSION, id: 'g1' });
     o.salvo = localStorage.getItem('minisurv_last_room');
     MP.lobbyOn = false; MP.active = false; showScreen('mpscreen'); abrir();
     o.pre = { v: $('joinCode').value, hint: $('joinHint').textContent, bad: $('joinCode').classList.contains('bad') };

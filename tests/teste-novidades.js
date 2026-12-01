@@ -20,6 +20,8 @@ const { chromium } = require('playwright');
   const cfg = fs.readFileSync(path.join(root, 'config.xml'), 'utf8').match(/<widget[^>]* version="([^"]+)"/)[1];
   const pkg = require('../package.json').version;
   ok(r.v === cfg && r.v === pkg, 'mesma versao no jogo, config.xml e package.json (' + [r.v, cfg, pkg].join(', ') + ')');
+  const refs = [...fs.readFileSync(file, 'utf8').matchAll(/(?:src|href)="(?:css|js)\/[^"]*"/g)].map(m => m[0]);
+  ok(refs.length > 40 && refs.every(x => x.endsWith('?v=' + r.v + '"')), 'todo css/ e js/ do index.html leva ?v=' + r.v + ' (' + refs.length + ')');
   const num = v => v.split('.').reduce((a, n) => a * 1000 + +n, 0);
   ok(r.vers.every((v, i) => /^\d+\.\d+\.\d+$/.test(v) && (!i || num(v) < num(r.vers[i - 1]))), 'versoes no formato X.Y.Z, da mais nova para a mais antiga');
   ok(r.aberta && r.blocos === r.vers.length && r.abertas === 1, 'na primeira entrada abre sozinha, so com a versao atual expandida');

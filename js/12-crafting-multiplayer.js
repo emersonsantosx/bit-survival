@@ -517,7 +517,7 @@ function mpGuestReconnectAttempt(){
 function hostResumeGuest(conn,id){
   const r=MP.roster[id];
   try{
-    conn.send({type:'welcome',id:id,idx:MP_IDS.indexOf(id),ig:1});
+    conn.send({type:'welcome',id:id,idx:MP_IDS.indexOf(id),ig:1,ver:window.GAME_VERSION});
     conn.send({type:'worldInit',seed:MP.seed,map:selectedMap,sv:worldExtraPack(),sp:P?[Math.round(P.x),Math.round(P.y)]:undefined});
     conn.send({type:'start',map:selectedMap,resume:true,idx:MP_IDS.indexOf(id)});
   }catch(e){console.warn('[Host resume]',e);}
@@ -600,6 +600,7 @@ function hostOnHello(conn,data){
   if(conn._netId)return;
   clearTimeout(conn._helloT);
   const name=sanitizeName(data.name);
+  if(data.ver!==window.GAME_VERSION){VERSAO_JOGO.recusaHost(conn,name,data.ver);return;}   // sala so com a mesma versao
   const prev=(typeof data.prev==='string'&&NET_OK_IDS.has(data.prev)&&data.prev!=='host'&&data.prev!=='guest')?data.prev:null;
   if(MP._starting){hostRefuse(conn,'iniciada');return;}
   if(MP.gameStarted&&state!=='menu'){
@@ -620,7 +621,7 @@ function hostOnHello(conn,data){
   if(!id||Object.keys(MP.roster).length>=MP_MAX-1){hostRefuse(conn,'cheia');return;}
   MP.roster[id]={id:id,name:hostUniqueName(name,id),ready:false,away:false,conn:conn};
   conn._netId=id;MP.conns[id]=conn;
-  try{conn.send({type:'welcome',id:id,idx:MP_IDS.indexOf(id),ig:0});}catch(e){}
+  try{conn.send({type:'welcome',id:id,idx:MP_IDS.indexOf(id),ig:0,ver:window.GAME_VERSION});}catch(e){}
   MP._lobErr=false;
   hostSync();
   hostBroadcastLobby();
@@ -714,7 +715,7 @@ function setupConn(conn,isHostSide){
     if(MP.conn&&MP.conn!==conn){try{conn.close();}catch(e){}return;} // tentativa antiga que abriu tarde
     if(conn._joinTimer){clearTimeout(conn._joinTimer);conn._joinTimer=null;}
     MP.connected=true;MP.lastRecv=performance.now();
-    try{conn.send({type:'hello',name:MP.playerName,prev:MP.gameStarted?MP.netId:null});}catch(e){}   // o host decide a vaga
+    try{conn.send({type:'hello',name:MP.playerName,ver:window.GAME_VERSION,prev:MP.gameStarted?MP.netId:null});}catch(e){}   // o host decide a vaga
     if(MP.reconnecting){
       // espera o host liberar a retomada; se não vier em 8s, derruba e tenta de novo
       clearTimeout(MP._rsT);
@@ -726,7 +727,7 @@ function setupConn(conn,isHostSide){
   };
   conn.on('open',onOpen);
   if(conn.open) setTimeout(onOpen,0);
-  conn.on('data',data=>handleNetData(data,false,conn));
+  conn.on('data',data=>{if(!conn._outraVersao)handleNetData(data,false,conn);});
   conn.on('close',()=>{
     if(MP.conn&&MP.conn!==conn) return;            // conexão antiga já substituída
     MP.connected=false;
@@ -930,6 +931,11 @@ function handleNetData(data,isHostSide,conn){
 }
 /* Convidado: mensagens da sala (vaga, lista de jogadores, sala cheia, expulsao) */
 function guestRoomMsg(data){
+  if((data.type==='welcome'&&data.ver!==window.GAME_VERSION)||(data.type==='full'&&data.why==='versao')){
+    const c=MP.conn;
+    if(c){c._outraVersao=true;try{if(data.type==='welcome')c.send({type:'leave'});}catch(e){}}   // host antigo: libera a vaga; o resto do que ele mandar e ignorado
+    VERSAO_JOGO.recusaConvidado(data.ver);return;
+  }
   if(data.type==='welcome'){
     if(typeof data.id==='string'&&MP_IDS.indexOf(data.id)>0){ MP.netId=data.id; MP.slotIdx=MP_IDS.indexOf(data.id); }
     if(MP.roomCode)lastRoomSet(MP.roomCode.replace(/^MINISURV-/,''));   // entrou: guarda o código para a próxima vez

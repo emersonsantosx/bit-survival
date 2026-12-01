@@ -715,3 +715,14 @@ body.kbm #pauseKeys{display:block}
 .news-body li::before{content:'';position:absolute;left:calc(2px*var(--ui,1));top:calc(5px*var(--ui,1));width:calc(4px*var(--ui,1));height:calc(4px*var(--ui,1));background:var(--c-dim)}
 #newsClose{flex:none;align-self:center;min-width:calc(190px*var(--ui,1));min-height:calc(40px*var(--ui,1));background:var(--c-moss);border:calc(3px*var(--ui,1)) solid var(--c-moss);border-radius:0;box-shadow:0 calc(3px*var(--ui,1)) 0 var(--c-deep);color:var(--c-bg);font:calc(10px*var(--ui,1))/1.4 var(--f-px);letter-spacing:1px;cursor:pointer;margin-bottom:calc(2px*var(--ui,1))}
 #newsClose:active{transform:translateY(calc(3px*var(--ui,1)));box-shadow:none}
+
+/* ===== versao desatualizada (js/44-versao.js): painel vermelho no mesmo padrao do erro de ENTRAR EM SALA */
+.ver-aviso{box-sizing:border-box;width:100%;max-width:calc(440px*var(--ui,1));margin:calc(6px*var(--ui,1)) auto;padding:calc(8px*var(--ui,1)) calc(10px*var(--ui,1));background:#2a1c19;border:calc(3px*var(--ui,1)) solid #C0634A;box-shadow:0 calc(3px*var(--ui,1)) 0 #0c0e12;color:#E8E0CC;font:calc(11px*var(--ui,1))/1.4 "Courier New",monospace;text-align:center}
+.ver-aviso b{display:block;color:#C0634A;font:calc(9px*var(--ui,1))/1.4 "Press Start 2P","Courier New",monospace;margin-bottom:calc(4px*var(--ui,1))}
+.screen .ver-aviso p{margin:0;font-size:calc(11px*var(--ui,1))}
+#mpVerBtn,#btnJoinUpdate{background:#C79A54;border:calc(3px*var(--ui,1)) solid #C79A54;border-radius:0;box-shadow:0 calc(3px*var(--ui,1)) 0 #0c0e12;color:#171A20;font:calc(9px*var(--ui,1))/1.4 "Press Start 2P","Courier New",monospace;letter-spacing:1px;min-height:calc(36px*var(--ui,1));padding:0 calc(12px*var(--ui,1));cursor:pointer}
+#mpVerBtn{margin-top:calc(7px*var(--ui,1))}
+#mpscreen .card{overflow-y:auto}
+:where(html.hle520) #mpscreen.desatualizado #mpDesc{display:none}
+:where(html.hle520) #mpscreen.desatualizado .menu-btns{gap:calc(7px*var(--ui,1));margin:calc(6px*var(--ui,1)) 0 0}
+:where(html.hle520) #mpscreen.desatualizado .menu-btn{min-height:calc(34px*var(--ui,1));padding-top:calc(6px*var(--ui,1));padding-bottom:calc(6px*var(--ui,1))}
