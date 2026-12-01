@@ -1039,12 +1039,13 @@ function showDeathScreen(canRespawn){
 }
 function die(){
   if(!P || P.dead) return;
+  if(window.ghScaring&&ghScaring()) return;   // durante o susto do fantasma a morte espera ele terminar (arquivo 46)
   closeWeaponWheel();closeChat();
   statBump('deaths');
   P.sleeping=null;P.sitting=null;SLP.fade=0;P.hp=0;P.dead=true;P.fish=null;atkHeld=false;sprintHeld=false;touchGas=0;touchSteer=0;
   if(P.inVehicle){ try{exitVehicle();}catch(e){} }
   restoreWalkHUD();
-  beep(200,.6,'sawtooth',.08,-150);boom(.5,.3,200);
+  if(!P._ghostKill){beep(200,.6,'sawtooth',.08,-150);boom(.5,.3,200);}   // no fantasma o grito ja foi o som da morte
 
   if(MP.active){
     if(!MP.isHost)guestForget();   // convidado que morre perde o que tinha neste mundo (como no solo); renasce do zero

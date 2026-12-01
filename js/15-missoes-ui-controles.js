@@ -751,6 +751,7 @@ vehBtn('v-exit',()=>exitVehicle(),()=>{});
 
 window.addEventListener('keyup',e=>{if(e.code==='Space')reelKey=false;});
 window.addEventListener('keydown',e=>{
+  if(state==='susto'){e.preventDefault();return;}   // susto do fantasma: nada de mapa, pausa ou ação por tecla
   // Chat open: only handle Enter/Escape for chat, don't steal game keys
   if(chatOpen){
     if(e.code==='Escape'){ e.preventDefault(); closeChat(); return; }
@@ -973,7 +974,7 @@ function frame(ts){
   // Aba/app em segundo plano: não gasta CPU
   if(document.hidden){ last=ts; lastFrameTs=ts; return; }
   // Menu / telas de UI: zero update/render do mundo
-  const inGame=state==='play'||state==='craft'||state==='pause'||state==='dead';
+  const inGame=state==='play'||state==='craft'||state==='pause'||state==='dead'||state==='susto';
   if(!inGame || !P){ last=ts; lastFrameTs=ts; if(FPSH.el)FPSH.el.classList.add('hide'); FPSH.t0=0; return; }
   // Limite de FPS escolhido nas configurações (30, 60 ou máximo = taxa da tela)
   const minMs=1000/perf().targetFps;
@@ -983,7 +984,7 @@ function frame(ts){
   lastFrameTs=ts;
   // E5: MP continua simulando em pause/craft/dead
   if(MP.active&&MP.reconnecting){ /* pausado até reconectar */ }
-  else if(state==='play' || (MP.active && !MP.gameOver && (state==='craft' || state==='dead' || state==='pause'))) update(dt);
+  else if(state==='play' || (MP.active && !MP.gameOver && (state==='craft' || state==='dead' || state==='pause' || state==='susto'))) update(dt);
   render();
   fpsTick(ts);
   if(state==='play'&&(!MP.active||(MP.isHost&&MP.gameStarted))&&P&&!P.dead){ saveT+=dt; if(saveT>=SAVE_EVERY){ saveT=0; saveGame(); } }

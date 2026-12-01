@@ -205,23 +205,21 @@ function ghSprite(kind,x,y,face,t){
   GH_DRAW[kind](ghPose(face),t);
   ctx.restore();
 }
-/* Em cena: quem ela encara define a direcao. No ataque (a mecanica antiga ainda vale) ela vem de frente e cresce */
+/* Em cena: quem ela encara define a direcao. Ao pegar alguem (kill) ela fica encostada nele, no tamanho de sempre; o rosto grande e o arquivo 46 */
 function drawGhostAt(b,gx,gy,kill,alvo){
-  const kind=ghKind(b),face=kill?Math.PI/2:Math.atan2(alvo.y-gy,alvo.x-gx);
   const ga=ctx.globalAlpha;
   ctx.globalAlpha=ga*(!kill&&(T%4.3)>4.18?.6:1);                          // uma falha curta de vez em quando, sem piscar
-  if(kill){ctx.save();ctx.translate(Math.round(gx),Math.round(gy));ctx.scale(2.2,2.2);ghSprite(kind,0,0,face,T);ctx.restore();}
-  else ghSprite(kind,gx,gy,face,T);
+  ghSprite(ghKind(b),gx,gy,Math.atan2(alvo.y-gy,alvo.x-gx),T);
   ctx.globalAlpha=ga;
 }
 /* Aparicoes dentro do predio b: a do proprio jogador ou, se ele nao ve nenhuma ali, a que um aliado esta vendo.
    frente=false desenha as que estao atras do jogador (mais ao norte); frente=true, as outras (ordem de profundidade). */
 function ghostLayer(b,frente){
-  const camada=(gy,kill)=>(kill||gy>P.y)===frente;
-  if(GH.on&&GH.b===b){if(camada(GH.y,GH.kill>0))drawGhostAt(b,GH.x,GH.y,GH.kill>0,P);return;}
+  const camada=gy=>(gy>P.y)===frente;
+  if(GH.on&&GH.b===b){if(camada(GH.y))drawGhostAt(b,GH.x,GH.y,GH.kill>0,P);return;}
   for(const id in remotePlayers){
     const rp=remotePlayers[id],g=rp&&rp.gh;
     if(!g||rp.alive===false||g[0]!==(b.x|0)||g[1]!==(b.y|0)||!seeIn(b,g[2],g[3]))continue;   // parede esconde a do aliado como esconde pessoas
-    if(camada(g[3],!!g[4]))drawGhostAt(b,g[2],g[3],!!g[4],rp);
+    if(camada(g[3]))drawGhostAt(b,g[2],g[3],!!g[4],rp);
   }
 }

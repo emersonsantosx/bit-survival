@@ -1,5 +1,6 @@
 /* ============ ÁUDIO ============ */
-let AC=null,muted=false,nbuf=null,AOUT=null;
+let AC=null,muted=false,nbuf=null,AOUT=null,AMG=null;   // AMG: volume geral (o susto do fantasma cala o jogo por ele, arquivo 46)
+const AMG_VOL=.9;
 /* entrada suave: 4 ms de subida evita o estalo de um som que começa no volume cheio de uma vez */
 function gAtk(param,v,t){param.setValueAtTime(.0001,t);param.linearRampToValueAtTime(Math.max(.0002,v),t+.004);}
 let ambientSrc=null,ambientGain=null,rainNoise=null;
@@ -19,8 +20,8 @@ function aud(){
       {const co=AC.createOscillator.bind(AC),cb=AC.createBufferSource.bind(AC);
        AC.createOscillator=()=>{const o=co();ACT++;o.addEventListener('ended',()=>{ACT--;});return o;};
        AC.createBufferSource=()=>{const o=cb();ACT++;o.addEventListener('ended',()=>{ACT--;});return o;};}
-      const mg=AC.createGain();mg.gain.value=.9;
-      lim.connect(mg);mg.connect(AC.destination);AOUT=lim;
+      const mg=AC.createGain();mg.gain.value=AMG_VOL;
+      lim.connect(mg);mg.connect(AC.destination);AOUT=lim;AMG=mg;
       const n=Math.floor(AC.sampleRate*0.3);
       nbuf=AC.createBuffer(1,n,AC.sampleRate);
       const d=nbuf.getChannelData(0);
