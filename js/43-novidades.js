@@ -8,6 +8,13 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+{v:'1.5.0',data:'01/12/2026',titulo:'Cara a cara',novo:[
+  'Ser pego por uma assombração agora é um susto de verdade, e cada uma tem o próprio grito. Se prefere se preparar, confira o volume.',
+  'O celular vibra na hora do susto (em aparelhos que permitem).'
+],melhor:[
+  'A assombração não tira mais vida só de aparecer. Em compensação, se ela pegar você, a morte é na hora.',
+  'Com a opção "Tremor de tela" desligada, o susto não treme nem vibra.'
+]},
 {v:'1.4.0',data:'01/12/2026',titulo:'Novas assombrações',novo:[
   'Três assombrações diferentes rondam casas, cabanas e apartamentos. Cada construção assombrada tem sempre a mesma.'
 ],melhor:[

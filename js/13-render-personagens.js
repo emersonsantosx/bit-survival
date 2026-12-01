@@ -1834,8 +1834,8 @@ function sleepFx(){
 /* ============ ESPÍRITO DAS CASAS ============
    O visual (três entidades, uma por construção) fica no arquivo 45.
    Só em algumas casas (sorteio fixo pela semente do mundo: os dois jogadores têm as mesmas casas assombradas).
-   Ao pisar no cômodo assombrado: escuridão rápida, ruído e a aparição à frente (sem nada pular na tela), -25 de vida.
-   Quem ficar no cômodo por tempo demais é pego (o tempo nunca é mostrado nem sugerido). Sair do cômodo a faz sumir.
+   Ao pisar no cômodo assombrado: escuridão rápida, um ruído baixo e a aparição à frente (não machuca).
+   Quem ficar no cômodo por tempo demais é pego e morre no susto (arquivo 46); o tempo nunca é mostrado nem sugerido. Sair do cômodo a faz sumir.
    Cada cômodo assombra uma vez só e há um intervalo longo entre aparições. Cada jogador vive isso no seu próprio jogo. */
 const GH={on:false,b:null,r:null,key:'',x:0,y:0,t:0,dark:0,kill:0,cd:150,_t:0,statT:2,hbT:1,wet:[]};
 const GH_STALK=5, GH_COOLDOWN=240;
@@ -1860,19 +1860,13 @@ function hauntOf(b){
 function ghSfx(kind){
   if(!AC||!nbuf)return;const vol=volFor('sfx');if(vol<=0)return;
   try{const t=AC.currentTime;
-    if(kind==='scare'){
-      gunNoise(t,.5,'bandpass',1800,.6,.08*vol);
-      gunNoise(t,.35,'highpass',5000,.7,.05*vol);
-      gunTone(t,.9,'sawtooth',740,1180,.05*vol);gunTone(t,.9,'sawtooth',784,1240,.045*vol);
-      gunTone(t,.7,'sine',58,30,.14*vol);
-    }else if(kind==='kill'){
-      gunNoise(t,.7,'bandpass',2600,.5,.11*vol);
-      gunTone(t,.7,'sawtooth',1000,260,.08*vol);gunTone(t,.7,'square',930,200,.04*vol);
-      gunTone(t,.8,'sine',50,26,.16*vol);
+    if(kind==='appear'){                         // baixo de propósito: o grito do susto precisa do contraste
+      gunTone(t,1.4,'sine',66,44,.09*vol);
+      gunNoise(t,.9,'bandpass',720,3,.025*vol);
     }else if(kind==='gone'){obsStatic(true);}
   }catch(e){}
 }
-function ghReset(){GH.on=false;GH.b=null;GH.kill=0;GH.dark=0;GH.cd=150;}
+function ghReset(){if(window.ghScareCancel)ghScareCancel();GH.on=false;GH.b=null;GH.kill=0;GH.dark=0;GH.cd=150;}
 function ghInRoom(r,x,y,m){return x>=r.x-m&&x<=r.x+r.w+m&&y>=r.y-m&&y<=r.y+r.h+m;}
 function ghPlace(r){
   const base=P.moving?P.face:(P.face||0);
@@ -1899,25 +1893,27 @@ function updateGhost(dt){
     P.hd.push(h.key);GH.cd=GH_COOLDOWN;
     const sp=ghPlace(h.room);
     GH.on=true;GH.b=P.inside;GH.r=h.room;GH.key=h.key;GH.x=sp.x;GH.y=sp.y;GH.t=0;GH.kill=0;GH.dark=.55;GH.statT=1.1;GH.hbT=.6;
-    P.hp=Math.max(1,P.hp-25);flash=.7;shake=7;
-    ghSfx('scare');
+    shake=3;
+    ghSfx('appear');
+    if(window.ghScarePrepare)ghScarePrepare(ghKind(GH.b));
     return;
   }
   // em cena
-  if(GH.kill>0){
-    GH.kill+=dt;
-    if(GH.kill>=.5){GH.on=false;GH.kill=0;P._ghostKill=true;die();}
-    return;
-  }
+  if(GH.kill>0)return;   // o susto (arquivo 46) conduz a cena e encerra com a morte
   if(P.inside!==GH.b||P.inVehicle||!ghInRoom(GH.r,P.x,P.y,2)){ // saiu do cômodo: ela some
     GH.on=false;GH.dark=0;ghSfx('gone');return;
   }
   GH.t+=dt;
   GH.statT-=dt;if(GH.statT<=0){GH.statT=.9+Math.random()*1.8;obsStatic(false);}
   GH.hbT-=dt;if(GH.hbT<=0){GH.hbT=.85;heartbeat();}
-  if(GH.t>=GH_STALK){                              // ela avança de uma vez
-    GH.kill=.001;GH.x=P.x;GH.y=P.y;flash=1;shake=10;ghSfx('kill');
-  }
+  if(GH.t>=GH_STALK)ghCatch();                     // ela pega
+}
+/* pega o jogador: encosta nele (os aliados a veem ali) e começa o susto */
+function ghCatch(){
+  const a=Math.atan2(GH.y-P.y,GH.x-P.x);
+  GH.kill=1;GH.dark=0;GH.x=P.x+Math.cos(a)*9;GH.y=P.y+Math.sin(a)*7;
+  const limpa=()=>{GH.on=false;GH.kill=0;};
+  ghScare(ghKind(GH.b),()=>{limpa();P._ghostKill=true;die();},limpa);
 }
 function ghostFx(){
   if(!GH.on)return;
@@ -1926,9 +1922,8 @@ function ghostFx(){
   g.addColorStop(0,'rgba(10,20,30,0)');g.addColorStop(1,'rgba(0,0,8,.55)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle='rgba(60,90,130,.05)';ctx.fillRect(0,0,W,H);
   const st=GH.t<.7?1-GH.t/.7:0;
-  const n=GH.kill>0?14:(st>0?Math.round(10*st):(Math.random()<.04?4:0));
+  const n=GH.kill>0?0:(st>0?Math.round(10*st):(Math.random()<.04?4:0));
   for(let i=0;i<n;i++){ctx.fillStyle=Math.random()<.5?'rgba(255,255,255,.16)':'rgba(0,0,0,.35)';ctx.fillRect(0,Math.random()*H,W,1+Math.random()*3);}
-  if(GH.kill>0){ctx.fillStyle='rgba(255,255,255,'+Math.max(0,.9-GH.kill*1.6).toFixed(3)+')';ctx.fillRect(0,0,W,H);}
 }
 function drawObserver(o){
   const x=Math.round(o.x),y=Math.round(o.y);

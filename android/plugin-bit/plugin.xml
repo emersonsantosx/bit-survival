@@ -9,9 +9,10 @@
                 <param name="onload" value="true" />
             </feature>
         </config-file>
-        <!-- deixa o jogo saber se ha internet (aviso do multiplayer); nao pede nada ao jogador -->
+        <!-- deixa o jogo saber se ha internet (aviso do multiplayer) e vibrar (susto do fantasma); nao pede nada ao jogador -->
         <config-file target="AndroidManifest.xml" parent="/manifest">
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+            <uses-permission android:name="android.permission.VIBRATE" />
         </config-file>
         <source-file src="src/android/BitApp.java" target-dir="src/com/bitsurvival/app" />
     </platform>

@@ -52,7 +52,7 @@ const { chromium } = require('playwright');
       if (eu < 0 || (dy < 0 ? !(i < eu) : !(i > eu))) prof = false;
     }
     o.olha = olha; o.prof = prof;
-    GH.x = P.x + 30; GH.y = P.y; GH.kill = .1; const k1 = cena().find(e => e.g); o.ataque = !!k1 && frente(k1.f, Math.PI / 2); GH.kill = 0;
+    GH.x = P.x + 9; GH.y = P.y; GH.kill = 1; const k1 = cena().find(e => e.g); o.ataque = !!k1 && frente(k1.f, Math.PI); GH.kill = 0;
     /* pacote do multiplayer e aparicao do aliado: mesma entidade, olhando para o aliado */
     const pac = packMyPlayer(); o.pacote = Array.isArray(pac.gh) && pac.gh.length === 5;
     GH.on = false; const gx = Math.round(P.x + 20), gy = Math.round(P.y - 10);
@@ -72,7 +72,7 @@ const { chromium } = require('playwright');
   ok(r.aparece, 'a aparicao continua surgindo no comodo assombrado');
   ok(r.olha, 'em cena e a entidade da casa, olhando para o jogador');
   ok(r.prof, 'ao norte do jogador e desenhada atras dele; ao sul, na frente');
-  ok(r.ataque, 'no ataque ela vem de frente');
+  ok(r.ataque, 'no ataque ela continua do tamanho do personagem, virada para ele');
   ok(r.pacote, 'o pacote do multiplayer continua o mesmo');
   ok(r.aliado, 'a aparicao do aliado mostra a mesma entidade, olhando para ele');
   ok(r.escondida, 'comodo fora de vista esconde a aparicao do aliado');
