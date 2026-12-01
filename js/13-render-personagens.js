@@ -1831,7 +1831,8 @@ function sleepFx(){
   }
   ctx.restore();
 }
-/* ============ ESPÍRITO (inspirado em Sadako) ============
+/* ============ ESPÍRITO DAS CASAS ============
+   O visual (três entidades, uma por construção) fica no arquivo 45.
    Só em algumas casas (sorteio fixo pela semente do mundo: os dois jogadores têm as mesmas casas assombradas).
    Ao pisar no cômodo assombrado: escuridão rápida, ruído e a aparição à frente (sem nada pular na tela), -25 de vida.
    Quem ficar no cômodo por tempo demais é pego (o tempo nunca é mostrado nem sugerido). Sair do cômodo a faz sumir.
@@ -1917,27 +1918,6 @@ function updateGhost(dt){
   if(GH.t>=GH_STALK){                              // ela avança de uma vez
     GH.kill=.001;GH.x=P.x;GH.y=P.y;flash=1;shake=10;ghSfx('kill');
   }
-}
-function drawGhost(){if(GH.on)drawGhostAt(GH.x,GH.y,GH.kill>0);}
-function drawGhostAt(gx,gy,kill){
-  const sc=kill?2.2:1.25;
-  let x=gx+Math.sin(T*1.7)*.8,y=gy;
-  const jit=Math.random()<.05?(Math.random()<.5?-2:2):0;
-  ctx.save();
-  ctx.translate(Math.round(x),Math.round(y));ctx.scale(sc,sc);
-  ctx.globalAlpha=kill?1:(Math.sin(T*37)>.93?.5:.93);
-  // poça d'água (ela vem do poço)
-  ctx.fillStyle='rgba(30,55,80,.55)';ctx.beginPath();ctx.ellipse(0,1,9,3,0,0,6.283);ctx.fill();
-  const W_='#ecebea',W2='#c9c8cc',SK='#d6d3cc',HR='#09090b',HR2='#1b1b20';
-  R(-3,-4,2,4,SK);R(1,-4,2,4,SK);                               // pés pálidos
-  R(-4+jit,-22,8,6,W_);R(-5+jit,-17,10,8,W_);R(-6,-10,12,7,W_);R(-7,-4,14,2,W2);  // vestido branco
-  R(-2,-20,1,14,W2);R(2,-18,1,12,W2);R(-5,-9,1,6,W2);R(4,-8,1,5,W2);           // dobras
-  R(-8,-22,2,16,SK);R(6,-22,2,16,SK);R(-9,-7,3,3,SK);R(6,-7,3,3,SK);          // braços longos caídos
-  R(-9,-4,1,2,HR);R(-7,-4,1,2,HR);R(6,-4,1,2,HR);R(8,-4,1,2,HR);               // dedos
-  R(-5+jit,-31,10,5,HR);R(-6+jit,-27,12,15,HR);R(-5,-13,10,3,HR);              // cabelo cobrindo o rosto
-  R(-3,-29,1,16,HR2);R(1,-28,1,15,HR2);R(4,-26,1,12,HR2);R(-5,-25,1,11,HR2);
-  R(-1+jit,-24,3,3,'#f6f3e6');R(0+jit,-23,1,1,'#050505');                       // um olho entre os fios
-  ctx.restore();
 }
 function ghostFx(){
   if(!GH.on)return;
