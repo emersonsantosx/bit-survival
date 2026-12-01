@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     window.requestAnimationFrame = () => 0; localStorage.clear(); window.loadPeerJS = function () {};
     const mk = () => ({ open: true, sent: [], h: {}, send(m) { this.sent.push(JSON.parse(JSON.stringify(m))); }, close() { this.open = false; if (this.h.close) this.h.close(); }, on(e, f) { this.h[e] = f; } });
     const last = (c, t) => { for (let i = c.sent.length - 1; i >= 0; i--) if (c.sent[i].type === t) return c.sent[i]; return null; };
-    const join = n => { const c = mk(); hostAcceptConn(c); c.h.data({ type: 'hello', name: n, prev: null }); return c; };
+    const join = n => { const c = mk(); hostAcceptConn(c); c.h.data({ type: 'hello', ver: GAME_VERSION, name: n, prev: null }); return c; };
     const tela = () => [...document.querySelectorAll('.screen')].filter(s => !s.classList.contains('hide')).map(s => s.id).join(',');
     const o = { reentradas: [] };
     mpSlot = 0; mpHostStart(); document.getElementById('btnHostCreate').click();

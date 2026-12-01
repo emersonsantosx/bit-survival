@@ -1,13 +1,20 @@
 /* ============ NOTAS DE ATUALIZACAO (tela NOVIDADES) ============
    A VERSAO DO JOGO e a primeira entrada de NOTAS. Versionamento Semantico:
-     MAJOR (2.0.0) = save antigo ou multiplayer entre versoes deixa de funcionar
+     MAJOR (2.0.0) = save antigo deixa de funcionar (o multiplayer ja exige a mesma versao, ver js/44-versao.js)
      MINOR (1.3.0) = conteudo ou funcao nova
      PATCH (1.2.1) = correcao ou ajuste
-   Cada PR que muda o jogo: nova entrada NO TOPO, e o mesmo numero no config.xml e no package.json (tests/teste-novidades.js confere).
+   Cada PR que muda o jogo: nova entrada NO TOPO, e o mesmo numero no config.xml, no package.json e nos ?v= do index.html (tests/teste-novidades.js confere).
    Texto para o jogador (com acentos), sem detalhe tecnico. PR so de teste ou documentacao nao muda a versao.
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+{v:'1.3.0',data:'30/11/2026',titulo:'Aviso de versão antiga',novo:[
+  'O multiplayer avisa quando o seu jogo está desatualizado.',
+  'No navegador, o botão ATUALIZAR AGORA baixa a versão nova sem apagar o progresso.',
+  'Ao entrar numa sala com versões diferentes, o aviso diz quem precisa atualizar.'
+],melhor:[
+  'Só jogadores com a mesma versão entram na mesma sala.'
+]},
 {v:'1.2.0',data:'30/11/2026',titulo:'Notas de atualização',novo:[
   'Esta tela: ao entrar no jogo depois de uma atualização, você vê o que mudou.',
   'O número da versão aparece no menu. Toque nele para reler as notas.'

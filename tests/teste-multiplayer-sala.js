@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     const mk = () => ({ open: true, sent: [], h: {}, send(m) { this.sent.push(JSON.parse(JSON.stringify(m))); }, close() { this.open = false; if (this.h.close) this.h.close(); }, on(e, f) { this.h[e] = f; } });
     const types = c => c.sent.map(m => m.type);
     const last = (c, t) => { for (let i = c.sent.length - 1; i >= 0; i--) if (c.sent[i].type === t) return c.sent[i]; return null; };
-    const join = (name, prev) => { const c = mk(); hostAcceptConn(c); c.h.data({ type: 'hello', name: name, prev: prev || null }); return c; };
+    const join = (name, prev) => { const c = mk(); hostAcceptConn(c); c.h.data({ type: 'hello', ver: GAME_VERSION, name: name, prev: prev || null }); return c; };
     window.loadPeerJS = function () {};
     mpSlot = 0; mpHostStart();
     o.hostOn = MP.active && MP.isHost; o.code = MP.roomCode;
@@ -72,7 +72,7 @@ const { chromium } = require('playwright');
     o.lobbyOff = !MP.lobbyOn;
     // novo jogador depois de iniciar: recusado
     const E = { open: true, sent: [], h: {}, send(m) { this.sent.push(m); }, close() { this.open = false; }, on(e, f) { this.h[e] = f; } };
-    hostAcceptConn(E); E.h.data({ type: 'hello', name: 'Zeca' });
+    hostAcceptConn(E); E.h.data({ type: 'hello', ver: GAME_VERSION, name: 'Zeca' });
     o.late = (last(E, 'full') || {}).why;
     // reenvio: A manda posicao (com id falso), B e C recebem, A nao
     [A, B, C].forEach(c => c.sent.length = 0);
@@ -117,10 +117,10 @@ const { chromium } = require('playwright');
     o.bAway = MP.roster.g2.away === true && MP.connected === true;
     // um estranho nao toma a vaga; Bia volta pelo nome e retoma
     const X = { open: true, sent: [], h: {}, send(m) { this.sent.push(m); }, close() { this.open = false; }, on(e, f) { this.h[e] = f; } };
-    hostAcceptConn(X); X.h.data({ type: 'hello', name: 'Intruso' });
+    hostAcceptConn(X); X.h.data({ type: 'hello', ver: GAME_VERSION, name: 'Intruso' });
     o.stranger = (last(X, 'full') || {}).why;
     const B2 = { open: true, sent: [], h: {}, send(m) { this.sent.push(m); }, close() { this.open = false; if (this.h.close) this.h.close(); }, on(e, f) { this.h[e] = f; } };
-    hostAcceptConn(B2); B2.h.data({ type: 'hello', name: 'Bia', prev: null });
+    hostAcceptConn(B2); B2.h.data({ type: 'hello', ver: GAME_VERSION, name: 'Bia', prev: null });
     o.rejoinId = (last(B2, 'welcome') || {}).id;
     o.rejoinResume = !!last(B2, 'worldInit') && (last(B2, 'start') || {}).resume === true;
     o.rejoinBack = MP.roster.g2.away === false;
@@ -155,7 +155,7 @@ const { chromium } = require('playwright');
     window.requestAnimationFrame = () => 0; const o = {};
     const sent = []; MP.active = true; MP.isHost = false; MP.playerName = 'Ana';
     MP.conn = { open: true, send: m => sent.push(m) }; MP.connected = true;
-    handleNetData({ type: 'welcome', id: 'g2', idx: 2, ig: 0 }, false);
+    handleNetData({ type: 'welcome', ver: GAME_VERSION, id: 'g2', idx: 2, ig: 0 }, false);
     o.id = myNetId(); o.lobby = !document.getElementById('mplobby').classList.contains('hide');
     handleNetData({ type: 'lobby', players: [{ id: 'host', name: 'Hugo', ready: true, host: true }, { id: 'g1', name: 'Bia', ready: true }, { id: 'g2', name: 'Ana', ready: false }], info: 'Mundo novo: Neve', ig: 0 }, false);
     o.rows = document.querySelectorAll('#mplobby .lob-slot').length; o.empty = document.querySelectorAll('#mplobby .lob-slot.empty').length;
@@ -176,7 +176,7 @@ const { chromium } = require('playwright');
     handleNetData({ type: 'full', why: 'cheia' }, false);
     o.fullMsg = /cheia/.test(document.getElementById('joinStatus').textContent) && MP.active === false;
     // a sala descarta lixo
-    MP.active = true; handleNetData({ type: 'lobby', players: 'x' }, false); handleNetData({ type: 'welcome', id: 'host', idx: 0 }, false);
+    MP.active = true; handleNetData({ type: 'lobby', players: 'x' }, false); handleNetData({ type: 'welcome', ver: GAME_VERSION, id: 'host', idx: 0 }, false);
     o.safe = myNetId() !== 'host';
     return o;
   });
