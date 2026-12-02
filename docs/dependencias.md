@@ -8,21 +8,21 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 
 | Arquivo | Globais | Usadas fora | So internas | Possivelmente mortas | Depende de (arquivos) | Usado por (arquivos) |
 |---|---:|---:|---:|---:|---:|---:|
-| 01-base | 57 | 45 | 12 | 0 | 0 | 39 |
-| 02-audio | 73 | 38 | 34 | 1 | 6 | 26 |
+| 01-base | 57 | 45 | 12 | 0 | 0 | 40 |
+| 02-audio | 75 | 39 | 35 | 1 | 6 | 27 |
 | 03-dados | 60 | 46 | 14 | 0 | 2 | 27 |
-| 04-estado | 90 | 84 | 6 | 0 | 7 | 40 |
-| 05-geometria | 59 | 43 | 16 | 0 | 11 | 24 |
-| 06-interiores-portas | 42 | 27 | 15 | 0 | 8 | 9 |
+| 04-estado | 90 | 84 | 6 | 0 | 7 | 41 |
+| 05-geometria | 59 | 43 | 16 | 0 | 11 | 25 |
+| 06-interiores-portas | 42 | 27 | 15 | 0 | 8 | 10 |
 | 07-loot-mapa | 68 | 33 | 35 | 0 | 13 | 14 |
 | 08-cidade-vilas-marcos | 48 | 23 | 24 | 1 | 12 | 21 |
 | 09-milharal-geracao | 65 | 37 | 28 | 0 | 14 | 12 |
-| 10-jogo-saves | 117 | 85 | 32 | 0 | 14 | 17 |
-| 11-pesca-update | 48 | 14 | 34 | 0 | 14 | 20 |
-| 12-crafting-multiplayer | 75 | 29 | 46 | 0 | 14 | 23 |
-| 13-render-personagens | 117 | 57 | 60 | 0 | 15 | 26 |
-| 14-arquitetura-luz-ambiente | 0 | 0 | 0 | 0 | 16 | 0 |
-| 15-missoes-ui-controles | 88 | 19 | 69 | 0 | 10 | 15 |
+| 10-jogo-saves | 117 | 85 | 32 | 0 | 14 | 18 |
+| 11-pesca-update | 48 | 14 | 34 | 0 | 15 | 20 |
+| 12-crafting-multiplayer | 75 | 29 | 46 | 0 | 15 | 23 |
+| 13-render-personagens | 105 | 54 | 51 | 0 | 15 | 27 |
+| 14-arquitetura-luz-ambiente | 0 | 0 | 0 | 0 | 17 | 0 |
+| 15-missoes-ui-controles | 88 | 19 | 69 | 0 | 10 | 16 |
 | 16-orientacao | 0 | 0 | 0 | 0 | 3 | 0 |
 | 17-arte-menu | 0 | 0 | 0 | 0 | 0 | 0 |
 | 18-plantacao | 0 | 0 | 0 | 0 | 12 | 0 |
@@ -52,59 +52,61 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 42-posicionar | 0 | 0 | 0 | 0 | 12 | 0 |
 | 43-novidades | 0 | 0 | 0 | 0 | 1 | 0 |
 | 44-versao | 0 | 0 | 0 | 0 | 4 | 0 |
-| 45-fantasma | 13 | 2 | 11 | 0 | 3 | 2 |
+| 45-fantasma | 13 | 2 | 11 | 0 | 4 | 2 |
 | 46-fantasma-susto | 0 | 0 | 0 | 0 | 5 | 0 |
+| 47-fantasma-mecanica | 54 | 5 | 49 | 0 | 9 | 5 |
 
 ## Matriz: quantos usos cada arquivo (linha) faz de globais de outro (coluna)
 
-| de \ para | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 | 43 | 44 | 45 | 46 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 01-base | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 02-audio | 25 | . | 3 | 40 | 4 |  |  | 2 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 03-dados | 2 |  | . | 32 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 04-estado | 25 | 1 | 3 | . |  |  | 1 |  |  | 3 |  | 3 |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 05-geometria | 118 | 11 | 28 | 160 | . | 6 |  | 6 | 9 |  | 4 | 1 | 11 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |
-| 06-interiores-portas | 42 | 11 | 7 | 36 | 1 | . |  |  |  |  |  | 1 | 30 |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 07-loot-mapa | 135 | 3 | 30 | 139 | 3 | 9 | . | 14 | 22 | 2 | 5 | 4 | 5 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 08-cidade-vilas-marcos | 135 | 3 | 20 | 139 | 21 |  | 2 | . | 5 |  | 3 | 3 | 23 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |
-| 09-milharal-geracao | 212 | 10 | 87 | 289 | 40 |  | 1 | 35 | . | 2 | 3 | 8 | 125 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |
-| 10-jogo-saves | 85 | 51 | 60 | 710 | 18 | 3 | 12 | 7 | 7 | . | 87 | 23 | 10 |  | 17 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 11-pesca-update | 280 | 41 | 88 | 924 | 63 | 2 | 3 | 5 | 20 | 66 | . | 14 | 16 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 12-crafting-multiplayer | 59 | 29 | 32 | 717 | 9 | 1 | 11 | 5 | 11 | 48 | 33 | . | 16 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 13-render-personagens | 291 | 32 | 24 | 243 | 10 | 22 | 2 | 1 |  | 4 | 9 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  | 2 |  |
-| 14-arquitetura-luz-ambiente | 702 | 13 | 28 | 327 | 17 |  | 10 | 8 | 24 | 8 | 6 | 1 | 161 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  |
-| 15-missoes-ui-controles | 181 | 62 | 21 | 259 |  |  | 17 |  |  | 68 | 10 | 24 | 6 |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 16-orientacao | 2 |  |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 17-arte-menu |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 18-plantacao | 39 | 6 | 23 | 77 | 16 |  |  | 13 | 1 | 1 | 8 | 3 | 140 |  | 1 |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 19-cerca | 44 | 17 | 3 | 126 | 12 |  |  | 4 |  | 5 | 6 | 7 | 35 |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 20-piso-telhado | 42 | 3 | 6 | 37 | 6 |  |  | 1 |  |  | 2 | 2 | 30 |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 21-frutiferas | 17 | 1 | 7 | 25 | 2 |  |  |  |  |  | 2 | 3 | 13 |  | 1 |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 22-bau | 21 | 14 | 11 | 80 | 12 |  |  | 1 |  | 3 | 9 | 6 |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 23-poco | 20 | 4 | 4 | 48 | 13 |  |  | 2 |  | 1 | 6 | 2 |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 24-tronco | 19 | 5 | 4 | 100 | 15 |  |  | 1 |  | 1 | 6 | 2 |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 25-icones-acoes |  |  | 16 |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 26-clima-acabamento | 23 |  | 8 | 33 | 4 |  |  | 3 |  |  |  |  | 14 |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 27-variedade-decoracao | 6 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 28-modo-desktop | 50 | 2 |  | 41 |  |  | 2 |  |  | 7 | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 29-sala-multiplayer | 15 | 5 |  | 38 |  |  | 1 |  |  |  |  | 10 |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 30-desempenho | 4 |  | 14 | 3 |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 31-rastro-sangue | 7 |  |  | 17 | 5 |  |  |  |  |  |  |  | 13 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 32-passageiro | 8 | 4 |  | 40 |  |  | 1 | 1 |  | 4 | 6 | 7 | 12 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 33-dano-visual | 1 |  |  | 5 |  |  |  | 1 |  |  |  | 1 | 19 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 34-caminhos-naturais |  |  | 4 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |
-| 35-veiculo-agua | 23 |  |  | 7 | 6 |  |  | 1 |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |
-| 36-posto-vigia | 47 |  |  | 49 | 5 |  |  |  | 9 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |
-| 37-interiores-lojas | 7 |  | 2 | 9 |  | 97 |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |
-| 38-interiores-casas | 5 |  |  | 5 |  | 14 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |
-| 39-interiores-genericos |  |  |  | 1 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |
-| 40-gore | 32 |  | 2 | 12 | 8 |  |  |  | 6 |  |  |  | 13 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |
-| 41-gore-final | 17 | 19 |  | 29 | 3 |  |  |  | 3 |  |  |  | 9 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |
-| 42-posicionar | 38 | 5 | 2 | 76 | 10 |  | 1 | 1 |  | 4 | 6 | 6 | 2 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |
-| 43-novidades |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |
-| 44-versao |  |  |  | 3 |  |  |  |  |  |  | 1 | 1 |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
-| 45-fantasma | 23 |  |  | 6 |  |  |  |  |  |  |  |  | 178 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |
-| 46-fantasma-susto | 2 | 15 |  | 21 |  |  | 2 |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
+| de \ para | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 01-base | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 02-audio | 25 | . | 3 | 40 | 4 |  |  | 2 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 03-dados | 2 |  | . | 32 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 04-estado | 25 | 1 | 3 | . |  |  | 1 |  |  | 3 |  | 3 |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 05-geometria | 118 | 11 | 28 | 160 | . | 6 |  | 6 | 9 |  | 4 | 1 | 11 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 06-interiores-portas | 42 | 11 | 7 | 36 | 1 | . |  |  |  |  |  | 1 | 30 |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 07-loot-mapa | 135 | 3 | 30 | 139 | 3 | 9 | . | 14 | 22 | 2 | 5 | 4 | 5 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 08-cidade-vilas-marcos | 135 | 3 | 20 | 139 | 21 |  | 2 | . | 5 |  | 3 | 3 | 23 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 09-milharal-geracao | 212 | 10 | 87 | 289 | 40 |  | 1 | 35 | . | 2 | 3 | 8 | 125 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 10-jogo-saves | 85 | 51 | 60 | 710 | 18 | 3 | 12 | 7 | 7 | . | 87 | 23 | 10 |  | 17 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 11-pesca-update | 280 | 41 | 88 | 924 | 63 | 2 | 3 | 5 | 20 | 66 | . | 14 | 13 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |
+| 12-crafting-multiplayer | 59 | 29 | 32 | 717 | 9 | 1 | 11 | 5 | 11 | 48 | 33 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |
+| 13-render-personagens | 266 | 25 | 24 | 213 | 10 | 21 | 2 | 1 |  | 2 | 9 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  | 2 |
+| 14-arquitetura-luz-ambiente | 702 | 13 | 28 | 327 | 17 |  | 10 | 8 | 24 | 8 | 6 | 1 | 160 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  | 1 |
+| 15-missoes-ui-controles | 181 | 62 | 21 | 259 |  |  | 17 |  |  | 68 | 10 | 24 | 6 |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 16-orientacao | 2 |  |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 17-arte-menu |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 18-plantacao | 39 | 6 | 23 | 77 | 16 |  |  | 13 | 1 | 1 | 8 | 3 | 140 |  | 1 |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 19-cerca | 44 | 17 | 3 | 126 | 12 |  |  | 4 |  | 5 | 6 | 7 | 35 |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 20-piso-telhado | 42 | 3 | 6 | 37 | 6 |  |  | 1 |  |  | 2 | 2 | 30 |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 21-frutiferas | 17 | 1 | 7 | 25 | 2 |  |  |  |  |  | 2 | 3 | 13 |  | 1 |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 22-bau | 21 | 14 | 11 | 80 | 12 |  |  | 1 |  | 3 | 9 | 6 |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 23-poco | 20 | 4 | 4 | 48 | 13 |  |  | 2 |  | 1 | 6 | 2 |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 24-tronco | 19 | 5 | 4 | 100 | 15 |  |  | 1 |  | 1 | 6 | 2 |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 25-icones-acoes |  |  | 16 |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 26-clima-acabamento | 23 |  | 8 | 33 | 4 |  |  | 3 |  |  |  |  | 14 |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 27-variedade-decoracao | 6 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 28-modo-desktop | 50 | 2 |  | 41 |  |  | 2 |  |  | 7 | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 29-sala-multiplayer | 15 | 5 |  | 38 |  |  | 1 |  |  |  |  | 10 |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 30-desempenho | 4 |  | 14 | 3 |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 31-rastro-sangue | 7 |  |  | 17 | 5 |  |  |  |  |  |  |  | 13 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 32-passageiro | 8 | 4 |  | 40 |  |  | 1 | 1 |  | 4 | 6 | 7 | 12 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 33-dano-visual | 1 |  |  | 5 |  |  |  | 1 |  |  |  | 1 | 19 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 34-caminhos-naturais |  |  | 4 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 35-veiculo-agua | 23 |  |  | 7 | 6 |  |  | 1 |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |
+| 36-posto-vigia | 47 |  |  | 49 | 5 |  |  |  | 9 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |
+| 37-interiores-lojas | 7 |  | 2 | 9 |  | 97 |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |
+| 38-interiores-casas | 5 |  |  | 5 |  | 14 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |
+| 39-interiores-genericos |  |  |  | 1 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |
+| 40-gore | 32 |  | 2 | 12 | 8 |  |  |  | 6 |  |  |  | 13 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |
+| 41-gore-final | 17 | 19 |  | 29 | 3 |  |  |  | 3 |  |  |  | 9 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |
+| 42-posicionar | 38 | 5 | 2 | 76 | 10 |  | 1 | 1 |  | 4 | 6 | 6 | 2 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |
+| 43-novidades |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |
+| 44-versao |  |  |  | 3 |  |  |  |  |  |  | 1 | 1 |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |
+| 45-fantasma | 23 |  |  | 6 |  |  |  |  |  |  |  |  | 172 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  | 9 |
+| 46-fantasma-susto | 2 | 15 |  | 21 |  |  | 2 |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |
+| 47-fantasma-mecanica | 37 | 26 |  | 101 | 3 | 5 |  |  |  | 2 |  |  | 14 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 6 |  | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
 
@@ -112,15 +114,15 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
-| P | let | 04-estado:15 | 30 | 2167 |
+| P | let | 04-estado:15 | 31 | 2231 |
 | selectedMap | let | 04-estado:3 | 29 | 242 |
 | MP | let | 04-estado:20 | 27 | 723 |
-| ctx | const | 01-base:28 | 25 | 1273 |
+| ctx | const | 01-base:28 | 26 | 1276 |
+| T | let | 04-estado:15 | 22 | 144 |
+| R | funcao | 13-render-personagens:2 | 21 | 1424 |
 | rnd | const | 01-base:16 | 21 | 436 |
-| T | let | 04-estado:15 | 21 | 144 |
-| beep | funcao | 02-audio:43 | 21 | 140 |
-| R | funcao | 13-render-personagens:2 | 20 | 1415 |
-| clamp | const | 01-base:4 | 20 | 125 |
+| beep | funcao | 02-audio:44 | 21 | 140 |
+| clamp | const | 01-base:4 | 21 | 136 |
 | toast | funcao | 11-pesca-update:1382 | 20 | 116 |
 | WW | let | 03-dados:2 | 20 | 107 |
 | WH | let | 03-dados:2 | 20 | 96 |
@@ -129,11 +131,11 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | items | let | 04-estado:11 | 18 | 69 |
 | blds | let | 04-estado:11 | 17 | 64 |
 | pointInLake | funcao | 05-geometria:147 | 17 | 56 |
-| remotePlayers | let | 04-estado:12 | 15 | 113 |
+| remotePlayers | let | 04-estado:12 | 16 | 114 |
+| state | let | 04-estado:2 | 15 | 122 |
+| zombies | let | 04-estado:11 | 15 | 64 |
 | bldAt | funcao | 05-geometria:635 | 15 | 35 |
 | solidPoint | funcao | 05-geometria:361 | 15 | 34 |
-| state | let | 04-estado:2 | 14 | 122 |
-| zombies | let | 04-estado:11 | 14 | 63 |
 | weather | let | 04-estado:6 | 13 | 91 |
 | trees | let | 04-estado:11 | 13 | 57 |
 | campfires | let | 04-estado:11 | 12 | 42 |
@@ -142,13 +144,15 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | animals | let | 04-estado:11 | 11 | 41 |
 | tents | let | 04-estado:11 | 11 | 23 |
 | onCityRoad | funcao | 08-cidade-vilas-marcos:9 | 11 | 23 |
+| W | let | 01-base:49 | 10 | 96 |
 | say | funcao | 11-pesca-update:1331 | 10 | 92 |
 | rebuildSolidGrid | funcao | 05-geometria:409 | 10 | 35 |
 | atkHeld | let | 04-estado:17 | 10 | 21 |
-| W | let | 01-base:49 | 9 | 99 |
+| Z | let | 01-base:49 | 9 | 135 |
+| H | let | 01-base:49 | 9 | 100 |
 | rint | const | 01-base:17 | 9 | 70 |
 | rocks | let | 04-estado:11 | 9 | 52 |
-| shake | let | 04-estado:15 | 9 | 43 |
+| shake | let | 04-estado:15 | 9 | 48 |
 | ORLA | let | 05-geometria:159 | 9 | 38 |
 | lakes | let | 04-estado:11 | 9 | 32 |
 | addItem | funcao | 04-estado:273 | 9 | 20 |
@@ -156,29 +160,27 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | vehKind | funcao | 08-cidade-vilas-marcos:355 | 9 | 17 |
 | track | funcao | 15-missoes-ui-controles:60 | 9 | 14 |
 | $ | const | 01-base:2 | 8 | 188 |
-| Z | let | 01-base:49 | 8 | 133 |
-| H | let | 01-base:49 | 8 | 103 |
 | CFG | const | 01-base:129 | 8 | 80 |
 | joy | const | 04-estado:205 | 8 | 62 |
-| aud | funcao | 02-audio:12 | 8 | 56 |
+| aud | funcao | 02-audio:13 | 8 | 56 |
 | decorations | let | 04-estado:11 | 8 | 42 |
 | pick | const | 01-base:18 | 8 | 23 |
 | pushOut | funcao | 05-geometria:440 | 8 | 15 |
 | removeInv | funcao | 04-estado:289 | 8 | 12 |
+| AC | let | 02-audio:2 | 7 | 228 |
 | vehicles | let | 04-estado:11 | 7 | 52 |
 | KBM | let | 01-base:45 | 7 | 33 |
 | DAY_SECONDS | const | 03-dados:8 | 7 | 30 |
 | day | let | 04-estado:15 | 7 | 26 |
-| countInv | funcao | 04-estado:284 | 7 | 24 |
-| touchGas | let | 04-estado:19 | 7 | 20 |
-| touchSteer | let | 04-estado:19 | 7 | 20 |
+| camX | let | 01-base:49 | 7 | 25 |
+| camY | let | 01-base:49 | 7 | 24 |
 
-(113 no total, mostrando ate 60)
+(117 no total, mostrando ate 60)
 
 ## Candidatas a esconder (so usadas dentro do proprio arquivo)
 
 - **01-base** (12): makeLightSprite, mmC, dispH, UI_REF, UI_MAX, MQ_H, MQ_W, UIS, uiClasses, applyUiScale, PERF_TIERS, _cl
-- **02-audio** (34): muted, gAtk, ambientSrc, ambientGain, rainNoise, ACT, _sndT, UI_SEM_TOQUE, stepNoise, VOICE_BOOST, voice, ZVB, AVB, musicWanted, musicOn, musicGain, musicTimer, musicNext, musicStepN, musicVerb, MUSIC_BASE, MUSIC_STEP, MUSIC_CACHE, ksBuf, MUSIC_CHORDS, ...
+- **02-audio** (35): muted, gAtk, ambientSrc, ambientGain, rainNoise, ACT, _sndT, UI_SEM_TOQUE, stepNoise, VOICE_BOOST, voice, ZVB, AVB, musicWanted, musicOn, musicGain, musicTimer, musicNext, musicStepN, musicVerb, MUSIC_BASE, MUSIC_STEP, MUSIC_CACHE, ksBuf, MUSIC_CHORDS, ...
 - **03-dados** (14): pxLines, pxRot, PXURL, PXCV, PXLIT, hydratePx, FISH_TPL, fishGrid, FISH_POOL, WX_BASE, WX_IN, WX_OUT, SEED_POOL, ZUNLOCK
 - **04-estado** (6): MP_HOST_ALL, chatLog, chatUnread, chatTime, chatAddHistory, chatShowEmpty
 - **05-geometria** (16): iceOf, ICE_VW, iceVehicles, orlaHit, _PAVE, _SANDP, orlaPatterns, TERR, SPG_C, spgSync, WG_C, WG, wallGrid, SOLID_GRID, wallBlockerAt, obbHitsCircle
@@ -189,15 +191,16 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 - **10-jogo-saves** (32): SAVE_KEY, SAVE_PREFIX, SAVE_VER, slotKey, autoSlot, packObj, canSave, saveWorldOk, saveDayScale, iceLoad, doorsLoad, normalizeLoadout, GUEST_SKIP, guestKey, guestForget, FRUIT_FOOD, eatLock, SEED_OF, seedGain, giveSeedFor, applyUse, consumeOne, chooseWeapon, dropWeaponFromArsenal, buildWeaponWheel, ...
 - **11-pesca-update** (34): fishPop, reelHeld, rr, fishCastWait, fishPickSpecies, tryFish, fishStartReel, fishEnd, drawFishLine, autoSwitchMelee, meleeDmg, TEMP_MAP, envTemp, tempTick, BURN_R, BURN_T, BURN_DPS, burnTick, updateP, updateZ, CHAINSAW_LEN, CHAINSAW_R, chainsawHit, CAM_FAR, camSpeedZoom, ...
 - **12-crafting-multiplayer** (46): craft, STRUCT_EVT, LOCAL_GRACE, handleEvt, loadPeerJS, makeRoomCode, joinFormSync, joinErrMsg, lastRoomSet, lastRoomForget, hostRetryTimer, hostOpenPeer, hostSignalRetry, RECONN_MAX_MS, showReconnectUI, updateReconnectUI, hideReconnectUI, mpReconnectFail, mpGuestReconnectAttempt, hostResumeGuest, guestResumed, hostBuildWorld, MAP_NOME, hostSync, hostBroadcastLobby, ...
-- **13-render-personagens** (60): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, meleeLeft, swingAngle, _heldCv, _heldG, _heldZ, drawHeld, TWO_HAND, TURN_K, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, TREE_ALTS, treeAlt, SNOWTOP, ...
+- **13-render-personagens** (51): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, meleeLeft, swingAngle, _heldCv, _heldG, _heldZ, drawHeld, TWO_HAND, TURN_K, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, TREE_ALTS, treeAlt, SNOWTOP, ...
 - **15-missoes-ui-controles** (69): MS_GROUPS, MS_DEF, msRng, MS, msDef, msRender, ACH, ACH_MAPS, ACHD, achSave, achChime, achCheck, achSet, achMeta, _statPx, _statPy, _statSaveT, fmtDur, renderStats, achTab, achRow, renderAch, renderHostWorlds, bindSlider, bindToggle, ...
 - **29-sala-multiplayer** (2): LOB_COL, lobbyLeave
 - **30-desempenho** (8): GC_SZ, GC_M, GC_MAX, GC, layerBlock, layerDraw, layerWarm, groundPaint
 - **34-caminhos-naturais** (9): RC, RW_A, roadWarp, rmHash, rmNoise, rmN1, roadDense, roadStamp, RPAL
 - **35-veiculo-agua** (4): VW_RGB, vehWaterStep, VW_MASK, vehWaterMask
 - **45-fantasma** (11): ghPose, ghOval, ghRows, ghVelada, ghTesoura, ghCostureira, ghMix, ghCinzenta, GH_DRAW, ghSprite, drawGhostAt
+- **47-fantasma-mecanica** (49): GH_COOLDOWN, GH_VOLTA, GH_DEMORA, GH_OLHAR, GH_VEL, GH_CONE, GH_FALHA, GH_APAGAO, GH_MARCA, ghMarcaMem, hauntOf, ghInRoom, ghEntre, ghCurva, GH_G, ghNavBuild, ghPonto, ghCel, ghCampo, ghDescida, ghReta, ghLugar, ghBus, ghRuido, ghNota, ...
 
 ## Possivelmente mortas (revisar antes de apagar: podem ser chamadas por onclick no HTML ou pelos testes)
 
-- `updateCreatureVoices` (funcao, 02-audio:435)
+- `updateCreatureVoices` (funcao, 02-audio:436)
 - `drawAurora` (funcao, 08-cidade-vilas-marcos:590)

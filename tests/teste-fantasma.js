@@ -39,14 +39,15 @@ const { chromium } = require('playwright');
     let casa = null; for (let i = 0; i < 20 && !casa; i++) { localStorage.clear(); selectedMap = 'forest'; pendingSlot = 1; showScreen(null); newGame(); casa = blds.find(q => hauntOf(q)); }
     state = 'play'; zombies.length = 0; animals.length = 0; weather = 'none';
     const h = hauntOf(casa), rm = h.room; ghReset(); GH.cd = 0; P.inside = casa; P.x = rm.x + rm.w / 2; P.y = rm.y + rm.h / 2; updateGhost(1 / 30);
-    o.aparece = GH.on && GH.b === casa;
+    o.aparece = GH.on && GH.b === casa && !GH.vis; GH.vis = true;   // ao entrar ela ja esta no comodo, mas escondida; aqui a mostramos
     const ordem = [], gs = ghSprite, hu = human;
     window.ghSprite = (k, x, y, f, t) => { ordem.push({ g: 1, k, f }); return gs(k, x, y, f, t); };
     window.human = (x, y, f, op) => { if (x === P.x && y === P.y) ordem.push({ eu: 1 }); return hu(x, y, f, op); };
     const cena = () => { ordem.length = 0; render(); return ordem.slice(); };
     const frente = (a, c) => Math.abs(Math.atan2(Math.sin(a - c), Math.cos(a - c))) < .01;
     let olha = true, prof = true;
-    for (const [dx, dy] of [[30, 20], [-30, -20], [0, 25], [0, -25]]) {
+    const ax = rm.w / 2 - 6, ay = rm.h / 2 - 6;   // dentro do comodo (o que esta fora de vista fica escondido)
+    for (const [dx, dy] of [[.8 * ax, .5 * ay], [-.8 * ax, -.5 * ay], [0, .8 * ay], [0, -.8 * ay]]) {
       GH.x = P.x + dx; GH.y = P.y + dy; const c = cena(), i = c.findIndex(e => e.g), eu = c.findIndex(e => e.eu);
       if (i < 0 || c[i].k !== ghKind(casa) || !frente(c[i].f, Math.atan2(-dy, -dx))) olha = false;
       if (eu < 0 || (dy < 0 ? !(i < eu) : !(i > eu))) prof = false;
@@ -55,7 +56,7 @@ const { chromium } = require('playwright');
     GH.x = P.x + 9; GH.y = P.y; GH.kill = 1; const k1 = cena().find(e => e.g); o.ataque = !!k1 && frente(k1.f, Math.PI); GH.kill = 0;
     /* pacote do multiplayer e aparicao do aliado: mesma entidade, olhando para o aliado */
     const pac = packMyPlayer(); o.pacote = Array.isArray(pac.gh) && pac.gh.length === 5;
-    GH.on = false; const gx = Math.round(P.x + 20), gy = Math.round(P.y - 10);
+    GH.on = false; GH.vis = false; const gx = Math.round(P.x + 20), gy = Math.round(P.y - 10);
     remotePlayers = { g: { id: 'g', name: 'Ana', x: gx, y: gy + 30, face: 0, alive: true, skin: 4, gh: [casa.x | 0, casa.y | 0, gx, gy, 0] } };
     const c2 = cena().filter(e => e.g); o.aliado = c2.length === 1 && c2[0].k === ghKind(casa) && frente(c2[0].f, Math.PI / 2);
     /* comodo fora de vista: a parede esconde */

@@ -1831,100 +1831,6 @@ function sleepFx(){
   }
   ctx.restore();
 }
-/* ============ ESPÍRITO DAS CASAS ============
-   O visual (três entidades, uma por construção) fica no arquivo 45.
-   Só em algumas casas (sorteio fixo pela semente do mundo: os dois jogadores têm as mesmas casas assombradas).
-   Ao pisar no cômodo assombrado: escuridão rápida, um ruído baixo e a aparição à frente (não machuca).
-   Quem ficar no cômodo por tempo demais é pego e morre no susto (arquivo 46); o tempo nunca é mostrado nem sugerido. Sair do cômodo a faz sumir.
-   Cada cômodo assombra uma vez só e há um intervalo longo entre aparições. Cada jogador vive isso no seu próprio jogo. */
-const GH={on:false,b:null,r:null,key:'',x:0,y:0,t:0,dark:0,kill:0,cd:150,_t:0,statT:2,hbT:1,wet:[]};
-const GH_STALK=5, GH_COOLDOWN=240;
-function ghHash(b,k){const v=Math.sin((worldSeed||1)*12.9898+b.x*78.233+b.y*37.719+k*11.13)*43758.5453;return v-Math.floor(v);}
-function hauntOf(b){
-  if(b._h!==undefined)return b._h;
-  b._h=null;
-  const ty=b.type;
-  if(!(ty==='house'||ty==='cabin'||ty==='apartment')||!b.rooms||b.rooms.length<3)return null;
-  if(ghHash(b,1)>=(ty==='cabin'?.10:.15))return null;
-  const dx=b.doorX+(b.door||20)/2,dy=b.y+b.h-WT-4;
-  const c=[];
-  b.rooms.forEach((r,i)=>{
-    const entry=dx>=r.x-3&&dx<=r.x+r.w+3&&dy>=r.y-3&&dy<=r.y+r.h+3;
-    if(!entry&&r.w*r.h>=1500)c.push(i);
-  });
-  if(!c.length)return null;
-  const i=c[Math.floor(ghHash(b,2)*c.length)%c.length];
-  b._h={i,room:b.rooms[i],key:(b.x|0)+','+(b.y|0)+','+i};
-  return b._h;
-}
-function ghSfx(kind){
-  if(!AC||!nbuf)return;const vol=volFor('sfx');if(vol<=0)return;
-  try{const t=AC.currentTime;
-    if(kind==='appear'){                         // baixo de propósito: o grito do susto precisa do contraste
-      gunTone(t,1.4,'sine',66,44,.09*vol);
-      gunNoise(t,.9,'bandpass',720,3,.025*vol);
-    }else if(kind==='gone'){obsStatic(true);}
-  }catch(e){}
-}
-function ghReset(){if(window.ghScareCancel)ghScareCancel();GH.on=false;GH.b=null;GH.kill=0;GH.dark=0;GH.cd=150;}
-function ghInRoom(r,x,y,m){return x>=r.x-m&&x<=r.x+r.w+m&&y>=r.y-m&&y<=r.y+r.h+m;}
-function ghPlace(r){
-  const base=P.moving?P.face:(P.face||0);
-  for(const da of [0,.7,-.7,1.4,-1.4,2.1,-2.1,3.14]){
-    for(const d of [52,44,64,36]){
-      const a=base+da,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d*.8;
-      if(ghInRoom(r,x,y,-10))return {x:Math.round(x),y:Math.round(y)};
-    }
-  }
-  return {x:Math.round(r.x+r.w/2),y:Math.round(r.y+r.h/2)};
-}
-function updateGhost(dt){
-  if(GH._t>T+.5)ghReset();GH._t=T;
-  if(!P||P.dead){if(GH.on){GH.on=false;GH.kill=0;GH.dark=0;}return;}
-  if(state!=='play')return;
-  if(GH.dark>0)GH.dark=Math.max(0,GH.dark-dt);
-  if(!GH.on){
-    GH.cd-=dt;
-    if(GH.cd>0||!P.inside||P.inVehicle)return;
-    const h=hauntOf(P.inside);if(!h)return;
-    P.hd=P.hd||[];if(P.hd.includes(h.key))return;
-    if(!ghInRoom(h.room,P.x,P.y,-8))return;
-    // aparição
-    P.hd.push(h.key);GH.cd=GH_COOLDOWN;
-    const sp=ghPlace(h.room);
-    GH.on=true;GH.b=P.inside;GH.r=h.room;GH.key=h.key;GH.x=sp.x;GH.y=sp.y;GH.t=0;GH.kill=0;GH.dark=.55;GH.statT=1.1;GH.hbT=.6;
-    shake=3;
-    ghSfx('appear');
-    if(window.ghScarePrepare)ghScarePrepare(ghKind(GH.b));
-    return;
-  }
-  // em cena
-  if(GH.kill>0)return;   // o susto (arquivo 46) conduz a cena e encerra com a morte
-  if(P.inside!==GH.b||P.inVehicle||!ghInRoom(GH.r,P.x,P.y,2)){ // saiu do cômodo: ela some
-    GH.on=false;GH.dark=0;ghSfx('gone');return;
-  }
-  GH.t+=dt;
-  GH.statT-=dt;if(GH.statT<=0){GH.statT=.9+Math.random()*1.8;obsStatic(false);}
-  GH.hbT-=dt;if(GH.hbT<=0){GH.hbT=.85;heartbeat();}
-  if(GH.t>=GH_STALK)ghCatch();                     // ela pega
-}
-/* pega o jogador: encosta nele (os aliados a veem ali) e começa o susto */
-function ghCatch(){
-  const a=Math.atan2(GH.y-P.y,GH.x-P.x);
-  GH.kill=1;GH.dark=0;GH.x=P.x+Math.cos(a)*9;GH.y=P.y+Math.sin(a)*7;
-  const limpa=()=>{GH.on=false;GH.kill=0;};
-  ghScare(ghKind(GH.b),()=>{limpa();P._ghostKill=true;die();},limpa);
-}
-function ghostFx(){
-  if(!GH.on)return;
-  if(GH.dark>0){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,GH.dark*3.2).toFixed(3)+')';ctx.fillRect(0,0,W,H);}
-  const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.62);
-  g.addColorStop(0,'rgba(10,20,30,0)');g.addColorStop(1,'rgba(0,0,8,.55)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='rgba(60,90,130,.05)';ctx.fillRect(0,0,W,H);
-  const st=GH.t<.7?1-GH.t/.7:0;
-  const n=GH.kill>0?0:(st>0?Math.round(10*st):(Math.random()<.04?4:0));
-  for(let i=0;i<n;i++){ctx.fillStyle=Math.random()<.5?'rgba(255,255,255,.16)':'rgba(0,0,0,.35)';ctx.fillRect(0,Math.random()*H,W,1+Math.random()*3);}
-}
 function drawObserver(o){
   const x=Math.round(o.x),y=Math.round(o.y);
   let a=o.alpha;
@@ -2261,6 +2167,7 @@ function drawInterior(b){
   drawDoors(b);
   drawHearthFlames(b);
   if(window.goreInteriorGround)goreInteriorGround(b);   // sangue e pedaços no piso, embaixo dos itens (arquivo 40)
+  if(window.ghFloor)ghFloor(b);   // rastros que o espírito deixa até o cômodo dele (arquivo 47)
   const near=nearestItem(),mine=[];roomsAt(b,P.x,P.y-2,mine);   // item so aparece no comodo do proprio jogador (o comodo de outro jogador mostra os moveis, nao o chao)
   for(const it of items)if(it.x>=b.x&&it.x<=b.x+b.w&&it.y>=b.y&&it.y<=b.y+b.h&&mine.some(r=>it.x>=r.x-3&&it.x<=r.x+r.w+3&&it.y>=r.y-3&&it.y<=r.y+r.h+3))drawItem(it,it===near);
 }

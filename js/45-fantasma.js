@@ -1,4 +1,4 @@
-/* ============ FANTASMA: AS TRES ENTIDADES (so o desenho e o sorteio; a mecanica fica no arquivo 13) ============
+/* ============ FANTASMA: AS TRES ENTIDADES (so o desenho e o sorteio; a mecanica fica no arquivo 47) ============
    Cada casa assombrada tem uma das tres, fixa pela construcao (semente do mundo + posicao): host, convidado e save carregado veem a mesma.
      0 A Velada      luto preto, veu, rosto de louca rachada, vela
      1 A Costureira  vestido remendado, rosto costurado, tesoura grande
@@ -216,7 +216,7 @@ function drawGhostAt(b,gx,gy,kill,alvo){
    frente=false desenha as que estao atras do jogador (mais ao norte); frente=true, as outras (ordem de profundidade). */
 function ghostLayer(b,frente){
   const camada=gy=>(gy>P.y)===frente;
-  if(GH.on&&GH.b===b){if(camada(GH.y))drawGhostAt(b,GH.x,GH.y,GH.kill>0,P);return;}
+  if(GH.vis&&GH.b===b&&seeIn(b,GH.x,GH.y-2)){if(camada(GH.y))drawGhostAt(b,GH.x,GH.y,GH.kill>0,P);return;}
   for(const id in remotePlayers){
     const rp=remotePlayers[id],g=rp&&rp.gh;
     if(!g||rp.alive===false||g[0]!==(b.x|0)||g[1]!==(b.y|0)||!seeIn(b,g[2],g[3]))continue;   // parede esconde a do aliado como esconde pessoas
