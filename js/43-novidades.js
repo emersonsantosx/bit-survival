@@ -8,22 +8,20 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+{v:'1.6.2',data:'02/12/2026',titulo:'Ajustes gerais',melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
+]},
 {v:'1.6.1',data:'02/12/2026',titulo:'Ajustes gerais',melhor:[
   'Pequenos ajustes e melhorias no jogo.'
 ]},
-{v:'1.3.1',data:'30/11/2026',titulo:'Música no app',corr:[
-  'No app Android, a música começa a tocar assim que o jogo abre.'
+{v:'1.3.1',data:'30/11/2026',titulo:'Música no app',melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
 ]},
-{v:'1.3.0',data:'30/11/2026',titulo:'Aviso de versão antiga',novo:[
-  'O multiplayer avisa quando o seu jogo está desatualizado.',
-  'No navegador, o botão ATUALIZAR AGORA baixa a versão nova sem apagar o progresso.',
-  'Ao entrar numa sala com versões diferentes, o aviso diz quem precisa atualizar.'
-],melhor:[
-  'Só jogadores com a mesma versão entram na mesma sala.'
+{v:'1.3.0',data:'30/11/2026',titulo:'Aviso de versão antiga',melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
 ]},
-{v:'1.2.0',data:'30/11/2026',titulo:'Notas de atualização',novo:[
-  'Esta tela: ao entrar no jogo depois de uma atualização, você vê o que mudou.',
-  'O número da versão aparece no menu. Toque nele para reler as notas.'
+{v:'1.2.0',data:'30/11/2026',titulo:'Notas de atualização',melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
 ]},
 {v:'1.1.0',data:'30/11/2026',titulo:'Interiores, gore e construções',novo:[
   'Posto de vigia na floresta: suba pela escada, ande na passarela e entre na cabine.',
@@ -45,26 +43,12 @@ const NOTAS=[
   'A luz da lanterna do aliado não atravessa mais paredes.',
   'Pássaros não cantam mais durante a chuva.'
 ]},
-{v:'1.0.1',data:'27/11/2026',titulo:'App para Android',novo:[
-  'O app abre deitado e em tela cheia, com os botões afastados da câmera.',
-  'O jogo solo funciona sem internet.',
-  'O botão voltar fecha telas e pausa a partida.',
-  'Ao minimizar, o progresso é salvo e o som para.'
-],melhor:[
-  'O teclado não cobre mais o chat nem os campos dos menus.',
-  'Próximas versões do app atualizam o instalado sem apagar o progresso.',
-  'O app passa a se chamar Bit Survival.'
+{v:'1.0.1',data:'27/11/2026',titulo:'App para Android',melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
 ]},
-{v:'1.0.0',data:'até 26/11/2026',titulo:'Versão base',novo:[
-  'Quatro mapas grandes: floresta, neve, deserto e cidade, com mundos salvos em slots.',
-  'Sobrevivência: vida, fome, sede, energia e temperatura, ciclo de dia e noite e clima.',
-  'Zumbis, animais, armas, missões e conquistas.',
-  'Coleta, fabricação, pesca, baú, poço, troncos e lanterna.',
-  'Plantação, árvores frutíferas e construção com cercas, portões, paredes, pisos, telhados e camas.',
-  'Veículos com motorista e passageiro.',
-  'Multiplayer para até 4 jogadores, com sala, chat e marcador no mapa.',
-  'Visual em pixel art nas telas e nos controles, no celular e no computador.'
-]}
+{v:'1.0.0',data:'até 26/11/2026',titulo:'Versão base',melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
+]},
 ];
 const SECOES=[['novo','NOVIDADES'],['melhor','MELHORIAS'],['corr','CORREÇÕES']];
 const VERSAO=NOTAS[0].v, CHAVE='minisurv_novidades';
