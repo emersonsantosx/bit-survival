@@ -911,6 +911,7 @@ function updateAnimals(dt0){
 }
 function damageAnimal(a,dmg,net){
   if(!a||a.dead) return;
+  if(!net&&window.PROG)dmg*=PROG.dmgMul();   // Combate (o dano que vem da rede ja foi multiplicado por quem bateu)
   a.hp-=dmg; a.flee=1.2;
   if(MP.active&&!MP.isHost)a._predT=0.8; // convidado: mantém o dano local até o host confirmar
   for(let i=0;i<3;i++)parts.push({x:a.x,y:a.y-2,vx:rnd(-25,25),vy:rnd(-35,5),t:.3,c:'#a03030',g:1});

@@ -1,0 +1,40 @@
+/* ===== PROGRESSAO (js/48-progressao.js): so aparencia =====
+   Carregado DEPOIS de hud-pixel.css. Mesma linguagem das telas: painel plano #1f242c, borda quadrada #3f4652, sombra dura #0c0e12, musgo e ambar.
+   - #prog: barrinha ao lado das barras de status; aparece ao ganhar XP e some sozinha (a classe .on liga). .up = acabou de subir de nivel.
+   - #skillscr: tela HABILIDADES (abre pelo inventario), uma caixa por habilidade em duas colunas. */
+
+/* ---------- barrinha da HUD ---------- */
+/* fora do fluxo, ao lado das barras de status (embaixo delas ficam o aviso de estado e a coluna do inventario) */
+#prog{display:none;position:absolute;left:calc(100% + 6*var(--hu,2px));top:calc(22*var(--hu,2px));min-width:calc(70*var(--hu,2px));box-sizing:border-box;padding:calc(2*var(--tu,1.5px)) calc(3*var(--tu,1.5px)) calc(3*var(--tu,1.5px));
+  background:#14171c;border:var(--hu,2px) solid #3f4652;border-radius:0;box-shadow:0 var(--hu,2px) 0 #0c0e12;pointer-events:none}
+#prog.on{display:block}
+#prog.up{border-color:#C79A54}
+#prog .pl{display:flex;justify-content:space-between;align-items:baseline;gap:calc(4*var(--tu,1.5px));
+  font:calc(10*var(--su,1.2px))/calc(10*var(--su,1.2px)) var(--f-hud,"Courier New",monospace);letter-spacing:0;white-space:nowrap}
+#prog .pn{color:#E8E0CC;text-shadow:var(--su,1.2px) var(--su,1.2px) 0 #0c0e12}
+#prog .pg{color:#C79A54;font-weight:400;text-shadow:var(--su,1.2px) var(--su,1.2px) 0 #0c0e12}
+#prog.up .pn{color:#C79A54}
+#prog .pb{box-sizing:border-box;height:calc(5*var(--tu,1.5px));margin-top:calc(2*var(--tu,1.5px));background:#0c0e12;border:var(--tu,1.5px) solid #2e343e}
+#prog .pb i{display:block;height:100%;width:0;box-shadow:inset 0 var(--tu,1.5px) 0 rgba(255,255,255,.28)}
+
+/* ---------- tela HABILIDADES ---------- */
+#skillscr{z-index:30}
+#skillscr .card{max-width:calc(640px*var(--ui,1))}
+#skillscr .sk-note{font:calc(10px*var(--ui,1))/1.4 "Courier New",monospace;color:var(--c-dim,#a9a493);margin:0 0 calc(8px*var(--ui,1))}
+.sk-list{display:grid;grid-template-columns:repeat(2,1fr);gap:calc(8px*var(--ui,1));overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;flex:1;text-align:left}
+.sk-row{display:flex;align-items:flex-start;gap:calc(8px*var(--ui,1));background:var(--c-panel,#1f242c);border:2px solid var(--c-line,#2e343e);padding:calc(8px*var(--ui,1))}
+.sk-row .ic{flex:0 0 calc(34px*var(--ui,1));height:calc(34px*var(--ui,1));display:flex;align-items:center;justify-content:center;background:var(--c-bg,#171A20);border:2px solid var(--c-edge,#3f4652);box-sizing:border-box}
+.sk-row .ic .pxi{image-rendering:pixelated}
+.sk-row .tx{flex:1;min-width:0}
+.sk-row .nm{font:calc(9px*var(--ui,1))/1.5 var(--f-px,"Courier New",monospace);letter-spacing:1px}
+.sk-row .nm b{color:var(--c-cream,#E8E0CC);font-weight:400;margin-left:calc(4px*var(--ui,1))}
+.sk-row .ds{font:calc(10px*var(--ui,1))/1.3 "Courier New",monospace;color:var(--c-cream,#E8E0CC);margin-top:calc(2px*var(--ui,1))}
+.sk-row .pb{box-sizing:border-box;height:calc(7px*var(--ui,1));background:var(--c-deep,#0c0e12);border:2px solid var(--c-edge,#3f4652);margin-top:calc(5px*var(--ui,1))}
+.sk-row .pb i{display:block;height:100%}
+.sk-row .cnt{font:calc(8px*var(--ui,1))/1.5 var(--f-px,"Courier New",monospace);color:var(--c-amber,#C79A54);margin-top:calc(3px*var(--ui,1))}
+.sk-row .gn{font:calc(9px*var(--ui,1))/1.3 "Courier New",monospace;color:var(--c-dim,#a9a493);margin-top:calc(2px*var(--ui,1))}
+@media (max-width:560px){.sk-list{grid-template-columns:1fr}}
+
+/* rodape do inventario: HABILIDADES ao lado de FECHAR */
+.inv-foot{display:flex;gap:calc(8px*var(--ui,1));justify-content:center;margin-top:calc(8px*var(--ui,1))}
+.inv-foot .back{margin:0}

@@ -60,6 +60,7 @@ function msAdd(i,k,n){
 function track(ev,n){
   n=n||1;
   try{achStat(ev,n);}catch(e){}
+  try{if(window.PROG)PROG.ev(ev,n);}catch(e){}   // progressao (js/48): so os eventos que valem XP; 'get_*' nao entra (repegar item nao rende nada)
   if(!MS)return;
   for(let i=0;i<3;i++){
     const s=MS.slots[i];if(s.done)continue;
