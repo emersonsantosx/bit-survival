@@ -8,61 +8,40 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
-{v:'1.6.2',data:'02/12/2026',titulo:'Melhorias e ajustes',novo:[
-  'Novidades e conteúdo novo no jogo.'
+{v:'1.6.3',data:'02/12/2026',titulo:'Ajustes e melhorias',melhor:[
+  'Ajustes e melhorias no jogo.'
+]},
+{v:'1.6.2',data:'02/12/2026',titulo:'Pequenos ajustes',melhor:[
+  'Pequenos ajustes no jogo.'
+]},
+{v:'1.6.1',data:'02/12/2026',titulo:'Novidades e ajustes',novo:[
+  'Conteúdo novo no jogo.'
 ],melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
+  'Ajustes e melhorias gerais.'
+]},
+{v:'1.3.1',data:'30/11/2026',titulo:'Ajuste no aplicativo',corr:[
+  'Correção no aplicativo para Android.'
+]},
+{v:'1.3.0',data:'30/11/2026',titulo:'Mais segurança online',novo:[
+  'Novos avisos no jogo.'
+],melhor:[
+  'Multiplayer mais confiável.'
+]},
+{v:'1.2.0',data:'30/11/2026',titulo:'Fique por dentro',novo:[
+  'Nova tela para acompanhar as atualizações.'
+]},
+{v:'1.1.0',data:'30/11/2026',titulo:'Grande atualização',novo:[
+  'Conteúdo novo em várias partes do mundo.'
+],melhor:[
+  'Várias melhorias de jogabilidade, visual e som.'
 ],corr:[
   'Correções de problemas conhecidos.'
 ]},
-{v:'1.6.1',data:'02/12/2026',titulo:'Melhorias e ajustes',novo:[
-  'Novidades e conteúdo novo no jogo.'
-],melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-],corr:[
-  'Correções de problemas conhecidos.'
+{v:'1.0.1',data:'27/11/2026',titulo:'Chegada ao celular',novo:[
+  'Novo jeito de jogar, direto no celular.'
 ]},
-{v:'1.3.1',data:'30/11/2026',titulo:'Melhorias e ajustes',novo:[
-  'Novidades e conteúdo novo no jogo.'
-],melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-],corr:[
-  'Correções de problemas conhecidos.'
-]},
-{v:'1.3.0',data:'30/11/2026',titulo:'Melhorias e ajustes',novo:[
-  'Novidades e conteúdo novo no jogo.'
-],melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-],corr:[
-  'Correções de problemas conhecidos.'
-]},
-{v:'1.2.0',data:'30/11/2026',titulo:'Melhorias e ajustes',novo:[
-  'Novidades e conteúdo novo no jogo.'
-],melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-],corr:[
-  'Correções de problemas conhecidos.'
-]},
-{v:'1.1.0',data:'30/11/2026',titulo:'Melhorias e ajustes',novo:[
-  'Novidades e conteúdo novo no jogo.'
-],melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-],corr:[
-  'Correções de problemas conhecidos.'
-]},
-{v:'1.0.1',data:'27/11/2026',titulo:'Melhorias e ajustes',novo:[
-  'Novidades e conteúdo novo no jogo.'
-],melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-],corr:[
-  'Correções de problemas conhecidos.'
-]},
-{v:'1.0.0',data:'até 26/11/2026',titulo:'Melhorias e ajustes',novo:[
-  'Novidades e conteúdo novo no jogo.'
-],melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-],corr:[
-  'Correções de problemas conhecidos.'
+{v:'1.0.0',data:'até 26/11/2026',titulo:'Primeira versão',novo:[
+  'Primeira versão do jogo.'
 ]},
 ];
 const SECOES=[['novo','NOVIDADES'],['melhor','MELHORIAS'],['corr','CORREÇÕES']];
