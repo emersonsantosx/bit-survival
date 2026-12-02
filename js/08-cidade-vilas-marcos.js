@@ -467,6 +467,7 @@ function openChest(c,remote){
       if(MP.active)sendEvt('itemAdded',{t:t,x:x,y:y});
     });
     if(MP.active)sendEvt('chestOpen',{x:c.x,y:c.y});
+    if(window.PROG)PROG.ev('bau');   // Exploracao
     toast(c.main?(c.kind==='gold'?'Você abriu o baú do templo!':'Você abriu o baú da expedição!'):'Baú aberto');
     if(c.main)try{track(c.kind==='gold'?'temple':'expedition');}catch(e){}
   }

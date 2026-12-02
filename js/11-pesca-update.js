@@ -265,7 +265,8 @@ function attack(){
         const fruitMsg=fruitFell(hitTree);   // frutifera: os frutos maduros caem no chao
         trees.splice(trees.indexOf(hitTree), 1);
         rebuildSolidGrid();
-        const n = w.wood ? rint(w.wood[0], w.wood[1]) : 2;
+        const n = (w.wood ? rint(w.wood[0], w.wood[1]) : 2) + (window.PROG ? PROG.extra() : 0);   // Coleta: chance de 1 a mais
+        if(window.PROG)PROG.ev('arvore');
         for(let i = 0; i < n; i++){
           if(!addItem('wood')){
             items.push({ t: 'wood', x: hitTree.x, y: hitTree.y });
@@ -293,7 +294,8 @@ function attack(){
       if(hitRock.hp<=0){
         rocks.splice(rocks.indexOf(hitRock),1);
         rebuildSolidGrid();
-        const n=rint(2,4);
+        const n=rint(2,4)+(window.PROG?PROG.extra():0);   // Coleta: chance de 1 a mais
+        if(window.PROG)PROG.ev('pedra');
         for(let i=0;i<n;i++){
           if(!addItem('stone')){
             const sx=hitRock.x+rnd(-6,6), sy=hitRock.y+rnd(-6,6);
@@ -694,7 +696,7 @@ function updateP(dt){
   if(KBM){const ka=kbAim();if(ka!==null)P.face=ka;}   // computador: o personagem sempre olha para o mouse (anda de lado, de costas...)
   if(P.sprint){
     const stamDrain=17*wxMix(weather==='rain'?1.35:weather==='snow'?1.2:weather==='sand'?1.15:1)*(P._tsd||1);
-    P.stam-=stamDrain*dt;if(P.stam<=0){P.stam=0;P.exhausted=true;}
+    P.stam-=stamDrain*dt*(window.PROG?PROG.stamMul():1);if(P.stam<=0){P.stam=0;P.exhausted=true;}   // Exploracao: gasta menos folego por nivel
     noiseT-=dt;
     if(noiseT<=0){makeNoise(P.x,P.y,70);noiseT=.6;}
   }else{
@@ -915,6 +917,7 @@ function update(dt){
   camSpeedZoom(dt);
   T+=dt;DOORF++;DOOR_DT=dt;
   statTick(dt);
+  if(window.PROG)PROG.tick(dt);   // progressao: distancia andada, predio novo e o tempo da barrinha (js/48)
   const hr=START_HOUR+T/DAY_SECONDS*24;
   dark=darkness(hr%24);
   day=Math.floor(hr/24)+1;

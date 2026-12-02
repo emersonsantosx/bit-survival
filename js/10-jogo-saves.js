@@ -1132,6 +1132,7 @@ function damageZ(z,dmg,kx,ky,fromNet,wn,info){   // info: {ca:'car'|'boom', a: d
   const W=wn&&WEAPONS[wn]?WEAPONS[wn]:null;
   let armored=false;
   if(!fromNet){ // armadura é calculada em quem ataca; o valor final vai pela rede
+    if(window.PROG)dmg*=PROG.dmgMul();   // Combate: +4% de dano por nivel (1 no nivel 0)
     const ar=zArmor(z);
     if(ar>0){const eff=Math.max(dmg*.4,dmg-ar*((W&&W.pierce)?.3:1));armored=eff<dmg*.75;dmg=eff;}
   }
@@ -1165,7 +1166,7 @@ function damageZ(z,dmg,kx,ky,fromNet,wn,info){   // info: {ca:'car'|'boom', a: d
     z.dead=true;kills++;
     try{zombieVoice(z,'death');}catch(e){}
     if(z.kind===9&&!fromNet)toast('Você derrubou o Yeti!');
-    if(!fromNet){track('kill');if(z.kind===3)achStat('boss',1);}
+    if(!fromNet){track('kill');if(z.kind===3)achStat('boss',1);if(window.PROG)PROG.kill(z);}
     addFloater(z.x, z.y-20, 'KILL', '#ff4040');
     // Manchas: no maximo 24 no mapa; ao passar disso a mais antiga some (como as marcas de tiro nos jogos de FPS)
     decals.push({x:z.x,y:z.y,l:DECAL_LIFE});if(decals.length>24)decals.shift();

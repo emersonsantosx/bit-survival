@@ -14,7 +14,7 @@ function craft(r){
   if(placeKinds[out]){placeStart(r);return;}
   if(P.tw&&out==='stash'){toast('Desça do posto de vigia para montar');beep(120,.1,'square',.05);return;}
   if(!['pickaxe','axe','katana','spear','bow','arrows','bat','fishingrod'].includes(out)&&!BUILD_TOOLS.includes(out)&&out!=='backpack'&&P.inv.length>=invCap()&&!P.inv.some(slot=>slot.t===out)){say('Inventário cheio');beep(120,.1,'square',.05);return;}
-  for(const k in r.need)removeInv(k,r.need[k]);
+  {const nd=window.PROG?PROG.custo(r):r.need;for(const k in nd)removeInv(k,nd[k]);}   // Oficio: as vezes 1 material a menos
   if(out==='pickaxe'||out==='axe'||out==='katana'||out==='spear'||out==='bat'||out==='fishingrod'||out==='hoe'||BUILD_TOOLS.includes(out)){
     if(BUILD_TOOLS.includes(out)){addTool(out);toast('Fabricou: '+ITEMS[out].n+'! Use o botão de construção (ao lado do de pegar).');buildSound();}
     else{addMeleeWeapon(out);P.weapon=out;updateWeaponHud();

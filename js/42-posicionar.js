@@ -131,7 +131,7 @@ function confirm(){
   if(!canCraft(cur.recipe)){cancel(true);say_('Recursos insuficientes',120);return false;}
   if(it.bad){say_(it.bad,130);return false;}   // continua com o kit na mao
   const r=cur.recipe;cur=null;touch=null;
-  for(const k in r.need)removeInv(k,r.need[k]);
+  {const nd=window.PROG?PROG.custo(r):r.need;for(const k in nd)removeInv(k,nd[k]);}   // Oficio: as vezes 1 material a menos
   P.face=Math.atan2((it.rect.y0+it.rect.y1)/2-P.y,(it.rect.x0+it.rect.x1)/2-P.x);
   P.cd=.4;P.swing=0;
   build(it.out,it.x,it.y);
