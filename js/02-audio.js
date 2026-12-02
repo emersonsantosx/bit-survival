@@ -4,6 +4,7 @@ const AMG_VOL=.9;
 /* entrada suave: 4 ms de subida evita o estalo de um som que começa no volume cheio de uma vez */
 function gAtk(param,v,t){param.setValueAtTime(.0001,t);param.linearRampToValueAtTime(Math.max(.0002,v),t+.004);}
 let ambientSrc=null,ambientGain=null,rainNoise=null;
+let ambHush=0;                               // 0..1: o encontro com o espírito cala o ambiente e a chuva (arquivo 47)
 let heartbeatT=0;
 let ACT=0;                                   // fontes de som tocando agora
 const sndBusy=n=>ACT>(n||60);                // muita coisa tocando: sons secundarios esperam
@@ -575,7 +576,7 @@ function startAmbient(){
 function setAmbient(target){
   if(!ambientGain||!AC)return;
   try{
-    const final=target*volFor('amb')*0.35;
+    const final=target*volFor('amb')*0.35*(1-.96*ambHush);
     ambientGain.gain.linearRampToValueAtTime(final,AC.currentTime+1.2);
   }catch(e){}
 }
@@ -627,15 +628,16 @@ function setRainMode(on,muff){   // muff: 0 ao ar livre (inclui veiculos abertos
   if(on&&!rainNoise)startRain();
   if(!rainNoise){rainSt.on=false;return;}
   const vol=volFor('rain');
-  const lvl=rainLevel(),g=on?.2*vol*(.08+.92*lvl)*(muff===2?.5:(muff===1?.55:1)):0;
+  const lvl=rainLevel(),g=on?.2*vol*(.08+.92*lvl)*(muff===2?.5:(muff===1?.55:1))*(1-.9*ambHush):0;
   const f=muff===2?650:(muff===1?1500:7000);
   const t=AC.currentTime;
   try{
     rainNoise.master.gain.cancelScheduledValues(t);rainNoise.master.gain.setTargetAtTime(g,t,.45);
     rainNoise.lp.frequency.cancelScheduledValues(t);rainNoise.lp.frequency.setTargetAtTime(f,t,.3);
   }catch(e){}
-  rainSt.on=on;rainSt.muff=muff;rainSt.vol=vol;rainSt.lvl=lvl;
+  rainSt.on=on;rainSt.muff=muff;rainSt.vol=vol;rainSt.lvl=lvl;rainSt.hush=hushLevel();
 }
+function hushLevel(){return Math.round(ambHush*10);}
 function rainLevel(){return Math.round(wxAmt()*20)/20;}   // o som cresce e some junto com a chuva (em degraus de 5%)
 function setRain(on){ setRainMode(on,rainSt.muff); }
 function rainDrop(){
@@ -676,7 +678,7 @@ function syncRainAudio(dt){
   const want=weather==='rain'&&state!=='menu';
   const muff=P.inside?2:(P.inVehicle&&vehKind(P.inVehicle)==='car'?1:0);   // so o carro fechado (cidade) abafa; moto de neve, quadriciclo e buggy sao abertos
   const vol=volFor('rain');
-  if(want!==rainSt.on||muff!==rainSt.muff||vol!==rainSt.vol||rainLevel()!==rainSt.lvl) setRainMode(want,muff);
+  if(want!==rainSt.on||muff!==rainSt.muff||vol!==rainSt.vol||rainLevel()!==rainSt.lvl||hushLevel()!==rainSt.hush) setRainMode(want,muff);
   if(!rainSt.on||!rainNoise)return;
   const d=Math.min(dt,.1);
   rainSt.dropAcc+=d*(rainSt.muff===2?5:11)*wxAmt();          // gotas por segundo

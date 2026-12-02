@@ -1285,7 +1285,7 @@ function packMyPlayer(){
     moving:!!P.moving,sprint:!!P.sprint,weapon:P.tool||P.weapon||'fists',swing:+(P.swing||0).toFixed(2),
     hp:Math.round(P.hp),alive:!P.dead,inVehicle:!!P.inVehicle,skin:SKIN_SEL,pk:P.pack?1:0,lt:(P.torch&&P.flashOn&&!P.sleeping)?1:0,hold:P.hold||'',kt:placeKit(),fw:Object.keys(P.firearms||{}).filter(k=>P.firearms[k])};
   if(OBS.on&&!P.inside&&!P.inVehicle)p.ob=[Math.round(OBS.x),Math.round(OBS.y),OBS.glitch>0?1:0];
-  if(GH.on&&GH.b)p.gh=[GH.b.x|0,GH.b.y|0,Math.round(GH.x),Math.round(GH.y),GH.kill>0?1:0];
+  if(GH.vis&&GH.b)p.gh=[GH.b.x|0,GH.b.y|0,Math.round(GH.x),Math.round(GH.y),GH.kill>0?1:0];
   if(P.sitting)p.st=1;
   if(P.tw)p.tw=P.tw;   // no alto do posto de vigia (arquivo 36)
   if(WP&&!WP.follow)p.wp=[Math.round(WP.x),Math.round(WP.y)];   // ponto marcado no mapa: os outros veem o simbolo
