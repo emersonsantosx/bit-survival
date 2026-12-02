@@ -8,46 +8,61 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
-{v:'1.6.2',data:'02/12/2026',titulo:'Ajustes gerais',melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-]},
-{v:'1.6.1',data:'02/12/2026',titulo:'Ajustes gerais',melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-]},
-{v:'1.3.1',data:'30/11/2026',titulo:'Música no app',melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-]},
-{v:'1.3.0',data:'30/11/2026',titulo:'Aviso de versão antiga',melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-]},
-{v:'1.2.0',data:'30/11/2026',titulo:'Notas de atualização',melhor:[
-  'Pequenos ajustes e melhorias no jogo.'
-]},
-{v:'1.1.0',data:'30/11/2026',titulo:'Interiores, gore e construções',novo:[
-  'Posto de vigia na floresta: suba pela escada, ande na passarela e entre na cabine.',
-  'Interiores próprios para lojas, serviços, casas, cabanas, celeiros, galpões, bases militares, apartamentos e escritórios.',
-  'Gore: os zumbis são destroçados conforme a arma, ficam feridos, podem perder braço ou pernas (sem pernas, se arrastam bem mais devagar).',
-  'Sons de carne e osso, mortes especiais do Inchado, do Yeti e do Chefe e pegadas de sangue.',
-  'Fogueira, poço, barraca e estufa: ao fabricar, você escolhe o lugar exato.',
-  'Arbustos e cactos podem ser quebrados.',
-  'Multiplayer: o ponto marcado no mapa aparece para todos.'
+{v:'1.6.2',data:'02/12/2026',titulo:'Melhorias e ajustes',novo:[
+  'Novidades e conteúdo novo no jogo.'
 ],melhor:[
-  'O clima chega aos poucos, evolui e passa.',
-  'Na cidade, a chuva não forma mais poças no asfalto.',
-  'Lagos sem vitórias-régias e lago da floresta sem a ilhota.',
-  'Som de toque dos menus mais audível e suave.',
-  'Bater em plantas tem som próprio.',
-  'Ferramentas que vão para a caixa de ferramentas saem do crafting depois de fabricadas.'
+  'Pequenos ajustes e melhorias no jogo.'
 ],corr:[
-  'Copas das árvores não somem mais sob os telhados.',
-  'A luz da lanterna do aliado não atravessa mais paredes.',
-  'Pássaros não cantam mais durante a chuva.'
+  'Correções de problemas conhecidos.'
 ]},
-{v:'1.0.1',data:'27/11/2026',titulo:'App para Android',melhor:[
+{v:'1.6.1',data:'02/12/2026',titulo:'Melhorias e ajustes',novo:[
+  'Novidades e conteúdo novo no jogo.'
+],melhor:[
   'Pequenos ajustes e melhorias no jogo.'
+],corr:[
+  'Correções de problemas conhecidos.'
 ]},
-{v:'1.0.0',data:'até 26/11/2026',titulo:'Versão base',melhor:[
+{v:'1.3.1',data:'30/11/2026',titulo:'Melhorias e ajustes',novo:[
+  'Novidades e conteúdo novo no jogo.'
+],melhor:[
   'Pequenos ajustes e melhorias no jogo.'
+],corr:[
+  'Correções de problemas conhecidos.'
+]},
+{v:'1.3.0',data:'30/11/2026',titulo:'Melhorias e ajustes',novo:[
+  'Novidades e conteúdo novo no jogo.'
+],melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
+],corr:[
+  'Correções de problemas conhecidos.'
+]},
+{v:'1.2.0',data:'30/11/2026',titulo:'Melhorias e ajustes',novo:[
+  'Novidades e conteúdo novo no jogo.'
+],melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
+],corr:[
+  'Correções de problemas conhecidos.'
+]},
+{v:'1.1.0',data:'30/11/2026',titulo:'Melhorias e ajustes',novo:[
+  'Novidades e conteúdo novo no jogo.'
+],melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
+],corr:[
+  'Correções de problemas conhecidos.'
+]},
+{v:'1.0.1',data:'27/11/2026',titulo:'Melhorias e ajustes',novo:[
+  'Novidades e conteúdo novo no jogo.'
+],melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
+],corr:[
+  'Correções de problemas conhecidos.'
+]},
+{v:'1.0.0',data:'até 26/11/2026',titulo:'Melhorias e ajustes',novo:[
+  'Novidades e conteúdo novo no jogo.'
+],melhor:[
+  'Pequenos ajustes e melhorias no jogo.'
+],corr:[
+  'Correções de problemas conhecidos.'
 ]},
 ];
 const SECOES=[['novo','NOVIDADES'],['melhor','MELHORIAS'],['corr','CORREÇÕES']];
