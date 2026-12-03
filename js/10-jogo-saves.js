@@ -196,6 +196,7 @@ function restorePlayerState(d){
     weapon:'fists',melee:null,meleeWeapons:[],firearms:{},ammo:0,arrows:0,inv:[],walk:0},d.P,{inside:null,inVehicle:null,dead:false});
   P.hold=null;
   normalizeLoadout();
+  try{msRender();}catch(e){}   // a linha da missao principal (js/48) depende do jogador carregado
   if(d.inVeh>=0&&vehicles[d.inVeh]){ const v=vehicles[d.inVeh]; P.x=v.x; P.y=v.y+28; } // volta ao lado do carro em que estava
   pushOut(P,P.r);
 }
