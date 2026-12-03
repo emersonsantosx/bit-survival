@@ -17,9 +17,9 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 07-loot-mapa | 68 | 33 | 35 | 0 | 13 | 14 |
 | 08-cidade-vilas-marcos | 48 | 23 | 24 | 1 | 12 | 20 |
 | 09-milharal-geracao | 65 | 37 | 28 | 0 | 14 | 12 |
-| 10-jogo-saves | 117 | 85 | 32 | 0 | 14 | 18 |
+| 10-jogo-saves | 117 | 85 | 32 | 0 | 14 | 19 |
 | 11-pesca-update | 48 | 14 | 34 | 0 | 15 | 21 |
-| 12-crafting-multiplayer | 75 | 29 | 46 | 0 | 15 | 23 |
+| 12-crafting-multiplayer | 76 | 29 | 47 | 0 | 15 | 23 |
 | 13-render-personagens | 105 | 54 | 51 | 0 | 15 | 27 |
 | 14-arquitetura-luz-ambiente | 0 | 0 | 0 | 0 | 17 | 0 |
 | 15-missoes-ui-controles | 88 | 19 | 69 | 0 | 10 | 16 |
@@ -55,7 +55,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 45-fantasma | 13 | 2 | 11 | 0 | 4 | 2 |
 | 46-fantasma-susto | 0 | 0 | 0 | 0 | 5 | 0 |
 | 47-fantasma-mecanica | 54 | 5 | 49 | 0 | 9 | 5 |
-| 48-progressao | 0 | 0 | 0 | 0 | 4 | 0 |
+| 48-progressao | 0 | 0 | 0 | 0 | 5 | 0 |
 
 ## Matriz: quantos usos cada arquivo (linha) faz de globais de outro (coluna)
 
@@ -72,7 +72,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 09-milharal-geracao | 212 | 10 | 87 | 289 | 40 |  | 1 | 35 | . | 2 | 3 | 8 | 125 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 10-jogo-saves | 85 | 51 | 60 | 705 | 18 | 3 | 12 | 7 | 7 | . | 79 | 23 | 10 |  | 17 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 11-pesca-update | 280 | 41 | 88 | 924 | 63 | 2 | 3 | 5 | 20 | 66 | . | 14 | 13 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |
-| 12-crafting-multiplayer | 59 | 29 | 32 | 715 | 9 | 1 | 11 | 5 | 11 | 48 | 32 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |
+| 12-crafting-multiplayer | 59 | 30 | 33 | 715 | 9 | 1 | 11 | 5 | 11 | 48 | 33 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |
 | 13-render-personagens | 266 | 25 | 24 | 213 | 10 | 21 | 2 | 1 |  | 2 | 7 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
 | 14-arquitetura-luz-ambiente | 702 | 13 | 28 | 327 | 17 |  | 10 | 8 | 24 | 8 | 6 | 1 | 160 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  | 1 |  |
 | 15-missoes-ui-controles | 181 | 62 | 21 | 259 |  |  | 17 |  |  | 68 | 10 | 24 | 6 |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -108,7 +108,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 45-fantasma | 23 |  |  | 6 |  |  |  |  |  |  |  |  | 172 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  | 9 |  |
 | 46-fantasma-susto | 2 | 15 |  | 21 |  |  | 2 |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
 | 47-fantasma-mecanica | 37 | 26 |  | 101 | 3 | 5 |  |  |  | 2 |  |  | 14 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 6 |  | . |  |
-| 48-progressao |  | 1 | 7 | 27 |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
+| 48-progressao |  | 1 | 10 | 32 |  |  |  |  |  | 3 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
 
@@ -116,19 +116,19 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
-| P | let | 04-estado:15 | 32 | 2253 |
+| P | let | 04-estado:15 | 32 | 2258 |
 | selectedMap | let | 04-estado:3 | 29 | 238 |
 | MP | let | 04-estado:20 | 27 | 721 |
 | ctx | const | 01-base:28 | 26 | 1276 |
 | T | let | 04-estado:15 | 22 | 144 |
 | R | funcao | 13-render-personagens:2 | 21 | 1424 |
 | rnd | const | 01-base:16 | 21 | 436 |
-| beep | funcao | 02-audio:44 | 21 | 140 |
+| beep | funcao | 02-audio:44 | 21 | 141 |
 | clamp | const | 01-base:4 | 21 | 136 |
 | WW | let | 03-dados:2 | 20 | 107 |
 | toast | funcao | 11-pesca-update:1385 | 20 | 102 |
 | WH | let | 03-dados:2 | 20 | 96 |
-| sendEvt | funcao | 12-crafting-multiplayer:71 | 20 | 64 |
+| sendEvt | funcao | 12-crafting-multiplayer:79 | 20 | 64 |
 | parts | let | 04-estado:11 | 19 | 75 |
 | items | let | 04-estado:11 | 18 | 69 |
 | blds | let | 04-estado:11 | 17 | 64 |
@@ -142,7 +142,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | trees | let | 04-estado:11 | 13 | 57 |
 | ITEMS | const | 03-dados:182 | 12 | 72 |
 | campfires | let | 04-estado:11 | 12 | 42 |
-| say | funcao | 11-pesca-update:1334 | 11 | 93 |
+| say | funcao | 11-pesca-update:1334 | 11 | 94 |
 | dark | let | 04-estado:15 | 11 | 68 |
 | animals | let | 04-estado:11 | 11 | 41 |
 | tents | let | 04-estado:11 | 11 | 23 |
@@ -192,7 +192,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 - **09-milharal-geracao** (28): CORNT, genField, YT, _stalkCache, worldFlavor, MM_K, buildMinimap, bigBase, ANIMAL_PREY, BIRD_MAP, BIRD_FLOCK, birds, birdsReady, flockT, birdChirpT, birdSeq, BKEYS, BST, birdAnchors, birdOK, birdSound, newBird, initBirds, birdTakeoff, updateBirdsGuest, ...
 - **10-jogo-saves** (32): SAVE_KEY, SAVE_PREFIX, SAVE_VER, slotKey, autoSlot, packObj, canSave, saveWorldOk, saveDayScale, iceLoad, doorsLoad, normalizeLoadout, GUEST_SKIP, guestKey, guestForget, FRUIT_FOOD, eatLock, SEED_OF, seedGain, giveSeedFor, applyUse, consumeOne, chooseWeapon, dropWeaponFromArsenal, buildWeaponWheel, ...
 - **11-pesca-update** (34): fishPop, reelHeld, rr, fishCastWait, fishPickSpecies, tryFish, fishStartReel, fishEnd, drawFishLine, autoSwitchMelee, meleeDmg, TEMP_MAP, envTemp, tempTick, BURN_R, BURN_T, BURN_DPS, burnTick, updateP, updateZ, CHAINSAW_LEN, CHAINSAW_R, chainsawHit, CAM_FAR, camSpeedZoom, ...
-- **12-crafting-multiplayer** (46): craft, STRUCT_EVT, LOCAL_GRACE, handleEvt, loadPeerJS, makeRoomCode, joinFormSync, joinErrMsg, lastRoomSet, lastRoomForget, hostRetryTimer, hostOpenPeer, hostSignalRetry, RECONN_MAX_MS, showReconnectUI, updateReconnectUI, hideReconnectUI, mpReconnectFail, mpGuestReconnectAttempt, hostResumeGuest, guestResumed, hostBuildWorld, MAP_NOME, hostSync, hostBroadcastLobby, ...
+- **12-crafting-multiplayer** (47): craftLock, craft, STRUCT_EVT, LOCAL_GRACE, handleEvt, loadPeerJS, makeRoomCode, joinFormSync, joinErrMsg, lastRoomSet, lastRoomForget, hostRetryTimer, hostOpenPeer, hostSignalRetry, RECONN_MAX_MS, showReconnectUI, updateReconnectUI, hideReconnectUI, mpReconnectFail, mpGuestReconnectAttempt, hostResumeGuest, guestResumed, hostBuildWorld, MAP_NOME, hostSync, ...
 - **13-render-personagens** (51): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, meleeLeft, swingAngle, _heldCv, _heldG, _heldZ, drawHeld, TWO_HAND, TURN_K, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, TREE_ALTS, treeAlt, SNOWTOP, ...
 - **15-missoes-ui-controles** (69): MS_GROUPS, MS_DEF, msRng, MS, msDef, msRender, ACH, ACH_MAPS, ACHD, achSave, achChime, achCheck, achSet, achMeta, _statPx, _statPy, _statSaveT, fmtDur, renderStats, achTab, achRow, renderAch, renderHostWorlds, bindSlider, bindToggle, ...
 - **29-sala-multiplayer** (2): LOB_COL, lobbyLeave

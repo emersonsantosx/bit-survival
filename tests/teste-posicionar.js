@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const ctx=await b.newContext({viewport:{width:844,height:390},hasTouch:true});
 const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('file://'+file);await pg.waitForTimeout(300);
-const nw=m=>pg.evaluate(m=>{localStorage.clear();selectedMap=m;pendingSlot=1;showScreen(null);newGame();window.requestAnimationFrame=()=>0;aud();
+const nw=m=>pg.evaluate(m=>{localStorage.clear();selectedMap=m;pendingSlot=1;showScreen(null);newGame();PROG.travada=()=>0;window.requestAnimationFrame=()=>0;aud();
   window.msgs=[];const t0=window.toast;window.toast=s=>{msgs.push(s);t0(s);};
   window.clean=()=>{zombies=[];animals=[];trees.length=0;rocks.length=0;items.length=0;chestList.length=0;blds.length=0;lakes.length=0;walls.length=0;vehicles.length=0;campfires.length=0;tents.length=0;
     if(window.logList)logList().length=0;if(window.stashList)stashList().length=0;wellList().length=0;plotsLoad([]);ghLoad([]);rebuildSolidGrid();};

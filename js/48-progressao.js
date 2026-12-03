@@ -25,6 +25,16 @@ const TAB={
   },
   /* XP por zumbi morto (pelo tipo; 'def' vale para os demais). 0 e 1 sao os comuns, 3 o Chefe, 9 o Yeti */
   morto:{0:2,1:2,3:20,9:20,def:4},
+  /* ETAPA 2: nivel de OFICIO que libera cada receita no crafting (campo 'out' de RECIPES; o que nao esta aqui e livre desde o nivel 0).
+     So vale para FABRICAR: item achado no chao, bau ou loot continua funcionando em qualquer nivel.
+     Ritmo: Oficio so rende XP ao fabricar (4) e cozinhar (2), e quase toda receita so se fabrica uma vez. Por isso cada nivel libera varias
+     receitas de uma vez e o nivel 0 ja deixa o essencial (picareta, machado, taco, bandagem, fogueira): ninguem fica sem o que fabricar para subir.
+     Os niveis 4 a 10 so dao o bonus de economia; para liberar mais coisa depois (missoes, etapa 3) e so acrescentar aqui. */
+  receitas:{
+    hoe:1, fence:1, floor:1, log:1, fishingrod:1,
+    wall:2, door:2, gate:2, spear:2, bow:2, arrows:2, mattress:2, backpack:2, stash:2,
+    roof:3, tent:3, well:3, greenhouse:3
+  },
   skills:[
     {id:'coleta',    nome:'COLETA',     cor:'#8DA568',ic:'axe',   bonus:n=>'Madeira e pedra extra: '+Math.round(n*TAB.bonus.coleta*100)+'%'},
     {id:'combate',   nome:'COMBATE',    cor:'#d9785c',ic:'c_atk', bonus:n=>'Dano: +'+Math.round(n*TAB.bonus.combate*100)+'%'},
@@ -96,6 +106,40 @@ function custo(r){
   return c;
 }
 
+/* ---- Oficio libera receitas (etapa 2) ---- */
+/* nivel de Oficio que ainda falta para fabricar a receita; 0 = livre (ja liberada ou sem exigencia) */
+function travada(r){
+  const n=(r&&TAB.receitas[r.out])|0;
+  return n>nivel('oficio')?n:0;
+}
+/* o jogador ja tem o item (nao aparece no crafting, entao nao entra no "proximo desbloqueio") */
+function jaTem(out){
+  try{
+    if(typeof BUILD_TOOLS!=='undefined'&&BUILD_TOOLS.includes(out))return toolList().includes(out);
+    if(out==='bow')return !!(P.firearms&&P.firearms.bow);
+    if(out==='backpack')return !!P.pack;
+    return (P.meleeWeapons||[]).includes(out)||P.melee===out;
+  }catch(e){return false;}
+}
+/* receitas que o proximo nivel de Oficio libera NESTE mapa (a vara so em mapa com lago, a estufa so na neve) */
+function proxima(){
+  const atual=nivel('oficio');let alvo=0;const por={};
+  for(const r of RECIPES){
+    const n=TAB.receitas[r.out]|0;if(n<=atual)continue;
+    if(r.lake&&typeof mapHasLake==='function'&&!mapHasLake())continue;
+    if(r.out==='greenhouse'&&typeof GREENHOUSE_OK==='function'&&!GREENHOUSE_OK())continue;
+    if(jaTem(r.out))continue;
+    (por[n]=por[n]||[]).push(r.label.replace(/\s*\(.*\)/,''));
+    if(!alvo||n<alvo)alvo=n;
+  }
+  return alvo?{n:alvo,nomes:por[alvo]}:null;
+}
+function linhaProxima(){
+  const x=proxima();if(!x)return '';
+  const nm=x.nomes.length>3?x.nomes.slice(0,3).join(', ')+'...':x.nomes.join(', ');
+  return 'Nível '+x.n+' libera: '+nm;
+}
+
 /* ---- a cada quadro: exploracao (distancia andada, predio novo) e o tempo da barrinha ---- */
 let lastP=null,lx=0,ly=0,acc=0;const vis=new Set();
 function tick(dt){
@@ -121,6 +165,7 @@ function desenhar(){
     return '<div class="sk-row" data-sk="'+s.id+'"><div class="ic" style="border-color:'+s.cor+'">'+ic+'</div><div class="tx">'
       +'<div class="nm" style="color:'+s.cor+'">'+s.nome+' <b>'+(v.max?'MÁX':'NÍVEL '+v.n)+'</b></div>'
       +'<div class="ds">'+s.bonus(v.n)+'</div>'
+      +(s.id==='oficio'&&linhaProxima()?'<div class="nx">'+linhaProxima()+'</div>':'')
       +'<div class="pb"><i style="width:'+(v.frac*100).toFixed(1)+'%;background:'+s.cor+'"></i></div>'
       +(v.max?'':'<div class="cnt">'+Math.floor(v.dentro)+' / '+v.falta+'</div>')+'</div></div>';
   }).join('');
@@ -156,5 +201,5 @@ function fechar(){
   },true);
 }
 
-window.PROG={TAB,nivel,nivelDe,xp:add,ev,kill,dmgMul,stamMul,extra,custo,tick,abrir,fechar,aberto,estado:est};
+window.PROG={TAB,nivel,nivelDe,xp:add,ev,kill,dmgMul,stamMul,extra,custo,travada,proxima,tick,abrir,fechar,aberto,estado:est};
 })();

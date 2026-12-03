@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log(c?'OK  ':'FAIL',m);if(!c)bad++;};
 const pg=await (await b.newContext({viewport:{width:900,height:600}})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('file://'+file);await pg.waitForTimeout(300);
-const r=await pg.evaluate(()=>{localStorage.clear();selectedMap='city';pendingSlot=1;showScreen(null);newGame();window.requestAnimationFrame=()=>0;zombies=[];animals=[];items.length=0;P.inside=null;P.dead=false;
+const r=await pg.evaluate(()=>{localStorage.clear();selectedMap='city';pendingSlot=1;showScreen(null);newGame();PROG.travada=()=>0;window.requestAnimationFrame=()=>0;zombies=[];animals=[];items.length=0;P.inside=null;P.dead=false;
  const o={};for(let i=0;i<40;i++)addItem('wood');
  const rf=RECIPES.find(q=>q.out==='fence'),rg=RECIPES.find(q=>q.out==='gate');craft(rf);craft(rg);
  o.tools=toolList().includes('fence')&&toolList().includes('gate');

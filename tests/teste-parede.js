@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log(c?'OK  ':'FAIL',m);if(!c)bad++;};
 const pg=await (await b.newContext({viewport:{width:900,height:600}})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('file://'+file);await pg.waitForTimeout(300);
-const r=await pg.evaluate(()=>{localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();window.requestAnimationFrame=()=>0;zombies=[];animals=[];items.length=0;trees.length=0;rocks.length=0;if(window.logList)logList().length=0;decorations.length=0;vehicles.length=0;rebuildSolidGrid();P.inside=null;P.dead=false;   // area limpa: arvore ou carro no caminho mudariam o resultado sem ser bug
+const r=await pg.evaluate(()=>{localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();PROG.travada=()=>0;window.requestAnimationFrame=()=>0;zombies=[];animals=[];items.length=0;trees.length=0;rocks.length=0;if(window.logList)logList().length=0;decorations.length=0;vehicles.length=0;rebuildSolidGrid();P.inside=null;P.dead=false;   // area limpa: arvore ou carro no caminho mudariam o resultado sem ser bug
  
  const o={};for(let i=0;i<40;i++)addItem('wood');
  const rw=RECIPES.find(q=>q.out==='wall'),rd=RECIPES.find(q=>q.out==='door');o.rec=!!rw&&!!rd;
@@ -65,7 +65,7 @@ ok(r.tg==='fgate','botao enxerga a porta');ok(r.open===1&&r.losOpen&&r.passes,'p
 ok(r.cleared===0&&r.reload===3,'save e carregar mantem a porta');ok(r.remote===2&&r.remoteDel&&r.badG===0,'multiplayer cria, apaga e ignora valor invalido');
 ok(r.broke&&r.refund===1,'desmontar a porta devolve 1 madeira (apos '+r.hits+' golpes)');ok(r.noWood==='Falta madeira','sem madeira');ok(r.btn&&r.ic==='wall','botao de construir mostra a parede');
 // save de verdade: constroi, salva, recarrega a pagina, continua o jogo e confere (parede, porta aberta e porta fechada)
-await pg.evaluate(()=>{localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();window.requestAnimationFrame=()=>0;
+await pg.evaluate(()=>{localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();PROG.travada=()=>0;window.requestAnimationFrame=()=>0;
  fenceRemote({x:30,y:30,d:'h',g:2});fenceRemote({x:31,y:30,d:'h',g:3,o:1});fenceRemote({x:32,y:30,d:'h',g:3,o:0});fenceRemote({x:33,y:30,d:'v',g:1,o:1});saveGame();});
 await pg.reload();await pg.waitForFunction(()=>typeof newGame==='function'&&typeof refreshContinue==='function'&&document.readyState==='complete');
 const rs=await pg.evaluate(()=>{window.requestAnimationFrame=()=>0;continueGame(1);const g=(x,y,d)=>{const f=fenceList().find(q=>q.x===x&&q.y===y&&q.d===d);return f?[f.g,f.o|0]:null;};

@@ -1,7 +1,10 @@
 /* ============ CRAFTING ============ */
 let craftFilter='all';
-function canCraft(r){for(const k in r.need)if(countInv(k)<r.need[k])return false;return true;}
+/* Oficio (js/48): receita trancada ate o nivel exigido; 0 = livre */
+function craftLock(r){try{return window.PROG?PROG.travada(r):0;}catch(e){return 0;}}
+function canCraft(r){if(craftLock(r))return false;for(const k in r.need)if(countInv(k)<r.need[k])return false;return true;}
 function craft(r){
+  {const lv=craftLock(r);if(lv){say('Requer Ofício nível '+lv);beep(120,.1,'square',.05);return;}}
   if(!canCraft(r)){say('Recursos insuficientes');beep(120,.1,'square',.05);return;}
   const out=r.out;
   // Não gasta recursos para fabricar uma arma que já está no arsenal
@@ -42,18 +45,23 @@ function refreshCraft(){
   const cw=$('cw'),cs=$('cs'),cc=$('cc');if(cw)cw.textContent=countInv('wood');if(cs)cs.textContent=countInv('stone');if(cc)cc.textContent=countInv('cloth');
   const el=$('craftlist');if(!el)return;
   el.innerHTML='';
-  for(const r of RECIPES){
+  for(const pass of [0,1])for(const r of RECIPES){   // passo 0: liberadas; passo 1: trancadas pelo Oficio (no fim da lista)
     if(r.lake&&!mapHasLake())continue;
     if(r.once&&r.out==='backpack'&&P.pack)continue;
     if(r.out==='greenhouse'&&!GREENHOUSE_OK())continue;
     if(BUILD_TOOLS.includes(r.out)&&toolList().includes(r.out))continue;   // ja esta na caixa de ferramentas: nao da para criar de novo
     const isTool=BUILD_TOOLS.includes(r.out),isWeapon=['pickaxe','axe','katana','spear','bow','bat'].includes(r.out),category=isWeapon||r.out==='arrows'?'weapon':'utility';
     if(craftFilter!=='all'&&craftFilter!==category)continue;
+    const lv=craftLock(r);if((lv>0)!==(pass===1))continue;
     const ok=canCraft(r);
     const row=document.createElement('div');
-    row.className='craft-row '+(ok?'can':'no');
+    row.className='craft-row '+(ok?'can':'no')+(lv?' lock':'');
     const cost=Object.entries(r.need).map(([k,v])=>'<span class="cost-chip'+(countInv(k)<v?' lack':'')+'" title="'+(ITEMS[k]?.n||k)+'">'+(ITEMS[k]&&ITEMS[k].e?pxFit(ITEMS[k].e,16,14):(ITEMS[k]?.n||k))+'<b>'+v+'</b></span>').join('');
     const icon=pxFit(isTool||isWeapon||r.out==='arrows'||r.out==='fishingrod'?(WEAPON_ICON[r.out]||(r.out==='arrows'?'arrows':'axe')):(r.out==='bandage'?'bandage':(r.out==='backpack'?'backpack':(r.out==='tent'?'tent':(r.out==='stash'?'stash':(r.out==='well'?'well':(r.out==='greenhouse'?'greenhouse':'fire')))))),30,24);
+    if(lv){   // trancada: so o nome e o que falta (pouca informacao)
+      row.innerHTML='<div class="recipe-icon">'+icon+'</div><div class="info"><div class="name">'+r.label+'</div><div class="status">'+pxIcon('lock',2)+' Requer OFÍCIO nível '+lv+'</div></div>';
+      const bl=document.createElement('button');bl.textContent='CRIAR';bl.disabled=true;row.appendChild(bl);el.appendChild(row);continue;
+    }
     row.innerHTML='<div class="recipe-icon">'+icon+'</div><div class="info"><div class="name">'+r.label+'</div><div class="cost">'+r.desc+'</div><div class="cost">Custo: '+(cost||'nenhum')+'</div><div class="status">'+(ok?pxIcon('check',2)+' Recursos suficientes':'Faltam recursos')+'</div></div>';
     const btn=document.createElement('button');
     btn.textContent='CRIAR';btn.disabled=!ok;
