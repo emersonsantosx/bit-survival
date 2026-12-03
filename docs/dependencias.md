@@ -15,7 +15,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 05-geometria | 59 | 43 | 16 | 0 | 11 | 25 |
 | 06-interiores-portas | 42 | 27 | 15 | 0 | 8 | 10 |
 | 07-loot-mapa | 68 | 33 | 35 | 0 | 13 | 14 |
-| 08-cidade-vilas-marcos | 48 | 23 | 24 | 1 | 12 | 21 |
+| 08-cidade-vilas-marcos | 48 | 23 | 24 | 1 | 12 | 20 |
 | 09-milharal-geracao | 65 | 37 | 28 | 0 | 14 | 12 |
 | 10-jogo-saves | 117 | 85 | 32 | 0 | 14 | 18 |
 | 11-pesca-update | 48 | 14 | 34 | 0 | 15 | 21 |
@@ -39,7 +39,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 29-sala-multiplayer | 4 | 2 | 2 | 0 | 6 | 2 |
 | 30-desempenho | 11 | 3 | 8 | 0 | 4 | 2 |
 | 31-rastro-sangue | 0 | 0 | 0 | 0 | 4 | 0 |
-| 32-passageiro | 0 | 0 | 0 | 0 | 9 | 0 |
+| 32-passageiro | 0 | 0 | 0 | 0 | 8 | 0 |
 | 33-dano-visual | 0 | 0 | 0 | 0 | 5 | 0 |
 | 34-caminhos-naturais | 16 | 7 | 9 | 0 | 2 | 4 |
 | 35-veiculo-agua | 8 | 4 | 4 | 0 | 5 | 1 |
@@ -70,15 +70,15 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 07-loot-mapa | 135 | 3 | 30 | 139 | 3 | 9 | . | 14 | 22 | 2 | 5 | 4 | 5 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 08-cidade-vilas-marcos | 135 | 3 | 20 | 139 | 21 |  | 2 | . | 5 |  | 3 | 3 | 23 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 09-milharal-geracao | 212 | 10 | 87 | 289 | 40 |  | 1 | 35 | . | 2 | 3 | 8 | 125 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 10-jogo-saves | 85 | 51 | 60 | 710 | 18 | 3 | 12 | 7 | 7 | . | 87 | 23 | 10 |  | 17 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 10-jogo-saves | 85 | 51 | 60 | 705 | 18 | 3 | 12 | 7 | 7 | . | 79 | 23 | 10 |  | 17 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 11-pesca-update | 280 | 41 | 88 | 924 | 63 | 2 | 3 | 5 | 20 | 66 | . | 14 | 13 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |
-| 12-crafting-multiplayer | 59 | 29 | 32 | 717 | 9 | 1 | 11 | 5 | 11 | 48 | 33 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |
-| 13-render-personagens | 266 | 25 | 24 | 213 | 10 | 21 | 2 | 1 |  | 2 | 9 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
+| 12-crafting-multiplayer | 59 | 29 | 32 | 715 | 9 | 1 | 11 | 5 | 11 | 48 | 32 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |
+| 13-render-personagens | 266 | 25 | 24 | 213 | 10 | 21 | 2 | 1 |  | 2 | 7 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
 | 14-arquitetura-luz-ambiente | 702 | 13 | 28 | 327 | 17 |  | 10 | 8 | 24 | 8 | 6 | 1 | 160 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  | 1 |  |
 | 15-missoes-ui-controles | 181 | 62 | 21 | 259 |  |  | 17 |  |  | 68 | 10 | 24 | 6 |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 16-orientacao | 2 |  |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 17-arte-menu |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 18-plantacao | 39 | 6 | 23 | 77 | 16 |  |  | 13 | 1 | 1 | 8 | 3 | 140 |  | 1 |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 18-plantacao | 39 | 6 | 23 | 77 | 16 |  |  | 13 | 1 | 1 | 7 | 3 | 140 |  | 1 |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 19-cerca | 44 | 17 | 3 | 126 | 12 |  |  | 4 |  | 5 | 6 | 7 | 35 |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 20-piso-telhado | 42 | 3 | 6 | 37 | 6 |  |  | 1 |  |  | 2 | 2 | 30 |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 21-frutiferas | 17 | 1 | 7 | 25 | 2 |  |  |  |  |  | 2 | 3 | 13 |  | 1 |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -92,7 +92,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 29-sala-multiplayer | 15 | 5 |  | 38 |  |  | 1 |  |  |  |  | 10 |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 30-desempenho | 4 |  | 14 | 3 |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 31-rastro-sangue | 7 |  |  | 17 | 5 |  |  |  |  |  |  |  | 13 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 32-passageiro | 8 | 4 |  | 40 |  |  | 1 | 1 |  | 4 | 6 | 7 | 12 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 32-passageiro | 8 | 4 |  | 40 |  |  | 1 |  |  | 4 | 5 | 7 | 12 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 33-dano-visual | 1 |  |  | 5 |  |  |  | 1 |  |  |  | 1 | 19 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 34-caminhos-naturais |  |  | 4 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 35-veiculo-agua | 23 |  |  | 7 | 6 |  |  | 1 |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -102,7 +102,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 39-interiores-genericos |  |  |  | 1 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |
 | 40-gore | 32 |  | 2 | 12 | 8 |  |  |  | 6 |  |  |  | 13 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |
 | 41-gore-final | 17 | 19 |  | 29 | 3 |  |  |  | 3 |  |  |  | 9 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |
-| 42-posicionar | 38 | 5 | 2 | 76 | 10 |  | 1 | 1 |  | 4 | 6 | 6 | 2 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |
+| 42-posicionar | 38 | 5 | 2 | 76 | 10 |  | 1 | 1 |  | 4 | 5 | 6 | 2 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |
 | 43-novidades |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |
 | 44-versao |  |  |  | 3 |  |  |  |  |  |  | 1 | 1 |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |
 | 45-fantasma | 23 |  |  | 6 |  |  |  |  |  |  |  |  | 172 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  | 9 |  |
@@ -117,15 +117,15 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
 | P | let | 04-estado:15 | 32 | 2253 |
-| selectedMap | let | 04-estado:3 | 29 | 242 |
-| MP | let | 04-estado:20 | 27 | 723 |
+| selectedMap | let | 04-estado:3 | 29 | 238 |
+| MP | let | 04-estado:20 | 27 | 721 |
 | ctx | const | 01-base:28 | 26 | 1276 |
 | T | let | 04-estado:15 | 22 | 144 |
 | R | funcao | 13-render-personagens:2 | 21 | 1424 |
 | rnd | const | 01-base:16 | 21 | 436 |
 | beep | funcao | 02-audio:44 | 21 | 140 |
 | clamp | const | 01-base:4 | 21 | 136 |
-| toast | funcao | 11-pesca-update:1385 | 21 | 119 |
+| toast | funcao | 11-pesca-update:1385 | 21 | 105 |
 | WW | let | 03-dados:2 | 20 | 107 |
 | WH | let | 03-dados:2 | 20 | 96 |
 | sendEvt | funcao | 12-crafting-multiplayer:71 | 20 | 64 |
@@ -159,7 +159,6 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | lakes | let | 04-estado:11 | 9 | 32 |
 | addItem | funcao | 04-estado:273 | 9 | 20 |
 | sprintHeld | let | 04-estado:17 | 9 | 17 |
-| vehKind | funcao | 08-cidade-vilas-marcos:355 | 9 | 17 |
 | track | funcao | 15-missoes-ui-controles:60 | 9 | 14 |
 | $ | const | 01-base:2 | 8 | 188 |
 | CFG | const | 01-base:129 | 8 | 80 |
@@ -167,14 +166,15 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | aud | funcao | 02-audio:13 | 8 | 56 |
 | decorations | let | 04-estado:11 | 8 | 42 |
 | pick | const | 01-base:18 | 8 | 23 |
+| vehKind | funcao | 08-cidade-vilas-marcos:355 | 8 | 16 |
 | pushOut | funcao | 05-geometria:440 | 8 | 15 |
 | removeInv | funcao | 04-estado:289 | 8 | 12 |
 | AC | let | 02-audio:2 | 7 | 228 |
 | vehicles | let | 04-estado:11 | 7 | 52 |
 | KBM | let | 01-base:45 | 7 | 33 |
 | DAY_SECONDS | const | 03-dados:8 | 7 | 30 |
-| day | let | 04-estado:15 | 7 | 26 |
 | camX | let | 01-base:49 | 7 | 25 |
+| day | let | 04-estado:15 | 7 | 25 |
 | camY | let | 01-base:49 | 7 | 24 |
 
 (118 no total, mostrando ate 60)

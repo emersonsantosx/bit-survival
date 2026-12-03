@@ -1155,7 +1155,7 @@ function applySnapshot(snap){
     if(weather!==snap.weather){
       weather=snap.weather;weatherK=Number.isFinite(snap.wk)?clamp(snap.wk,.4,1.6):1;wxF=Number.isFinite(snap.wf)?clamp(snap.wf,0,1):1;
       setRain(weather==='rain');
-      toast(weather==='none'?'Clima limpo':wxStartMsg());
+      if(weather!=='none')toast(wxStartMsg());
     }
   }
   if(Number.isFinite(snap.weatherTimer)) weatherTimer=clamp(snap.weatherTimer,0,300);
@@ -1360,7 +1360,6 @@ function enterMultiplayerGame(isHost){
     showScreen(null);
     const hud=$('hud'); if(hud) hud.classList.remove('hide');
     const ds=$('deadscr'); if(ds) ds.classList.add('hide');
-    toast(isHost?'Você é o HOST ('+MP.playerName+')':'Você é o CONVIDADO ('+MP.playerName+')');
     startAmbient(); startRain();
     // Host: push zombies/campfires to guest immediately (+ reforço 300ms/800ms)
     if(isHost && MP.conn && MP.conn.open){

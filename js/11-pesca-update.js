@@ -932,7 +932,7 @@ function update(dt){
     if(prev!==weather){
       if(prev==='none')wxF=0;
       setRain(weather==='rain');
-      toast(weather==='none'?'Clima limpo':wxStartMsg());
+      if(weather!=='none')toast(wxStartMsg());
     }
   }
   wxStep(dt);

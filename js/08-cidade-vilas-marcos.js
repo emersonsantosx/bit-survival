@@ -468,7 +468,7 @@ function openChest(c,remote){
     });
     if(MP.active)sendEvt('chestOpen',{x:c.x,y:c.y});
     if(window.PROG)PROG.ev('bau');   // Exploracao
-    toast(c.main?(c.kind==='gold'?'Você abriu o baú do templo!':'Você abriu o baú da expedição!'):'Baú aberto');
+    if(c.main)toast(c.kind==='gold'?'Você abriu o baú do templo!':'Você abriu o baú da expedição!');
     if(c.main)try{track(c.kind==='gold'?'temple':'expedition');}catch(e){}
   }
   if(c.main&&(!MP.active||MP.isHost))lmCurse(c);

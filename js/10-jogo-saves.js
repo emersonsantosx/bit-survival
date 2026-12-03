@@ -23,7 +23,6 @@ function newGame(){
     curSlot=pendingSlot>0?pendingSlot:autoSlot(); pendingSlot=curSlot;
     clearSave(curSlot); // um jogo novo substitui o que estava neste slot
     saveGame(); refreshContinue(); // já cria o save do slot
-    toast('Sobreviva no mapa '+selectedMap.toUpperCase()+'!');
     startAmbient();startRain();
   }catch(err){
     console.error('[newGame]',err);
@@ -271,7 +270,6 @@ function continueGame(n){
     buildInv();updateHud(true);
     state='play';
     saveT=0;
-    toast('Jogo retomado: Dia '+day);
     startAmbient();startRain();
   }catch(err){
     console.error('[continueGame]',err);
@@ -378,7 +376,6 @@ function putAwayHold(quiet){
   if(!P||!P.hold)return false;
   const was=P.hold;P.hold=null;EAT=null;
   try{buildInv();}catch(e){}
-  if(!quiet)toast(EATABLE(was)?'Guardou o alimento':'Guardou a semente');
   return true;
 }
 function useItem(i){
@@ -396,9 +393,7 @@ function useItem(i){
     beep(420,.07,'triangle',.05,120);
     return;
   }
-  if(it==='wood'){toast('Madeira é usada no crafting (tecla C)');return;}
-  if(it==='stone'){toast('Pedra é usada no crafting (tecla C)');return;}
-  if(it==='cloth'){toast('Tecido é usado no crafting (tecla C)');return;}
+  if(it==='wood'||it==='stone'||it==='cloth')return;   // material de crafting: nada a usar
   const ok=applyUse(it);
   if(!ok){say('Não precisa agora');return;}
   slot.n--;
@@ -843,7 +838,6 @@ function pickup(){
   if((pointInLake(P.x,P.y)||nearFountain(P.x,P.y)) && mapHasLake() && !TG){ // item solto por perto tem prioridade sobre a água
     if(P.water<97){
       P.water=Math.min(100,P.water+14);
-      toast(selectedMap==='city'?'Você bebeu água da fonte':selectedMap==='snow'?'Você bebeu água gelada do lago':(selectedMap==='desert'?'Você bebeu água do oásis':'Você bebeu água do lago'));
     } else {
       // Sede saciada: enche uma garrafa (empilha no inventário)
       if(!addItem('water')){ say('Sede saciada · inventário cheio'); return; }
@@ -1100,7 +1094,6 @@ function respawnPlayer(){
   state='play';
   const d=$('deadscr'); if(d) d.classList.add('hide');
   applyHudClasses();
-  toast('Você ressuscitou!');
   beep(520,.15,'sine',.07,200);
   startAmbient(); startRain();
   try{ if(MP.conn&&MP.conn.open) MP.conn.send({type:'playerRespawned', id:myNetId(), hp:P.hp}); }catch(e){}
