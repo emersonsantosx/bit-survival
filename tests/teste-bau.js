@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const pg=await (await b.newContext({viewport:{width:844,height:390}})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('file://'+file);await pg.waitForTimeout(300);
 const r=await pg.evaluate(()=>{
-  localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();window.requestAnimationFrame=()=>0;zombies=[];animals=[];
+  localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();PROG.travada=()=>0;window.requestAnimationFrame=()=>0;zombies=[];animals=[];
   const o={};const rec=RECIPES.find(q=>q.out==='stash');
   o.recipe=!!rec&&JSON.stringify(rec.need)==='{"wood":2}'&&BUILD_TOOLS.includes('stash');
   o.inLoot=Object.values(LOOT).some(t=>'stash' in t)||'stash' in OUT_LOOT;
@@ -93,7 +93,7 @@ ok(r.refusedFull&&r.dismantled,'so desmonta vazio, e devolve 4 madeiras');
 
 /* multiplayer: eventos entre host e convidado */
 const m=await pg.evaluate(()=>{
-  localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();window.requestAnimationFrame=()=>0;
+  localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();PROG.travada=()=>0;window.requestAnimationFrame=()=>0;
   const o={};
   handleEvt('stashAdd',{x:900,y:900,o:3});o.add=stashList().length===1&&stashList()[0].o===3;
   handleEvt('stashSet',{x:900,y:900,s:[['wood',4],['food',2],['naoexiste',9],['wood',3]]});o.set=JSON.stringify(stashList()[0].s)==='[{"t":"wood","n":4},{"t":"food","n":2}]';
@@ -110,7 +110,7 @@ ok(m.snap&&m.snapO&&m.fromSnap&&m.del,'snapshot leva os baus ao convidado; stash
 ok(m.whitelist&&m.junk,'eventos liberados na rede e lixo e ignorado');
 /* arrastar com o mouse de verdade: mochila -> bau, bau -> mochila, reordenar nos dois lados */
 await pg.evaluate(()=>{
-  localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();window.requestAnimationFrame=()=>0;zombies=[];animals=[];
+  localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();PROG.travada=()=>0;window.requestAnimationFrame=()=>0;zombies=[];animals=[];
   trees.length=0;rocks.length=0;blds.length=0;lakes.length=0;items.length=0;if(window.logList)logList().length=0;if(window.wellList)wellList().length=0;rebuildSolidGrid();P.inside=null;P.pack=true;P.x=1700;P.y=1700;P.face=0;
   P.inv=[{t:'wood',n:8}];craft(RECIPES.find(q=>q.out==='stash'));stashPlace(false);
   P.inv=[{t:'stone',n:3},{t:'cloth',n:2},{t:'food',n:1}];const s=stashList()[0];s.s=[{t:'water',n:2},{t:'bandage',n:1}];
