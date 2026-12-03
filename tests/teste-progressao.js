@@ -131,26 +131,20 @@ const { chromium } = require('playwright');
   });
   ok(r.semBonus === 5 && Math.abs(r.comBonus - 7) < 1e-9, 'dano ao animal: 5 sem nivel, 7 no nivel 10 de Combate (' + r.semBonus + ' e ' + r.comBonus + ')');
 
-  /* 9) aviso de XP no toast do jogo (o de cima da tela); soma ganhos seguidos; nao atropela outro aviso; subir de nivel sempre aparece */
+  /* 9) sem aviso de XP durante o jogo (nem toast, nem texto em cima do personagem, nem som); subir de nivel so acende um pontinho no botao, que apaga ao abrir a tela */
   r = await pg.evaluate(() => {
     clean(); for (const id of ['coleta', 'combate', 'oficio', 'exploracao']) dar(id, 0);
-    floaters = []; const T_ = () => { const e = document.getElementById('toast'); return { on: e.classList.contains('show'), txt: e.textContent }; };
-    toast('limpo'); document.getElementById('toast').classList.remove('show');
-    PROG.xp('coleta', 2); const a = T_();
-    PROG.xp('coleta', 2); const b = T_();
-    PROG.xp('combate', 1); const c = T_();
-    toast('Chegue mais perto'); PROG.xp('coleta', 1); const d = T_();
-    document.getElementById('toast').classList.remove('show');
-    PROG.xp('coleta', 8);   // 4 + 8 = 12: passa do nivel 1
-    const e = T_(), av = floaters.filter(f => f.say).map(f => f.txt).join('|');
-    return { a, b, c, d, e, av, barra: !!document.getElementById('prog') };
+    floaters = []; const el = document.getElementById('toast'); el.classList.remove('show'); el.textContent = '';
+    const bt = document.getElementById('bskills'); bt.classList.remove('novo');
+    PROG.xp('coleta', 2); PROG.xp('combate', 1); PROG.ev('arvore'); PROG.kill({ kind: 0 });
+    const a = { on: el.classList.contains('show'), txt: el.textContent, say: floaters.filter(f => f.say).length, ponto: bt.classList.contains('novo') };
+    PROG.xp('coleta', 20);   // passa de nivel
+    const b = { on: el.classList.contains('show'), txt: el.textContent, say: floaters.filter(f => f.say).length, ponto: bt.classList.contains('novo') };
+    return { a, b, barra: !!document.getElementById('prog') };
   });
-  ok(r.a.on && /COLETA \+2 XP/.test(r.a.txt), 'ganhar XP aparece no toast do jogo (' + r.a.txt + ')');
-  ok(/COLETA \+4 XP/.test(r.b.txt), 'ganhos seguidos da mesma habilidade somam no aviso (' + r.b.txt + ')');
-  ok(/COMBATE \+1 XP/.test(r.c.txt), 'outra habilidade troca o aviso e recomeca a soma (' + r.c.txt + ')');
-  ok(r.d.txt === 'Chegue mais perto', 'o aviso de XP nao atropela outro aviso do jogo que esta na tela');
-  ok(/COLETA nível 1/.test(r.e.txt) && /nível 1/.test(r.av), 'subir de nivel sempre aparece (toast e aviso em cima do personagem)');
-  ok(!r.barra, 'nao existe mais barrinha ao lado das barras de status');
+  ok(!r.a.on && r.a.txt === '' && r.a.say === 0 && !r.a.ponto, 'ganhar XP nao avisa nada durante o jogo (' + r.a.txt + ')');
+  ok(!r.b.on && r.b.txt === '' && r.b.say === 0 && r.b.ponto, 'subir de nivel tambem nao avisa, so acende o pontinho no botao');
+  ok(!r.barra, 'nao existe barrinha ao lado das barras de status');
 
   /* 9b) botoes do canto: ARTES (martelo) a esquerda de PAUSA; embaixo, LANTERNA a esquerda de HABILIDADES; missoes alinhadas ao mapinha */
   r = await pg.evaluate(() => {
@@ -176,10 +170,11 @@ const { chromium } = require('playwright');
   r = await pg.evaluate(() => {
     const e = document.getElementById('skillscr'), c = e.querySelector('.card').getBoundingClientRect(), v = document.getElementById('skClose').getBoundingClientRect();
     return { aberta: !e.classList.contains('hide'), linhas: document.querySelectorAll('.sk-row').length, dentro: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth, voltar: v.top >= 0 && v.bottom <= innerHeight,
-      txt: e.textContent, icones: document.querySelectorAll('.sk-row .pxi').length };
+      ponto: document.getElementById('bskills').classList.contains('novo'), txt: e.textContent, icones: document.querySelectorAll('.sk-row .pxi').length };
   });
   ok(r.aberta && r.linhas === 4 && r.icones === 4, 'a tela abre com as 4 habilidades e um icone em cada');
-  ok(/NÍVEL 1/.test(r.txt) && /\d+ \/ \d+/.test(r.txt) && !/Sobem sozinhas|Próximo nível|Derrubar/.test(r.txt), 'mostra o nivel e o XP de cada uma (Coleta no nivel 1)');
+  ok(!r.ponto, 'abrir a tela apaga o pontinho do botao');
+  ok(/NÍVEL \d/.test(r.txt) && /\d+ \/ \d+/.test(r.txt) && !/Sobem sozinhas|Próximo nível|Derrubar/.test(r.txt), 'mostra o nivel e o XP de cada uma (nivel de cada uma)');
   ok(r.dentro && r.voltar, 'a tela e o botao VOLTAR cabem no celular deitado (844x390)');
   await pg.keyboard.press('Escape');
   r = await pg.evaluate(() => ({ hab: document.getElementById('skillscr').classList.contains('hide'), st: state }));

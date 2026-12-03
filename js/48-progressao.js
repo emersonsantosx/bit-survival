@@ -53,20 +53,6 @@ function nivelDe(xp){
 }
 function nivel(id){const p=est();return p&&IDS.indexOf(id)>=0?nivelDe(p[id]).n:0;}
 
-/* ---- aviso de XP no toast do jogo (o mesmo de cima da tela). Ganhos seguidos da mesma habilidade somam no aviso que esta na tela;
-   se outro aviso do jogo estiver na tela, o de XP espera a vez (nao atropela "Chegue mais perto", "Inventario cheio"...) ---- */
-let tId=null,tAcc=0,tTxt='';
-function avisar(id,ganho){
-  const el=document.getElementById('toast');if(!el||typeof toast!=='function')return;
-  const meu=el.classList.contains('show')&&el.textContent===tTxt;
-  if(el.classList.contains('show')&&!meu)return;
-  if(!meu||tId!==id)tAcc=0;
-  tId=id;tAcc+=ganho;
-  const p=est(),s=SKI[id],v=nivelDe(p[id]);
-  tTxt=s.nome+' +'+Math.round(tAcc)+' XP · '+(v.max?'MÁX':Math.floor(v.dentro)+'/'+v.falta);
-  toast(tTxt);
-}
-
 /* ---- ganhar XP ---- */
 function add(id,n){
   const p=est();if(!p||!(n>0)||IDS.indexOf(id)<0)return;
@@ -74,15 +60,11 @@ function add(id,n){
   const antes=nivelDe(p[id]).n;
   p[id]=Math.round(Math.min(XMAX,p[id]+n)*100)/100;
   const dep=nivelDe(p[id]);
-  if(dep.n>antes)subiu(id,dep.n);else avisar(id,n);
+  if(dep.n>antes)subiu();
 }
-function subiu(id,n){
-  const s=SKI[id];
-  tTxt=s.nome+' nível '+n+(n>=TAB.nivelMax?' (máximo)':'')+'!';tId=null;tAcc=0;
-  try{toast(tTxt);}catch(e){}   // subir de nivel sempre aparece
-  try{say(s.nome+'\nnível '+n+(n>=TAB.nivelMax?' máx':''));}catch(e){}
-  try{achChime(true);}catch(e){}
-  const p=est();
+/* sem aviso nenhum durante o jogo: o progresso so aparece na tela HABILIDADES. Ao subir de nivel acende um pontinho no botao, que apaga ao abrir a tela */
+function subiu(){
+  const bt=document.getElementById('bskills');if(bt&&!aberto())bt.classList.add('novo');
   if(aberto())desenhar();
 }
 /* acontecimento do jogo (nomes de TAB.ev, os mesmos do track() das missoes). n = quantas vezes */
@@ -153,6 +135,7 @@ function abrir(daHud){
     state='craft';deHud=true;
   }
   desenhar();
+  const bn=document.getElementById('bskills');if(bn)bn.classList.remove('novo');
   const e=document.getElementById('skillscr');if(e){e.classList.remove('hide');const l=document.getElementById('skList');if(l)l.scrollTop=0;}
 }
 function fechar(){

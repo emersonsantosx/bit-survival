@@ -22,7 +22,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 12-crafting-multiplayer | 75 | 29 | 46 | 0 | 15 | 23 |
 | 13-render-personagens | 105 | 54 | 51 | 0 | 15 | 27 |
 | 14-arquitetura-luz-ambiente | 0 | 0 | 0 | 0 | 17 | 0 |
-| 15-missoes-ui-controles | 88 | 20 | 68 | 0 | 10 | 17 |
+| 15-missoes-ui-controles | 88 | 19 | 69 | 0 | 10 | 16 |
 | 16-orientacao | 0 | 0 | 0 | 0 | 3 | 0 |
 | 17-arte-menu | 0 | 0 | 0 | 0 | 0 | 0 |
 | 18-plantacao | 0 | 0 | 0 | 0 | 12 | 0 |
@@ -55,7 +55,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 45-fantasma | 13 | 2 | 11 | 0 | 4 | 2 |
 | 46-fantasma-susto | 0 | 0 | 0 | 0 | 5 | 0 |
 | 47-fantasma-mecanica | 54 | 5 | 49 | 0 | 9 | 5 |
-| 48-progressao | 0 | 0 | 0 | 0 | 5 | 0 |
+| 48-progressao | 0 | 0 | 0 | 0 | 4 | 0 |
 
 ## Matriz: quantos usos cada arquivo (linha) faz de globais de outro (coluna)
 
@@ -108,7 +108,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 45-fantasma | 23 |  |  | 6 |  |  |  |  |  |  |  |  | 172 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  | 9 |  |
 | 46-fantasma-susto | 2 | 15 |  | 21 |  |  | 2 |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
 | 47-fantasma-mecanica | 37 | 26 |  | 101 | 3 | 5 |  |  |  | 2 |  |  | 14 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 6 |  | . |  |
-| 48-progressao |  | 1 | 7 | 27 |  |  |  |  |  |  | 5 |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
+| 48-progressao |  | 1 | 7 | 27 |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
 
@@ -125,8 +125,8 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | rnd | const | 01-base:16 | 21 | 436 |
 | beep | funcao | 02-audio:44 | 21 | 140 |
 | clamp | const | 01-base:4 | 21 | 136 |
-| toast | funcao | 11-pesca-update:1385 | 21 | 105 |
 | WW | let | 03-dados:2 | 20 | 107 |
+| toast | funcao | 11-pesca-update:1385 | 20 | 102 |
 | WH | let | 03-dados:2 | 20 | 96 |
 | sendEvt | funcao | 12-crafting-multiplayer:71 | 20 | 64 |
 | parts | let | 04-estado:11 | 19 | 75 |
@@ -142,7 +142,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | trees | let | 04-estado:11 | 13 | 57 |
 | ITEMS | const | 03-dados:182 | 12 | 72 |
 | campfires | let | 04-estado:11 | 12 | 42 |
-| say | funcao | 11-pesca-update:1334 | 11 | 94 |
+| say | funcao | 11-pesca-update:1334 | 11 | 93 |
 | dark | let | 04-estado:15 | 11 | 68 |
 | animals | let | 04-estado:11 | 11 | 41 |
 | tents | let | 04-estado:11 | 11 | 23 |
@@ -194,7 +194,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 - **11-pesca-update** (34): fishPop, reelHeld, rr, fishCastWait, fishPickSpecies, tryFish, fishStartReel, fishEnd, drawFishLine, autoSwitchMelee, meleeDmg, TEMP_MAP, envTemp, tempTick, BURN_R, BURN_T, BURN_DPS, burnTick, updateP, updateZ, CHAINSAW_LEN, CHAINSAW_R, chainsawHit, CAM_FAR, camSpeedZoom, ...
 - **12-crafting-multiplayer** (46): craft, STRUCT_EVT, LOCAL_GRACE, handleEvt, loadPeerJS, makeRoomCode, joinFormSync, joinErrMsg, lastRoomSet, lastRoomForget, hostRetryTimer, hostOpenPeer, hostSignalRetry, RECONN_MAX_MS, showReconnectUI, updateReconnectUI, hideReconnectUI, mpReconnectFail, mpGuestReconnectAttempt, hostResumeGuest, guestResumed, hostBuildWorld, MAP_NOME, hostSync, hostBroadcastLobby, ...
 - **13-render-personagens** (51): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, meleeLeft, swingAngle, _heldCv, _heldG, _heldZ, drawHeld, TWO_HAND, TURN_K, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, TREE_ALTS, treeAlt, SNOWTOP, ...
-- **15-missoes-ui-controles** (68): MS_GROUPS, MS_DEF, msRng, MS, msDef, msRender, ACH, ACH_MAPS, ACHD, achSave, achCheck, achSet, achMeta, _statPx, _statPy, _statSaveT, fmtDur, renderStats, achTab, achRow, renderAch, renderHostWorlds, bindSlider, bindToggle, bindSliderResize, ...
+- **15-missoes-ui-controles** (69): MS_GROUPS, MS_DEF, msRng, MS, msDef, msRender, ACH, ACH_MAPS, ACHD, achSave, achChime, achCheck, achSet, achMeta, _statPx, _statPy, _statSaveT, fmtDur, renderStats, achTab, achRow, renderAch, renderHostWorlds, bindSlider, bindToggle, ...
 - **29-sala-multiplayer** (2): LOB_COL, lobbyLeave
 - **30-desempenho** (8): GC_SZ, GC_M, GC_MAX, GC, layerBlock, layerDraw, layerWarm, groundPaint
 - **34-caminhos-naturais** (9): RC, RW_A, roadWarp, rmHash, rmNoise, rmN1, roadDense, roadStamp, RPAL
