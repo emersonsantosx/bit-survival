@@ -1,6 +1,6 @@
 /* ===== PROGRESSAO (js/48-progressao.js): so aparencia =====
    Carregado DEPOIS de hud-pixel.css. Mesma linguagem das telas: painel plano #1f242c, borda quadrada #3f4652, sombra dura #0c0e12, musgo e ambar.
-   - O aviso de XP sai no toast do jogo (js/48), sem elemento proprio.
+   - Sem aviso de XP durante o jogo: so a tela HABILIDADES e um pontinho no botao ao subir de nivel.
    - #skillscr: tela HABILIDADES (abre pelo botao do canto da HUD), uma caixa por habilidade em duas colunas. */
 
 /* ---------- tela HABILIDADES ---------- */
@@ -18,3 +18,7 @@
 .sk-row .pb i{display:block;height:100%}
 .sk-row .cnt{font:calc(8px*var(--ui,1))/1.5 var(--f-px,"Courier New",monospace);color:var(--c-amber,#C79A54);margin-top:calc(3px*var(--ui,1))}
 @media (max-width:560px){.sk-list{grid-template-columns:1fr}}
+
+/* pontinho no botao do canto: subiu de nivel desde a ultima vez que a tela foi aberta */
+#bskills{position:relative}
+#bskills.novo::after{content:'';position:absolute;top:calc(3px*var(--ui,1));right:calc(3px*var(--ui,1));width:calc(7px*var(--ui,1));height:calc(7px*var(--ui,1));box-sizing:border-box;background:var(--c-amber,#C79A54);border:2px solid var(--c-deep,#0c0e12)}

@@ -119,7 +119,7 @@ function build(out,x,y){
   }else{
     campfires.push({x,y,t:0,flicker:0});
     if(MP.active){sendEvt('campfireAdded',{x,y});sync();}
-    pushOut(P,P.r);toast('Fogueira acesa!');buildSound();boom(.3,.15,400);
+    pushOut(P,P.r);buildSound();boom(.3,.15,400);
     for(let i=0;i<15;i++)parts.push({x,y:y-4,vx:rnd(-30,30),vy:rnd(-70,-20),t:rnd(.5,1),c:'#ffb040'});
   }
 }

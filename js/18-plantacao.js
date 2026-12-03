@@ -108,7 +108,7 @@ function plotDo(T){
     if(bad){if(!T.quiet){toast(bad);beep(130,.08,'square',.04);}return;}
     const p=mark({cx:f.cx,cy:f.cy,c:null,g:0,w:0});plots.push(p);send(p);
     P.swing=Math.max(P.swing||0,.25);beep(110,.1,'triangle',.05,-30);puff(x,y,'#6a4a2c',8);
-    toast('Terra arada! Plante uma semente (volta ao normal se ficar vazia)');return;
+    return;
   }
   const p=T.p;if(!p||!plots.includes(p))return;
   if(a==='PLANTAR'){

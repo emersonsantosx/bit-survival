@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
       // save e multiplayer no meio do caminho
       weatherTimer = 25; anda(.1); o.fim25 = foto(); saveGame(); const raw = Object.keys(localStorage).filter(k => /^minisurv_save_/.test(k)).map(k => JSON.parse(localStorage[k]))[0]; o.save = raw.wf;
       wxF = 1; restoreWorldState(raw); o.carrega = wxF;
-      weather = tipo; weatherTimer = 25; wxF = .5; anda(20); o.fim5 = foto(); anda(6); o.limpo = weather === 'none' && wxAmt() === 0; o.avisoFim = $('toast').textContent;
+      weather = tipo; weatherTimer = 25; wxF = .5; anda(20); o.fim5 = foto(); anda(6); o.limpo = weather === 'none' && wxAmt() === 0;
       // ilhas: o desenho do lago nao muda com ou sem elas
       const l = lakes.find(q => !q.fountain);
       if (l) { l.islands = [{ x: l.cx + 7, y: l.cy + 11, r: 18 }]; const e = ctx.ellipse; let n = 0; ctx.ellipse = function (x, y, ...q) { if (Math.abs(x - l.cx - 7) < 3 && Math.abs(y - l.cy - 11) < 3) n++; return e.call(this, x, y, ...q); }; drawLake(l); ctx.ellipse = e; o.ilha = mapa === 'forest' ? n === 0 : n > 0; } else o.ilha = mapa !== 'forest' && mapa !== 'snow';
@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
     }, [mapa, tipo]);
     ok(r.inicio.f < .05 && r.a3.f < .1 && r.a30.f > .4 && r.a30.f < .6 && r.a70.f === 1, mapa + ': chega aos poucos (' + [r.inicio.f, r.a3.f, r.a30.f, r.a70.f].join(' > ') + ')');
     ok(r.a3.n < r.a30.n && r.a30.n < r.a70.n, mapa + ': gotas, flocos ou areia aumentam junto (' + [r.a3.n, r.a30.n, r.a70.n].join(' > ') + ')');
-    ok(r.fim25.f <= .5 && r.fim5.f <= .12 && r.limpo && /Clima limpo/.test(r.avisoFim), mapa + ': vai passando antes de limpar (' + r.fim25.f + ' > ' + r.fim5.f + ')');
+    ok(r.fim25.f <= .5 && r.fim5.f <= .12 && r.limpo, mapa + ': vai passando antes de limpar (' + r.fim25.f + ' > ' + r.fim5.f + ')');
     ok(r.save > 0 && r.save <= .5 && r.carrega === r.save, mapa + ': o save guarda o ponto do clima (' + r.save + ')');
     ok(r.ilha, mapa + (mapa === 'forest' ? ': lago sem ilhota' : ': ilhas do lago mantidas'));
   }

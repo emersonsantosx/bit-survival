@@ -44,7 +44,6 @@ window.boardVehicle=function(nv){
   showVehicleHUD();
   if(MP.active)sendEvt('vehicleEnter',{id:nv.id,driver:nv.driverId,who:me,seat:seat});
   if(seat==='p')toast('Passageiro: se o motorista sair, você assume o volante');
-  else{const k=vehKind(nv);toast(k==='atv'?'Pilotando o quadriciclo':k==='sled'?'Pilotando a moto de neve':k==='buggy'?'Pilotando o buggy':'Dirigindo');}
   beep(440,.15,'square',.06);
   return true;
 };

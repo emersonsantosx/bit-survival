@@ -1753,7 +1753,7 @@ function sleepTick(dt){
 function sleepUpdate(dt){
   if(!P||P.dead||!P.sleeping){SLP.fade=Math.max(0,SLP.fade-dt*1.5);return;}
   const sl=P.sleeping;sl.t+=dt;SLP.fade=Math.min(1,sl.t/1.4);
-  if(dark<.45){wakeUp(true);toast('Amanheceu');return;}
+  if(dark<.45){wakeUp(true);return;}
   let others=0,asleep=0,ready=true;
   if(MP.active&&MP.conn&&MP.conn.open&&!(MP.isHost&&MP.guestAway)){
     const now=performance.now();
@@ -1789,7 +1789,6 @@ function sleepSkipApply(nT){
   P.hp=Math.min(100,P.hp+(roofed?35:22));P.food=Math.max(8,P.food-10);P.water=Math.max(8,P.water-14);
   P.stam=100;P.exhausted=false;P.sick=0;P.temp=(P.temp||0)*.35;
   wakeUp(true);SLP.fade=1;
-  toast(roofed?'Você dormiu bem, abrigado sob o telhado. Amanheceu!':'Você dormiu bem. Amanheceu!');
   beep(520,.12,'sine',.04,80);setTimeout(()=>beep(700,.14,'sine',.04),120);
 }
 function drawSleeper(x,y,sl,look){
