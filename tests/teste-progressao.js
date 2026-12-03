@@ -179,7 +179,7 @@ const { chromium } = require('playwright');
       txt: e.textContent, icones: document.querySelectorAll('.sk-row .pxi').length };
   });
   ok(r.aberta && r.linhas === 4 && r.icones === 4, 'a tela abre com as 4 habilidades e um icone em cada');
-  ok(/NÍVEL 1/.test(r.txt) && /\/ \d+ XP/.test(r.txt), 'mostra o nivel e o XP de cada uma (Coleta no nivel 1)');
+  ok(/NÍVEL 1/.test(r.txt) && /\d+ \/ \d+/.test(r.txt) && !/Sobem sozinhas|Próximo nível|Derrubar/.test(r.txt), 'mostra o nivel e o XP de cada uma (Coleta no nivel 1)');
   ok(r.dentro && r.voltar, 'a tela e o botao VOLTAR cabem no celular deitado (844x390)');
   await pg.keyboard.press('Escape');
   r = await pg.evaluate(() => ({ hab: document.getElementById('skillscr').classList.contains('hide'), st: state }));

@@ -26,14 +26,10 @@ const TAB={
   /* XP por zumbi morto (pelo tipo; 'def' vale para os demais). 0 e 1 sao os comuns, 3 o Chefe, 9 o Yeti */
   morto:{0:2,1:2,3:20,9:20,def:4},
   skills:[
-    {id:'coleta',    nome:'COLETA',     cor:'#8DA568',ic:'axe',   ganha:'Derrubar árvores, quebrar pedras, colher e pescar',
-      bonus:n=>'Chance de 1 madeira ou pedra a mais: '+Math.round(n*TAB.bonus.coleta*100)+'%'},
-    {id:'combate',   nome:'COMBATE',    cor:'#d9785c',ic:'c_atk', ganha:'Derrotar zumbis e caçar animais',
-      bonus:n=>'Dano das armas: +'+Math.round(n*TAB.bonus.combate*100)+'%'},
-    {id:'oficio',    nome:'OFÍCIO',     cor:'#C79A54',ic:'hammer',ganha:'Fabricar, construir e cozinhar',
-      bonus:n=>'Chance de economizar 1 material ao fabricar: '+Math.round(n*TAB.bonus.oficio*100)+'%'},
-    {id:'exploracao',nome:'EXPLORAÇÃO', cor:'#6fa8dc',ic:'c_run', ganha:'Andar pelo mapa, abrir baús, entrar em prédios e sobreviver aos dias',
-      bonus:n=>'Gasto de fôlego ao correr: -'+Math.round(n*TAB.bonus.exploracao*100)+'%'}
+    {id:'coleta',    nome:'COLETA',     cor:'#8DA568',ic:'axe',   bonus:n=>'Madeira e pedra extra: '+Math.round(n*TAB.bonus.coleta*100)+'%'},
+    {id:'combate',   nome:'COMBATE',    cor:'#d9785c',ic:'c_atk', bonus:n=>'Dano: +'+Math.round(n*TAB.bonus.combate*100)+'%'},
+    {id:'oficio',    nome:'OFÍCIO',     cor:'#C79A54',ic:'hammer',bonus:n=>'Economiza material: '+Math.round(n*TAB.bonus.oficio*100)+'%'},
+    {id:'exploracao',nome:'EXPLORAÇÃO', cor:'#6fa8dc',ic:'c_run', bonus:n=>'Fôlego ao correr: -'+Math.round(n*TAB.bonus.exploracao*100)+'%'}
   ]
 };
 const IDS=TAB.skills.map(s=>s.id),SKI={};TAB.skills.forEach(s=>SKI[s.id]=s);
@@ -132,24 +128,22 @@ function tick(dt){
   if(b&&Number.isFinite(b.x)){const k=((b.x|0)+','+(b.y|0));if(!vis.has(k)){vis.add(k);ev('predio');}}
 }
 
-/* ---- tela HABILIDADES (abre pelo inventario) ---- */
+/* ---- tela HABILIDADES (abre pelo botao do canto) ---- */
 function aberto(){const e=document.getElementById('skillscr');return !!e&&!e.classList.contains('hide');}
 function desenhar(){
   const l=document.getElementById('skList');if(!l)return;
   const p=est();if(!p)return;
   l.innerHTML=TAB.skills.map(s=>{
     const v=nivelDe(p[s.id]);
-    const prox=v.max?'Nível máximo':'Próximo nível: '+s.bonus(v.n+1).replace(/^[^:]*: /,'');
     const ic=(typeof pxIcon==='function')?pxIcon(s.ic,2):'';
     return '<div class="sk-row" data-sk="'+s.id+'"><div class="ic" style="border-color:'+s.cor+'">'+ic+'</div><div class="tx">'
       +'<div class="nm" style="color:'+s.cor+'">'+s.nome+' <b>'+(v.max?'MÁX':'NÍVEL '+v.n)+'</b></div>'
       +'<div class="ds">'+s.bonus(v.n)+'</div>'
       +'<div class="pb"><i style="width:'+(v.frac*100).toFixed(1)+'%;background:'+s.cor+'"></i></div>'
-      +'<div class="cnt">'+(v.max?'COMPLETO':Math.floor(v.dentro)+' / '+v.falta+' XP · '+prox)+'</div>'
-      +'<div class="gn">'+s.ganha+'</div></div></div>';
+      +(v.max?'':'<div class="cnt">'+Math.floor(v.dentro)+' / '+v.falta+'</div>')+'</div></div>';
   }).join('');
 }
-/* aberta pelo botao do canto da HUD: o jogo para (state 'craft', igual ao inventario) e volta a rodar ao fechar. Aberta pelo inventario: so volta para ele */
+/* aberta pelo botao do canto da HUD: o jogo para (state 'craft', igual ao inventario) e volta a rodar ao fechar. */
 let deHud=false;
 function abrir(daHud){
   if(typeof P==='undefined'||!P)return;

@@ -200,7 +200,7 @@ const ITEMS={
   smg:{n:'SMG',e:'smg'},
   shotgun:{n:'Shotgun',e:'shotgun'},
   rifle:{n:'Rifle',e:'rifle'},
-  bat:{n:'Taco de beisebol',e:'bat'},
+  bat:{n:'Taco',e:'bat'},
   axe:{n:'Machado',e:'axe'},
   pickaxe:{n:'Picareta',e:'pickaxe'},
   katana:{n:'Katana',e:'katana'},
