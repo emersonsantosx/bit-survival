@@ -1,7 +1,7 @@
 /* ===== PROGRESSAO (js/48-progressao.js): so aparencia =====
    Carregado DEPOIS de hud-pixel.css. Mesma linguagem das telas: painel plano #1f242c, borda quadrada #3f4652, sombra dura #0c0e12, musgo e ambar.
    - O aviso de XP sai no toast do jogo (js/48), sem elemento proprio.
-   - #skillscr: tela HABILIDADES (abre pelo inventario), uma caixa por habilidade em duas colunas. */
+   - #skillscr: tela HABILIDADES (abre pelo botao do canto da HUD), uma caixa por habilidade em duas colunas. */
 
 /* ---------- tela HABILIDADES ---------- */
 #skillscr{z-index:30}
@@ -20,7 +20,3 @@
 .sk-row .cnt{font:calc(8px*var(--ui,1))/1.5 var(--f-px,"Courier New",monospace);color:var(--c-amber,#C79A54);margin-top:calc(3px*var(--ui,1))}
 .sk-row .gn{font:calc(9px*var(--ui,1))/1.3 "Courier New",monospace;color:var(--c-dim,#a9a493);margin-top:calc(2px*var(--ui,1))}
 @media (max-width:560px){.sk-list{grid-template-columns:1fr}}
-
-/* rodape do inventario: HABILIDADES ao lado de FECHAR */
-.inv-foot{display:flex;gap:calc(8px*var(--ui,1));justify-content:center;margin-top:calc(8px*var(--ui,1))}
-.inv-foot .back{margin:0}

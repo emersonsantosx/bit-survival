@@ -171,7 +171,6 @@ function fechar(){
   const bt=document.getElementById('bskills');if(bt&&typeof hydratePx==='function')hydratePx(bt.parentNode);
   const tap=()=>{try{uiTap();}catch(e){}};
   if(bt)bt.addEventListener('click',()=>{if(aberto())return;tap();abrir(true);});
-  const a=document.getElementById('invskills');if(a)a.addEventListener('click',()=>{tap();abrir();});
   const c=document.getElementById('skClose');if(c)c.addEventListener('click',()=>{tap();fechar();});
   /* teclado: ESC, Enter ou Espaco fecham so a tela de habilidades (antes do resto do jogo ver a tecla) */
   window.addEventListener('keydown',e=>{

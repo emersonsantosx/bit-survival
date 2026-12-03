@@ -168,10 +168,11 @@ const { chromium } = require('playwright');
     document.getElementById('skClose').click(); return { a, st: state, ab: PROG.aberto() }; });
   ok(r.a.st === 'craft' && r.a.ab && r.st === 'play' && !r.ab, 'o botao abre a tela parando o jogo e VOLTAR devolve o jogo ao normal');
 
-  /* 10) tela HABILIDADES pelo inventario, fecha, cabe na tela */
-  r = await pg.evaluate(() => { openInv(); return { inv: !document.getElementById('invscr').classList.contains('hide'), btn: !!document.getElementById('invskills'), fecha: !!document.getElementById('invclose') }; });
-  ok(r.inv && r.btn && r.fecha, 'o inventario tem HABILIDADES ao lado de FECHAR');
-  await pg.click('#invskills');
+  /* 10) tela HABILIDADES (so pelo botao do canto; o inventario nao tem botao dela), fecha, cabe na tela */
+  r = await pg.evaluate(() => { state = 'play'; openInv(); const x = { inv: !document.getElementById('invscr').classList.contains('hide'), btn: !!document.getElementById('invskills'), fecha: !!document.getElementById('invclose') }; closeCraft(); return x; });
+  ok(r.inv && !r.btn && r.fecha, 'o inventario nao tem mais botao de HABILIDADES (so FECHAR)');
+  await pg.evaluate(() => { state = 'play'; });
+  await pg.click('#bskills');
   r = await pg.evaluate(() => {
     const e = document.getElementById('skillscr'), c = e.querySelector('.card').getBoundingClientRect(), v = document.getElementById('skClose').getBoundingClientRect();
     return { aberta: !e.classList.contains('hide'), linhas: document.querySelectorAll('.sk-row').length, dentro: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth, voltar: v.top >= 0 && v.bottom <= innerHeight,
@@ -181,12 +182,11 @@ const { chromium } = require('playwright');
   ok(/NÍVEL 1/.test(r.txt) && /\/ \d+ XP/.test(r.txt), 'mostra o nivel e o XP de cada uma (Coleta no nivel 1)');
   ok(r.dentro && r.voltar, 'a tela e o botao VOLTAR cabem no celular deitado (844x390)');
   await pg.keyboard.press('Escape');
-  r = await pg.evaluate(() => ({ hab: document.getElementById('skillscr').classList.contains('hide'), inv: !document.getElementById('invscr').classList.contains('hide'), st: state }));
-  ok(r.hab && r.inv && r.st === 'craft', 'ESC fecha so a tela de habilidades e volta ao inventario');
-  await pg.click('#invskills'); await pg.click('#skClose');
-  r = await pg.evaluate(() => document.getElementById('skillscr').classList.contains('hide'));
-  ok(r, 'VOLTAR fecha');
-  await pg.evaluate(() => closeCraft());
+  r = await pg.evaluate(() => ({ hab: document.getElementById('skillscr').classList.contains('hide'), st: state }));
+  ok(r.hab && r.st === 'play', 'ESC fecha a tela e o jogo volta a rodar');
+  await pg.click('#bskills'); await pg.click('#skClose');
+  r = await pg.evaluate(() => ({ hide: document.getElementById('skillscr').classList.contains('hide'), st: state }));
+  ok(r.hide && r.st === 'play', 'VOLTAR fecha e devolve o jogo');
 
   /* 11) save: leva a progressao; save antigo sem o campo carrega zerado; partida nova recomeca */
   r = await pg.evaluate(() => {
