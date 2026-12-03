@@ -528,8 +528,9 @@ canvas.ico{width:calc(36px*var(--ui,1));height:calc(36px*var(--ui,1));image-rend
 .craft-row .cost-chip.lack,.craft-row .cost-chip.lack b{color:var(--c-red,#e5a39a)}
 .craft-row .cost-chip .pxi{margin:0}
 /* ===== Missoes (HUD) e Conquistas ===== */
-#missions{position:fixed;right:calc(90px*var(--ui,1));top:calc(10px*var(--ui,1));display:flex;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none}
+#missions{position:fixed;right:calc(90px*var(--ui,1));top:calc(8px*var(--ui,1));display:flex;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none}
 #missions:empty{display:none}
+#top #missions,#top #missions .ms-row:first-child{margin-top:0}   /* o topo da lista fica no mesmo nivel do topo do mapinha (o "#top div" dava 2px de margem na lista e na 1a linha) */
 body.haschat #missions{right:calc(140px*var(--ui,1))}
 #missions .ms-row{font:calc(9px*var(--ui,1))/1.2 "Courier New",monospace;color:var(--c-cream,#eee9d0);background:rgba(23,26,32,.62);border-right:calc(3px*var(--ui,1)) solid var(--c-amber,#C79A54);padding:2px calc(6px*var(--ui,1));white-space:nowrap;display:flex;align-items:center;gap:calc(5px*var(--ui,1))}
 #missions .ms-row b{color:var(--c-amber,#C79A54);font-weight:bold}

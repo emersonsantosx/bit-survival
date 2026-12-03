@@ -11,7 +11,6 @@ const TAB={
   nivelMax:10,
   /* XP total para ALCANCAR cada nivel (indice = nivel). Partida curta: o 1o nivel sai em poucos golpes, o 10o pede alguns dias de jogo */
   xpNivel:[0,10,25,45,75,115,170,240,330,450,600],
-  barraSeg:4,                    // quanto tempo a barrinha fica na tela depois de ganhar XP
   passoMetros:300,               // exploracao: 1 XP a cada tantos pixels andados
   pesoVeiculo:.35,               // andar de carro rende menos que a pe
   /* bonus por NIVEL (somam: nivel 5 = 5x) */
@@ -58,28 +57,19 @@ function nivelDe(xp){
 }
 function nivel(id){const p=est();return p&&IDS.indexOf(id)>=0?nivelDe(p[id]).n:0;}
 
-/* ---- barrinha na HUD (embaixo das barras de status): mostra a habilidade que acabou de ganhar XP e some sozinha ---- */
-let elB=null,elN=null,elF=null,elG=null,barT=0,barId=null,barAcc=0;
-function montarBarra(){
-  if(elB)return;
-  const bars=document.getElementById('bars');if(!bars)return;
-  elB=document.createElement('div');elB.id='prog';elB.setAttribute('aria-hidden','true');
-  elB.innerHTML='<div class="pl"><span class="pn"></span><b class="pg"></b></div><div class="pb"><i></i></div>';
-  bars.appendChild(elB);
-  elN=elB.querySelector('.pn');elG=elB.querySelector('.pg');elF=elB.querySelector('.pb i');
-}
-function mostrar(id,ganho,subiu){
-  montarBarra();if(!elB)return;
+/* ---- aviso de XP no toast do jogo (o mesmo de cima da tela). Ganhos seguidos da mesma habilidade somam no aviso que esta na tela;
+   se outro aviso do jogo estiver na tela, o de XP espera a vez (nao atropela "Chegue mais perto", "Inventario cheio"...) ---- */
+let tId=null,tAcc=0,tTxt='';
+function avisar(id,ganho){
+  const el=document.getElementById('toast');if(!el||typeof toast!=='function')return;
+  const meu=el.classList.contains('show')&&el.textContent===tTxt;
+  if(el.classList.contains('show')&&!meu)return;
+  if(!meu||tId!==id)tAcc=0;
+  tId=id;tAcc+=ganho;
   const p=est(),s=SKI[id],v=nivelDe(p[id]);
-  if(barId!==id||barT<=0)barAcc=0;
-  barId=id;barAcc+=ganho;barT=TAB.barraSeg;
-  elN.textContent=s.nome+' '+(v.max?'MÁX':v.n);
-  elG.textContent='+'+Math.round(barAcc);
-  elF.style.width=(v.frac*100).toFixed(1)+'%';elF.style.background=s.cor;
-  elB.classList.add('on');
-  elB.classList.toggle('up',!!subiu);
+  tTxt=s.nome+' +'+Math.round(tAcc)+' XP · '+(v.max?'MÁX':Math.floor(v.dentro)+'/'+v.falta);
+  toast(tTxt);
 }
-function esconder(){if(elB){elB.classList.remove('on','up');}barId=null;barAcc=0;}
 
 /* ---- ganhar XP ---- */
 function add(id,n){
@@ -88,15 +78,15 @@ function add(id,n){
   const antes=nivelDe(p[id]).n;
   p[id]=Math.round(Math.min(XMAX,p[id]+n)*100)/100;
   const dep=nivelDe(p[id]);
-  mostrar(id,n,dep.n>antes);
-  if(dep.n>antes)subiu(id,dep.n);
+  if(dep.n>antes)subiu(id,dep.n);else avisar(id,n);
 }
 function subiu(id,n){
   const s=SKI[id];
+  tTxt=s.nome+' nível '+n+(n>=TAB.nivelMax?' (máximo)':'')+'!';tId=null;tAcc=0;
+  try{toast(tTxt);}catch(e){}   // subir de nivel sempre aparece
   try{say(s.nome+'\nnível '+n+(n>=TAB.nivelMax?' máx':''));}catch(e){}
   try{achChime(true);}catch(e){}
   const p=est();
-  if(!p.dica){p.dica=1;try{toast('Habilidades no INVENTÁRIO');}catch(e){}}   // so da dica na primeira vez da partida
   if(aberto())desenhar();
 }
 /* acontecimento do jogo (nomes de TAB.ev, os mesmos do track() das missoes). n = quantas vezes */
@@ -132,7 +122,6 @@ function custo(r){
 let lastP=null,lx=0,ly=0,acc=0;const vis=new Set();
 function tick(dt){
   if(typeof P==='undefined'||!P)return;
-  if(barT>0){barT-=dt;if(barT<=0)esconder();}
   if(lastP!==P){lastP=P;lx=P.x;ly=P.y;acc=0;vis.clear();}
   const d=Math.hypot(P.x-lx,P.y-ly);lx=P.x;ly=P.y;
   if(d>0&&d<60&&!P.dead&&!P.sleeping){
@@ -160,14 +149,28 @@ function desenhar(){
       +'<div class="gn">'+s.ganha+'</div></div></div>';
   }).join('');
 }
-function abrir(){
+/* aberta pelo botao do canto da HUD: o jogo para (state 'craft', igual ao inventario) e volta a rodar ao fechar. Aberta pelo inventario: so volta para ele */
+let deHud=false;
+function abrir(daHud){
   if(typeof P==='undefined'||!P)return;
+  if(daHud===true){
+    if(window.placeCancel&&state==='play')placeCancel();
+    if(state!=='play'||P.dead)return;
+    state='craft';deHud=true;
+  }
   desenhar();
   const e=document.getElementById('skillscr');if(e){e.classList.remove('hide');const l=document.getElementById('skList');if(l)l.scrollTop=0;}
 }
-function fechar(){const e=document.getElementById('skillscr');if(e)e.classList.add('hide');}
+function fechar(){
+  const e=document.getElementById('skillscr');if(e)e.classList.add('hide');
+  if(deHud){deHud=false;if(state==='craft')state='play';}
+}
 {
+  /* icone do botao: barras que sobem */
+  PXG.skills=['......YY.','......YY.','...WW.YY.','...WW.YY.','WW.WW.YY.','WW.WW.YY.','WW.WW.YY.','WWWWWWWWW'];
+  const bt=document.getElementById('bskills');if(bt&&typeof hydratePx==='function')hydratePx(bt.parentNode);
   const tap=()=>{try{uiTap();}catch(e){}};
+  if(bt)bt.addEventListener('click',()=>{if(aberto())return;tap();abrir(true);});
   const a=document.getElementById('invskills');if(a)a.addEventListener('click',()=>{tap();abrir();});
   const c=document.getElementById('skClose');if(c)c.addEventListener('click',()=>{tap();fechar();});
   /* teclado: ESC, Enter ou Espaco fecham so a tela de habilidades (antes do resto do jogo ver a tecla) */

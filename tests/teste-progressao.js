@@ -131,21 +131,42 @@ const { chromium } = require('playwright');
   });
   ok(r.semBonus === 5 && Math.abs(r.comBonus - 7) < 1e-9, 'dano ao animal: 5 sem nivel, 7 no nivel 10 de Combate (' + r.semBonus + ' e ' + r.comBonus + ')');
 
-  /* 9) subir de nivel: aviso, barrinha na HUD e some sozinha */
+  /* 9) aviso de XP no toast do jogo (o de cima da tela); soma ganhos seguidos; nao atropela outro aviso; subir de nivel sempre aparece */
   r = await pg.evaluate(() => {
     clean(); for (const id of ['coleta', 'combate', 'oficio', 'exploracao']) dar(id, 0);
-    floaters = []; PROG.xp('coleta', 3);
-    const el = document.getElementById('prog');
-    const a = { on: el.classList.contains('on'), txt: el.textContent, up: el.classList.contains('up'), av: floaters.some(f => f.say) };
-    PROG.xp('coleta', 8);   // 3 + 8 = 11: passa do nivel 1
-    const b = { up: el.classList.contains('up'), txt: el.textContent, av: floaters.filter(f => f.say).map(f => f.txt).join('|') };
-    PROG.tick(5);
-    const c = { on: el.classList.contains('on') };
-    return { a, b, c, vis: getComputedStyle(el).display };
+    floaters = []; const T_ = () => { const e = document.getElementById('toast'); return { on: e.classList.contains('show'), txt: e.textContent }; };
+    toast('limpo'); document.getElementById('toast').classList.remove('show');
+    PROG.xp('coleta', 2); const a = T_();
+    PROG.xp('coleta', 2); const b = T_();
+    PROG.xp('combate', 1); const c = T_();
+    toast('Chegue mais perto'); PROG.xp('coleta', 1); const d = T_();
+    document.getElementById('toast').classList.remove('show');
+    PROG.xp('coleta', 8);   // 4 + 8 = 12: passa do nivel 1
+    const e = T_(), av = floaters.filter(f => f.say).map(f => f.txt).join('|');
+    return { a, b, c, d, e, av, barra: !!document.getElementById('prog') };
   });
-  ok(r.a.on && /COLETA 0/.test(r.a.txt) && /\+3/.test(r.a.txt) && !r.a.up && !r.a.av, 'ganhar XP mostra a barrinha com a habilidade e o ganho, sem aviso de nivel');
-  ok(r.b.up && /COLETA 1/.test(r.b.txt) && /COLETA/.test(r.b.av) && /nível 1/.test(r.b.av), 'subir de nivel avisa em cima do personagem e destaca a barrinha (' + r.b.av + ')');
-  ok(!r.c.on && r.vis === 'none', 'a barrinha some sozinha depois de alguns segundos');
+  ok(r.a.on && /COLETA \+2 XP/.test(r.a.txt), 'ganhar XP aparece no toast do jogo (' + r.a.txt + ')');
+  ok(/COLETA \+4 XP/.test(r.b.txt), 'ganhos seguidos da mesma habilidade somam no aviso (' + r.b.txt + ')');
+  ok(/COMBATE \+1 XP/.test(r.c.txt), 'outra habilidade troca o aviso e recomeca a soma (' + r.c.txt + ')');
+  ok(r.d.txt === 'Chegue mais perto', 'o aviso de XP nao atropela outro aviso do jogo que esta na tela');
+  ok(/COLETA nível 1/.test(r.e.txt) && /nível 1/.test(r.av), 'subir de nivel sempre aparece (toast e aviso em cima do personagem)');
+  ok(!r.barra, 'nao existe mais barrinha ao lado das barras de status');
+
+  /* 9b) botoes do canto: ARTES (martelo) a esquerda de PAUSA; embaixo, LANTERNA a esquerda de HABILIDADES; missoes alinhadas ao mapinha */
+  r = await pg.evaluate(() => {
+    document.getElementById('hud').classList.remove('hide'); P.torch = true; updateFlashBtn();
+    msRender && msRender();
+    const q = id => { const e = document.getElementById(id), x = e.getBoundingClientRect(); return { t: x.top, b: x.bottom, l: x.left, r: x.right, vis: x.width > 0 }; };
+    const row = document.querySelector('#missions .ms-row');
+    return { craft: q('bcraft'), pause: q('bpause'), flash: q('bflash'), sk: q('bskills'), mm: q('mm'), mt: row ? row.getBoundingClientRect().top : null };
+  });
+  ok(Math.abs(r.craft.t - r.pause.t) < 1 && r.pause.l > r.craft.l, 'primeira linha: fabricar a esquerda, PAUSA no canto (onde era o martelo)');
+  ok(r.sk.t > r.pause.b - 1 && Math.abs(r.sk.r - r.pause.r) < 1 && Math.abs(r.sk.l - r.pause.l) < 1, 'HABILIDADES fica logo abaixo de PAUSA');
+  ok(r.flash.vis && Math.abs(r.flash.t - r.sk.t) < 1 && r.flash.r <= r.sk.l, 'a lanterna fica a esquerda do botao de baixo, na mesma linha');
+  ok(r.mt !== null && Math.abs(r.mt - r.mm.t) < 1, 'o topo da lista de missoes alinha com o topo do mapinha (' + r.mt + ' e ' + r.mm.t + ')');
+  r = await pg.evaluate(() => { state = 'play'; document.getElementById('bskills').click(); const a = { st: state, ab: PROG.aberto() };
+    document.getElementById('skClose').click(); return { a, st: state, ab: PROG.aberto() }; });
+  ok(r.a.st === 'craft' && r.a.ab && r.st === 'play' && !r.ab, 'o botao abre a tela parando o jogo e VOLTAR devolve o jogo ao normal');
 
   /* 10) tela HABILIDADES pelo inventario, fecha, cabe na tela */
   r = await pg.evaluate(() => { openInv(); return { inv: !document.getElementById('invscr').classList.contains('hide'), btn: !!document.getElementById('invskills'), fecha: !!document.getElementById('invclose') }; });

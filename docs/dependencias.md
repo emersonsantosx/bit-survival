@@ -10,7 +10,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 |---|---:|---:|---:|---:|---:|---:|
 | 01-base | 57 | 45 | 12 | 0 | 0 | 40 |
 | 02-audio | 75 | 39 | 35 | 1 | 6 | 28 |
-| 03-dados | 60 | 46 | 14 | 0 | 2 | 28 |
+| 03-dados | 60 | 47 | 13 | 0 | 2 | 28 |
 | 04-estado | 90 | 84 | 6 | 0 | 7 | 42 |
 | 05-geometria | 59 | 43 | 16 | 0 | 11 | 25 |
 | 06-interiores-portas | 42 | 27 | 15 | 0 | 8 | 10 |
@@ -108,7 +108,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 45-fantasma | 23 |  |  | 6 |  |  |  |  |  |  |  |  | 172 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  | 9 |  |
 | 46-fantasma-susto | 2 | 15 |  | 21 |  |  | 2 |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
 | 47-fantasma-mecanica | 37 | 26 |  | 101 | 3 | 5 |  |  |  | 2 |  |  | 14 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 6 |  | . |  |
-| 48-progressao |  | 1 | 4 | 21 |  |  |  |  |  |  | 3 |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
+| 48-progressao |  | 1 | 7 | 27 |  |  |  |  |  |  | 5 |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
 
@@ -116,7 +116,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
-| P | let | 04-estado:15 | 32 | 2252 |
+| P | let | 04-estado:15 | 32 | 2253 |
 | selectedMap | let | 04-estado:3 | 29 | 242 |
 | MP | let | 04-estado:20 | 27 | 723 |
 | ctx | const | 01-base:28 | 26 | 1276 |
@@ -125,7 +125,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | rnd | const | 01-base:16 | 21 | 436 |
 | beep | funcao | 02-audio:44 | 21 | 140 |
 | clamp | const | 01-base:4 | 21 | 136 |
-| toast | funcao | 11-pesca-update:1385 | 21 | 117 |
+| toast | funcao | 11-pesca-update:1385 | 21 | 119 |
 | WW | let | 03-dados:2 | 20 | 107 |
 | WH | let | 03-dados:2 | 20 | 96 |
 | sendEvt | funcao | 12-crafting-multiplayer:71 | 20 | 64 |
@@ -133,8 +133,8 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | items | let | 04-estado:11 | 18 | 69 |
 | blds | let | 04-estado:11 | 17 | 64 |
 | pointInLake | funcao | 05-geometria:147 | 17 | 56 |
+| state | let | 04-estado:2 | 16 | 127 |
 | remotePlayers | let | 04-estado:12 | 16 | 114 |
-| state | let | 04-estado:2 | 15 | 122 |
 | zombies | let | 04-estado:11 | 15 | 64 |
 | bldAt | funcao | 05-geometria:635 | 15 | 35 |
 | solidPoint | funcao | 05-geometria:361 | 15 | 34 |
@@ -183,7 +183,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 
 - **01-base** (12): makeLightSprite, mmC, dispH, UI_REF, UI_MAX, MQ_H, MQ_W, UIS, uiClasses, applyUiScale, PERF_TIERS, _cl
 - **02-audio** (35): muted, gAtk, ambientSrc, ambientGain, rainNoise, ACT, _sndT, UI_SEM_TOQUE, stepNoise, VOICE_BOOST, voice, ZVB, AVB, musicWanted, musicOn, musicGain, musicTimer, musicNext, musicStepN, musicVerb, MUSIC_BASE, MUSIC_STEP, MUSIC_CACHE, ksBuf, MUSIC_CHORDS, ...
-- **03-dados** (14): pxLines, pxRot, PXURL, PXCV, PXLIT, hydratePx, FISH_TPL, fishGrid, FISH_POOL, WX_BASE, WX_IN, WX_OUT, SEED_POOL, ZUNLOCK
+- **03-dados** (13): pxLines, pxRot, PXURL, PXCV, PXLIT, FISH_TPL, fishGrid, FISH_POOL, WX_BASE, WX_IN, WX_OUT, SEED_POOL, ZUNLOCK
 - **04-estado** (6): MP_HOST_ALL, chatLog, chatUnread, chatTime, chatAddHistory, chatShowEmpty
 - **05-geometria** (16): iceOf, ICE_VW, iceVehicles, orlaHit, _PAVE, _SANDP, orlaPatterns, TERR, SPG_C, spgSync, WG_C, WG, wallGrid, SOLID_GRID, wallBlockerAt, obbHitsCircle
 - **06-interiores-portas** (15): ROOMFURN, BLD_ROOMS, ROOM_FLOOR, INTQ, DOOR_BREAK, doorHearable, doorSound, SLEEPERS, KEEPF, organizeFurn, bldSpawnPoint, roomSpawnPoint, SEED_BONUS, bonusSpot, FLASH_BONUS

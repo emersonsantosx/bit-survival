@@ -1,21 +1,7 @@
 /* ===== PROGRESSAO (js/48-progressao.js): so aparencia =====
    Carregado DEPOIS de hud-pixel.css. Mesma linguagem das telas: painel plano #1f242c, borda quadrada #3f4652, sombra dura #0c0e12, musgo e ambar.
-   - #prog: barrinha ao lado das barras de status; aparece ao ganhar XP e some sozinha (a classe .on liga). .up = acabou de subir de nivel.
+   - O aviso de XP sai no toast do jogo (js/48), sem elemento proprio.
    - #skillscr: tela HABILIDADES (abre pelo inventario), uma caixa por habilidade em duas colunas. */
-
-/* ---------- barrinha da HUD ---------- */
-/* fora do fluxo, ao lado das barras de status (embaixo delas ficam o aviso de estado e a coluna do inventario) */
-#prog{display:none;position:absolute;left:calc(100% + 6*var(--hu,2px));top:calc(22*var(--hu,2px));min-width:calc(70*var(--hu,2px));box-sizing:border-box;padding:calc(2*var(--tu,1.5px)) calc(3*var(--tu,1.5px)) calc(3*var(--tu,1.5px));
-  background:#14171c;border:var(--hu,2px) solid #3f4652;border-radius:0;box-shadow:0 var(--hu,2px) 0 #0c0e12;pointer-events:none}
-#prog.on{display:block}
-#prog.up{border-color:#C79A54}
-#prog .pl{display:flex;justify-content:space-between;align-items:baseline;gap:calc(4*var(--tu,1.5px));
-  font:calc(10*var(--su,1.2px))/calc(10*var(--su,1.2px)) var(--f-hud,"Courier New",monospace);letter-spacing:0;white-space:nowrap}
-#prog .pn{color:#E8E0CC;text-shadow:var(--su,1.2px) var(--su,1.2px) 0 #0c0e12}
-#prog .pg{color:#C79A54;font-weight:400;text-shadow:var(--su,1.2px) var(--su,1.2px) 0 #0c0e12}
-#prog.up .pn{color:#C79A54}
-#prog .pb{box-sizing:border-box;height:calc(5*var(--tu,1.5px));margin-top:calc(2*var(--tu,1.5px));background:#0c0e12;border:var(--tu,1.5px) solid #2e343e}
-#prog .pb i{display:block;height:100%;width:0;box-shadow:inset 0 var(--tu,1.5px) 0 rgba(255,255,255,.28)}
 
 /* ---------- tela HABILIDADES ---------- */
 #skillscr{z-index:30}
