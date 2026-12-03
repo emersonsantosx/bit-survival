@@ -38,8 +38,9 @@ function msRender(flashI){
     const s=MS.slots[i],d=msDef(i,s.k);
     h+='<div class="ms-row'+(s.done?' done':'')+(flashI===i?' flash':'')+'">'+(s.done?pxIcon('check',1):'')+'<span>'+d.text+'</span><b>'+s.prog+'/'+d.target+'</b></div>';
   }
+  try{const mc=window.PROG&&PROG.marco();if(mc)h='<div class="ms-row ms-main"><span>'+mc.text+'</span><b>'+mc.prog+'/'+mc.target+'</b></div>'+h;}catch(e){}   // missao principal (js/48): marco atual no topo
   el.innerHTML=h;
-  if(flashI!=null)setTimeout(()=>{const r=el.querySelectorAll('.ms-row')[flashI];if(r)r.classList.remove('flash');},350);
+  if(flashI!=null)setTimeout(()=>{const r=el.querySelectorAll('.ms-row:not(.ms-main)')[flashI];if(r)r.classList.remove('flash');},350);
 }
 function msAdd(i,k,n){
   if(!MS)return;
@@ -51,6 +52,7 @@ function msAdd(i,k,n){
     toast('Missão concluída: '+d.text);
     achChime(true);
     achStat('missionDone',1);
+    try{if(window.PROG)PROG.missao(d.ev);}catch(e){}   // XP silencioso na habilidade do tipo
     if(MP.active&&MP.connected)achStat('mpMission',1);
     setTimeout(()=>{if(MS&&MS.slots[i].k===k){MS.slots[i]={k:k+1,prog:0,done:false};msRender();}},3500);
   }

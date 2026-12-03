@@ -35,6 +35,50 @@ const TAB={
     wall:2, door:2, gate:2, spear:2, bow:2, arrows:2, mattress:2, backpack:2, stash:2,
     roof:3, tent:3, well:3, greenhouse:3
   },
+  /* ETAPA 3: XP SILENCIOSO ao concluir uma missao comum (js/15), na habilidade que combina com o tipo da missao. [habilidade, XP] */
+  missaoXp:{
+    kill:['combate',6], killAnimal:['combate',6],
+    fish:['coleta',6],
+    craft:['oficio',6], campfire:['oficio',6], cook:['oficio',6], use_bandage:['oficio',4],
+    dayAdv:['exploracao',8]
+  },
+  /* ETAPA 3: MISSAO PRINCIPAL = cadeia de marcos por mapa, um de cada vez, na ordem. Cada marco conta SO os acontecimentos do proprio jogador
+     e SO os de ORIGEM (arvore, pedra, kill, craft, campfire, dayAdv...): nunca get_*, senao soltar e repegar item completaria o marco. Recompensa (qualquer combinacao):
+       xp:[habilidade,n] (silencioso), item:[tipo,n], rec:'out' (libera a receita ANTES do nivel de Oficio).
+     O ultimo marco de cada mapa e certo de existir (nada de depender do Chefe, que so nasce a partir do dia 8 e por sorteio);
+     templo (deserto) e expedicao (neve) ficam por ultimo, para ninguem travar a cadeia sem achar o lugar. */
+  marcos:{
+    forest:[
+      {ev:'campfire',n:1,  rec:{xp:['oficio',10]}},
+      {ev:'arvore',n:4,   rec:{item:['bandage',2]}},
+      {ev:'craft',n:4,     rec:{rec:'bow'}},
+      {ev:'dayAdv',n:1,    rec:{xp:['exploracao',15]}},
+      {ev:'kill',n:15,     rec:{item:['medkit',1],xp:['combate',20]}}
+    ],
+    snow:[
+      {ev:'campfire',n:1,  rec:{xp:['oficio',10]}},
+      {ev:'arvore',n:4,   rec:{item:['cloth',3]}},
+      {ev:'craft',n:4,     rec:{rec:'greenhouse'}},
+      {ev:'dayAdv',n:2,    rec:{xp:['exploracao',15]}},
+      {ev:'expedition',n:1,rec:{item:['medkit',1],xp:['exploracao',25]}}
+    ],
+    desert:[
+      {ev:'campfire',n:1,  rec:{xp:['oficio',10]}},
+      {ev:'pedra',n:3,    rec:{item:['water',2]}},
+      {ev:'craft',n:4,     rec:{rec:'well'}},
+      {ev:'dayAdv',n:2,    rec:{xp:['coleta',15]}},
+      {ev:'temple',n:1,    rec:{item:['medkit',1],xp:['exploracao',25]}}
+    ],
+    city:[
+      {ev:'campfire',n:1,  rec:{xp:['oficio',10]}},
+      {ev:'kill',n:8,      rec:{item:['bandage',2]}},
+      {ev:'craft',n:4,     rec:{rec:'backpack'}},
+      {ev:'dayAdv',n:2,    rec:{xp:['exploracao',15]}},
+      {ev:'kill',n:25,     rec:{item:['medkit',1],xp:['combate',20]}}
+    ]
+  },
+  marcoTxt:{temple:'Abra o baú do templo',expedition:'Abra o baú da expedição',campfire:'Acenda uma fogueira'},
+  marcoN:{arvore:n=>'Derrube '+n+' árvores',pedra:n=>'Quebre '+n+' pedras'},
   skills:[
     {id:'coleta',    nome:'COLETA',     cor:'#8DA568',ic:'axe',   bonus:n=>'Madeira e pedra extra: '+Math.round(n*TAB.bonus.coleta*100)+'%'},
     {id:'combate',   nome:'COMBATE',    cor:'#d9785c',ic:'c_atk', bonus:n=>'Dano: +'+Math.round(n*TAB.bonus.combate*100)+'%'},
@@ -51,6 +95,11 @@ function est(){
   let p=P.prog;
   if(!p||typeof p!=='object'||Array.isArray(p))p=P.prog={};
   for(const id of IDS){const v=+p[id];p[id]=Number.isFinite(v)&&v>0?Math.min(XMAX,v):0;}
+  /* etapa 3: m = marco atual, mp = andamento dele, lib = receitas adiantadas por marco. Save antigo nao tem: nasce zerado */
+  const L=lista().length,m=+p.m,mp=+p.mp;
+  p.m=Number.isFinite(m)&&m>0?Math.min(L,m|0):0;
+  p.mp=Number.isFinite(mp)&&mp>0?Math.min(9999,mp|0):0;
+  p.lib=Array.isArray(p.lib)?p.lib.filter((o,i,a)=>typeof o==='string'&&TAB.receitas[o]&&a.indexOf(o)===i).slice(0,30):[];
   return p;
 }
 /* nivel, XP dentro do nivel e fracao ate o proximo */
@@ -79,6 +128,7 @@ function subiu(){
 }
 /* acontecimento do jogo (nomes de TAB.ev, os mesmos do track() das missoes). n = quantas vezes */
 function ev(nome,n){
+  try{marcoEv(nome,n);}catch(x){}
   const e=TAB.ev[nome];if(!e)return;
   add(e[0],e[1]*Math.min(TAB.nMax,Math.max(1,n||1)));
 }
@@ -110,7 +160,8 @@ function custo(r){
 /* nivel de Oficio que ainda falta para fabricar a receita; 0 = livre (ja liberada ou sem exigencia) */
 function travada(r){
   const n=(r&&TAB.receitas[r.out])|0;
-  return n>nivel('oficio')?n:0;
+  if(n>nivel('oficio')){const p=est();if(p&&p.lib.indexOf(r.out)>=0)return 0;return n;}   // marco concluido pode adiantar a receita
+  return 0;
 }
 /* o jogador ja tem o item (nao aparece no crafting, entao nao entra no "proximo desbloqueio") */
 function jaTem(out){
@@ -128,7 +179,7 @@ function proxima(){
     const n=TAB.receitas[r.out]|0;if(n<=atual)continue;
     if(r.lake&&typeof mapHasLake==='function'&&!mapHasLake())continue;
     if(r.out==='greenhouse'&&typeof GREENHOUSE_OK==='function'&&!GREENHOUSE_OK())continue;
-    if(jaTem(r.out))continue;
+    if(jaTem(r.out)||travada(r)===0)continue;
     (por[n]=por[n]||[]).push(r.label.replace(/\s*\(.*\)/,''));
     if(!alvo||n<alvo)alvo=n;
   }
@@ -139,6 +190,54 @@ function linhaProxima(){
   const nm=x.nomes.length>3?x.nomes.slice(0,3).join(', ')+'...':x.nomes.join(', ');
   return 'Nível '+x.n+' libera: '+nm;
 }
+
+/* ---- missao principal: marcos por mapa (etapa 3) ---- */
+function lista(){return TAB.marcos[typeof selectedMap!=='undefined'?selectedMap:'forest']||TAB.marcos.forest;}
+function txtMarco(m){
+  if(TAB.marcoTxt[m.ev]&&m.n===1)return TAB.marcoTxt[m.ev];
+  if(TAB.marcoN[m.ev])return TAB.marcoN[m.ev](m.n);
+  const d=(typeof MS_DEF!=='undefined')&&MS_DEF[m.ev];
+  return d?d.txt(m.n):m.ev+' '+m.n;
+}
+/* marco atual para a HUD: {text, prog, target} ou null quando a cadeia acabou */
+function marco(){
+  const p=est();if(!p)return null;
+  const l=lista(),m=l[p.m];if(!m)return null;
+  return {text:txtMarco(m),prog:Math.min(m.n,p.mp),target:m.n};
+}
+function darRecompensa(rc){
+  const nomes=[];
+  if(rc.xp)add(rc.xp[0],rc.xp[1]);   // silencioso: nao aparece no aviso
+  if(rc.item){
+    const t=rc.item[0],q=rc.item[1];
+    let ok=false;try{ok=addItem(t,q);}catch(e){}
+    if(!ok){   // inventario cheio: cai no chao ao lado, como o conteudo de um bau
+      try{for(let i=0;i<q;i++){const x=P.x+((i%2)?10:-10),y=P.y+14;items.push({t:t,x:x,y:y});if(MP.active)sendEvt('itemAdded',{t:t,x:x,y:y});}}catch(e){}
+    }
+    nomes.push((q>1?q+' ':'')+((ITEMS[t]&&ITEMS[t].n)||t));
+  }
+  if(rc.rec){
+    const p=est();if(p&&p.lib.indexOf(rc.rec)<0)p.lib.push(rc.rec);
+    const r=RECIPES.find(q=>q.out===rc.rec);nomes.push('receita '+(r?r.label:rc.rec));
+  }
+  return nomes;
+}
+/* chamado pelo track() (js/15) a cada acontecimento do proprio jogador */
+function marcoEv(nome,n){
+  if(/^get_/.test(nome))return;   // pegar item nunca conta
+  const p=est();if(!p||P.dead)return;
+  const m=lista()[p.m];if(!m||m.ev!==nome)return;
+  p.mp=Math.min(m.n,p.mp+Math.max(1,n|0));
+  if(p.mp>=m.n){
+    const txt=txtMarco(m),nomes=darRecompensa(m.rec||{});
+    p.m++;p.mp=0;
+    try{toast('Marco concluído: '+txt+(nomes.length?' · Ganhou: '+nomes.join(', '):''));achChime(true);}catch(e){}
+    subiu();
+  }
+  try{if(typeof msRender==='function')msRender();}catch(e){}
+}
+/* missao comum concluida (js/15 msAdd): XP silencioso na habilidade do tipo */
+function missao(nome){if(/^get_/.test(nome))return;const e=TAB.missaoXp[nome];if(e)add(e[0],e[1]);}
 
 /* ---- a cada quadro: exploracao (distancia andada, predio novo) e o tempo da barrinha ---- */
 let lastP=null,lx=0,ly=0,acc=0;const vis=new Set();
@@ -201,5 +300,5 @@ function fechar(){
   },true);
 }
 
-window.PROG={TAB,nivel,nivelDe,xp:add,ev,kill,dmgMul,stamMul,extra,custo,travada,proxima,tick,abrir,fechar,aberto,estado:est};
+window.PROG={TAB,nivel,nivelDe,xp:add,ev,kill,dmgMul,stamMul,extra,custo,travada,proxima,marco,marcoEv,missao,tick,abrir,fechar,aberto,estado:est};
 })();
