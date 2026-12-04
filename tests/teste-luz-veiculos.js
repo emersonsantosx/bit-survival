@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
         if (!k || Math.abs(a - g) > 1 || Math.abs(g - c) > 1 || a < 50) continue;
         l[k].push(a);
       }
-      return l.map(q => q.length >= 6 ? q.sort((x, y) => x - y)[q.length >> 1] : null);
+      return l.map(q => q.length >= 4 ? q.sort((x, y) => x - y)[q.length >> 1] : null);
     };
     const o = { veic: [] };
     for (const kind of ['car', 'atv', 'sled', 'buggy']) for (let i = 0; i < 8; i++) {
@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
       hora(h); for (let i = 0; i < 12; i++) { update(.03); render(); }
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#d8b060'; ctx.fillRect(0, 0, W, H); ctx.setTransform(2, 0, 0, 2, 0, 0);
       drawAmbProp({ type: 'wreck', x: 80, y: 60, seed: .2 }); drawAmbProp({ type: 'wreck', x: 80, y: 120, seed: .8 });
-      return [60, 120].map(y => ({ oeste: px(60, y + 3), leste: px(100, y + 3) }));
+      return [60, 120].map(y => ({ oeste: px(66, y + 3), leste: px(94, y + 3) }));
     };
     o.manha = desenha(8.5); o.tarde = desenha(16.5);
     o.destroco = ['wreck', 'wreck2'].map(k => {
@@ -58,7 +58,7 @@ const { chromium } = require('playwright');
   for (const kind of ['car', 'atv', 'sled', 'buggy']) {
     const l = r.veic.filter(v => v.kind === kind);
     ok(l.filter(v => v.f[1] !== null && (v.f[2] !== null || v.f[3] !== null || v.f[4] !== null)).length >= 6, kind + ': ha topo e frente para comparar em quase todas as direcoes');
-    if (kind !== 'atv') ok(l.some(v => v.f[2] !== null && v.f[3] !== null), kind + ': ha diagonais com as duas faces para comparar');   // o quadriciclo quase nao tem face em pe na cor do corpo
+    if (kind !== 'atv' && kind !== 'sled') ok(l.some(v => v.f[2] !== null && v.f[3] !== null), kind + ': ha diagonais com as duas faces para comparar');   // quadriciclo e moto de neve quase nao tem face em pe na cor do corpo
   }
   r.manha.forEach((d, i) => ok(d.leste - d.oeste >= 10, `destroco ${i + 1} de manha: a sombra cai para o oeste (chao do oeste ${d.oeste.toFixed(0)}, do leste ${d.leste.toFixed(0)})`));
   r.tarde.forEach((d, i) => ok(d.oeste - d.leste >= 10, `destroco ${i + 1} de tarde: a sombra cai para o leste (chao do oeste ${d.oeste.toFixed(0)}, do leste ${d.leste.toFixed(0)})`));

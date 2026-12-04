@@ -514,7 +514,7 @@ function shadowCar(v,L,W,ky){   // veiculo: base retangular girada + teto desloc
   const f=SUN.f,ga=ctx.globalAlpha;
   if(f<.99){const k=SUN.len;ctx.globalAlpha=ga*(1-f);ctx.fillStyle=SUN.fs;ctx.beginPath();ctx.ellipse(Math.round(v.x+SUN.dx*k*L*.3),Math.round(v.y+3+SUN.dy*k*W*.35),Math.max(L,W)*.46*(1+.15*k),Math.min(L,W)*.38,v.face||0,0,6.283);ctx.fill();ctx.globalAlpha=ga;}
   if(f<.02)return;
-  const c=Math.cos(v.face||0),sn=Math.sin(v.face||0),hh=13,ox=SUN.ax*hh,oy=SUN.by*hh,pts=[];
+  const c=Math.cos(v.face||0),sn=Math.sin(v.face||0),hh=ky<1?9:13,ox=SUN.ax*hh,oy=SUN.by*hh,pts=[];
   for(const a of[-1,1])for(const b of[-1,1]){
     const lx=a*L*.48,ly=b*W*.46,px=v.x+lx*c-ly*sn,py=v.y+3+(lx*sn+ly*c)*ky;
     pts.push([px,py],[px+ox,py+oy]);
@@ -972,7 +972,7 @@ function drawAmbProp(d){
   const x=d.x,y=d.y;
   if(d.type==='wreck'){
     /* carcaça em 3/4, frente para o leste (js/49): a sombra segue o sol */
-    shadowCar({x:x,y:y,face:0},30,16,VEH34.KY);
+    shadowCar({x:x,y:y,face:0},22,12,VEH34.KY);
     VEH34.drawWreck(x,y,d.seed>.5);
   }else if(d.type==='billboard'){
     shadow(x,y+2,17,3);
