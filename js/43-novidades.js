@@ -8,6 +8,9 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+{v:'1.10.0',data:'03/12/2026',titulo:'Visual novo nos veículos',melhor:[
+  'Os veículos ganharam um visual novo, com volume, na mesma perspectiva do resto do mundo.'
+]},
 {v:'1.9.0',data:'03/12/2026',titulo:'Novidades e ajustes',novo:[
   'Conteúdo novo no jogo.'
 ],melhor:[

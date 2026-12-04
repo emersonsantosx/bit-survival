@@ -509,13 +509,14 @@ function shadowBody(x,y,h,w){   // pessoa ou bicho de pe: pes em (x,y); h = altu
   ctx.moveTo(x+w,gy);ctx.ellipse(x,gy,w*.85,w*.35,0,0,6.283);                                                       // pes
   ctx.fill();ctx.globalAlpha=ga;
 }
-function shadowCar(v,L,W){   // veiculo: base retangular girada + teto deslocado
+function shadowCar(v,L,W,ky){   // veiculo: base retangular girada + teto deslocado; ky encurta a profundidade (visao 3/4)
+  ky=ky||1;
   const f=SUN.f,ga=ctx.globalAlpha;
   if(f<.99){const k=SUN.len;ctx.globalAlpha=ga*(1-f);ctx.fillStyle=SUN.fs;ctx.beginPath();ctx.ellipse(Math.round(v.x+SUN.dx*k*L*.3),Math.round(v.y+3+SUN.dy*k*W*.35),Math.max(L,W)*.46*(1+.15*k),Math.min(L,W)*.38,v.face||0,0,6.283);ctx.fill();ctx.globalAlpha=ga;}
   if(f<.02)return;
   const c=Math.cos(v.face||0),sn=Math.sin(v.face||0),hh=13,ox=SUN.ax*hh,oy=SUN.by*hh,pts=[];
   for(const a of[-1,1])for(const b of[-1,1]){
-    const lx=a*L*.48,ly=b*W*.46,px=v.x+lx*c-ly*sn,py=v.y+3+lx*sn+ly*c;
+    const lx=a*L*.48,ly=b*W*.46,px=v.x+lx*c-ly*sn,py=v.y+3+(lx*sn+ly*c)*ky;
     pts.push([px,py],[px+ox,py+oy]);
   }
   const hp=hullPts(pts);
@@ -970,19 +971,9 @@ function genAmbientProps(seed){
 function drawAmbProp(d){
   const x=d.x,y=d.y;
   if(d.type==='wreck'){
-    /* carcaça vista de cima (frente para a direita, como os carros): a sombra segue o sol e a luz vem de noroeste */
-    shadowCar({x:x,y:y,face:0},30,16);
-    const big=d.seed>.5;
-    R(x-11,y-10,6,3,'#2a2a2a');R(x+7,y+7,6,3,'#2a2a2a');                                    // as rodas que sobraram espiam pelas bordas
-    R(x-14,y-7,28,14,'#4a2616');R(x-13,y-6,26,12,'#6a3a24');                                // contorno e lataria
-    R(x-8,y-6,12,12,'#5a3020');R(x-7,y-5,10,10,'#7a4a30');                                  // cabine: teto amassado
-    R(x+2,y-5,3,10,'#1a1410');R(x-9,y-4,2,8,'#1a1410');                                     // para-brisa e vidro traseiro sem vidro
-    R(x+6,y-5,7,10,'#3a2a22');R(x+7,y-4,5,8,'#1a1410');R(x+8,y-3,3,3,'#5a5a5e');            // capô aberto, motor à mostra
-    if(big){R(x-13,y-6,5,12,'#7a4a30');R(x-12,y-3,3,3,'#2a1a10');R(x-16,y+2,3,2,'#9a9a9a');}   // porta-malas arrancado e para-choque no chão
-    R(x-2,y-2,5,2,'#8a4a2a');R(x+3,y-5,2,1,'#c07040');                                      // ferrugem
-    R(x-13,y-6,26,1,'#8a5236');R(x-13,y-6,1,12,'#8a5236');R(x-7,y-5,10,1,'#9a6040');        // luz: bordas norte e oeste claras
-    R(x-13,y+5,26,1,'#3a1c0e');R(x+12,y-6,1,12,'#3a1c0e');                                  // sombra própria: bordas sul e leste escuras
-    R(x-15,y+6,10,2,'#d8c08a');R(x+4,y+6,12,2,'#e0c890');                                   // areia acumulada por cima
+    /* carcaça em 3/4, frente para o leste (js/49): a sombra segue o sol */
+    shadowCar({x:x,y:y,face:0},30,16,VEH34.KY);
+    VEH34.drawWreck(x,y,d.seed>.5);
   }else if(d.type==='billboard'){
     shadow(x,y+2,17,3);
     const AD=[['HOTEL','#1c2a5a','#ffd24a'],['PIZZA','#7a1c1c','#ffe8b0'],['BANCO','#1c4a2c','#e8f0c0'],['CAFE','#4a2a1c','#ffd8a0']][d.ad|0];
@@ -1123,7 +1114,7 @@ function drawLighting(sx,sy){
     // faróis: cone de luz e halo
     if(tier<2)for(const v of headlit){
       const [hx0,hy0]=sp(v.x,v.y),cf=Math.cos(v.face||0),sf=Math.sin(v.face||0);
-      ctx.save();ctx.translate(hx0+cf*14*Z,hy0+sf*14*Z);ctx.rotate(v.face||0);
+      const nz=VEH34.nose(v);ctx.save();ctx.translate(hx0+(nz[0]-cf*3)*Z,hy0+(nz[1]-sf*3+3)*Z);ctx.rotate(v.face||0);
       ctx.globalAlpha=Math.min(1,dark*1.3);ctx.drawImage(coneC,0,-64*Z*.8,256*Z*.8,128*Z*.8);
       ctx.restore();
     }
@@ -1182,11 +1173,8 @@ function drawLighting(sx,sy){
   if(headlit.length){
     ctx.fillStyle='#ffffff';
     for(const v of headlit){
-      const cf=Math.cos(v.face||0),sf=Math.sin(v.face||0),[hx0,hy0]=sp(v.x,v.y),hl=(v.w||36)/2-1,hw=Math.min(6,(v.h||20)/2-3);
-      for(const sd of [-1,1]){
-        const lx=hx0+(cf*hl-sf*hw*sd)*Z,ly=hy0+(sf*hl+cf*hw*sd)*Z;
-        ctx.fillRect(lx-1.5*Z,ly-1*Z,3*Z,2*Z);
-      }
+      const [hx0,hy0]=sp(v.x,v.y);
+      for(const q of VEH34.lampDots(v))ctx.fillRect(hx0+(q[0]-1.5)*Z,hy0+(q[1]-1)*Z,3*Z,2*Z);
     }
   }
   // poeira dourada no ar (dia)
@@ -1489,7 +1477,8 @@ function render(){
   drawCornFlat(vx0,vx1,vy0,vy1);   // terreno dos marcos/milharal ANTES dos veículos (carro nunca some embaixo)
   drawLMFlat(vx0,vx1,vy0,vy1);
   drawPrints(vx0,vx1,vy0,vy1);
-  for(const v of vehicles)if(v.x+v.w>vx0&&v.x-v.w<vx1&&v.y+v.h>vy0&&v.y-v.h<vy1)drawVehicle(v);
+  const vehView=vehicles.filter(v=>v.x+v.w>vx0&&v.x-v.w<vx1&&v.y+40>vy0&&v.y-44<vy1);
+  for(const v of vehView)drawVehicleGround(v);   // sombra e marolas no chao; o corpo (3/4) entra na ordem de profundidade mais abaixo
   if(plane&&plane.x+60>vx0&&plane.x-60<vx1&&plane.y+50>vy0&&plane.y-50<vy1)drawPlane(plane);
   const vis=b=>b.x<vx1&&b.x+b.w>vx0&&b.y<vy1&&b.y+b.h>vy0;
   for(const b of blds){
@@ -1602,11 +1591,17 @@ function render(){
   if(window.towerInfo&&towerInfo())list.push({y:towerDepth(),k:21,o:null},{y:towerDepth()+1,k:22,o:null});   // pernas e escada do posto de vigia
   /* o telhado entra na ordem de profundidade pela base da casa: o que está na frente dela (copa de árvore) passa por cima, o resto fica coberto */
   for(const b of blds)if(vis(b)&&b.roofA>.02)list.push({y:b.y+b.h,k:20,o:b});
+  for(const v of vehView)list.push({y:v.y,k:25,o:v});
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
     if(e.k===0){drawTree(e.o);fruitOver(e.o);}
     else if(e.k===20){drawRoof(e.o);bldTopFx(e.o);treesOverRoof(e.o,list);}
     else if(e.k===3)drawRock(e.o);
+    else if(e.k===25){
+      const v=e.o;drawVehicleBody(v);
+      /* item no chao nunca some embaixo do veiculo: o que esta na frente (ou e o alvo de pegar) volta por cima */
+      for(const it of items)if(Math.abs(it.x-v.x)<24&&it.y<v.y+22&&it.y>(it===nearIt?v.y-36:v.y-4)&&!itemIndoor(it))drawItem(it,it===nearIt);
+    }
     else if(e.k===4)drawCampfire(e.o);
     else if(e.k===9)drawTent(e.o);
     else if(e.k===17)drawStash(e.o);
@@ -1637,6 +1632,9 @@ function render(){
     }
   }
   if(window.goreDrawAir)goreDrawAir(vx0,vx1,vy0,vy1);   // sangue espirrando
+  for(const v of vehView)drawVehicleHud(v);
+  VEH34.warm(vehView.filter(v=>!v.destroyed).sort((a,b)=>(b===P.inVehicle)-(a===P.inVehicle))
+    .map(v=>({kind:vehKind(v),col:v.col,face:v.face,o:VEH34.optsOf(v),reach:v===P.inVehicle||v.driverId?VEH34.DIRS/2:3})));
   if(window.drawTowerTop)drawTowerTop(vx0,vx1,vy0,vy1);
   drawRoofs(vx0,vx1,vy0,vy1);
   drawIceFx();drawMirage(vx0,vx1,vy0,vy1);drawFog(vx0,vx1,vy0,vy1);

@@ -76,52 +76,35 @@ function vehWaterUnder(v,st){
   }
   ctx.restore();
 }
-/* contorno de cada veiculo (os mesmos retangulos do desenho, js/13): a agua so pinta em cima do veiculo, nunca um quadrado em volta */
-const VW_MASK={};
-function vehWaterMask(K,L,W){
-  const key=K+L+'x'+W;if(VW_MASK[key])return VW_MASK[key];
-  const wheels=(x2,w,h,y)=>[[-L/2+(K==='car'?4:1),-W/2-y,w,h],[x2,-W/2-y,w,h],[-L/2+(K==='car'?4:1),W/2-3,w,h],[x2,W/2-3,w,h]];
-  const parts={
-    car:[[-L/2,-W/2,L,W],...wheels(L/2-8,4,5,2)],
-    atv:[[-L/2+4,-W/2+3,L-8,W-6],[-L/2,-W/2+4,6,W-8],[L/2-13,-W/2,3,W],[L/2-4,-3,4,6],...wheels(L/2-9,7,5,2)],
-    sled:[[-L/2,-W/2+3,13,W-6],[-L/2+4,-W/2+2,L-8,W-4],[L/2-16,-W/2,3,W],[L/2-4,-3,5,6],[L/2-12,-W/2-1,13,3],[L/2-12,W/2-2,13,3],[L/2+1,-W/2-2,2,2],[L/2+1,W/2,2,2]],
-    buggy:[[-L/2+3,-W/2+3,L-6,W-6],[-L/2-1,-5,4,10],[-6,-W/2+2,13,W-4],...wheels(L/2-10,8,6,3)]
-  }[K];
-  const set=new Set(),px=[];
-  for(const [x,y,w,h] of parts)for(let j=Math.round(y);j<Math.round(y)+h;j++)for(let i=Math.round(x);i<Math.round(x)+w;i++){
-    const k=i+','+j;if(!set.has(k)){set.add(k);px.push([i,j]);}
+/* a agua subindo pelo veiculo em 3/4: o sprite (js/49) guarda a altura de cada pixel, entao a agua cobre o que esta abaixo da linha
+   (rodas e parte de baixo do casco) e deixa de fora o que esta alto; a espuma marca a linha d'agua. So pinta pixels do proprio veiculo. */
+function vehWaterSprite(v,st,spr,x0,y0){
+  if(st.max<=.02)return;
+  const w=st.w,SW=VEH34.SW,SH=VEH34.SH,OX=VEH34.OX,OY=VEH34.OY,KY=VEH34.KY,H=spr._h,px=spr._px;
+  let cv=w.cv;
+  if(!cv){cv=w.cv=document.createElement('canvas');cv.width=SW;cv.height=SH;w.img=cv.getContext('2d').createImageData(SW,SH);}
+  const d=w.img.data,deep=new Map();d.fill(0);
+  const rgb=VW_RGB.split(',').map(Number);
+  const wet=new Uint8Array(SW*SH);
+  for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){
+    const i=y*SW+x;if(!px[i*4+3])continue;
+    const z=H[i]/8;if(z>9)continue;
+    const dx=x+.5-OX,gy=(y+.5-OY+z)/KY,key=((dx+64)>>2)*512+((gy+64)>>2);   // ponto do chao embaixo deste pixel; profundidade por bloco (barato)
+    let dp=deep.get(key);
+    if(dp===undefined){dp=lakeDepth(v.x+dx,v.y+gy);deep.set(key,dp);}
+    if(dp<=.02)continue;
+    const line=2.2+Math.min(1,dp*1.4)*5+Math.sin(T*4+x*.45+y*.3)*.6;
+    if(z>=line)continue;
+    wet[i]=1;
+    d[i*4]=rgb[0];d[i*4+1]=rgb[1];d[i*4+2]=rgb[2];d[i*4+3]=Math.round(255*Math.min(.88,.5+.2*dp+(line-z)*.05));
   }
-  px.sort((p,q)=>p[1]-q[1]||p[0]-q[0]);   // linha por linha
-  return VW_MASK[key]={set,px};
-}
-/* por cima do casco e das rodas e por baixo de quem vai no veiculo (coordenadas locais: +X = frente): a agua subindo pela borda */
-function vehWaterHull(v,st){
-  const {L,W,c,s,max}=st;
-  if(max<=.02)return;
-  const m=vehWaterMask(vehKind(v),L,W),wet=new Map(),dc=new Map();
-  for(const [x,y] of m.px){
-    const gx=x>>1,gy=y>>1,gk=gx*512+gy;let d=dc.get(gk);   // profundidade por bloco de 2 px (barato)
-    if(d===undefined){const lx=gx*2+1,ly=gy*2+1;d=lakeDepth(v.x+lx*c-ly*s,v.y+lx*s+ly*c);dc.set(gk,d);}
-    if(d<=.02)continue;
-    /* e: 0 no meio do veiculo, 1 na borda; a linha d'agua entra mais quanto mais fundo, e ondula */
-    const ex=Math.abs(x+.5)/(L/2),ey=Math.abs(y+.5)/(W/2),e=Math.pow(ex*ex*ex*ex+ey*ey*ey*ey,.25);
-    const line=.98-.38*Math.min(1,d*1.4)+Math.sin(T*4+x*.45+y*.7)*.05;
-    if(e>=line)wet.set(x+','+y,{x,y,d,over:e-line,side:ex>ey});
+  for(let i=SW;i<SW*SH;i++){   // espuma: pixel molhado com um pixel seco do veiculo logo acima
+    if(!wet[i]||wet[i-SW]||!px[(i-SW)*4+3])continue;
+    const f=.6+.35*Math.sin(T*5+(i%SW)*.9);
+    if(f>.4){d[i*4]=226;d[i*4+1]=244;d[i*4+2]=255;d[i*4+3]=Math.round(255*f);}
   }
-  /* pinta em faixas: pixels vizinhos na mesma linha e com a mesma forca saem num retangulo so (poucas dezenas de desenhos por veiculo) */
-  let run=null;const foam=[],out=()=>{if(run)R(run.x,run.y,run.n,1,'rgba('+VW_RGB+','+(run.a/10)+')');run=null;};
-  for(const q of wet.values()){   // na ordem de entrada: o contorno ja vem linha por linha
-    const a=Math.round(Math.min(.86,.46+.2*q.d+q.over*.8)*10);
-    if(run&&run.y===q.y&&run.x+run.n===q.x&&run.a===a)run.n++;else{out();run={x:q.x,y:q.y,n:1,a};}
-    /* espuma na linha d'agua: pixel molhado encostado num pixel seco do veiculo */
-    const ix=q.x-(q.side?Math.sign(q.x+.5):0),iy=q.y-(q.side?0:Math.sign(q.y+.5)),k=ix+','+iy;
-    if(m.set.has(k)&&!wet.has(k)){
-      const f=.6+.35*Math.sin(T*5+q.x*.9-q.y*.6);
-      if(f>.4)foam.push(q.x,q.y,f);
-    }
-  }
-  out();
-  for(let i=0;i<foam.length;i+=3)R(foam[i],foam[i+1],1,1,'rgba(226,244,255,'+foam[i+2].toFixed(2)+')');
+  cv.getContext('2d').putImageData(w.img,0,0);
+  ctx.drawImage(cv,x0,y0);
 }
 /* depois do veiculo (coordenadas do mundo): respingos no ar */
 function vehWaterOver(st){
