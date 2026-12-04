@@ -59,7 +59,8 @@ function head(P,lk,cu,z,cv,inCar){
   if(lk.bow&&!lk.beanie&&!inCar)P.push(box(cu-1,cu+.4,cv-3.4,cv-1.2,z+4.8,z+6,lk.bow));
 }
 const shirtOf=lk=>(lk.os==='tank'||lk.os==='bare')?lk.skin:lk.shirt;
-function rider(P,lk,cu,z,hu,hz,cv){   // ocupante sentado: pernas, tronco, bracos ate o guidao e cabeca
+function rider(P,lk,cu,z,hu,hz,cv){seated(P,[cu,cv,z],.84,()=>riderParts(P,lk,cu,z,hu,hz,cv));}
+function riderParts(P,lk,cu,z,hu,hz,cv){   // ocupante sentado: pernas, tronco, bracos ate o guidao e cabeca
   const sh=shirtOf(lk),arm=lk.os==='vest'?(lk.under||sh):sh;
   for(const s of[-1,1]){
     P.push(box(cu-1,cu+5,cv+(s<0?-4:1.5),cv+(s<0?-1.5:4),z,z+2.5,lk.pants));
@@ -72,8 +73,36 @@ function rider(P,lk,cu,z,hu,hz,cv){   // ocupante sentado: pernas, tronco, braco
   head(P,lk,cu,z+6,cv);
 }
 function carOccupant(P,lk,v){   // carro fechado: ombros e cabeca vistos pelo vidro
-  P.push(box(-.6,2.4,v-3.2,v+3.2,9,10.2,shirtOf(lk)));
-  head(P,lk,1.4,9.8,v,true);   // a frente da coluna do meio, para aparecer pela janela do lado e pelo para-brisa
+  seated(P,[1.4,v,9.3],.68,()=>{   // cabe inteiro dentro da cabine, sem atravessar o teto
+    P.push(box(-.6,2.4,v-3.2,v+3.2,9,10.2,shirtOf(lk)));
+    head(P,lk,1.4,9.8,v,true);   // a frente da coluna do meio, para aparecer pela janela do lado e pelo para-brisa
+  });
+}
+
+/* ---------- proporcao com o resto do mundo ----------
+   Os modelos sao escritos em medidas "grandes" e encolhidos aqui (comprimento, largura, altura), para ficarem do tamanho certo
+   perto do personagem (8x18), das casas e das arvores. Quem pilota encolhe bem menos: continua do tamanho de uma pessoa. */
+const SIZE={car:[.76,.72,.68],atv:[.68,.68,.68],sled:[.72,.76,.7],buggy:[.7,.7,.68],wreck:[.74,.74,.72]};
+const sizeOf=k=>SIZE[k]||SIZE.wreck;
+function fit(p,S,T){   // escala e desloca um solido; guarda o original para a pintura
+  p.pl=p.pl.map(q=>{
+    const a=q[0]/S[0],b=q[1]/S[1],c=q[2]/S[2],d=q[3]+a*T[0]+b*T[1]+c*T[2],m=Math.hypot(a,b,c),r=[a/m,b/m,c/m,d/m];
+    r.o=q;return r;});
+  p.vt=p.vt.map(v=>[v[0]*S[0]+T[0],v[1]*S[1]+T[1],v[2]*S[2]+T[2]]);
+  p.S=S;p.T=T;
+}
+/* quem esta dentro: o assento acompanha o veiculo, o corpo usa a escala k (perto do tamanho real de uma pessoa) */
+function seated(P,anchor,k,draw){
+  const i=P.length;draw();
+  for(let j=i;j<P.length;j++){P[j].anchor=anchor;P[j].k=k;}
+}
+function shrink(P,kind){
+  const S=sizeOf(kind);
+  for(const p of P){
+    if(!p.anchor){fit(p,S,[0,0,0]);continue;}
+    const a=p.anchor,k=p.k;fit(p,[k,k,k],[a[0]*(S[0]-k),a[1]*(S[1]-k),a[2]*(S[2]-k)]);
+  }
+  return P;
 }
 
 /* ---------- modelos ---------- */
@@ -164,13 +193,13 @@ function model(kind,col,o){
     for(const[u0,u1,v0,v1,h]of[[-15,-4,5,8.5,2.2],[4,13,5.5,8.5,1.6],[11,16,-3,4,1.2]])   // montes de areia encostados
       P.push(prism([[u0,0],[u1,0],[u1-3,h],[u0+2,h*.8]],v0,v1,SAND));   // areia acumulada
   }
-  return P;
+  return shrink(P,kind);
 }
 
 /* ---------- geracao do sprite ---------- */
 let canvasesMade=0;
 function render(kind,col,yaw,o){
-  const prims=model(kind,col,o),c=Math.cos(yaw),s=Math.sin(yaw),cv=document.createElement('canvas');cv.width=SW;cv.height=SH;
+  const hz=sizeOf(kind)[2],prims=model(kind,col,o),c=Math.cos(yaw),s=Math.sin(yaw),cv=document.createElement('canvas');cv.width=SW;cv.height=SH;
   canvasesMade++;
   const g=cv.getContext('2d'),img=g.createImageData(SW,SH),px=img.data,N=SW*SH;
   const depth=new Float32Array(N).fill(-1),top=new Uint8Array(N),height=new Uint8Array(N),side=new Uint8Array(N);
@@ -201,14 +230,15 @@ function render(kind,col,yaw,o){
   }
   function shade(h,list,ou,ov){
     const u=ou+dir[0]*h.t,v=ov+dir[1]*h.t,z=h.t,n=h.n;
-    let col=h.p.paint?h.p.paint(u,v,z,n):hex(h.p.col),isGlass=false,through=.55;
+    const S=h.p.S,T=h.p.T;
+    let col=h.p.paint?h.p.paint((u-T[0])/S[0],(v-T[1])/S[1],(z-T[2])/S[2],n.o):hex(h.p.col),isGlass=false,through=.55;
     if(col.g){if(col.busy)through=.84;col=col.g;isGlass=true;}
     if(h.p.glow)return col;
     const wx=n[0]*c-n[1]*s,wy=n[0]*s+n[1]*c,d=Math.max(0,wx*LX+wy*LY+n[2]*LZ);
     let k=Math.round((.64+.52*d)*16)/16;
-    if(z<2.5&&n[2]<.5)k*=.8;
+    if(z<2.5*hz&&n[2]<.5)k*=.8;
     let out=[Math.min(255,col[0]*k),Math.min(255,col[1]*k),Math.min(255,col[2]*k)];
-    if(isGlass){const back=cast(list,ou,ov,h.p);if(back&&back.p.paint!==h.p.paint&&back.t>8.6)out=mix(out,shade(back,list,ou,ov),through);}
+    if(isGlass){const back=cast(list,ou,ov,h.p);if(back&&back.p.paint!==h.p.paint&&back.t>8.6*hz)out=mix(out,shade(back,list,ou,ov),through);}
     return out;
   }
   for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){
@@ -291,15 +321,16 @@ function optsOf(v){
 const spriteOf=v=>sprite(vehKind(v),v.col,v.face,optsOf(v));
 /* topo do desenho acima do centro do veiculo (para a barra de vida e os nomes), continuo enquanto ele gira */
 function topOf(v){
-  const k=vehKind(v),a=yawOf(v.face),L=v.w||36,W=v.h||20,z=k==='car'?16:(v.driverId?22:15)+(k==='buggy'?3:0);
+  const k=vehKind(v),a=yawOf(v.face),L=v.w||28,W=v.h||15,z=k==='car'?12:(v.driverId?18:11)+(k==='buggy'?2:0);
   return Math.round((Math.abs(Math.sin(a))*L*.5+Math.abs(Math.cos(a))*W*.5)*KY+z-3);
 }
 /* farois: posicao de cada lampada no desenho (relativa a v.x, v.y) */
 const LAMPS={car:[18,6.2,5.8],atv:[13.6,0,8.8],sled:[13.2,0,6.5],buggy:[17.4,4.7,5.6]};
 function lampAt(a,u,v,z){const c=Math.cos(a),s=Math.sin(a);return[u*c-v*s,3+(u*s+v*c)*KY-z];}
-function nose(v){const l=LAMPS[vehKind(v)];return lampAt(yawOf(v.face),l[0],0,l[2]);}
+const lampsOf=k=>{const l=LAMPS[k],S=sizeOf(k);return[l[0]*S[0],l[1]*S[1],l[2]*S[2]];};
+function nose(v){const l=lampsOf(vehKind(v));return lampAt(yawOf(v.face),l[0],0,l[2]);}
 function lampDots(v){   // so os farois que a camera enxerga: de costas nenhum, de lado so o do lado de ca
-  const l=LAMPS[vehKind(v)],a=yawOf(v.face),c=Math.cos(a),s=Math.sin(a);
+  const l=lampsOf(vehKind(v)),a=yawOf(v.face),c=Math.cos(a),s=Math.sin(a);
   if(s<-.3)return[];
   if(!l[1])return[lampAt(a,l[0],0,l[2])];
   const both=[lampAt(a,l[0],-l[1],l[2]),lampAt(a,l[0],l[1],l[2])];
@@ -313,7 +344,7 @@ window.VEH34={DIRS,SW,SH,OX,OY,KY,render,sprite,spriteOf,optsOf,warm,cache,yawOf
 /* sombra e marolas: ficam no chao, antes de tudo que fica em pe */
 window.drawVehicleGround=function(v){
   const wat=v._wst=vehWaterState(v),sunk=wat?Math.min(1,wat.depth*3):0;   // na agua (js/35)
-  if(sunk<1){const ga=ctx.globalAlpha;ctx.globalAlpha=ga*(1-sunk);shadowCar({x:v.x,y:v.y,face:yawOf(v.face)},v.w||36,v.h||20,KY);ctx.globalAlpha=ga;}   // dentro d'agua a sombra no chao some
+  if(sunk<1){const ga=ctx.globalAlpha;ctx.globalAlpha=ga*(1-sunk);shadowCar({x:v.x,y:v.y,face:yawOf(v.face)},v.w||28,v.h||15,KY);ctx.globalAlpha=ga;}   // dentro d'agua a sombra no chao some
   if(wat)vehWaterUnder(v,wat);
 };
 /* o corpo: entra na ordem de profundidade junto com arvores, casas e personagens (js/14) */
@@ -326,7 +357,7 @@ window.drawVehicleBody=function(v){
   if(wat)vehWaterSprite(v,wat,spr,x,y);
   ctx.imageSmoothingEnabled=sm;
   if(!v.destroyed&&v.dying){   // pegando fogo: chamas saindo do capo
-    const p=lampAt(yawOf(v.face),(v.w||36)*.28,0,11);
+    const p=lampAt(yawOf(v.face),(v.w||28)*.28,0,8);
     for(let i=0;i<4;i++){
       const h=3+Math.round(2+2*Math.sin(T*13+i*2.1)),fx=v.x+p[0]-4+i*2.4,fy=v.y+p[1]+bob;
       R(fx,fy-h,3,h,'#d84818');R(fx,fy-h+1,2,h-2,'#ff8828');R(fx+1,fy-3,1,2,'#ffd860');

@@ -8,6 +8,9 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+{v:'1.10.1',data:'03/12/2026',titulo:'Veículos na proporção certa',melhor:[
+  'Os veículos ficaram do tamanho certo perto dos personagens, das casas e das árvores.'
+]},
 {v:'1.10.0',data:'03/12/2026',titulo:'Visual novo nos veículos',melhor:[
   'Os veículos ganharam um visual novo, com volume, na mesma perspectiva do resto do mundo.'
 ]},

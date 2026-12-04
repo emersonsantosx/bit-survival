@@ -315,12 +315,15 @@ const CAR_TOP=96; // referencia antiga; cada veiculo tem a sua velocidade em VEH
    buggy (deserto): motor forte e arrancada rapida, gaiola de tubos resistente, voa na areia
    terr = multiplicador de velocidade por tipo de chao; armor = quanto do dano de batida chega ao veiculo; ram = forca ao atropelar */
 const VEH={
-  car:  {top:118,acc:44,rev:-34,steerK:.95,hp:160,armor:.7, ram:1.3,terr:{road:1.0,icy:.9,lot:.82,grass:.62,sand:.45,snow:.5,water:.25}},
-  atv:  {top:98, acc:54,rev:-34,steerK:1.2,hp:95, armor:1,  ram:1,  terr:{road:.98,icy:.8,lot:.95,grass:1.04,sand:.85,snow:.78,water:.4}},
-  sled: {top:122,acc:50,rev:-26,steerK:.95,hp:80, armor:1.15,ram:.8,terr:{road:.48,icy:1.0,lot:.45,grass:.5,sand:.4,snow:1.05,water:.2}},
-  buggy:{top:108,acc:58,rev:-34,steerK:1.1,hp:125,armor:.85,ram:1.1,terr:{road:.95,icy:.8,lot:.9,grass:.92,sand:1.0,snow:.62,water:.35}}
+  car:  {w:28,h:15,top:118,acc:44,rev:-34,steerK:.95,hp:160,armor:.7, ram:1.3,terr:{road:1.0,icy:.9,lot:.82,grass:.62,sand:.45,snow:.5,water:.25}},
+  atv:  {w:20,h:13,top:98, acc:54,rev:-34,steerK:1.2,hp:95, armor:1,  ram:1,  terr:{road:.98,icy:.8,lot:.95,grass:1.04,sand:.85,snow:.78,water:.4}},
+  sled: {w:22,h:11,top:122,acc:50,rev:-26,steerK:.95,hp:80, armor:1.15,ram:.8,terr:{road:.48,icy:1.0,lot:.45,grass:.5,sand:.4,snow:1.05,water:.2}},
+  buggy:{w:24,h:15,top:108,acc:58,rev:-34,steerK:1.1,hp:125,armor:.85,ram:1.1,terr:{road:.95,icy:.8,lot:.9,grass:.92,sand:1.0,snow:.62,water:.35}}
 };
 function vehSpec(v){return VEH[vehKind(v)]||VEH.car;}
+/* tamanho de colisao atual (VEH.w/h). A geracao do mundo ainda cria os veiculos com as medidas antigas, para o mesmo mundo sair da mesma
+   semente; o tamanho novo e aplicado depois (fim de genWorld e ao carregar um save). */
+function vehSizes(){for(const v of vehicles){const sp=vehSpec(v);v.w=sp.w;v.h=sp.h;}}
 function vehTerr(v,tr){   // terreno visto por ESTE veiculo
   const sp=vehSpec(v),key=tr===TERR.icy?'icy':tr.id,gl=(key==='snow'||key==='icy');
   const o=Object.assign({},tr,{spd:sp.terr[key]!==undefined?sp.terr[key]:tr.spd,steer:tr.steer*sp.steerK});

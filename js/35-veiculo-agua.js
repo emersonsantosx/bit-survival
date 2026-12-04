@@ -88,12 +88,12 @@ function vehWaterSprite(v,st,spr,x0,y0){
   const wet=new Uint8Array(SW*SH);
   for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){
     const i=y*SW+x;if(!px[i*4+3])continue;
-    const z=H[i]/8;if(z>9)continue;
+    const z=H[i]/8;if(z>6.5)continue;
     const dx=x+.5-OX,gy=(y+.5-OY+z)/KY,key=((dx+64)>>2)*512+((gy+64)>>2);   // ponto do chao embaixo deste pixel; profundidade por bloco (barato)
     let dp=deep.get(key);
     if(dp===undefined){dp=lakeDepth(v.x+dx,v.y+gy);deep.set(key,dp);}
     if(dp<=.02)continue;
-    const line=2.2+Math.min(1,dp*1.4)*5+Math.sin(T*4+x*.45+y*.3)*.6;
+    const line=1.5+Math.min(1,dp*1.4)*3.5+Math.sin(T*4+x*.45+y*.3)*.45;
     if(z>=line)continue;
     wet[i]=1;
     d[i*4]=rgb[0];d[i*4+1]=rgb[1];d[i*4+2]=rgb[2];d[i*4+3]=Math.round(255*Math.min(.88,.5+.2*dp+(line-z)*.05));
