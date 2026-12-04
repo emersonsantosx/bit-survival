@@ -4,7 +4,7 @@
    Não existe flag no jogador: ser passageiro é v.passId === myNetId() (imPassenger), então nunca fica "preso" num estado velho.
    Só o motorista manda no veículo (posição, vida, física), como antes. O passageiro só acompanha: a posição dele segue o veículo
    (js/11) e o pacote dele leva vs (veículo) e vp:1 (passageiro), sem posição de veículo (js/12).
-   Visual: nos veículos abertos o passageiro aparece atrás do motorista (moto de neve, quadriciclo) ou no banco do lado (buggy);
+   Visual (js/49): nos veículos abertos o passageiro aparece atrás do motorista (moto de neve, quadriciclo) ou no banco do lado (buggy);
    no carro da cidade as cabeças aparecem pelo vidro. Cada aliado dentro do veículo ganha o nome flutuando em cima. */
 (function(){
 const SEATS=2;
@@ -91,21 +91,6 @@ window.vehPassLook=function(v){
   if(!v.passId)return null;
   return seatLook(v,v.passId,!!(P&&P.inVehicle===v&&v.passId===myNetId()));
 };
-/* carro fechado (cidade): cabeça e ombros de cada ocupante aparecem pelo vidro; motorista à esquerda, passageiro à direita */
-function carSeat(sx,sy,lk){
-  const sh=(lk.os==='tank'||lk.os==='bare')?lk.skin:lk.shirt;
-  R(sx-4,sy-3,3,6,sh);R(sx-4,VLY>0?sy-3:sy+2,3,1,Sh(sh,.15));      // ombros (o realce fica do lado do sol: VLY, js/13)
-  R(sx-2,sy-2,3,4,lk.hair);R(sx+1,sy-2,2,4,lk.skin);      // cabeça: cabelo atrás, rosto na frente
-  if(lk.female)R(sx-3,sy-2,1,4,lk.hair);
-}
-window.drawCarSeats=function(v,L,W){
-  const ld=vehDriverLook(v),lp=vehPassLook(v);
-  if(!ld&&!lp)return;
-  const sy=W/2-5.5;
-  if(lp)carSeat(0,sy,lp);
-  if(ld)carSeat(0,-sy,ld);
-  R(-4,-W/2+3,6,W-6,'rgba(74,112,136,.2)');R(2,-W/2+3,8,W-6,'rgba(106,144,168,.14)');   // vidro por cima, para ficar "atrás da janela"
-};
 /* nome dos aliados que estão no veículo, flutuando em cima (o veículo esconde o personagem, então sem isso não dá para saber quem é) */
 window.drawVehTags=function(v){
   const me=myNetId(),names=[];
@@ -116,7 +101,7 @@ window.drawVehTags=function(v){
   }
   if(!names.length)return;
   const barUp=!v.destroyed&&(v.showHp>0||(v.hp!==undefined&&v.hp<(v.maxHp||100))||v.dying);
-  const y=v.y-(v.dying?31:barUp?24:19);
+  const y=v.y-VEH34.topOf(v)-(v.dying?16:barUp?7:2);
   ctx.font='bold 7px "Courier New",monospace';ctx.textAlign='center';
   let w=0;for(const n of names)w+=ctx.measureText(n.t).width;w+=(names.length-1)*8;
   let x=v.x-w/2;
