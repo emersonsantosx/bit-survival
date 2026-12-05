@@ -4,7 +4,7 @@
    Nao sorteia nada novo e nao muda a lista de decoracoes de nenhum mapa: o mundo e igual nos dois jogadores e nos saves. */
 (function(){
 const fr=v=>v-Math.floor(v);
-const MIRROR=new Set(['bush','bush2','fern','tallgrass','berry','cactus_sm','cactus_bg','cactus_tall','yucca','drybush','sandrock','rock_sm','rock_moss','frozen_bush','snowpile','ice','crystal','icicle','dune','log','stump','frozen_log','sled','ski','trash','bench','crate','dumpster','barrier','mushroom','tumbleweed','bone']);
+const MIRROR=new Set(['bush','bush2','fern','tallgrass','berry','cactus_sm','cactus_bg','cactus_tall','yucca','drybush','sandrock','rock_sm','rock_moss','frozen_bush','snowpile','ice','crystal','icicle','dune','ski','mushroom','tumbleweed','bone']);
 const q=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
 const flor=(x,y,p,c)=>{q(x-1,y+3,1,3,'#3a8a3a');q(x-1,y,3,3,p);q(x,y+1,1,1,c);};     // florzinha de 3x3 com miolo
 const FLOWER_COLS=[['#f4f4f0','#e0c020'],['#f070b0','#fff0a0'],['#f09030','#fff0a0'],['#a070e0','#fff0a0'],['#e04040','#ffd84a']];
@@ -14,10 +14,10 @@ window.decoDraw=function(d,base){
   const t=d.type,s=d.seed||0,x=d.x,y=d.y,h2=fr(s*977.13),h3=fr(s*131.7);
   // formas que trocam de desenho
   if(t==='cone'&&h3>.7){   // cone caido
-    shadow(x,y+2,6,2);q(x-6,y-4,12,4,'#e08a20');q(x-6,y-4,3,4,'#c07018');q(x-1,y-4,1,4,'#fff');q(x+2,y-4,1,4,'#fff');return;}
+    shadow(x,y+2,6,2);FURN34.deco('coneDown',x,y+1);return;}
   if(t==='hydrant'&&h3>.55){   // hidrante amarelo ou azul
     const c=h3>.8?['#2a5aa8','#4a7ad0','#1a3a78']:['#d8b020','#f0cc38','#9a7a10'];
-    shadow(x,y+2,4,2);q(x-3,y-10,6,10,c[0]);q(x-4,y-12,8,3,c[1]);q(x-3,y-4,1,3,c[2]);q(x+2,y-4,1,3,c[2]);return;}
+    shadow(x,y+2,4,2);FURN34.deco('hydrant',x,y+1,h3>.8?2:1);return;}
   if(MIRROR.has(t)&&fr(s*37.7)>.5){   // espelhado: a sombra do sol continua do lado certo
     const sd=SUN.dx;ctx.save();ctx.translate(2*x,0);ctx.scale(-1,1);SUN.dx=-sd;base(d);SUN.dx=sd;ctx.restore();
   }else base(d);
@@ -90,7 +90,7 @@ window.decoDraw=function(d,base){
     case'trash':
       if(h3>.5&&h3<.8){q(x+6,y-3,5,3,'#2a2a30');q(x+7,y-4,3,1,'#3a3a44');q(x-9,y-1,3,1,'#f0f0e0');q(x+11,y,2,1,'#e0d8a0');}
       else if(h3>=.8){q(x-9,y-3,4,3,'#a0a8b0');q(x-9,y-4,4,1,'#c8d0d8');q(x+7,y-1,3,2,'#c04040');}     // lata caida e embalagem
-      else if(h3<.25){q(x-3,y-14,6,2,'#6a7a6a');}                                                         // tampa aberta
+      else if(h3<.25){q(x-3,y-15,6,3,'#1c241c');q(x-5,y-18,7,2,'#8a9e8a');}                                // tampa aberta
       break;
     case'cone':
       if(h3>.4&&h3<=.7){q(x-2,y-12,4,1,'#f4f4f0');q(x-2,y-13,4,1,'#e08a20');}
@@ -99,15 +99,13 @@ window.decoDraw=function(d,base){
       if(h3>.5){q(x-7,y-2,5,2,'#f4f4e4');q(x+5,y-3,4,3,'#e8e0c0');}
       break;
     case'crate':
-      if(h3>.6&&h3<.85){q(x+7,y-6,7,6,'#7a5a2a');q(x+7,y-6,7,1,'#9a7a4a');q(x+7,y-3,7,1,'#5a4a2a');}
-      else if(h3>=.85){q(x-5,y-13,10,3,'#7a5a2a');q(x-5,y-13,10,1,'#9a7a4a');}                            // caixote empilhado
-      else if(h3<.25){q(x-5,y-9,10,2,'#3a2a14');q(x-2,y-10,4,1,'#c8b070');}                                // tampa solta
+      if(h3>.6&&h3<.85)FURN34.deco('crateS',x+10,y);   // caixote menor ao lado (os empilhados e destampados sao desenhados no js/13)
       break;
     case'stump':
-      if(h3>.5){q(x-3,y-8,2,2,'#c04040');q(x-3,y-9,1,1,'#fff');q(x+2,y-7,2,2,'#e0e0d0');}
+      if(h3>.5){q(x-3,y-9,2,2,'#c04040');q(x-3,y-10,1,1,'#fff');q(x+2,y-8,2,2,'#e0e0d0');}
       break;
     case'log':
-      if(h3>.5){q(x-6,y-6,6,1,'#4a8a3a');q(x+1,y-6,3,1,'#5a9a4a');}
+      if(h3>.5){q(x-6,y-8,6,2,'#4a8a3a');q(x+1,y-8,3,1,'#5a9a4a');}
       break;
     case'bone':
       if(h3>.5){q(x-3,y-6,6,2,'#e8e0d0');q(x-3,y-7,2,3,'#e8e0d0');q(x+2,y-7,2,3,'#e8e0d0');}

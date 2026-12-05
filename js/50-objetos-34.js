@@ -194,8 +194,8 @@ function oldTent(x,y){put(spr('oldtent',[40,36,20,25],oldTentModel,{hz:1}),x,y-6
 
 /* ---------- tronco de sentar: cilindro deitado, casca com sulcos e a madeira clara nas pontas ---------- */
 const LOG_R=4.6;
-function logModel(across,len,sd){
-  const R0=LOG_R,pts=ring(10,R0,R0).map(q=>[q[0],q[1]+R0]);
+function logModel(across,len,sd,R0=LOG_R){
+  const pts=ring(10,R0,R0).map(q=>[q[0],q[1]+R0]);
   const p=slab('u',pts,-len-3,len+3,'#6b4a2e',{paint:(u,v,z,n)=>{
     if(Math.abs(n[0])>.7){   // ponta cortada: casca em volta e aneis
       const r=Math.hypot(v,z-R0);
@@ -215,6 +215,12 @@ function log(x,y,across,sd){
   const s=sd&15,sn=snowLv();
   if(across)put(spr('log|h|'+s+'|'+sn,[52,18,26,13],()=>logModel(true,20.5,s),{snow:sn}),x,y+1);
   else put(spr('log|v|'+s+'|'+sn,[14,54,7,31],()=>logModel(false,23,s),{yaw:Math.PI/2,snow:sn}),x,y+1);
+}
+
+/* toco de lenha caido (enfeite do mapa): o mesmo cilindro, curto e mais fino; frozen = coberto de neve mesmo sem nevar */
+function shortLog(x,y,sd,frozen){
+  const s=sd&15,sn=frozen?2:snowLv();
+  put(spr('dlog|'+s+'|'+sn,[28,18,14,12],()=>logModel(true,8,s,3.6),{snow:sn}),x,y);
 }
 
 /* ---------- barco: casco com costado, conves, cabine e mastro (proa para o leste) ---------- */
@@ -295,5 +301,5 @@ function heliModel(){
 const heliSprite=()=>spr('heli|'+snowLv(),[94,80,44,53],heliModel,{snow:snowLv(),hz:1});
 function heli(x,y){put(heliSprite(),x,y+3);}
 
-window.OBJ34={chest,chestSprite,well,fireBack,fireFront,tent,oldTent,log,boat,heli,heliSprite,cache};
+window.OBJ34={chest,chestSprite,well,fireBack,fireFront,tent,oldTent,log,shortLog,boat,heli,heliSprite,cache};
 })();

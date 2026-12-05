@@ -318,6 +318,7 @@ function bldGroundBuild(b,snowNow){
   const c=cv.getContext('2d');
   const q=(x,y,ww,hh,col)=>{c.fillStyle=col;c.fillRect(Math.round(x-b.x)+12,Math.round(y-b.y),Math.round(ww),Math.round(hh));};
   const dx=b.doorX,dw=b.door,by=b.y+b.h,bx=b.x,bw=b.w;
+  const put34=(name,x,y,sd)=>FURN34.deco(name,Math.round(x-b.x)+12,Math.round(y-b.y),sd,c);   // caixotes, barris e afins em 3/4 (js/51)
   switch(L.porch){
     case 'deck':
       q(dx-5,by,dw+10,7,'#8a6a44');for(let j=2;j<7;j+=2)q(dx-5,by+j,dw+10,1,'#6a4e30');
@@ -342,16 +343,16 @@ function bldGroundBuild(b,snowNow){
   }
   for(const e of L.ext){
     switch(e){
-      case 'woodpile':{const y=by-24,px=H(80)<.5?bx-10:bx+bw+2;q(px,y,8,6,'#5a3a22');for(let i=0;i<4;i++){q(px+1+i*2,y+1,1,2,'#9a7a4a');q(px+1+i*2,y+3,1,2,'#8a6a3a');}q(px,y+6,8,1,'rgba(0,0,0,.25)');if(snowNow)q(px,y-1,8,2,'#f2f8fc');break;}
-      case 'planter':q(dx-11,by+1,7,3,'#6a4a2a');for(let i=0;i<3;i++)q(dx-10+i*2,by,1,2,['#d04a6a','#e8c040','#e8e0f0'][(i+Math.floor(H(81)*3))%3]);q(dx-11,by+4,7,1,'rgba(0,0,0,.2)');break;
+      case 'woodpile':{const px=H(80)<.5?bx-10:bx+bw+2;put34('woodpile',px+4,by-18);if(snowNow)q(px,by-32,8,2,'#f2f8fc');break;}
+      case 'planter':put34('planter',dx-8,by+5,Math.floor(H(81)*3));break;
       case 'drift':
         for(let x=bx-4;x<bx+bw+4;x+=4){if(x>dx-4&&x<dx+dw+4)continue;const d=1+Math.floor(r()*4);q(x,by,4,d,'#f2f8fc');q(x,by+d,4,1,'#c8dcec');}
         for(let y=by-18;y<by;y+=5){const d=1+Math.floor(r()*3);q(bx-d,y,d,5,'#f2f8fc');q(bx+bw,y,d,5,'#f2f8fc');}
         break;
-      case 'bin':{const px=bx+bw+2;q(px,by-14,7,10,'#34523a');q(px,by-14,7,2,'#4a6e50');q(px,by-4,7,1,'rgba(0,0,0,.3)');break;}
-      case 'barrel':{const px=bx-9;q(px,by-14,6,8,'#7a4a2a');q(px,by-12,6,1,'#3a2a1a');q(px,by-9,6,1,'#3a2a1a');q(px,by-14,6,1,'#9a6a40');q(px,by-6,6,1,'rgba(0,0,0,.3)');break;}
-      case 'crate':{const px=bx+bw+2;q(px,by-11,8,8,'#9a7a4a');q(px,by-11,8,1,'#bc9a64');q(px+3,by-11,1,8,'#6a4e30');q(px,by-8,8,1,'#6a4e30');q(px,by-3,8,1,'rgba(0,0,0,.3)');break;}
-      case 'hay':{const px=bx+bw+7;for(const oy of [0,9]){rfDisc(q,px,by-9-oy,4,'#b89c50');rfDisc(q,px,by-9-oy,2,'#d4b866');q(px-4,by-5-oy,9,1,'rgba(0,0,0,.2)');}break;}
+      case 'bin':put34('bin',bx+bw+6,by-4);break;
+      case 'barrel':put34('barrel',bx-6,by-5);break;
+      case 'crate':put34('crateM',bx+bw+6,by-3);break;
+      case 'hay':put34('hay',bx+bw+7,by-3);break;
     }
   }
   b._gc=cv;b._gcS=snowNow;
@@ -1344,6 +1345,7 @@ function render(){
       human(z.x,z.y,z.face,{skin:z.hit>0?'#ffd0d0':z.skin,shirt:z.shirt,zv:z.si|0,moving:z.moving,anim:z.anim,zombie:true,gz:z,lunge:z.lunge>0,s:zombieScale(z),kind:z.kind,spitter:z.ranged,wind:z.windT>0,screamer:z.screams,crawler:z.crawler,brute:z.kind===2,boss:z.kind===3,yeti:z.kind===9,bloater:z.bloater||z.kind===7});
       if(z.hp<z.max){R(z.x-6,z.y-20,12,2,'#300000');R(z.x-6,z.y-20,Math.max(1,12*z.hp/z.max),2,'#dd3333');}
     }
+    FURN34.coverInterior(b);   // quem esta atras de um movel alto fica escondido por ele (arquivo 51)
     if(window.goreInteriorAir)goreInteriorAir(b);   // pedaços e sangue voando dentro da casa
     if(window.ghostLayer)ghostLayer(b,true);
     drawPingsWorld();
@@ -1438,8 +1440,8 @@ function render(){
       }else if(d.t==='flower'){
         const c=['#e8607a','#f0d048','#f4f0f4','#b078d8'][d.c%4];
         R(d.x,d.y,1,3,'#3a7a30');R(d.x-1,d.y-2,3,2,c);R(d.x,d.y-3,1,1,'#f4d870');
-      }else{   // caixa de correio
-        R(d.x,d.y-2,2,8,'#6a4a2a');R(d.x-3,d.y-7,8,5,['#3a5a9a','#a83a30','#3a3a40'][d.c%3]);R(d.x-3,d.y-7,8,1,'rgba(255,255,255,.3)');R(d.x+4,d.y-9,1,4,'#d03a30');R(d.x-2,d.y-4,1,1,'#f0f0e0');
+      }else{   // caixa de correio (3/4, js/51)
+        FURN34.deco('mailbox',d.x+1,d.y+8,d.c%3);
       }
     }
   }
