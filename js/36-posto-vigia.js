@@ -173,21 +173,12 @@ function drawWall(w){
   if(w.w>w.h){for(let i=4;i+9<w.w;i+=12){R2(w.x+i,w.y+1,9,2,g);R2(w.x+i,w.y+1,3,1,'#e4f6fc');}}
   else{for(let i=5;i+9<w.h;i+=12){R2(w.x+1,w.y+i,2,9,g);R2(w.x+1,w.y+i,1,3,'#e4f6fc');}}
 }
+/* moveis da cabine em 3/4 (js/51): a ficha de desenho e montada uma vez por peca */
+const ART=new WeakMap(),TOWER_ART={cot:['tcot','t',3],shelf:['tshelf','t',3],stove:['tstove','t',3],desk:['tdesk','r',12],finder:['finder','t',12]};
 function drawFurn(f){
-  const x=f.x,y=f.y,w=f.w,h=f.h;
-  R2(x+1,y+2,w,h,'rgba(0,0,0,.22)');R2(x-1,y-1,w+2,h+2,INK);
-  if(f.k==='cot'){R2(x,y,w,h,'#6a4a2c');R2(x+1,y+1,w-2,h-2,'#d8d2c0');R2(x+2,y+2,w-4,5,'#f4f0e4');R2(x+1,y+10,w-2,h-11,'#5a7040');R2(x+1,y+10,w-2,2,'#7a9458');R2(x+1,y+17,w-2,1,'#465830');}
-  else if(f.k==='shelf'){R2(x,y,w,h,WOOD);R2(x,y,w,1,HI);const c=['#b04a3a','#d8b048','#4a7a9a','#e0dccc','#5a7a40'];for(let i=0;i<5;i++){R2(x+2+i*4,y+2,3,4,c[i]);R2(x+2+i*4,y+2,3,1,'#fff6d8');}}
-  else if(f.k==='stove'){R2(x,y,w,h,'#34363a');R2(x,y,w,1,'#6c7078');R2(x+2,y+2,5,5,'#17181a');R2(x+3,y+3,3,3,'#4a4c52');R2(x+8,y+1,4,4,'#585b62');R2(x+9,y+2,2,2,'#101112');R2(x+3,y+h-3,6,2,'#d86a28');}
-  else if(f.k==='desk'){R2(x,y,w,h,'#8a6238');R2(x,y,w,1,'#b88a54');R2(x+2,y+2,6,8,'#4a5a42');R2(x+3,y+3,4,2,'#9ccf8a');R2(x+3,y+7,1,1,'#e8e0c0');R2(x+5,y+7,1,1,'#e8e0c0');R2(x+7,y,1,3,'#1c1c1c');R2(x+2,y+12,6,5,'#e8e2cc');R2(x+3,y+13,4,1,'#8a8470');}
-  else{   // localizador de incendios: mapa redondo com mira
-    R2(x,y,w,h,'#6a4a2c');R2(x,y,w,1,HI);
-    const cx=x+w/2,cy=y+h/2;
-    ctx.fillStyle='#b8882c';ctx.beginPath();ctx.arc(cx,cy,5.5,0,6.283);ctx.fill();
-    ctx.fillStyle='#e4e0c4';ctx.beginPath();ctx.arc(cx,cy,4.2,0,6.283);ctx.fill();
-    R2(cx-3,cy-1,3,2,'#7aa25a');R2(cx+1,cy+1,2,1,'#6a98b8');
-    beam(cx-5,cy+3,cx+5,cy-3,1,'#3a2c10');R2(cx-6,cy+2,2,2,'#f0c050');R2(cx+4,cy-4,2,2,'#f0c050');
-  }
+  let a=ART.get(f);
+  if(!a){const k=TOWER_ART[f.k]||TOWER_ART.finder;a={x:f.x,y:f.y,w:f.w,h:f.h,k:k[0],s:k[1],sd:0};FURN34.room.set(a,k[2]);ART.set(f,a);}
+  FURN34.paint(ctx,a,0,0);
 }
 /* fachada sul e telhado de quatro aguas (somem para quem esta dentro) */
 function drawCabShell(a){

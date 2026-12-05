@@ -80,8 +80,8 @@ window.hitWobble=function(o,amp){
 
 /* retangulo e material de cada objeto do mapa que da para quebrar */
 const DEC={
-  log:['wood',-8,-6,16,7],frozen_log:['wood',-8,-6,16,7],stump:['wood',-5,-6,10,7],bench:['wood',-9,-7,18,8],crate:['wood',-6,-9,12,10],sign:['wood',-4,-14,8,14],
-  barrier:['metal',-8,-9,16,9],mailbox:['metal',-4,-11,8,11],trash:['metal',-4,-10,8,10],cone:['metal',-3,-8,6,8],snowman:['snow',-6,-18,12,18],
+  log:['wood',-8,-9,16,10],frozen_log:['wood',-8,-9,16,10],stump:['wood',-5,-9,10,11],bench:['wood',-9,-11,18,11],crate:['wood',-6,-14,12,14],sign:['wood',-4,-14,8,14],
+  barrier:['metal',-8,-13,16,13],mailbox:['metal',-4,-13,8,15],trash:['metal',-5,-16,10,16],cone:['metal',-3,-13,6,13],snowman:['snow',-6,-18,12,18],
   bush:['leaf',-7,-11,14,11],bush2:['leaf',-8,-12,16,12],berry:['leaf',-6,-9,12,9],drybush:['leaf',-6,-9,12,9],frozen_bush:['leaf',-7,-10,14,10],yucca:['leaf',-6,-12,12,12],
   cactus_sm:['cactus',-3,-9,6,9],cactus_bg:['cactus',-3,-18,6,17],cactus_tall:['cactus',-3,-23,6,22]
 };
@@ -105,7 +105,8 @@ const STONEY={toilet:1,tub:1,sink:1,ksink:1,fireplace:1,tv:1,oven:1,pastry:1,atm
 window.furnDmgFx=function(f){
   const fb=fbOf(f),st=dmgStage(f.hp,fb.hp);if(!st)return;
   const mat=STONEY[f.k]?'stone':fb.tool==='pickaxe'?'metal':fb.mat[0][0]==='cloth'?'cloth':'wood';
-  dmgFx(mat,f.x,f.y,f.w,f.h,st,f.x,f.y);
+  const r=FURN34.bounds(f);   // o movel em 3/4 sobe acima do pe: as marcas acompanham o desenho
+  dmgFx(mat,r.x,r.y,r.w,r.h,st,f.x,f.y);
 };
 
 /* o golpe nao quebrou: avisa os outros jogadores quanta vida sobrou, para todos verem as mesmas marcas */

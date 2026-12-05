@@ -922,10 +922,10 @@ function drawTreeCrown(t,s){
   if(t.hp<4){const st=dmgStage(t.hp,4);if(st)treeDmgFx(t,st);}   // cortes no tronco conforme o dano das armas
 }
 /* topos onde a neve se acumula (fora os que ja desenham a propria neve): [x do canto, y da base da capa, largura, altura cheia] relativos ao objeto */
-const SNOWTOP={crate:[-6,-8,12,3],log:[-8,-3,16,3],stump:[-5,-3,10,3],bench:[-9,-4,18,3],dumpster:[-9,-13,18,3],trash:[-4,-10,8,2]};
+const SNOWTOP={crate:[-6,-14,12,4],stump:[-4,-9,8,3],bench:[-9,-10,18,3],dumpster:[-9,-19,18,4],trash:[-3,-17,6,2]};
 function drawDecoration(d){
   if(window.decoDraw)decoDraw(d,drawDecoration0);else drawDecoration0(d);
-  const st=SNOWTOP[d.type];if(st&&snowAcc()>.06)snowCap(d.x+st[0],d.y+st[1],st[2],st[3]);
+  const st=SNOWTOP[d.type];if(st&&snowAcc()>.06)snowCap(d.x+st[0],d.y+st[1]-(d.type==='crate'&&((d.seed||0)*131.7)%1>=.85?6:0),st[2],st[3]);   // caixote empilhado: a neve fica no de cima
   if(d.hp!==undefined)decorDmgFx(d);
 }
 /* sombras das decoracoes altas: antes cada uma tinha uma elipse perto do pe (so um pouco deslocada), igual para um poste de 26 px e para uma estatua de 41 px.
@@ -945,17 +945,12 @@ function drawDecoration0(d){
   if(d.type==='wreck'||d.type==='billboard'){drawAmbProp(d);return;}
   decoShadow(d);
   switch(d.type){
-    case'ruinwall':{
-      const h=d.seed<.4?5:10;
-      R(x-6,y-h,12,h+1,'#a88c5c');R(x-6,y-h,12,3,'#c4a874');R(x-2,y-h+4,1,Math.max(1,h-5),'#7a6240');
-      if(d.seed>.8)R(x+2,y-h-3,4,3,'#a88c5c');
-      break;}
-    case'pillar':{
-      const br=d.seed<.3,h=br?14:30;
-      R(x-5,y-h,10,h,'#b8996a');R(x-5,y-h,3,h,'#cdb080');R(x+2,y-h,3,h,'#9a7e52');
-      R(x-7,y-h-2,14,4,'#d0b080');R(x-7,y-3,14,4,'#a08458');
-      if(br)R(x+4,y-3,6,3,'#b8996a');
-      break;}
+    case'ruinwall':   // muro, pilar e os outros enfeites pequenos em caixa: visao 3/4 (topo e frente, js/51)
+      FURN34.deco('ruinwall',x,y,d.seed<.4?0:d.seed>.8?2:1);
+      break;
+    case'pillar':
+      FURN34.deco('pillar',x,y,d.seed<.3?1:0);
+      break;
     case'statue':{
       R(x-6,y-3,12,4,'#3a3a42');R(x-5,y-26,10,24,'#2a2a30');R(x-5,y-26,10,2,'#3a3a44');
       R(x-4,y-35,8,9,'#2a2a30');R(x-4,y-41,2,6,'#2a2a30');R(x+2,y-41,2,6,'#2a2a30');R(x-1,y-30,6,3,'#3a3a44');
@@ -973,7 +968,7 @@ function drawDecoration0(d){
       OBJ34.oldTent(x,y);
       break;}
     case'sled':
-      shadow(x,y+2,11,3);R(x-11,y-1,22,1,'#3a2a1a');R(x-10,y-4,20,3,'#6a4a2a');R(x-6,y-9,12,5,'#8a6a3a');R(x-6,y-9,12,1,'#a98a5a');R(x-6,y-9,12,2,'#eef4f8');
+      shadow(x,y+2,11,3);FURN34.deco('sled',x,y);
       break;
     case'frozen':
       R(x-4,y-9,8,9,'#5a7aa0');R(x-3,y-14,6,5,'#c8d8e8');R(x-3,y-14,6,2,'#4a5a70');
@@ -1007,14 +1002,10 @@ function drawDecoration0(d){
       for(let i=-4;i<=4;i+=2)R(x+i,y-4-Math.abs(i),1,3,'#4a8a3a');
       break;
     case'log':
-      shadow(x,y+2,8,3);
-      R(x-8,y-5,16,6,'#6a4a2a');R(x-8,y-5,16,2,'#8a6a4a');
-      R(x-8,y-4,2,4,'#3a2a1a');R(x+6,y-4,2,4,'#3a2a1a');
+      shadow(x,y+2,8,3);OBJ34.shortLog(x,y,(d.seed*997)|0);
       break;
     case'stump':
-      shadow(x,y+2,6,3);
-      R(x-5,y-5,10,7,'#5a3a1a');R(x-5,y-5,10,2,'#7a5a3a');
-      R(x-3,y-4,2,3,'#3a2a1a');R(x+1,y-4,2,3,'#3a2a1a');
+      shadow(x,y+2,6,3);FURN34.deco('stump',x,y+2);
       break;
     case'cactus_sm':
       R(x-1,y-7,3,9,'#3a7a3a');R(x-1,y-7,3,2,'#4a9a4a');
@@ -1073,12 +1064,10 @@ function drawDecoration0(d){
       R(x-7,y-3,14,4,'#f0f4f8');R(x-5,y-6,10,3,'#f8fcff');
       break;
     case'trash':
-      R(x-4,y-10,8,10,'#4a5a4a');R(x-4,y-12,8,2,'#5a6a5a');
-      R(x-2,y-8,1,6,'#3a4a3a');R(x+1,y-8,1,6,'#3a4a3a');
+      FURN34.deco('trash',x,y);
       break;
     case'bench':
-      R(x-9,y-3,18,4,'#7a5a3a');R(x-9,y-6,18,2,'#8a6a4a');
-      R(x-8,y-3,2,4,'#4a3a2a');R(x+6,y-3,2,4,'#4a3a2a');
+      FURN34.deco('bench',x,y);
       break;
     case'lamp':
       R(x-1,y-22,3,22,'#3a3a3a');R(x-1,y-22,1,22,'#5a5a5a');
@@ -1141,17 +1130,15 @@ function drawDecoration0(d){
     case'papers':
       R(x-4,y-2,8,3,'#f0f0e0');R(x-2,y-4,6,3,'#e0e0d0');R(x+1,y-1,4,2,'#f8f8e8');
       break;
-    case'crate':
-      R(x-6,y-10,12,10,'#8a6a3a');R(x-6,y-10,12,2,'#9a7a4a');
-      R(x-6,y-6,12,1,'#5a4a2a');R(x-6,y-2,12,2,'#5a4a2a');
-      break;
+    case'crate':{   // alguns caixotes vem empilhados ou destampados (sorteio pela semente do objeto)
+      const v=((d.seed||0)*131.7)%1;
+      FURN34.deco(v>=.85?'crate2':v<.25?'crateOpen':'crate',x,y);
+      break;}
     case'hydrant':
-      R(x-3,y-10,6,10,'#c03030');R(x-4,y-12,8,3,'#e04040');
-      R(x-3,y-4,1,3,'#8a2020');R(x+2,y-4,1,3,'#8a2020');
+      FURN34.deco('hydrant',x,y+1);
       break;
     case'cone':
-      R(x-2,y-12,4,12,'#e08a20');R(x-3,y-3,6,3,'#c07018');
-      R(x-2,y-8,4,1,'#fff');R(x-1,y-5,2,1,'#fff');
+      FURN34.deco('cone',x,y);
       break;
     // --- new forest ---
     case'bush2':
@@ -1204,30 +1191,23 @@ function drawDecoration0(d){
       R(x-4,y-6,2,5,'#90c8e0');R(x+2,y-7,2,6,'#90c8e0');
       break;
     case'frozen_log':
-      shadow(x,y+2,8,3);
-      R(x-8,y-5,16,6,'#5a4a3a');R(x-8,y-5,16,2,'#e8f4f8');
-      R(x-6,y-3,3,3,'#a0d0e0');R(x+2,y-3,3,3,'#a0d0e0');
+      shadow(x,y+2,8,3);OBJ34.shortLog(x,y,(d.seed*997)|0,true);
       break;
     case'ski':
       R(x-8,y-2,16,2,'#c0d0e0');R(x-7,y-4,3,3,'#a0b0c0');R(x+4,y-4,3,3,'#a0b0c0');
       break;
     // --- new city ---
     case'dumpster':
-      R(x-9,y-14,18,14,'#3a5a3a');R(x-9,y-16,18,3,'#4a6a4a');
-      R(x-7,y-12,6,8,'#2a4a2a');R(x+1,y-12,6,8,'#2a4a2a');
-      R(x-9,y-2,18,2,'#2a3a2a');
+      FURN34.deco('dumpster',x,y);
       break;
     case'graffiti':
-      R(x-6,y-8,12,8,'#4a4a50');
-      R(x-5,y-7,3,2,'#e040a0');R(x-1,y-6,4,2,'#40c0e0');R(x+3,y-5,3,2,'#e0e040');
+      FURN34.deco('graffiti',x,y);
       break;
     case'barrier':
-      R(x-8,y-6,16,4,'#c05020');R(x-8,y-6,16,1,'#e8e8e8');R(x-8,y-3,16,1,'#e8e8e8');
-      R(x-7,y-2,2,3,'#5a5a5a');R(x+5,y-2,2,3,'#5a5a5a');
+      FURN34.deco('barrier',x,y);
       break;
     case'mailbox':
-      R(x-1,y-8,2,8,'#4a4a4a');R(x-4,y-14,8,7,'#3060a0');R(x-4,y-15,8,2,'#4080c0');
-      R(x-2,y-12,4,2,'#1a3a60');
+      FURN34.deco('mailbox',x,y+2);
       break;
     case'bike':
       shadow(x,y+2,8,2);
@@ -1886,7 +1866,6 @@ function drawBldStatic(b){
   const c=cv.getContext('2d'),R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x-b.x),Math.round(y-b.y),w,h);};
   R(b.x,b.y,b.w,b.h,'#3a2a1c');
   for(const r of b.rooms)floorDraw(c,r,b.x,b.y);
-  for(const f of b.furn.slice().sort((p,q)=>p.y-q.y))furnDraw(c,f,b.x,b.y);
   for(const w of b.walls){
     R(w.x,w.y,w.w,w.h,'#3a2a1c');
     if(w.w>=w.h)R(w.x,w.y,w.w,1,'#5e4830');else R(w.x,w.y,1,w.h,'#5e4830');
@@ -1896,6 +1875,9 @@ function drawBldStatic(b){
     else{R(g.r.x-1,g.r.y,2,IWT,'#7a5e3a');R(g.r.x+GAPW-1,g.r.y,2,IWT,'#7a5e3a');}
   }
   R(b.doorX,b.y+b.h-WT,b.door,WT,'#3a2a1c');
+  /* moveis em 3/4 (js/51): depois das paredes, porque os altos sobem na frente da parede de tras; do fundo para a frente */
+  FURN34.prepare(b);
+  for(const f of b.furn.slice().sort((p,q)=>(p.y+p.h)-(q.y+q.h)))furnDraw(c,f,b.x,b.y);
   b._fc=cv;
 }
 /* o jogador só enxerga o cômodo em que está (no multiplayer, também o cômodo do parceiro que estiver no mesmo prédio) */
