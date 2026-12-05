@@ -177,7 +177,7 @@ function draw(){
   if(it.out==='campfire')drawCampfire({x:it.x,y:it.y,t:0,flicker:T*9});
   else if(it.out==='well')drawWell({x:it.x,y:it.y,g:0});
   else if(it.out==='tent')drawTent({x:it.x,y:it.y});
-  else drawGreenhouseFrame({x:it.x,y:it.y});
+  else{drawGreenhouseBack({x:it.x,y:it.y});drawGreenhouseFrame({x:it.x,y:it.y});}
   ctx.globalAlpha=1;
   ctx.fillStyle='rgba('+c+','+pulse.toFixed(2)+')';
   ctx.fillRect(a.x0,a.y0,k.w,1);ctx.fillRect(a.x0,a.y1-1,k.w,1);ctx.fillRect(a.x0,a.y0,1,k.h);ctx.fillRect(a.x1-1,a.y0,1,k.h);

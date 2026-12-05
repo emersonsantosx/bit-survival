@@ -257,12 +257,34 @@ function drawGreenhouses(vx0,vx1,vy0,vy1){
     for(let k=1;k<3;k++){R(g.x+k*CELL,g.y+1,1,GH-2,'#6a5a3c');R(g.x+1,g.y+k*CELL,GH-2,1,'#6a5a3c');}
   }
 }
-function drawGreenhouseFrame(g){   // moldura e vidro, na profundidade da borda de baixo
-  const ga=ctx.globalAlpha;ctx.globalAlpha=ga*.55;boxShadow(g.x,g.y-2,GH,GH,9);ctx.globalAlpha=ga;   // sombra fraca de vidro, segue o sol
-  ctx.fillStyle='rgba(190,235,250,.16)';ctx.fillRect(g.x,g.y,GH,GH);
-  R(g.x,g.y,GH,2,'#f4eedc');R(g.x,g.y+GH-2,GH,2,'#b8b098');R(g.x,g.y,2,GH,'#f4eedc');R(g.x+GH-2,g.y,2,GH,'#b8b098');   // norte e oeste claros, sul e leste na sombra
-  for(const c of [[g.x,g.y],[g.x+GH-3,g.y],[g.x,g.y+GH-3],[g.x+GH-3,g.y+GH-3]]){R(c[0],c[1]-6,3,9,'#8a6a44');R(c[0],c[1]-6,3,1,'#c9a54a');R(c[0],c[1]-5,1,8,'#a88358');}
-  R(g.x+2,g.y+2,GH-4,1,'rgba(255,255,255,.35)');
+/* estufa em visao 3/4: paredes de vidro com altura sobre os 48x48 e telhado de duas aguas (cumeeira de norte a sul, empena virada para a camera).
+   O fundo entra na profundidade da borda de cima e o resto na da borda de baixo, entao quem esta dentro fica entre os dois. */
+const GHW=14,GHR=9;   // altura das paredes e quanto a cumeeira sobe
+function ghPost(x,yb){R(x,yb-GHW,3,GHW,'#8a6a44');R(x,yb-GHW,1,GHW,'#a88358');R(x,yb-GHW,3,1,'#c9a54a');}
+function drawGreenhouseBack(g){
+  const x=g.x,y=g.y;
+  ctx.fillStyle='rgba(190,235,250,.22)';ctx.fillRect(x,y-GHW,GH,GHW);
+  R(x,y-GHW,GH,1,'#d8d2c0');R(x,y-1,GH,2,'#b8b098');
+  for(let k=1;k<3;k++)R(x+k*CELL,y-GHW,1,GHW,'#d8d2c0');   // caixilhos
+  ghPost(x,y+1);ghPost(x+GH-3,y+1);
+}
+function drawGreenhouseFrame(g){
+  const x=g.x,y=g.y,mid=x+GH/2,eaveN=y-GHW,eaveS=y+GH-GHW;
+  const ga=ctx.globalAlpha;ctx.globalAlpha=ga*.55;boxShadow(x,y-2,GH,GH,18);ctx.globalAlpha=ga;   // sombra fraca de vidro, segue o sol
+  const poly=(col,pts)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fill();};
+  poly('rgba(220,246,255,.17)',[[x,eaveN],[mid,eaveN-GHR],[mid,eaveS-GHR],[x,eaveS]]);                 // agua de oeste (no sol)
+  poly('rgba(110,170,205,.16)',[[mid,eaveN-GHR],[x+GH,eaveN],[x+GH,eaveS],[mid,eaveS-GHR]]);           // agua de leste
+  poly('rgba(190,235,250,.20)',[[x,eaveS],[mid,eaveS-GHR],[x+GH,eaveS]]);                              // empena da frente
+  ctx.fillStyle='rgba(190,235,250,.14)';ctx.fillRect(x,eaveS,GH,GHW);                                  // vidro da frente
+  const line=(x0,y0,x1,y1,col)=>{const n=Math.max(1,Math.round(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)R(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,col);};
+  line(mid,eaveN-GHR,mid,eaveS-GHR,'#f4eedc');                                                         // cumeeira
+  for(const yy of[eaveN,eaveN+CELL,eaveN+CELL*2,eaveS]){line(x,yy,mid,yy-GHR,'#f4eedc');line(mid,yy-GHR,x+GH-1,yy,'#b8b098');}   // caibros
+  R(x,eaveN,2,GH,'#f4eedc');R(x+GH-2,eaveN,2,GH,'#b8b098');                                            // beirais
+  R(x,eaveS,GH,2,'#f4eedc');R(x,y+GH-2,GH,2,'#b8b098');                                                // frechal e base da frente
+  R(x+CELL,eaveS+2,1,GHW-4,'#e4ddc8');R(x+CELL*2,eaveS+2,1,GHW-4,'#e4ddc8');
+  line(mid,eaveS-GHR,mid,eaveS,'#d8d2c0');
+  ghPost(x,y+GH);ghPost(x+GH-3,y+GH);
+  R(x+3,eaveS+3,8,1,'rgba(255,255,255,.4)');R(x+CELL+3,eaveS+5,5,1,'rgba(255,255,255,.3)');            // reflexos
 }
 
 /* ---- salvar, carregar e sincronizar ---- */
@@ -394,7 +416,7 @@ function gardensGen(){
 }
 const plotAria={ARAR:'Arar a terra',PLANTAR:'Plantar semente',REGAR:'Regar',COLHER:'Colher'};
 
-window.ghPack=ghPack;window.ghLoad=ghLoad;window.ghRemote=ghRemote;window.ghSpot=ghSpot;window.ghBuild=ghBuild;window.drawGreenhouses=drawGreenhouses;window.drawGreenhouseFrame=drawGreenhouseFrame;window.ghList=()=>ghs;window.plotList=()=>plots;
+window.ghPack=ghPack;window.ghLoad=ghLoad;window.ghRemote=ghRemote;window.ghSpot=ghSpot;window.ghBuild=ghBuild;window.drawGreenhouses=drawGreenhouses;window.drawGreenhouseFrame=drawGreenhouseFrame;window.drawGreenhouseBack=drawGreenhouseBack;window.ghList=()=>ghs;window.plotList=()=>plots;
 window.GREENHOUSE_OK=()=>selectedMap==='snow';   // estufa so onde nao da para arar ao ar livre
 window.plantTick=plantTick;window.hoeTill=hoeTill;window.ghostFor=ghostFor;window.soilBad=soilBad;window.frontCell=frontCell;function plotsRemark(){for(const p of plots)mark(p);}
 window.plotsRemark=plotsRemark;window.plotCands=plotCands;window.isSeedItem=t=>!!SEED2CROP[t];window.heldSeed=heldSeed;window.plotNeedsSeed=plotNeedsSeed;window.plotDo=plotDo;window.drawPlots=drawPlots;window.plotsInView=plotsInView;window.drawPlant=drawPlant;window.drawPlantShadows=drawPlantShadows;

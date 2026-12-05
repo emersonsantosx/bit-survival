@@ -1479,7 +1479,8 @@ function render(){
   drawPrints(vx0,vx1,vy0,vy1);
   const vehView=vehicles.filter(v=>v.x+v.w>vx0&&v.x-v.w<vx1&&v.y+40>vy0&&v.y-44<vy1);
   for(const v of vehView)drawVehicleGround(v);   // sombra e marolas no chao; o corpo (3/4) entra na ordem de profundidade mais abaixo
-  if(plane&&plane.x+60>vx0&&plane.x-60<vx1&&plane.y+50>vy0&&plane.y-50<vy1)drawPlane(plane);
+  const planeView=plane&&plane.x+60>vx0&&plane.x-60<vx1&&plane.y+70>vy0&&plane.y-50<vy1;
+  if(planeView)drawPlaneGround(plane);   // sombra no chao; o helicoptero (3/4) entra na ordem de profundidade mais abaixo
   const vis=b=>b.x<vx1&&b.x+b.w>vx0&&b.y<vy1&&b.y+b.h>vy0;
   for(const b of blds){
     if(!vis(b))continue;
@@ -1569,7 +1570,7 @@ function render(){
   if(window.stashList)for(const s of stashList())if(s.x>vx0-20&&s.x<vx1+20&&s.y>vy0&&s.y<vy1+20)list.push({y:stashDepth(s),k:17,o:s});
   if(window.wellList)for(const w of wellList())if(w.x>vx0-20&&w.x<vx1+20&&w.y>vy0&&w.y<vy1+36)list.push({y:wellDepth(w),k:18,o:w});
   if(window.logList)for(const L of logList())if(L.x>vx0-40&&L.x<vx1+40&&L.y>vy0-30&&L.y<vy1+40)list.push({y:logDepth(L),k:19,o:L});
-  for(const g of ghList())if(g.x+48>vx0&&g.x<vx1&&g.y+48>vy0-10&&g.y<vy1+10)list.push({y:g.y+48,k:14,o:g});
+  for(const g of ghList())if(g.x+48>vx0&&g.x<vx1&&g.y+48>vy0-10&&g.y<vy1+30)list.push({y:g.y+48,k:14,o:g});
   for(const z of zombies)if(!z.dead&&z.x>vx0&&z.x<vx1&&z.y>vy0&&z.y<vy1)list.push({y:z.y,k:1,o:z});
   for(const a of animals)if(!a.dead&&a.x>vx0&&a.x<vx1&&a.y>vy0&&a.y<vy1)list.push({y:a.y,k:7,o:a});
   drawBirdsGround(vx0,vx1,vy0,vy1,list);
@@ -1592,6 +1593,8 @@ function render(){
   /* o telhado entra na ordem de profundidade pela base da casa: o que está na frente dela (copa de árvore) passa por cima, o resto fica coberto */
   for(const b of blds)if(vis(b)&&b.roofA>.02)list.push({y:b.y+b.h,k:20,o:b});
   for(const v of vehView)list.push({y:v.y,k:25,o:v});
+  if(planeView)list.push({y:plane.y+8,k:26,o:plane});
+  for(const g of ghList())if(g.x+48>vx0&&g.x<vx1&&g.y+48>vy0-10&&g.y<vy1+30)list.push({y:g.y,k:27,o:g});   // vidro do fundo da estufa: atras de quem esta dentro
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
     if(e.k===0){drawTree(e.o);fruitOver(e.o);}
@@ -1602,6 +1605,12 @@ function render(){
       /* item no chao nunca some embaixo do veiculo: o que esta na frente (ou e o alvo de pegar) volta por cima */
       for(const it of items)if(Math.abs(it.x-v.x)<24&&it.y<v.y+22&&it.y>(it===nearIt?v.y-36:v.y-4)&&!itemIndoor(it))drawItem(it,it===nearIt);
     }
+    else if(e.k===26){
+      const q=e.o;drawPlane(q);
+      /* o saque no meio dos destrocos nunca some embaixo do helicoptero */
+      for(const it of items)if(Math.abs(it.x-q.x)<46&&it.y>q.y-34&&it.y<q.y+24&&!itemIndoor(it))drawItem(it,it===nearIt);
+    }
+    else if(e.k===27)drawGreenhouseBack(e.o);
     else if(e.k===4)drawCampfire(e.o);
     else if(e.k===9)drawTent(e.o);
     else if(e.k===17)drawStash(e.o);
