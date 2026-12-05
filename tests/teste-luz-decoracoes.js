@@ -2,11 +2,11 @@
    Antes: as decoracoes altas tinham uma elipse parada perto do pe (um poste de 26 px e uma estatua de 41 px com a mesma mancha), o barco era um casco de lado
    com sombra azul fixa, o bau de mapa e a barraca velha eram desenhados de frente (tampa, corpo e fecho; triangulo) e havia duas bandeiras no mesmo `case`
    (a segunda nunca era usada).
-   Regra: vista de cima, luz a noroeste (borda norte e oeste clara, sul e leste escura) e sombra projetada que segue o sol, com o tamanho da peca.
+   Regra: visao 3/4, luz a noroeste (topo e lado oeste claros, frente e lado leste escuros) e sombra projetada que segue o sol, com o tamanho da peca.
    Confere:
    - a sombra das decoracoes altas cai para o oeste de manha e para o leste de tarde;
-   - bau de mapa: tampa vista de cima, borda norte mais clara que a leste (antes a cinta leste era a parte clara);
-   - barraca velha: aba de tras (virada para o sol) mais clara que a da frente;
+   - bau de mapa: topo da tampa mais claro que a frente;
+   - barraca velha: agua de oeste (virada para o sol) mais clara que a de leste;
    - a bandeira tem uma so definicao;
    - sem erros de JS.
    Uso: node tests/teste-luz-decoracoes.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
@@ -51,12 +51,13 @@ const { chromium } = require('playwright');
       }
       o.sombra.push(rr);
     }
-    // luz embutida (meio-dia): bau fechado (tampa 14x9 em (X-7, Y-9)) e barraca velha
+    // luz embutida (meio-dia): bau fechado (tampa por volta de Y-12, frente por volta de Y-1) e barraca velha
     dia(12);
     drawDecoration0({ type: 'chest', x: X, y: Y, seed: .3, kind: 'wood', open: false });
-    o.luz.bau = { norte: lum(X - 1, Y - 9), leste: lum(X - 7 + 13, Y - 5) };
+    const area = (x0, y0, x1, y1) => { let s = 0, n = 0; for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { s += lum(x, y); n++; } return s / n; };   // media: as juntas e costuras variam
+    o.luz.bau = { topo: area(X - 1, Y - 13, X + 2, Y - 10), frente: area(X + 1, Y - 3, X + 4, Y - 1) };
     fundo(); drawDecoration0({ type: 'oldtent', x: X, y: Y, seed: .3 });
-    o.luz.barraca = { tras: lum(X - 8, Y - 12), frente: lum(X - 8, Y - 3) };
+    o.luz.barraca = { oeste: area(X - 12, Y - 10, X - 8, Y - 6), leste: area(X + 8, Y - 10, X + 12, Y - 6) };
     o.bandeiras = (drawDecoration0.toString().match(/case\s*'flag'/g) || []).length;
     return o;
   });
@@ -66,8 +67,8 @@ const { chromium } = require('playwright');
     ok(s.tarde.dx > .5, `${s.nome} de tarde: sombra para o leste (${s.tarde.dx.toFixed(1)} px)`);
     if (s.min) ok(s.manha.alc >= s.min, `${s.nome}: sombra do tamanho da peca (alcance de manha ${s.manha.alc.toFixed(0)} px, minimo ${s.min})`);
   }
-  ok(r.luz.bau.norte - r.luz.bau.leste >= 40, `bau de mapa: borda norte da tampa mais clara que a leste (${r.luz.bau.norte.toFixed(0)} contra ${r.luz.bau.leste.toFixed(0)})`);
-  ok(r.luz.barraca.tras - r.luz.barraca.frente >= 30, `barraca velha: aba de tras mais clara que a da frente (${r.luz.barraca.tras.toFixed(0)} contra ${r.luz.barraca.frente.toFixed(0)})`);
+  ok(r.luz.bau.topo - r.luz.bau.frente >= 25, `bau de mapa: topo da tampa mais claro que a frente (${r.luz.bau.topo.toFixed(0)} contra ${r.luz.bau.frente.toFixed(0)})`);
+  ok(r.luz.barraca.oeste - r.luz.barraca.leste >= 15, `barraca velha: agua de oeste mais clara que a de leste (${r.luz.barraca.oeste.toFixed(0)} contra ${r.luz.barraca.leste.toFixed(0)})`);
   ok(r.bandeiras === 1, `bandeira: uma so definicao em drawDecoration0 (${r.bandeiras})`);
   ok(r.erros.length === 0 && errs.length === 0, 'sem erros de JS ' + r.erros.concat(errs).join(';'));
   await b.close(); process.exit(bad ? 1 : 0);

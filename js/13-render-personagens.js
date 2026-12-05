@@ -963,34 +963,14 @@ function drawDecoration0(d){
       R(x-5,y-26,1,24,'#44444c');R(x+4,y-26,1,24,'#1c1c22');R(x-4,y-35,1,9,'#44444c');R(x+3,y-35,1,9,'#1c1c22');   // luz a noroeste
       break;}
     case'chest':{
-      /* bau de mapa visto de cima (antes era de frente, com tampa, corpo e fecho): tampa 14x9 com so 3 px de frente; luz a noroeste; sombra do sol */
-      const col=d.kind==='gold'?['#8a5a1a','#f0c830','#5a3a10']:d.kind==='ice'?['#5a7a98','#c8e4f4','#3a5a78']:['#8a6a3a','#c0a060','#5a4426'];
-      const x0=x-7,y0=y-9;
-      boxShadow(x0,y0+3,14,9,5);
-      R(x0-1,y0-1,16,14,'#2a1c10');                                      // contorno
-      if(d.open){
-        R(x0,y0-4,14,3,col[0]);R(x0,y0-4,14,1,col[1]);                   // tampa levantada, vista por tras
-        R(x0,y0-1,14,10,col[2]);R(x0+1,y0,12,8,'#1a1008');               // borda e fundo escuro
-        R(x0+2,y0+2,4,2,'#3a2a14');R(x0+8,y0+4,3,2,'#3a2a14');           // sombra do que ha dentro
-        R(x0,y0-1,14,1,col[1]);R(x0,y0-1,1,10,col[1]);                   // luz: bordas norte e oeste
-        R(x0,y0+9,14,3,col[0]);R(x0,y0+11,14,1,col[2]);                  // frente
-      }else{
-        R(x0,y0,14,9,col[0]);R(x0+13,y0+1,1,8,col[2]);                   // tampa; borda leste na sombra
-        R(x0+2,y0,2,12,col[1]);R(x0+10,y0,2,12,col[1]);                  // cintas
-        R(x0,y0,14,1,col[1]);R(x0,y0,1,9,col[1]);                        // luz: bordas norte e oeste da tampa
-        R(x0,y0+9,14,3,col[2]);R(x0,y0+9,14,1,col[0]);                   // frente voltada para o sul
-        R(x-1,y0+9,3,3,'#ffd84a');R(x,y0+10,1,1,'#503010');              // fecho
-        if(d.main&&((T*1.2)%2.4)<.3)R(x+3+Math.round(Math.sin(T*9)),y0-3,2,2,'#fff');
-      }
+      /* bau de mapa em visao 3/4 (modelo no js/50); sombra do sol */
+      boxShadow(x-7,y-8,14,8,7);
+      OBJ34.chest(x,y,d.kind==='gold'||d.kind==='ice'?d.kind:'wood',0,d.open);
+      if(!d.open&&d.main&&((T*1.2)%2.4)<.3)R(x+3+Math.round(Math.sin(T*9)),y-17,2,2,'#fff');
       break;}
     case'oldtent':{
-      /* barraca velha vista de cima (antes um triangulo de frente): aba de tras virada para o sol, aba da frente na sombra, neve na cumeeira e entrada escura */
-      boxShadow(x-17,y-13,34,13,12);
-      for(let r=0;r<16;r++){const half=14+Math.round(r*.2),ry=y-15+r,back=r<8;R(x-half,ry,half*2,1,back?(r%4===3?'#6c7c5a':'#7a8a68'):(r%4===1?'#3e4e32':'#4a5a3c'));R(x-half,ry,1,1,back?'#94a482':'#6c7c5a');R(x+half-1,ry,1,1,'#2e3c26');}
-      R(x-14,y-15,28,1,'#94a482');R(x-15,y+1,32,1,'#2a3820');
-      R(x-12,y-9,24,2,'#eef4f8');R(x-9,y-11,8,2,'#eef4f8');R(x+3,y-8,7,1,'#d4e0e8');R(x-12,y-9,1,1,'#fff');   // neve sobre a cumeeira
-      for(let r=0;r<7;r++){const dh=Math.round(1.5+r*.7);R(x-dh,y-6+r,dh*2,1,'#1c2218');}                     // entrada
-      R(x-16,y-1,2,3,'#5a4a34');R(x+15,y-1,2,3,'#5a4a34');
+      boxShadow(x-15,y-13,30,13,12);
+      OBJ34.oldTent(x,y);
       break;}
     case'sled':
       shadow(x,y+2,11,3);R(x-11,y-1,22,1,'#3a2a1a');R(x-10,y-4,20,3,'#6a4a2a');R(x-6,y-9,12,5,'#8a6a3a');R(x-6,y-9,12,1,'#a98a5a');R(x-6,y-9,12,2,'#eef4f8');
@@ -1141,17 +1121,13 @@ function drawDecoration0(d){
       R(x-3,y-9+by,6,3,'#e2503c');R(x-3,y-6+by,6,3,'#f4f1e8');R(x-3,y-3+by,6,3,'#e2503c');
       break;}
     case'boat':{
-      /* barco visto de cima (antes um casco de lado, meia elipse): casco fino com a proa para o leste, convés, cabine com so 3 px de frente, mastro e a sombra do sol na agua */
-      const bo=Math.round(Math.sin(T*1.5+d.seed*9)*1.5),cy=y-1+bo,hc=d.seed<.5?['#8a3a2a','#b05a44','#5a2218']:['#2a5a8a','#4a82b4','#183a5a'];
-      const hull=(ins,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-24+ins,cy-8+ins);ctx.quadraticCurveTo(x+12,cy-10+ins,x+26-ins,cy);ctx.quadraticCurveTo(x+12,cy+10-ins,x-24+ins,cy+8-ins);ctx.closePath();ctx.fill();};
+      /* barco em visao 3/4 (modelo no js/50): costado, conves, cabine e mastro, balancando; a bandeirinha tremula */
+      const bo=Math.round(Math.sin(T*1.5+d.seed*9)*1.5),cy=y-1+bo;
       ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+1,29,10+Math.sin(T*2)*.6,0,0,6.283);ctx.stroke();   // marolinha
       boxShadow(x-24,cy-6,48,13,8);
-      groundShadowBatch([[x+15,cy+1,18,1,6,.3]],.8);   // sombra do mastro
-      hull(0,hc[2]);hull(1,hc[0]);hull(3,'#d8c9a8');                      // casco, borda e convés
-      ctx.strokeStyle=hc[1];ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-23,cy-7);ctx.quadraticCurveTo(x+12,cy-9,x+24,cy-1);ctx.stroke();   // luz: borda norte do casco
-      R(x-8,cy-8,14,10,'#e8e0cf');R(x-8,cy-8,14,1,'#fff');R(x-8,cy-8,1,10,'#fff');R(x+5,cy-7,1,9,'#b8b09c');   // teto da cabine
-      R(x-8,cy+2,14,3,'#37526b');R(x-8,cy+4,14,1,'#26394a');                                                    // frente da cabine (janelas)
-      R(x+14,cy-1,2,2,'#6a5236');R(x+14,cy-18,1,17,'#6a5236');R(x+14,cy-18,6+Math.round(Math.sin(T*3)*1),3,'#e2503c');   // mastro com bandeirinha
+      groundShadowBatch([[x+15,cy+1,22,1,6,.3]],.8);   // sombra do mastro
+      OBJ34.boat(x,cy,d.seed<.5?0:1);
+      R(x+15,cy-23,6+Math.round(Math.sin(T*3)*1),3,'#e2503c');   // bandeirinha no alto do mastro
       break;}
     case'searock':{
       shadow(x,y+2,12,3);
@@ -1264,13 +1240,7 @@ function drawDecoration0(d){
 }
 function drawCampfire(c){
   const x=c.x,y=c.y;shadow(x,y+2,10,4);
-  // Pedras em círculo
-  for(let i=0;i<6;i++){
-    const a=i*1.05, rx=Math.cos(a)*7, ry=Math.sin(a)*4;
-    R(x+rx-2,y+ry-1,4,3,'#6a6a70');R(x+rx-1,y+ry-2,2,2,'#8a8a90');R(x+rx-2,y+ry-1,1,1,'#a4a4aa');R(x+rx+1,y+ry+1,1,1,'#4a4a50');   // luz noroeste, sombra sudeste
-  }
-  // Lenha cruzada
-  R(x-7,y-2,14,3,'#5a3a1c');R(x-2,y-5,3,8,'#6a4a28');R(x+1,y-4,3,7,'#4a2a14');
+  OBJ34.fireBack(x,y);   // cinzas, pedras de tras e lenha armada (visao 3/4, js/50)
   // Chamas animadas (pontiagudas, não bloco de lava)
   const flick=c.flicker||0;
   const tongues=[
@@ -1292,6 +1262,7 @@ function drawCampfire(c){
     // núcleo branco quente
     if(t.phase===0) R(x-1, baseY-Math.round(h*0.5), 2, Math.round(h*0.25), '#fff2a0');
   }
+  OBJ34.fireFront(x,y);   // as pedras da frente cobrem o pe das chamas
   // Brasas
   if(Math.random()<0.35) parts.push({x:x+rnd(-4,4),y:y-8,vx:rnd(-8,8),vy:rnd(-40,-15),t:rnd(.4,.8),c:pick(['#ff8020','#ffc040','#ffe080'])});
   if(dark>.1){ctx.fillStyle='rgba(255,120,30,'+(0.12*dark).toFixed(3)+')';ctx.beginPath();ctx.arc(x,y-4,52,0,6.283);ctx.fill();}
@@ -1328,57 +1299,29 @@ function vehDriverLook(v){
   if(v.driverId){const rp=remotePlayers[v.driverId];if(rp&&rp.alive!==false)return remoteLook(rp);}
   return null;
 }
-/* helicóptero militar caído (visto de cima): nariz para a esquerda, cauda para a direita.
-   A caixa de colisão continua a mesma do avião antigo (70 x 32); pás e destroços ficam só de enfeite. */
-function drawPlane(p){
+/* helicóptero militar caído em visão 3/4 (modelo no js/50): nariz para a esquerda, cauda para a direita.
+   A caixa de colisão continua a mesma (70 x 32); pás e destroços ficam só de enfeite. A sombra fica no chão (drawPlaneGround) e o corpo entra na
+   ordem de profundidade (js/14), para quem passa atrás ficar encoberto. */
+function drawPlaneGround(p){
   const x=p.x,y=p.y;
-  shadow(x,y+10,30,14);
-  // patins (um deles torto)
-  R(x-24,y-14,34,2,'#25272b');R(x-24,y+12,34,2,'#25272b');
-  R(x-15,y-14,2,28,'#25272b');R(x+3,y-14,2,28,'#25272b');
-  R(x-27,y-12,3,2,'#25272b');R(x-27,y+10,3,2,'#25272b');
-  // cabine
-  R(x-26,y-10,34,20,'#4e5a3e');R(x-25,y-9,32,18,'#5f6c4a');
-  R(x-30,y-6,4,12,'#4e5a3e');R(x-29,y-5,3,10,'#5f6c4a');
-  R(x-25,y-9,32,2,'rgba(255,255,255,.12)');
-  // para-brisa quebrado
-  R(x-29,y-6,11,12,'#2c3a44');R(x-28,y-5,9,10,'#6aa4bc');R(x-28,y-5,9,3,'#8cc2d6');
-  R(x-26,y-5,1,6,'#2c3a44');R(x-24,y-1,5,1,'#2c3a44');R(x-23,y-3,1,5,'#2c3a44');R(x-21,y+1,1,4,'#2c3a44');
-  R(x-28,y+2,3,3,'#33444e');
-  // porta aberta (caída ao lado)
-  R(x-16,y+10,14,5,'#4e5a3e');R(x-15,y+11,12,3,'#6aa4bc');
-  // marcas e listras
-  R(x-14,y-1,9,2,'#d6d2bc');R(x-12,y+3,5,2,'#b89a3a');
-  // motor / caixa de transmissão
-  R(x-7,y-9,17,18,'#3b4430');R(x-6,y-8,15,16,'#46503a');
-  R(x-4,y-6,2,12,'#2a3024');R(x,y-6,2,12,'#2a3024');R(x+4,y-6,2,12,'#2a3024');
-  R(x+1,y-9,9,6,'#1c1c1a');R(x+2,y-8,7,4,'#2a2622');          // queimado
-  // cauda
-  R(x+9,y-4,22,8,'#4e5a3e');R(x+10,y-3,20,6,'#5f6c4a');
-  R(x+9,y-4,22,1,'rgba(255,255,255,.12)');
-  R(x+24,y-3,3,6,'#b89a3a');
-  R(x+30,y-3,5,6,'#4e5a3e');R(x+31,y-9,4,18,'#46503a');R(x+31,y-9,4,2,'#c24a3a');
-  R(x+35,y-6,1,12,'#25272b');R(x+34,y-1,3,2,'#25272b');       // rotor traseiro
-  // rotor principal: cubo + pás (uma inteira, uma torta, uma quebrada)
-  R(x-3,y-3,7,7,'#1c1e20');R(x-1,y-1,3,3,'#55595e');
-  R(x,y-29,3,26,'#2a2d31');R(x,y-29,3,2,'#c24a3a');                                  // pá inteira para cima
-  for(let k=0;k<20;k++)R(x+2+k*.9|0,y+2+k*.5|0,3,2,'#2a2d31');                       // pá torta para baixo e direita
-  R(x+22,y+14,2,2,'#c24a3a');
-  for(let k=0;k<10;k++)R(x-3-k,y+3+k*.6|0,2,2,'#2a2d31');                            // pá curta quebrada
-  R(x-26,y+13,9,2,'#2a2d31');R(x-17,y+15,4,2,'#2a2d31');                            // pedaço da pá caído
-  // destroços
-  R(x-36,y-14,3,2,'#5f6c4a');R(x+38,y+9,4,3,'#46503a');R(x-20,y+19,3,2,'#25272b');R(x+18,y-18,3,2,'#25272b');R(x+36,y-16,2,2,'#c9a33a');
+  ctx.fillStyle=SUN.fs;ctx.beginPath();
+  boxShadowPath(x-28,y-4,38,13,19);   // cabine e motor
+  boxShadowPath(x+10,y+1,28,4,14);    // cauda
+  ctx.fill();
+}
+function drawPlane(p){
+  const x=Math.round(p.x),y=Math.round(p.y);
+  OBJ34.heli(x,y);
   // fogo baixo e fumaça subindo do motor
-  if(Math.sin(T*9)>-.2){R(x+3,y-10,3,3,'#e8842a');R(x+4,y-11,2,2,'#ffd84a');}
-  if(Math.sin(T*7+1.3)>.1){R(x+7,y-9,2,2,'#e8842a');}
+  if(Math.sin(T*9)>-.2){R(x+4,y-25,3,3,'#e8842a');R(x+5,y-26,2,2,'#ffd84a');}
+  if(Math.sin(T*7+1.3)>.1){R(x+8,y-23,2,2,'#e8842a');}
   const sa=ctx.globalAlpha;
   for(let k=0;k<4;k++){
     const ph=((T*.6+k*.25)%1);
-    ctx.globalAlpha=.85*(1-ph);
-    R(x+5+Math.sin(T*2+k)*3+ph*6,y-12-ph*26,5+ph*5|0,5+ph*5|0,'#3a3a3c');
+    ctx.globalAlpha=sa*.85*(1-ph);
+    R(x+6+Math.sin(T*2+k)*3+ph*6,y-28-ph*26,5+ph*5|0,5+ph*5|0,'#3a3a3c');
   }
   ctx.globalAlpha=sa;
-  snowCap(x-26,y-7,34,4);
 }
 /* ============ O OBSERVADOR (só na Floresta) ============
    Uma figura alta e sem rosto, parada em algum ponto da floresta à noite. O jogador a encontra ao andar (ela nunca surge do nada na frente dele).
@@ -1625,19 +1568,11 @@ function drawSleeper(x,y,sl,look){
   ctx.restore();
 }
 function drawTent(t){
-  /* barraca vista de cima (antes era um triangulo de frente): aba de tras virada para o sol (clara), aba da frente na sombra,
-     cumeeira no meio e a entrada aberta na frente. A sombra segue o sol. Os dormentes continuam sendo desenhados por cima. */
+  /* barraca em visao 3/4 (modelo no js/50): duas aguas, a de oeste no sol, e a entrada virada para a camera. A sombra segue o sol.
+     Os dormentes continuam sendo desenhados por cima, dentro da entrada. */
   const x=Math.round(t.x),y=Math.round(t.y);
-  boxShadow(x-22,y-12,44,10,13);
-  for(let r=0;r<22;r++){
-    const half=19+Math.round(r*.14),ry=y-24+r,back=r<11;
-    R(x-half,ry,half*2,1,back?((r%4===3)?'#6d8f56':'#7fa266'):((r%4===1)?'#3f6034':'#4d7040'));       // aba de tras clara, da frente escura
-    R(x-half,ry,1,1,back?'#9cbd80':'#6d8f56');R(x+half-1,ry,1,1,'#33502c');                           // borda oeste clara, leste escura
-  }
-  R(x-21,y-24,42,1,'#9cbd80');R(x-21,y-13,42,1,'#a9c48a');R(x-21,y-2,44,1,'#2d4426');                 // borda norte clara, cumeeira, borda sul escura
-  for(let r=0;r<9;r++){const dh=Math.round(2+r*.8);R(x-dh,y-11+r,dh*2,1,'#14181a');}                  // entrada
-  R(x-8,y-9,6,6,'#8a3a3a');R(x-8,y-9,6,2,'#d6d2c4');R(x+2,y-9,6,6,'#3a5a8a');R(x+2,y-9,6,2,'#d6d2c4');  // dois sacos de dormir
-  R(x-25,y-1,2,3,'#5a3a24');R(x+23,y-1,2,3,'#5a3a24');R(x-25,y-14,2,3,'#7a5a34');R(x+23,y-14,2,3,'#4a3220');   // estacas e pontas do mastro
+  boxShadow(x-19,y-17,38,16,15);
+  OBJ34.tent(x,y);
   if(P.sleeping&&P.sleeping.ref===t)drawSleeper(P.x,P.y,P.sleeping,myLook());
   for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.sl&&rp.sl.tent&&rp.alive!==false&&Math.hypot(rp.x-t.x,rp.y-t.y)<40)drawSleeper(rp.x,rp.y,rp.sl,remoteLook(rp));}
 }
@@ -1688,26 +1623,44 @@ function lakeShorePath(l, scale, c, sx, ox, oy){
   c.closePath();
 }
 function drawFountain(l){
-  const cx=Math.round(l.cx),cy=Math.round(l.cy),r=l.r;
-  const E=(rx,ry,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,6.283);ctx.fill();};
-  E(r*1.32,r*1.32*.92,'#8a8c90');           // calçada de pedra
-  E(r*1.22,r*1.22*.92,'#6b6e74');
-  E(r*1.1,r*1.1*.92,'#b4b6ba');             // borda do tanque
-  E(r*.98,r*.98*.92,'#2a88b0');             // água
-  E(r*.8,r*.8*.92,'#4ab0d0');
+  /* chafariz em visao 3/4: o tanque tem altura (costado de pedra na frente, agua rebaixada dentro da borda) e o pedestal sobe em camadas */
+  const cx=Math.round(l.cx),cy=Math.round(l.cy),r=l.r,H=5,K=.92;
+  const E=(rx,ry,col,yy)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(cx,yy===undefined?cy:yy,rx,ry,0,0,6.283);ctx.fill();};
+  E(r*1.32,r*1.32*K,'#8a8c90');           // calçada de pedra
+  E(r*1.24,r*1.24*K,'#6b6e74');
+  const rx=r*1.14,ry=rx*K,top=cy-H;
+  E(rx,ry,'#787a80');                                                                   // pe do tanque
+  ctx.fillStyle='#8c8e94';ctx.fillRect(cx-rx,top,rx*2,H);                              // costado
+  for(let i=1;i<9;i++){const a=i/9*Math.PI,x=cx-Math.cos(a)*rx,y=top+Math.sin(a)*ry;R(x,y+1,1,H-1,'#6a6c72');}   // juntas das pedras do costado
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(cx-rx,top,3,H);                    // luz a oeste
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(cx+rx-4,top,4,H);
+  E(rx,ry,'#b4b6ba',top);                                                                // borda de cima
+  const wx=r*.98,wy=wx*K;
+  E(wx,wy,'#5f6268',top);                                                                // parede de dentro
+  ctx.save();ctx.beginPath();ctx.ellipse(cx,top,wx,wy,0,0,6.283);ctx.clip();
+  E(wx,wy,'#2a88b0',top+3);E(wx*.82,wy*.82,'#4ab0d0',top+3);                             // água, 3 px abaixo da borda
   ctx.strokeStyle='rgba(200,240,255,.35)';ctx.lineWidth=1;
-  for(let k=0;k<2;k++){ctx.beginPath();ctx.ellipse(cx,cy,r*(.5+.2*k)+Math.sin(T*2+k)*1.5,r*(.5+.2*k)*.92,0,0,6.283);ctx.stroke();}
-  for(let i=0;i<8;i++){const a=i*.785;R(cx+Math.cos(a)*r*1.16-1,cy+Math.sin(a)*r*1.16*.92-1,3,2,'#9a9ca0');}  // tijolos da borda
-  ctx.lineWidth=1.5;ctx.strokeStyle='#d6d8dc';ctx.beginPath();ctx.ellipse(cx,cy,r*1.06,r*1.06*.92,0,.9*Math.PI,1.6*Math.PI);ctx.stroke();   // luz: borda clara a noroeste
-  ctx.strokeStyle='#7a7c82';ctx.beginPath();ctx.ellipse(cx,cy,r*1.06,r*1.06*.92,0,-.15*Math.PI,.6*Math.PI);ctx.stroke();   // e escura a sudeste
-  boxShadow(cx-5,cy-3,10,6,18);   // so o pedestal faz sombra, e ela cai sobre a agua e a calcada (que sao rasas)
-  R(cx-5,cy-3,10,6,'#8e9096');R(cx-3,cy-9,6,8,'#a8aaae');R(cx-2,cy-12,4,4,'#c4c6ca');  // pedestal em camadas
+  for(let k=0;k<2;k++){ctx.beginPath();ctx.ellipse(cx,top+3,r*(.5+.2*k)+Math.sin(T*2+k)*1.5,r*(.5+.2*k)*K,0,0,6.283);ctx.stroke();}
+  ctx.restore();
+  for(let i=0;i<8;i++){const a=i*.785;R(cx+Math.cos(a)*r*1.06-1,top+Math.sin(a)*r*1.06*K-1,3,2,'#9a9ca0');}  // pedras da borda
+  ctx.lineWidth=1.5;ctx.strokeStyle='#d6d8dc';ctx.beginPath();ctx.ellipse(cx,top,rx-1,ry-1,0,.9*Math.PI,1.6*Math.PI);ctx.stroke();   // luz: borda clara a noroeste
+  ctx.strokeStyle='#7a7c82';ctx.beginPath();ctx.ellipse(cx,top,rx-1,ry-1,0,-.15*Math.PI,.6*Math.PI);ctx.stroke();   // e escura a sudeste
+  boxShadow(cx-5,cy-3,10,6,22);   // so o pedestal faz sombra, e ela cai sobre a agua e a calcada (que sao rasas)
+  const drum=(rw,yb,h,side,lid)=>{   // tambor de pedra: costado e topo
+    E(rw,rw*.5,side,yb);ctx.fillStyle=side;ctx.fillRect(cx-rw,yb-h,rw*2,h);
+    ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(cx-rw,yb-h,2,h);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(cx+rw-2,yb-h,2,h);
+    E(rw,rw*.5,lid,yb-h);
+  };
+  drum(5,cy,9,'#8e9096','#c4c6ca');                         // pe do pedestal
+  drum(9,cy-10,3,'#9a9ca2','#d0d2d6');E(7,3.2,'#4ab0d0',cy-13);   // bacia de cima, com agua
+  drum(2.5,cy-13,6,'#a8aaae','#d8dade');
   for(let j=0;j<5;j++){                                                                // jatos de água
     const t=(T*1.6+j*.2)%1,a=(j-2)*.45;
-    const px=cx+Math.sin(a)*t*16,py=cy-12-Math.sin(t*3.14)*13+t*t*6;
+    const px=cx+Math.sin(a)*t*16,py=cy-19-Math.sin(t*3.14)*10+t*t*14;
     R(Math.round(px),Math.round(py),2,2,'#d8f2ff');
   }
-  R(cx-1,cy-18,2,6,'#bfe8ff');
+  R(cx-1,cy-25,2,6,'#bfe8ff');
+
 }
 function drawLake(l){
   if(l.fountain){drawFountain(l);return;}

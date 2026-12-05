@@ -575,9 +575,13 @@ function drawLMFlat(vx0,vx1,vy0,vy1){
     // caminho com hieróglifos até o altar
     R(F.cx-9,F.cy+16,18,F.y+F.h-(F.cy+16),'#d2b57c');
     for(let y=F.cy+22;y<F.y+F.h-6;y+=12){R(F.cx-6,y,3,5,'#8a6e44');R(F.cx+3,y,3,5,'#8a6e44');R(F.cx-1,y+1,2,3,'#a8442a');}
-    // altar em degraus
-    R(F.cx-30,F.cy-30,60,46,'#a8895a');R(F.cx-24,F.cy-26,48,38,'#b89a68');R(F.cx-16,F.cy-22,32,30,'#cdb080');
-    R(F.cx-30,F.cy+14,60,2,'#7a6240');
+    // altar em degraus, em visao 3/4: cada degrau mostra o topo e a frente (luz a noroeste)
+    for(const [dx,top,w,h,col] of [[-30,-30,60,41,'#a8895a'],[-24,-30,48,34,'#b89a68'],[-16,-30,32,27,'#cdb080']]){
+      const x=F.cx+dx,y=F.cy+top;
+      R(x,y,w,h,col);R(x,y,w,1,'#dcc290');R(x,y,1,h,'#dcc290');R(x+w-1,y+1,1,h-1,'#8a6e44');   // topo do degrau
+      R(x,y+h,w,5,'#7a6240');R(x,y+h,w,1,'#94784e');R(x,y+h+4,w,1,'#5e4a30');                   // frente do degrau
+      for(let j=x+8;j<x+w-2;j+=11)R(j,y+h+1,1,3,'#5e4a30');                                     // juntas das pedras
+    }
     // dunas invadindo as quinas
     R(F.x+4,F.y+4,26,10,'#e0c890');R(F.x+F.w-34,F.y+F.h-14,30,10,'#e0c890');R(F.x+F.w-24,F.y+6,18,6,'#e0c890');
   }else{

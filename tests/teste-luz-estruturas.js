@@ -2,11 +2,11 @@
    Antes: poco e bau eram desenhados de frente (uma parede de pedra e um bau com pes), a barraca era um triangulo de frente, e as sombras eram
    elipses fixas (poco, bau, tora, barraca, chafariz) ou nem existiam (cerca baixa, parede so com 1 px fixo, telhado). A luz embutida tambem estava
    invertida no oeste do piso e do telhado.
-   Regra: vista de cima (no maximo uma frente curta), luz a noroeste (borda norte/oeste clara, sul/leste escura) e sombra projetada sempre
+   Regra: visao 3/4 (topo e frente), luz a noroeste (topo e lado oeste claros, frente e lado leste escuros) e sombra projetada sempre
    dinamica, seguindo o sol (de manha cai para o oeste, de tarde para o leste), sem escurecer em dobro onde pecas vizinhas se encostam.
    Confere:
    - sombra de poco, bau, tora, barraca, chafariz, espantalho e estufa: o centro da sombra fica a oeste de manha e a leste de tarde;
-   - luz embutida: poco (aro NW mais claro que SE), bau (borda norte da tampa mais clara que a leste), barraca (aba de tras mais clara que a da frente);
+   - luz embutida: poco (lado oeste do aro mais claro que o leste), bau (topo da tampa mais claro que a frente), barraca (agua de oeste mais clara que a de leste);
    - cerca baixa e parede: sombra do lado oposto ao sol; telhado: idem; fila de pecas: o escuro das emendas e igual ao do resto (um caminho so);
    - sem erros de JS.
    Uso: node tests/teste-luz-estruturas.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
@@ -61,16 +61,17 @@ const { chromium } = require('playwright');
     for (const [k, h] of [['manha', 8.5], ['tarde', 16.5]]) {
       dia(h); drawFountain({ cx: 100, cy: 80, r: 14 });
       const m = (x, y) => { let t = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) t += lum(x + i, y + j); return t / 9; };
-      o.chafariz[k] = { oeste: m(89, 83), leste: m(111, 83) };
+      o.chafariz[k] = { oeste: m(92, 82), leste: m(108, 82) };
     }
     // luz embutida (meio-dia: sombra curta, bem separada do sprite)
     dia(12);
-    drawWell({ x: 100, y: 80, t: 0 });   // anel: elipse centrada em (100,78), 8.6 x 5.2
-    o.luz.poco = { nw: lum(100 - 6.1, 78 - 3.7), se: lum(100 + 6.1, 78 + 3.7) };
-    fundo(); drawStash({ x: 100, y: 80, o: 0, s: [] });   // tampa 14x9 em (93,71)
-    o.luz.bau = { norte: lum(100 + 1, 71), leste: lum(93 + 13, 75) };
-    fundo(); drawTent({ x: 100, y: 80 });
-    o.luz.barraca = { tras: lum(100 - 14, 80 - 19), frente: lum(100 - 14, 80 - 5) };
+    drawWell({ x: 100, y: 80, t: 0 });   // aro com altura, centrado em (100,78): parede de pedra dos dois lados
+    const area = (x0, y0, x1, y1) => { let s = 0, n = 0; for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { s += lum(x, y); n++; } return s / n; };   // media: as juntas e tabuas variam
+    o.luz.poco = { topo: area(97, 74, 103, 74), oeste: area(92, 78, 96, 80), frente: area(98, 79, 102, 81), leste: area(104, 78, 108, 80) };
+    fundo(); drawStash({ x: 100, y: 80, o: 0, s: [] });   // caixa de 14 px: tampa por volta de y=68, frente por volta de y=79
+    o.luz.bau = { topo: area(99, 67, 102, 70), frente: area(101, 77, 104, 79) };
+    fundo(); drawTent({ x: 100, y: 80 });                  // duas aguas: oeste e leste da cumeeira
+    o.luz.barraca = { oeste: area(89, 59, 93, 63), leste: area(107, 59, 111, 63) };
     // cerca baixa, parede e telhado no mundo de verdade: o chao dos dois lados, em pedacos de varios pixels (o capim varia um pouco)
     const X0 = Math.round(P.x / 16) * 16, Y0 = Math.round(P.y / 16) * 16, bx = X0 / 16, by = Y0 / 16;
     const far = q => Math.abs(q.x - X0) > 330 || Math.abs(q.y - Y0) > 480;
@@ -119,9 +120,10 @@ const { chromium } = require('playwright');
   }
   ok(r.chafariz.manha.leste - r.chafariz.manha.oeste >= 6, `chafariz de manha: sombra do pedestal no lado oeste da agua (oeste ${r.chafariz.manha.oeste.toFixed(0)}, leste ${r.chafariz.manha.leste.toFixed(0)})`);
   ok(r.chafariz.tarde.oeste - r.chafariz.tarde.leste >= 6, `chafariz de tarde: sombra do pedestal no lado leste da agua (oeste ${r.chafariz.tarde.oeste.toFixed(0)}, leste ${r.chafariz.tarde.leste.toFixed(0)})`);
-  ok(r.luz.poco.nw - r.luz.poco.se >= 15, `poco: aro mais claro a noroeste que a sudeste (${r.luz.poco.nw.toFixed(0)} contra ${r.luz.poco.se.toFixed(0)})`);
-  ok(r.luz.bau.norte - r.luz.bau.leste >= 15, `bau: borda norte da tampa mais clara que a leste (${r.luz.bau.norte.toFixed(0)} contra ${r.luz.bau.leste.toFixed(0)})`);
-  ok(r.luz.barraca.tras - r.luz.barraca.frente >= 25, `barraca: aba de tras (virada para o sol) mais clara que a da frente (${r.luz.barraca.tras.toFixed(0)} contra ${r.luz.barraca.frente.toFixed(0)})`);
+  ok(r.luz.poco.topo - r.luz.poco.frente >= 25, `poco: topo do aro mais claro que a parede da frente (${r.luz.poco.topo.toFixed(0)} contra ${r.luz.poco.frente.toFixed(0)})`);
+  ok(r.luz.poco.oeste - r.luz.poco.leste >= 5, `poco: lado oeste do aro mais claro que o leste (${r.luz.poco.oeste.toFixed(0)} contra ${r.luz.poco.leste.toFixed(0)})`);
+  ok(r.luz.bau.topo - r.luz.bau.frente >= 25, `bau: topo da tampa mais claro que a frente (${r.luz.bau.topo.toFixed(0)} contra ${r.luz.bau.frente.toFixed(0)})`);
+  ok(r.luz.barraca.oeste - r.luz.barraca.leste >= 25, `barraca: agua de oeste (no sol) mais clara que a de leste (${r.luz.barraca.oeste.toFixed(0)} contra ${r.luz.barraca.leste.toFixed(0)})`);
   for (const k of ['baixa', 'parede', 'telhado']) {
     const nome = { baixa: 'cerca baixa', parede: 'parede', telhado: 'telhado' }[k];
     ok(r.manha[k].leste - r.manha[k].oeste >= 6, `${nome} de manha: chao do oeste mais escuro (oeste ${r.manha[k].oeste.toFixed(0)}, leste ${r.manha[k].leste.toFixed(0)})`);

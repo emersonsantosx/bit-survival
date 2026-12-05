@@ -199,8 +199,14 @@ function model(kind,col,o){
 /* ---------- geracao do sprite ---------- */
 let canvasesMade=0;
 function render(kind,col,yaw,o){
-  const hz=sizeOf(kind)[2],prims=model(kind,col,o),c=Math.cos(yaw),s=Math.sin(yaw),cv=document.createElement('canvas');cv.width=SW;cv.height=SH;
   canvasesMade++;
+  return raster(model(kind,col,o),yaw,SW,SH,OX,OY,sizeOf(kind)[2],o);
+}
+/* tracado de raios de uma lista de solidos num quadro de qualquer tamanho; (OX,OY) e o pixel do ponto do chao no centro do modelo.
+   hz = escala vertical (faixa escura junto do chao). o.dead = fuligem; o.snow = neve nas faces viradas para cima (1 pouca, 2 coberto).
+   Os objetos (js/50) usam o mesmo desenhista: mesma camera, mesma luz e mesmo acabamento dos veiculos. */
+function raster(prims,yaw,SW,SH,OX,OY,hz,o){
+  const c=Math.cos(yaw),s=Math.sin(yaw),cv=document.createElement('canvas');cv.width=SW;cv.height=SH;
   const g=cv.getContext('2d'),img=g.createImageData(SW,SH),px=img.data,N=SW*SH;
   const depth=new Float32Array(N).fill(-1),top=new Uint8Array(N),height=new Uint8Array(N),side=new Uint8Array(N);
   const dir=[s/KY,c/KY,1];
@@ -234,6 +240,7 @@ function render(kind,col,yaw,o){
     let col=h.p.paint?h.p.paint((u-T[0])/S[0],(v-T[1])/S[1],(z-T[2])/S[2],n.o):hex(h.p.col),isGlass=false,through=.55;
     if(col.g){if(col.busy)through=.84;col=col.g;isGlass=true;}
     if(h.p.glow)return col;
+    if(o.snow&&n[2]>.85&&!h.p.noSnow&&(o.snow>1||((Math.floor(u*.7)*5+Math.floor(v*.9)*3)%7+7)%7<3))col=[232,242,248];   // neve acumulada no que olha para cima
     const wx=n[0]*c-n[1]*s,wy=n[0]*s+n[1]*c,d=Math.max(0,wx*LX+wy*LY+n[2]*LZ);
     let k=Math.round((.64+.52*d)*16)/16;
     if(z<2.5*hz&&n[2]<.5)k*=.8;
@@ -337,6 +344,7 @@ function lampDots(v){   // so os farois que a camera enxerga: de costas nenhum, 
   return s<.3?[both[c>0?1:0]]:both;
 }
 
+window.SOLID34={raster,fit,hex,mix,prism,box,KY};   // o desenhista, para os objetos do cenario (js/50)
 window.VEH34={DIRS,SW,SH,OX,OY,KY,render,sprite,spriteOf,optsOf,warm,cache,yawOf,dirOf,topOf,nose,lampDots,
   get made(){return canvasesMade;},
   drawWreck(x,y,big){ctx.drawImage(sprite(big?'wreck2':'wreck','#7a4a30',0,{}),Math.round(x)-OX,Math.round(y)+3-OY);}};

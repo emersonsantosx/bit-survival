@@ -121,31 +121,11 @@ function sitTick(dt){
   if(joy.active&&Math.hypot(joy.x,joy.y)>.45&&st.t>.25&&!(P.fish&&P.fish.ph>=1))logStand(false);   // so o analogico levanta (menos na hora da fisgada, quando o jogador fica preso na vara)
 }
 
-/* ---------- desenho: casca, aneis na ponta cortada, nos e, na neve, uma capa de neve ---------- */
+/* ---------- desenho em visao 3/4 (modelo no js/50): cilindro com casca, nos, aneis nas pontas cortadas e, na neve, uma capa de neve ---------- */
 function drawLog(L){
-  const x=Math.round(L.x),y=Math.round(L.y),snow=snowOn(),h=L.a==='h';
-  const bark='#6b4a2e',barkHi='#8a6238',barkLo='#4a3220',cut='#d9b27a',cutIn='#b98a52';
-  if(h)boxShadow(x-22,y-4,44,7,7);else boxShadow(x-5,y-19,10,38,7);   // a sombra segue o sol (antes era uma elipse parada)
-  const sd=((L.x*7+L.y*13)|0)&15;   // dispersao fixa dos nos e das juntas da casca
-  ctx.save();ctx.translate(x,y);
-  if(h){
-    R2(-21,-8,42,11,'#2e2014');
-    R2(-20,-7,40,9,bark);R2(-20,-7,40,2,barkHi);R2(-20,0,40,2,barkLo);
-    for(let i=0;i<5;i++)R2(-17+((sd*3+i*8)%34),-5+(i%2)*2,1,3,barkLo);                   // sulcos da casca
-    R2(-8+(sd%9),-4,3,2,barkLo);R2(-7+(sd%9),-4,1,1,'#2e2014');                           // no da madeira
-    R2(-23,-6,3,8,'#2e2014');R2(-22,-5,3,6,cut);R2(-21,-4,1,4,cutIn);R2(-22,-5,3,1,'#f0d4a0');   // ponta cortada (aneis)
-    R2(19,-6,2,2,'#2e2014');R2(19,-7,2,1,barkHi);R2(18,-1,3,2,'#2e2014');                   // outra ponta quebrada
-    if(snow){R2(-19,-9,38,3,'#f0f6fa');R2(-16,-10,10,1,'#f0f6fa');R2(4,-10,8,1,'#f0f6fa');R2(-19,-6,38,1,'#cfdde8');}
-  }else{
-    R2(-6,-21,12,42,'#2e2014');
-    R2(-5,-20,10,38,bark);R2(-5,-20,2,38,barkHi);R2(3,-20,2,38,barkLo);
-    for(let i=0;i<5;i++)R2(-3+(i%2)*3,-17+((sd*3+i*8)%32),3,1,barkLo);
-    R2(-1,-6+(sd%9),2,3,barkLo);
-    R2(-6,16,12,5,'#2e2014');R2(-5,17,10,3,cut);R2(-3,18,6,1,cutIn);R2(-5,17,10,1,'#f0d4a0');   // ponta cortada virada para quem olha
-    R2(-4,-22,8,2,'#2e2014');R2(-3,-22,6,1,barkHi);
-    if(snow){R2(-6,-20,4,38,'#f0f6fa');R2(-7,-14,1,10,'#f0f6fa');R2(-2,-20,1,38,'#cfdde8');}
-  }
-  ctx.restore();
+  const x=Math.round(L.x),y=Math.round(L.y),h=L.a==='h';
+  if(h)boxShadow(x-22,y-4,44,7,8);else boxShadow(x-5,y-19,10,38,8);   // a sombra segue o sol (antes era uma elipse parada)
+  OBJ34.log(x,y,h,((L.x*7+L.y*13)|0)&15);                             // dispersao fixa dos nos e sulcos
   if(L.hp!==undefined)logDmgFx(L);
 }
 function logDepth(L){return L.a==='h'?L.y-6:L.y-14;}   // quem esta sentado (y do lugar) desenha por cima do tronco
