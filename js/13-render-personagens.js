@@ -925,7 +925,7 @@ function drawTreeCrown(t,s){
 const SNOWTOP={crate:[-6,-14,12,4],stump:[-4,-9,8,3],bench:[-9,-10,18,3],dumpster:[-9,-19,18,4],trash:[-3,-17,6,2]};
 function drawDecoration(d){
   if(window.decoDraw)decoDraw(d,drawDecoration0);else drawDecoration0(d);
-  const st=SNOWTOP[d.type];if(st&&snowAcc()>.06)snowCap(d.x+st[0],d.y+st[1]-(d.type==='crate'&&((d.seed||0)*131.7)%1>=.85?6:0),st[2],st[3]);   // caixote empilhado: a neve fica no de cima
+  const st=d.type==='bench'&&(d.dir==='e'||d.dir==='w')?[-3,-17,6,3]:SNOWTOP[d.type];if(st&&snowAcc()>.06)snowCap(d.x+st[0],d.y+st[1]-(d.type==='crate'&&((d.seed||0)*131.7)%1>=.85?6:0),st[2],st[3]);   // caixote empilhado: a neve fica no de cima
   if(d.hp!==undefined)decorDmgFx(d);
 }
 /* sombras das decoracoes altas: antes cada uma tinha uma elipse perto do pe (so um pouco deslocada), igual para um poste de 26 px e para uma estatua de 41 px.
@@ -937,7 +937,7 @@ const DECO_CAIXA={ruinwall:[-6,-3,12,4,8],trash:[-4,-3,8,4,12],kiosk:[-24,-4,48,
 function decoShadow(d){
   const a=DECO_POLO[d.type];
   if(a){const h=d.type==='pillar'&&d.seed<.3?14:d.type==='ruinwall'?5:a[0];groundShadowBatch([[d.x,d.y+1,h,a[1],a[2],a[3]]],a[4]);return;}
-  const c=DECO_CAIXA[d.type];
+  const c=d.type==='bench'&&(d.dir==='e'||d.dir==='w')?[-3,-17,6,16,6]:DECO_CAIXA[d.type];
   if(c){const h=d.type==='ruinwall'?(d.seed<.4?5:10):c[4];boxShadow(d.x+c[0],d.y+c[1],c[2],c[3],h);}
 }
 function drawDecoration0(d){
@@ -1066,8 +1066,8 @@ function drawDecoration0(d){
     case'trash':
       FURN34.deco('trash',x,y);
       break;
-    case'bench':
-      FURN34.deco('bench',x,y);
+    case'bench':   // d.dir = para onde o banco olha (praca): s (padrao), n, e ou w
+      FURN34.deco(d.dir==='n'?'bench_n':d.dir==='e'?'bench_e':d.dir==='w'?'bench_w':'bench',x,y);
       break;
     case'lamp':
       R(x-1,y-22,3,22,'#3a3a3a');R(x-1,y-22,1,22,'#5a5a5a');
