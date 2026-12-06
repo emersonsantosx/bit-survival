@@ -400,6 +400,23 @@ window.goreMaim=function(z,i){
   if(canL&&Math.random()<L[1]){z.nl=true;legs=true;legsOff(z,i);}
   if(canA&&(!legs||k==='boom')&&Math.random()<A[1]){z.mut=Math.random()<.5?1:2;sever(z,i);}
 };
+/* Golpe que MATARIA pode, em vez disso, só levar as pernas: o zumbi comum tem pouca vida e quase tudo o mata de uma vez, então sem isto o arrastar quase nunca aparece.
+   SPARE = [chance, sobra máxima]: a sobra é quanto do golpe passou da vida (em frações da vida máxima); golpe muito exagerado destroça de vez.
+   O sorteio sai do netId do zumbi (igual no anfitrião e no convidado, sem depender de ordem de mensagens); os chumbos do mesmo disparo contam uma vez só. */
+const SPARE={cut:[.5,1.6],burst:[.3,1.6],buck:[.4,1.6],rifle:[.3,1.6],boom:[.3,1.6],run:[.4,1.6],bullet:[.15,1.6],crush:[.2,1.6]};   // lança e arco não arrancam (o limite folgado deixa o bônus de Combate de nível alto contar)
+const SPARE_HP=.15;
+window.goreSpare=function(z,i,dmg,hpAntes){
+  if(z.dead)return false;
+  const now=performance.now();
+  if(z._spT&&now-z._spT<60){z.hp=Math.max(z.hp,z.max*SPARE_HP);return true;}   // outro chumbo do mesmo disparo: continua poupado
+  if(z.nl||z.crawler||z.bloater||(z.kind|0)===7||NO_LEG_LOSS[z.kind|0]||!(z.max>0))return false;   // o Inchado estoura em vez de se arrastar
+  const S=SPARE[goreKind(i)];if(!S)return false;
+  if((dmg-hpAntes)/z.max>S[1])return false;
+  let h=woundSeed(z);h=Math.imul(h^(h>>>16),0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b);h^=h>>>16;   // mistura os bits: ids parecidos (z10, z11...) dao sorteios bem diferentes
+  if((h>>>0)/4294967296>=S[0])return false;
+  z._spT=now;z.nl=true;z.hp=z.max*SPARE_HP;legsOff(z,i);
+  return true;
+};
 /* velocidade de quem está sem pernas (sp = a velocidade que ele teria de pé) */
 window.goreSpeed=function(z,sp){return z.nl?Math.min(sp*DRAG,DRAG_MAX)*(z.mut?DRAG_ONE_ARM:1):sp;};
 /* o avanço vem em puxões, no ritmo dos braços (a média continua a mesma) */

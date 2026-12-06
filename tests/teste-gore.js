@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   const errs = [];
   const open = async () => { const pg = await (await b.newContext({ viewport: { width: 640, height: 360 } })).newPage(); pg.on('pageerror', e => errs.push(e.message)); await pg.goto('file://' + file); await pg.waitForTimeout(300);
     await pg.evaluate(() => {
-      window.requestAnimationFrame = () => 0;
+      window.requestAnimationFrame = () => 0; window.goreSpare = () => false;   // aqui o golpe forte mata de vez (o sorteio que poupa o zumbi tem teste proprio: teste-gore-poupar.js)
       window.mkZ = (x, y, kind, si, id) => { const t = ZTYPES[kind || 0], l = zombieLook(kind || 0, si || 0);
         return { netId: id || ('z' + Math.floor(x + y)), x, y, kind: kind || 0, si: si || 0, skin: l.skin, shirt: l.shirt, hp: 1, max: t.hp, r: t.r, dmg: t.dmg, spd: t.spd, crawler: !!t.crawler, vx: 0, vy: 0, face: 0, anim: 0, hit: 0, cd: 0, lock: 0, alert: 0, lunge: 0 }; };
       window.area = () => { for (let y = 500; y < WH - 500; y += 60) for (let x = 500; x < WW - 500; x += 60) { let livre = true; for (let dx = -110; dx <= 110 && livre; dx += 20) for (let dy = -80; dy <= 80; dy += 20) if (solidPoint(x + dx, y + dy, 6) || pointInLake(x + dx, y + dy)) { livre = false; break; } if (livre) return [x, y]; } return null; };

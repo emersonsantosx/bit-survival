@@ -1153,7 +1153,7 @@ function damageZ(z,dmg,kx,ky,fromNet,wn,info){   // info: {ca:'car'|'boom', a: d
       a:gi.a, ca:gi.ca||'', nr:gi.near?1:0
     });
   }
-  z.hp-=dmg;
+  {const hp0=z.hp;z.hp-=dmg;if(z.hp<=0&&window.goreSpare)goreSpare(z,gi,dmg,hp0);}   // golpe que mataria pode so arrancar as pernas (arquivo 40)
   if(z.hp>0&&window.goreMaim)goreMaim(z,gi);   // golpe forte pode arrancar um braço (arquivo 40)
   if(z.hp>0){ // reage ao golpe (no maximo ~3 vezes por segundo por zumbi, para nao virar barulheira com SMG)
     const _now=performance.now();
