@@ -87,7 +87,7 @@ function cityPark(bx,by,bw,bh,keepX,keepY,keepR){
     const x=rnd(x0+10,x1-10), y=rnd(y0+10,y1-10);
     if(keepR&&Math.hypot(x-keepX,y-keepY)<keepR) continue;
     if(pts.some(p=>Math.hypot(p.x-x,p.y-y)<24)) continue;
-    decorations.push({x:Math.round(x),y:Math.round(y),type:'bench',solid:true,seed:_rng()});
+    _rng();   // o banco sorteado foi trocado pelos bancos organizados da praca (cityPlaza); o sorteio fica para o resto do mundo nascer igual
   }
   for(let i=0,g=0;i<rint(2,3)&&g<30;g++){ // pedras só dentro de parques
     const x=rnd(x0+10,x1-10), y=rnd(y0+10,y1-10);
@@ -95,6 +95,23 @@ function cityPark(bx,by,bw,bh,keepX,keepY,keepR){
     if(pts.some(p=>Math.hypot(p.x-x,p.y-y)<30)) continue;
     rocks.push({x:Math.round(x),y:Math.round(y),hp:5,k:rint(0,4),seed:_rng()}); i++;
   }
+}
+/* praca de verdade: avenida de pedra em cruz ligando as quatro calcadas, largo central (a fonte fica nele) e bancos em fileiras
+   dos dois lados dos caminhos. Posicoes so da geometria do quarteirao: nao sorteia nada. */
+function cityPlaza(b,fountain){
+  const cx=Math.round(b.cx),cy=Math.round(b.cy),hw=b.bw/2,hh=b.bh/2,sq=fountain?48:22,W=8;
+  const rects=[{x:b.bx,y:cy-W,w:b.bw,h:W*2},{x:cx-W,y:b.by,w:W*2,h:b.bh},{x:cx-sq,y:cy-sq,w:sq*2,h:sq*2}];
+  for(const q of rects)cityPaths.push(q);
+  const seats=[],bench=(x,y)=>seats.push({x:Math.round(x),y:Math.round(y)});
+  for(let d=sq+30;d<hw-28;d+=44)for(const sx of [-1,1]){bench(cx+sx*d,cy-14);bench(cx+sx*d,cy+16);}   // fileiras ao longo do eixo leste-oeste
+  for(let d=sq+30;d<hh-26;d+=44)for(const sy of [-1,1]){bench(cx-24,cy+sy*d);bench(cx+24,cy+sy*d);}   // e ao longo do norte-sul, um de cada lado
+  for(const q of seats){
+    const sd=(((q.x*73856093)^(q.y*19349663))>>>0)/4294967296;
+    decorations.push({x:q.x,y:q.y,type:'bench',solid:true,seed:sd});
+  }
+  /* arvores e pedras sorteadas pelo parque que cairiam em cima de caminho ou banco saem (sem sortear) */
+  const hit=o=>rects.some(q=>o.x>q.x-9&&o.x<q.x+q.w+9&&o.y>q.y-9&&o.y<q.y+q.h+9)||seats.some(q=>Math.abs(o.x-q.x)<22&&Math.abs(o.y-q.y)<18);
+  for(const a of [trees,rocks])for(let i=a.length-1;i>=0;i--){const o=a[i];if(o.x>b.bx&&o.x<b.bx+b.bw&&o.y>b.by&&o.y<b.by+b.bh&&hit(o))a.splice(i,1);}
 }
 function genCity(){
   const M=170, xs=[], ys=[];
@@ -132,8 +149,8 @@ function genCity(){
   cityGardens=[];
   for(const b of blocks)if(b.zone==='crash'||b.zone==='park'||b.zone==='empty')cityGardens.push({x:b.bx+8,y:b.by+8,w:b.bw-16,h:b.bh-16});
   for(const b of blocks){
-    if(b.zone==='crash') cityPark(b.bx,b.by,b.bw,b.bh,b.cx,b.cy,95);
-    else if(b.zone==='park') cityPark(b.bx,b.by,b.bw,b.bh);
+    if(b.zone==='crash'){cityPark(b.bx,b.by,b.bw,b.bh,b.cx,b.cy,95);cityPlaza(b,true);}
+    else if(b.zone==='park'){cityPark(b.bx,b.by,b.bw,b.bh);cityPlaza(b,false);}
     else if(b.zone==='empty') cityRubble(b,rint(5,8));                       // lote vazio com entulho
     else {
       const n0=blds.length;
@@ -219,12 +236,19 @@ function genCityVehicles(vId,carCols){
 }
 function cityLamps(){
   const inBand=(x,y)=>cityInter.some(q=>x>q.x-26&&x<q.x+q.w+26&&y>q.y-26&&y<q.y+q.h+26);
+  const MIN=112,placed=[];   // distancia minima entre postes (antes os de duas ruas que se cruzam podiam ficar colados)
+  const put=(x,y)=>{
+    if(inBand(x,y))return;
+    const sd=_rng();   // sorteia como antes (mesmo quando o poste e descartado), assim o resto do mundo nasce igual
+    if(placed.some(q=>Math.hypot(q.x-x,q.y-y)<MIN))return;
+    const d={x:x,y:y,type:'lamp',solid:true,seed:sd};placed.push(d);decorations.push(d);
+  };
   for(const r of roads){
     let side=1;
     if(!r.vert){
-      for(let x=r.x+110;x<r.x+r.w-80;x+=150){ side=-side; const y=side>0?r.y+r.h+4:r.y-4; if(!inBand(x,y)) decorations.push({x:x,y:y,type:'lamp',solid:true,seed:_rng()}); }
+      for(let x=r.x+110;x<r.x+r.w-80;x+=150){ side=-side; put(x,side>0?r.y+r.h+4:r.y-4); }
     } else {
-      for(let y=r.y+110;y<r.y+r.h-80;y+=150){ side=-side; const x=side>0?r.x+r.w+4:r.x-4; if(!inBand(x,y)) decorations.push({x:x,y:y,type:'lamp',solid:true,seed:_rng()}); }
+      for(let y=r.y+110;y<r.y+r.h-80;y+=150){ side=-side; put(side>0?r.x+r.w+4:r.x-4,y); }
     }
   }
 }

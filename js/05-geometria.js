@@ -374,6 +374,7 @@ function solidPoint(x,y,m){
   for(const v of vehicles){vehHalf(v);if(x>v.x-v._hx-m&&x<v.x+v._hx+m&&y>v.y-v._hy-m&&y<v.y+v._hy+m)return true;}
   if(plane&&x>plane.x-38-m&&x<plane.x+38+m&&y>plane.y-18-m&&y<plane.y+18+m)return true;
   if(pointInLake(x,y))return true;
+  for(const l of lakes)if(l.fountain&&Math.abs(x-l.cx)<l.r*1.3+m&&Math.abs(y-l.cy)<l.r*1.3+m)return true;   // nada nasce em cima do chafariz
   if(ORLA&&y>ORLA.yb-4){for(const w of ORLA.rects)if(x>w.x-m&&x<w.x+w.w+m&&y>w.y-m&&y<w.y+w.h+m)return true;for(const w of ORLA.rails)if(x>w.x-m&&x<w.x+w.w+m&&y>w.y-m&&y<w.y+w.h+m)return true;}
   if(FIELD&&FIELD.fence)for(const w of FIELD.fence){if(x>w.x-m&&x<w.x+w.w+m&&y>w.y-m&&y<w.y+w.h+m)return true;}
   return false;
@@ -422,6 +423,10 @@ function rebuildSolidGrid(){
   for(const t of trees) put(t.x,t.y,'tree',t);
   for(const r of rocks) put(r.x,r.y,'rock',r);
   for(const d of decorations) if(d.solid) put(d.x,d.y,'decor',d);
+  for(const l of lakes)if(l.fountain){   // chafariz: o tanque tem altura, entao e solido (anel de pontos + centro); a agua continua ao alcance para beber e pescar
+    put(l.cx,l.cy,'decor',l);
+    for(let k=0;k<10;k++){const an=k/10*6.2832;put(l.cx+Math.cos(an)*l.r*.66,l.cy+Math.sin(an)*l.r*.66*.92,'decor',l);}
+  }
   for(const t of tents){put(t.x-12,t.y-6,'decor',t);put(t.x+12,t.y-6,'decor',t);put(t.x,t.y-10,'decor',t);}
   if(window.stashList)for(const s of stashList()){put(s.x-5,s.y-4,'decor',s);put(s.x+5,s.y-4,'decor',s);}
   if(window.logList)for(const L of logList())for(let k=-18;k<=18;k+=9)put(L.a==='h'?L.x+k:L.x,L.a==='h'?L.y-3:L.y+k,'decor',L);   // tronco caido: bloqueia a passagem

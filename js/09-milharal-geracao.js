@@ -317,6 +317,7 @@ function genWorld(seed) {
     }
     if(!best)best=[cityCrash.x-150,cityCrash.y-10];
     planeX=best[0]; planeY=best[1]; validPlane=true;
+    for(let i=decorations.length-1;i>=0;i--){const d=decorations[i];if(d.type==='bench'&&Math.abs(d.x-planeX)<58&&Math.abs(d.y-planeY)<34)decorations.splice(i,1);}   // banco da praca nao fica debaixo dos destrocos
   }
   while(!validPlane&&pTries<500){
     pTries++;
@@ -342,6 +343,7 @@ function genWorld(seed) {
     else{x=rnd(30,WW-30);y=rnd(30,WH-30);}
     if(x<30||y<30||x>WW-30||y>WH-30||solidPoint(x,y,selectedMap==='city'?30:22))continue;
     if(onCityRoad(x,y,14))continue;
+    if(selectedMap==='city'&&(onCityPath(x-9,y)||onCityPath(x+9,y)||onCityPath(x,y-9)||onCityPath(x,y+9)||onCityPath(x,y)))continue;   // arvore nao nasce em cima de caminho de pedra
     let nearLake=false;
     for(const l of lakes)if(Math.hypot(l.cx-x,l.cy-y)<l.r+25){nearLake=true;break;}
     if(nearLake)continue;
@@ -382,6 +384,7 @@ function genWorld(seed) {
     for(const l of lakes)if(Math.hypot(l.cx-x,l.cy-y)<l.r+10){nearLake=true;break;}
     if(nearLake)continue;
     const type=pick(decorList);
+    if(selectedMap==='city'&&inCityGarden(x,y))continue;   // objetos soltos no gramado das pracas ficavam vagos: bancos vem do cityPlaza
     const solid = ['cactus_bg','cactus_tall','crate','trash','hydrant','sign','bench','lamp','snowman','pine_sm','log','stump','dumpster','mailbox','barrier','yucca'].includes(type);
     decorations.push({x:Math.round(x),y:Math.round(y),type:type,solid:solid,seed:_rng()});
     dc++;
