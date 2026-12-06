@@ -402,7 +402,13 @@ function goMapForSlot(n){
   pendingSlot=n;
   const d=readSave0(n),w=$('saveWarn');
   if(w){w.textContent=d?'SLOT '+n+': o save atual será substituído ao iniciar.':'SLOT '+n+': novo jogo.';w.classList.remove('hide');}
+  mapChoiceReset();
   showScreen('mapscreen');
+}
+/* A tela de mapa sempre abre com a floresta marcada E valendo: o valor guardado pode ser de outra partida (save carregado, mundo do multiplayer) */
+function mapChoiceReset(){
+  selectedMap='forest';
+  document.querySelectorAll('.map-opt[data-map]').forEach(b=>b.classList.toggle('selected',b.getAttribute('data-map')==='forest'));
 }
 function askSlot(kind,n){
   const d=readSave0(n); slotAsk={kind:kind,n:n};
