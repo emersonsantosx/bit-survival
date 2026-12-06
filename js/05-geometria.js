@@ -422,7 +422,7 @@ function rebuildSolidGrid(){
   };
   for(const t of trees) put(t.x,t.y,'tree',t);
   for(const r of rocks) put(r.x,r.y,'rock',r);
-  for(const d of decorations) if(d.solid) put(d.x,d.y,'decor',d);
+  for(const d of decorations) if(d.solid){put(d.x,d.y,'decor',d);if(d.type==='bench'&&(d.dir==='e'||d.dir==='w')){put(d.x,d.y-9,'decor',d);put(d.x,d.y-17,'decor',d);}}   // banco de lado e comprido na vertical: tres pontos
   for(const l of lakes)if(l.fountain){   // chafariz: o tanque tem altura, entao e solido (anel de pontos + centro); a agua continua ao alcance para beber e pescar
     put(l.cx,l.cy,'decor',l);
     for(let k=0;k<10;k++){const an=k/10*6.2832;put(l.cx+Math.cos(an)*l.r*.66,l.cy+Math.sin(an)*l.r*.66*.92,'decor',l);}

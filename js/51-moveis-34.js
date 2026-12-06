@@ -983,6 +983,25 @@ d_bench(K){   // banco de praca: encosto ao norte e assento de ripas
   K.box(0,1,L,D-1,4,5,'#7a5a3a',{top:'#9a7650',t:T=>{T(0,3,L,1,'#4a3422');}});
   K.box(0,0,L,1,6,8,'#8a6a4a',{top:'#a8845c'});K.box(0,0,L,1,9,11,'#8a6a4a',{top:'#a8845c'});
 },
+/* bancos de praca virados para o caminho: bench_n (olha para o norte, encosto ao sul), bench_e e bench_w (de lado, 6 de largura por 18 de comprimento) */
+d_bench_n(K){
+  const L=K.len,D=K.dep;
+  for(const u of [1,L-3]){K.box(u,D-2,2,2,0,10,'#3a3a40');K.box(u,0,2,2,0,4,'#3a3a40');}
+  K.box(0,0,L,D-1,4,5,'#7a5a3a',{top:'#9a7650',t:T=>{T(0,D-4,L,1,'#4a3422');}});
+  K.box(0,D-1,L,1,6,8,'#8a6a4a',{top:'#a8845c'});K.box(0,D-1,L,1,9,11,'#8a6a4a',{top:'#a8845c'});
+},
+d_bench_e(K){   // olha para leste: encosto a oeste
+  const L=K.len,D=K.dep;
+  for(const v of [1,D-3]){K.box(0,v,2,2,0,10,'#3a3a40');K.box(L-2,v,2,2,0,4,'#3a3a40');}
+  K.box(1,0,L-1,D,4,5,'#7a5a3a',{top:'#9a7650',t:T=>{T(3,0,1,D,'#4a3422');}});
+  K.box(0,0,1,D,6,8,'#8a6a4a',{top:'#a8845c'});K.box(0,0,1,D,9,11,'#8a6a4a',{top:'#a8845c'});
+},
+d_bench_w(K){   // olha para oeste: encosto a leste
+  const L=K.len,D=K.dep;
+  for(const v of [1,D-3]){K.box(L-2,v,2,2,0,10,'#3a3a40');K.box(0,v,2,2,0,4,'#3a3a40');}
+  K.box(0,0,L-1,D,4,5,'#7a5a3a',{top:'#9a7650',t:T=>{T(L-4,0,1,D,'#4a3422');}});
+  K.box(L-1,0,1,D,6,8,'#8a6a4a',{top:'#a8845c'});K.box(L-1,0,1,D,9,11,'#8a6a4a',{top:'#a8845c'});
+},
 d_barrier(K){
   const L=K.len,D=K.dep;
   K.box(0,0,L,D,0,3,'#a8a8a4');
@@ -1162,7 +1181,7 @@ drawHearthFlames=function(b){
 
 /* ====================== ENFEITES SOLTOS ====================== */
 /* [largura, profundidade] do pe de cada enfeite: a base sul fica no (x,y) do objeto, a mesma de antes */
-const DECO={crate:[12,6],crate2:[12,6],crateOpen:[12,6],crateM:[9,5],crateS:[7,4],sled:[22,8],graffiti:[12,4],trash:[10,7],dumpster:[18,7],bench:[18,6],barrier:[16,5],stump:[10,7],hydrant:[8,6],mailbox:[8,5],cone:[8,5],coneDown:[12,5],
+const DECO={crate:[12,6],crate2:[12,6],crateOpen:[12,6],crateM:[9,5],crateS:[7,4],sled:[22,8],graffiti:[12,4],trash:[10,7],dumpster:[18,7],bench:[18,6],bench_n:[18,6],bench_e:[6,18],bench_w:[6,18],barrier:[16,5],stump:[10,7],hydrant:[8,6],mailbox:[8,5],cone:[8,5],coneDown:[12,5],
   ruinwall:[12,4],pillar:[12,7],barrel:[8,6],bin:[8,6],woodpile:[9,6],hay:[10,6],planter:[7,3]};
 const decoF=new Map();
 function decoSprite(name,sd){

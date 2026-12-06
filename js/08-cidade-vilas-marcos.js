@@ -102,12 +102,14 @@ function cityPlaza(b,fountain){
   const cx=Math.round(b.cx),cy=Math.round(b.cy),hw=b.bw/2,hh=b.bh/2,sq=fountain?48:22,W=8;
   const rects=[{x:b.bx,y:cy-W,w:b.bw,h:W*2},{x:cx-W,y:b.by,w:W*2,h:b.bh},{x:cx-sq,y:cy-sq,w:sq*2,h:sq*2}];
   for(const q of rects)cityPaths.push(q);
-  const seats=[],bench=(x,y)=>seats.push({x:Math.round(x),y:Math.round(y)});
-  for(let d=sq+30;d<hw-28;d+=44)for(const sx of [-1,1]){bench(cx+sx*d,cy-14);bench(cx+sx*d,cy+16);}   // fileiras ao longo do eixo leste-oeste
-  for(let d=sq+30;d<hh-26;d+=44)for(const sy of [-1,1]){bench(cx-24,cy+sy*d);bench(cx+24,cy+sy*d);}   // e ao longo do norte-sul, um de cada lado
+  const seats=[];
+  const bd=(x,y,dir)=>seats.push({x:Math.round(x),y:Math.round(y),dir});
+  for(let d=sq+30;d<hw-28;d+=44)for(const sx of [-1,1]){bd(cx+sx*d,cy-14,'s');bd(cx+sx*d,cy+16,'n');}   // leste-oeste: banco de cada lado, virado para o caminho
+  for(let d=sq+30;d<hh-26;d+=44)for(const sy of [-1,1]){bd(cx-18,cy+sy*d,'e');bd(cx+18,cy+sy*d,'w');}   // norte-sul: bancos de lado, virados para o caminho
+  if(fountain)for(const sx of [-1,1]){bd(cx+sx*30,cy-sq+6,'s');bd(cx+sx*30,cy+sq-2,'n');}   // em volta da fonte, olhando para ela
   for(const q of seats){
     const sd=(((q.x*73856093)^(q.y*19349663))>>>0)/4294967296;
-    decorations.push({x:q.x,y:q.y,type:'bench',solid:true,seed:sd});
+    decorations.push({x:q.x,y:q.y,type:'bench',solid:true,seed:sd,dir:q.dir});
   }
   /* arvores e pedras sorteadas pelo parque que cairiam em cima de caminho ou banco saem (sem sortear) */
   const hit=o=>rects.some(q=>o.x>q.x-9&&o.x<q.x+q.w+9&&o.y>q.y-9&&o.y<q.y+q.h+9)||seats.some(q=>Math.abs(o.x-q.x)<22&&Math.abs(o.y-q.y)<18);
