@@ -116,32 +116,46 @@ function passCheck(b,bottom){
 const passKeys=b=>[{x:b.doorX+b.door/2,y:b.y+b.h-WT-8}].concat(b.gaps.map(g=>({x:g.x,y:g.y})));
 function tools(b,lr,full){   // full: alem do comodo, confere o caminho no predio inteiro (so para o predio em que o teste por comodo nao bastou)
   const local=passCheck(b,b.y+b.h-WT),keys=passKeys(b);
-  const P_=intPlacer(b,b.y+b.h-WT,lr,full?(r,f)=>local(r,f)&&intConnected(b,keys):local),{tryAdd,make,free}=P_;
+  const P_=intPlacer(b,b.y+b.h-WT,lr,full?(r,f)=>local(r,f)&&intConnected(b,keys):local),{tryAdd,make,free,keep}=P_;
   const dims=(k,s,len)=>{let d=FURN[k];const L=len||d[0],D=d[1];if(d[2]==='perp')return HZ(s)?[D,L]:[L,D];return HZ(s)?[L,D]:[D,L];};
-  /* encostado numa parede; at = posicao desejada ao longo dela (0 a 1); sides = paredes em ordem de preferencia */
-  function put(r,k,sides,at,len){
-    for(const s of sides){
+  /* encostado numa parede; at = posicao desejada ao longo dela (0 a 1); sides = paredes em ordem de preferencia (peca alta nunca no sul);
+     ok (opcional): condicao extra para o lugar */
+  function put(r,k,sides,at,len,ok){
+    for(const [s,pos] of intWallList(k,sides,at)){
       const [w,h]=dims(k,s,len),horiz=HZ(s),span=horiz?r.w-w:r.h-h;
       if(span<0||w>r.w||h>r.h)continue;
-      const want=Math.round(span*(at===undefined?lr():clamp(at,0,1)));
+      const want=Math.round(span*(pos===undefined?lr():clamp(pos,0,1)));
       for(let off=0;off<=span;off+=2)for(const p of off?[want-off,want+off]:[want]){
         if(p<0||p>span)continue;
         const x=horiz?r.x+p:(s==='l'?r.x:r.x+r.w-w),y=horiz?(s==='t'?r.y:r.y+r.h-h):r.y+p;
-        const f=make(r,k,x,y,w,h,s);if(tryAdd(r,f))return f;
+        const f=make(r,k,x,y,w,h,s);if(ok&&!ok(f))continue;if(tryAdd(r,f))return f;
       }
     }
     return null;
   }
-  /* colado do lado de outro movel, na mesma parede */
-  function beside(r,ref,k,len){
-    if(!ref)return null;
-    const s=ref.s,[w,h]=dims(k,s,len),horiz=HZ(s),first=lr()<.5?1:-1;
-    for(const dir of [first,-first])for(const g of [2,3,5]){
+  /* colado do lado de outro movel, na mesma parede; to (opcional): 1 = para a direita/baixo, -1 = esquerda/cima, e so tenta esse lado */
+  function beside(r,ref,k,len,to){
+    if(!ref||(intAlto[k]&&ref.s==='b'))return null;
+    const s=ref.s,[w,h]=dims(k,s,len),horiz=HZ(s),first=to||(lr()<.5?1:-1);
+    for(const dir of to?[to]:[first,-first])for(const g of [2,3,5]){
       const x=horiz?(dir>0?ref.x+ref.w+g:ref.x-g-w):(s==='l'?r.x:r.x+r.w-w);
       const y=horiz?(s==='t'?r.y:r.y+r.h-h):(dir>0?ref.y+ref.h+g:ref.y-g-h);
       const f=make(r,k,x,y,w,h,s);if(tryAdd(r,f))return f;
     }
     return null;
+  }
+  /* fileira continua (cozinha): comeca no canto do fundo e segue pela parede; quando acaba o espaco, dobra para a lateral (bancada em L) */
+  function row(r,list,corner){
+    const dir=corner==='l'?1:-1,turn=corner==='l'?'r':'l',out=[];let ref=null;
+    for(const [k,len] of list){
+      let f=ref?beside(r,ref,k,len,ref.s==='t'?dir:1):put(r,k,['t'],corner==='l'?0:1,len);
+      if(!f&&ref&&ref.s==='t')f=put(r,k,['t'],clamp((ref.x-r.x)/Math.max(1,r.w-ref.w),0,1),len);
+      if(!f&&(!ref||ref.s==='t'))f=put(r,k,[turn],0,len);
+      if(!f)f=put(r,k,['t',turn,corner],0,len);
+      if(f)ref=f;
+      out.push(f);
+    }
+    return out;
   }
   const near=(r,ref,k,sides,len)=>beside(r,ref,k,len)||put(r,k,sides||['t','b','l','r'],undefined,len);
   /* na parede de frente para outro movel, alinhado com ele */
@@ -151,11 +165,21 @@ function tools(b,lr,full){   // full: alem do comodo, confere o caminho no predi
     if(span<0)return null;
     return put(r,k,[s],span?((horiz?ref.x+ref.w/2-w/2-r.x:ref.y+ref.h/2-h/2-r.y)/span):0);
   }
-  return {put,beside,near,facing,free,tryAdd};
+  return {put,beside,near,facing,free,tryAdd,row,keep};
+}
+/* faixa livre na frente de um movel encostado (do lado de dentro do comodo) */
+const frontOf=(f,d)=>f.s==='t'?{x:f.x,y:f.y+f.h,w:f.w,h:d}:f.s==='b'?{x:f.x,y:f.y-d,w:f.w,h:d}:f.s==='l'?{x:f.x+f.w,y:f.y,w:d,h:f.h}:{x:f.x-d,y:f.y,w:d,h:f.h};
+/* lareira com a frente livre: nenhum movel, nem os que ja estao nem os que vem depois, fica na frente da boca */
+function putHearth(b,r,T_,sides){
+  for(const d of [14,8,0]){
+    const f=T_.put(r,'fireplace',sides,.5,undefined,d?q=>{const z=frontOf(q,d);return !b.furn.some(o=>rectsHit(z,o,0));}:undefined);
+    if(f){if(d)T_.keep(frontOf(f,d));return f;}
+  }
+  return null;
 }
 const rug=(r,x,y,w,h,c,t)=>{
   x=Math.round(Math.max(r.x+1,x));y=Math.round(Math.max(r.y+1,y));w=Math.round(Math.min(w,r.x+r.w-1-x));h=Math.round(Math.min(h,r.y+r.h-1-y));
-  if(w>=8&&h>=6)r.deco.push({t:t||'rug',x,y,w,h,c:c||0});
+  if(w>=8&&h>=6&&!r.deco.some(d=>/^(rug|pelt|mat|milmark)$/.test(d.t)&&rectsHit({x,y,w,h},d,1)))r.deco.push({t:t||'rug',x,y,w,h,c:c||0});   // um tapete nao se sobrepoe a outro
 };
 const rugMid=(r,fw,fh,c,t)=>{const w=r.w*fw,h=r.h*fh;rug(r,r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h,c,t);};
 /* tapete na frente de um movel (do lado de dentro do comodo) */
@@ -165,111 +189,138 @@ function mat(r,f,depth,c,t){
   else if(s==='l')rug(r,f.x+f.w+1,f.y,depth,f.h,c,t);else rug(r,f.x-depth-1,f.y,depth,f.h,c,t);
 }
 
-/* ---- cada comodo ---- */
+/* ---- cada comodo ----
+   Regra de arrumacao (todas as construcoes): o fundo (parede norte) leva as pecas principais, as laterais as secundarias, o sul so peca baixa
+   ou nada, e o meio fica livre para andar. Comodo pequeno recebe so o essencial. */
 function furnishRoom(b,r,T_,lr,st){
-  const {put,beside,near,facing,free}=T_,map=selectedMap,cabin=b.type==='cabin',area=r.w*r.h;
-  const S=['t','b','l','r'];for(let i=3;i>0;i--){const j=Math.floor(lr()*(i+1)),q=S[i];S[i]=S[j];S[j]=q;}   // embaralha com sorteios contados (sort aleatorio varia entre navegadores)
-  const [A,B,C,D]=S;
+  const {put,beside,near,facing,free,row}=T_,map=selectedMap,cabin=b.type==='cabin',area=r.w*r.h;
+  const E=lr()<.5?'l':'r',F=E==='l'?'r':'l',corner=E==='l'?0:1,opposite=1-corner;   // E/F: lateral principal e secundaria (espelha de casa em casa)
+  const A='t',B=E,C=F,D='b',S=[A,B,C,D];
   const many=(per,min,max)=>Math.round(clamp(area/per,min,max));
-  const corners=(k,n)=>{const q=[['t',0],['t',1],['b',0],['b',1],['l',.5],['r',.5]];for(let i=0,c=0;i<q.length&&c<n;i++)if(put(r,k,[q[i][0]],q[i][1]))c++;};
+  /* planta e abajur so em canto de verdade (senao paravam no meio de uma parede, parecendo largados) */
+  const inCorner=f=>Math.min(f.x-r.x,r.x+r.w-f.x-f.w)<=14&&Math.min(f.y-r.y,r.y+r.h-f.y-f.h)<=14;
+  const corners=(k,n)=>{const q=[['t',0],['t',1],['b',0],['b',1],['l',.5],['r',.5]],ok=k==='plant'||k==='lamp'?inCorner:undefined;for(let i=0,c=0;i<q.length&&c<n;i++)if(put(r,k,[q[i][0]],q[i][1],undefined,ok))c++;};
   const spread=(k,n)=>{const q=[[.2,.25],[.8,.25],[.2,.75],[.8,.75],[.5,.5],[.5,.2],[.5,.8]];for(let i=0,c=0;i<q.length&&c<n;i++)if(free(r,k,q[i][0],q[i][1]))c++;};
+  const hasLoot=()=>b.furn.some(f=>f.room===r&&f.loot);
   switch(r.k){
     case 'living':{
-      if(st.hearth){const f=put(r,'fireplace',['t','l','r','b'],.5);if(f){b._hearth=f;st.hearth=false;mat(r,f,12,cabin?3:1,cabin?'pelt':'rug');if(map==='snow'||cabin)beside(r,f,'woodpile');}}
-      const sofa=put(r,'couch',[A,B,C,D],.5)||put(r,'couch',[A,B,C,D],0,18);
+      if(st.hearth){const f=putHearth(b,r,T_,['t',E,F,'b']);if(f){b._hearth=f;st.hearth=false;mat(r,f,12,cabin?3:1,cabin?'pelt':'rug');if(map==='snow'||cabin)beside(r,f,'woodpile');}}
+      const hearthHere=!!(b._hearth&&b._hearth.room===r);
+      /* o sofa entra primeiro: de costas para a rua (de frente para a lareira ou a TV), que e como ele le melhor; senao numa lateral, senao no fundo */
+      const putSofa=()=>put(r,'couch',['b'],.5)||put(r,'couch',['b'],0,18)||put(r,'couch',[E,F],.5)||put(r,'couch',['t'],.5)||put(r,'couch',[E,F,'t'],0,18);
+      /* poltrona: ao lado do sofa de frente/costas; com o sofa de lado ela vai para a outra lateral (em fila parecia um sofa em cima do outro) */
+      const putChair=q=>q?(HZ(q.s)?beside(r,q,'armchair'):put(r,'armchair',[OPP[q.s]],.5)):put(r,'armchair',['b',E,F,'t'],.5);   // sala sem espaco para sofa: so a poltrona
       if(cabin){
-        beside(r,sofa,'armchair');
-        put(r,'huntrack',[C,D,B],.5);
-        free(r,'dinset',.7,.6)||put(r,'table',[C,D,B,A],.8);
-        put(r,'trunk',[D,B,C],.9);
-        if(map==='snow'){if(!b._hearth)put(r,'heater',[C,D,A,B],0);put(r,'skis',[D,C,B,A],.1);}
-        if(!b.furn.some(f=>f.room===r&&f.k==='woodpile'))put(r,'woodpile',[B,C,D,A],0);
-        put(r,'lamp',[A,B,C,D],0);
+        put(r,'huntrack',['t',F,E],hearthHere?opposite:.5);
+        const sofa=putSofa();
+        if(area>=4200||!sofa)putChair(sofa);
+        if(!(area>=4200&&free(r,'dinset',.65,.55)))put(r,'table',[F,E],.8);
+        put(r,'trunk',[F,E,'b'],.9);
+        if(map==='snow'){if(!b._hearth)put(r,'heater',[F,E,'t'],0);if(area>=3600)put(r,'skis',[F,E,'t'],.1);}
+        if(!b.furn.some(f=>f.room===r&&f.k==='woodpile'))put(r,'woodpile',[E,F,'b'],0);
+        if(area>=3000)put(r,'lamp',['t',E,F],corner);
       }else{
-        const tv=facing(r,sofa,'tv')||put(r,'tv',[B,C,D],.5);
+        const sofa=putSofa();
+        const tv=facing(r,sofa,'tv')||put(r,'tv',['t',F,E,'b'],.5);
         if(sofa&&tv&&tv.s===OPP[sofa.s]){
-          if(HZ(sofa.s)){const y0=Math.min(sofa.y+sofa.h,tv.y+tv.h),y1=Math.max(sofa.y,tv.y);rug(r,sofa.x-3,y0+3,sofa.w+6,y1-y0-6,st.rc);}
+          if(HZ(sofa.s)){const y0=Math.min(sofa.y+sofa.h,tv.y+tv.h),y1=Math.max(sofa.y,tv.y);rug(r,sofa.x-3,y0+3,sofa.w+6,Math.min(30,y1-y0-6),st.rc);}
           else{const x0=Math.min(sofa.x+sofa.w,tv.x+tv.w),x1=Math.max(sofa.x,tv.x);rug(r,x0+3,sofa.y-3,x1-x0-6,sofa.h+6,st.rc);}
-          free(r,'ctable',.5,.5);
+          if(area>=3600)free(r,'ctable',.5,.5);
         }else rugMid(r,.5,.45,st.rc);
-        beside(r,sofa,'armchair');
-        if(map==='desert'){free(r,'lowtable',.3,.7);put(r,'fan',[C,D,B,A],0);put(r,'waterjars',[D,C,B],1);}
-        else if(map==='snow'){if(!b._hearth)put(r,'heater',[C,D,B,A],0);put(r,'coatrack',['b',C,D],.1);}
-        else if(map==='city'){put(r,'coatrack',['b',C],.9);}
-        put(r,'bookcase',[C,D,B],.8);
-        if(!st.dining&&area>=4200)free(r,'dinset',.75,.7);
-        if(!b.furn.some(f=>f.k==='table'||f.k==='dinset'||f.k==='ctable'||f.k==='lowtable'))put(r,'table',[C,D,B,A],.2);
-        put(r,'shelf',[D,B,C],.2);
-        corners(map==='desert'?'lamp':'plant',2);
+        if(area>=4200||!sofa)putChair(sofa);
+        if(area>=3000)put(r,'bookcase',['t',F,E],opposite);
+        if(map==='snow'){if(!b._hearth)put(r,'heater',[F,E,'t'],0);put(r,'coatrack',['b',F,E],.1);}
+        else if(map==='city')put(r,'coatrack',['b',F],.9);
+        else if(map==='desert'){if(area>=3600)put(r,'fan',[F,E,'t'],0);if(area>=4200)put(r,'waterjars',[F,E,'b'],1);if(area>=6000)free(r,'lowtable',.3,.7);}
+        if(!st.dining&&area>=5200)free(r,'dinset',.7,.7);
+        if(!hasLoot())put(r,'bookcase',['t',F,E],opposite)||put(r,'table',[F,E,'b'],.8);
+        if(area>=3000)put(r,map==='desert'?'lamp':'plant',['t'],corner);
+        if(area>=5000&&map!=='desert')put(r,'plant',['t'],opposite);
       }
       break;}
     case 'dining':{
       rugMid(r,.65,.6,(st.rc+1)%4);
-      free(r,'dinset',.5,.5)||put(r,'table',[A,B,C,D],.5);
+      free(r,'dinset',.5,.5)||put(r,'table',[E,F,'t'],.5);
       if(area>7000)free(r,'dinset',.5,.2);
-      put(r,'dresser',[A,B,C],.5);put(r,'shelf',[B,C,D],.2);
-      corners(map==='desert'?'waterjars':'plant',2);
+      put(r,'dresser',['t',E,F],.5);
+      if(area>=3600)put(r,'shelf',[F,E,'t'],.2);
+      if(area>=4200)put(r,map==='desert'?'waterjars':'plant',['t'],corner);
       break;}
     case 'kitchen':{
-      /* bancada corrida: geladeira no canto, depois fogao, pia e balcao lado a lado */
-      const fr=put(r,'fridge',[A,B,C,D],0);
-      const sv=near(r,fr,'stove',[A,B,C,D]);
-      const sk=near(r,sv||fr,'ksink',[A,B,C,D]);
-      near(r,sk||sv,'counter',[A,B,C,D],area<3200?16:undefined);
+      /* bancada corrida no fundo: geladeira no canto, depois fogao, pia e balcao lado a lado (dobra para a lateral se nao couber) */
+      const [fr,sv,sk]=row(r,[['fridge'],['stove'],['ksink'],['counter',area<3200?16:undefined]],E);
       mat(r,sk,8,2,'mat');
-      free(r,'dinset',.6,.65)||put(r,'table',[C,D,B],.5);
-      put(r,'shelf',[B,C,D],.7);
-      if(map==='desert')put(r,'waterjars',[C,D,B],.1);
-      else if(cabin||map==='snow')put(r,'woodpile',[C,D,B],.1);
-      if(area>5000)put(r,'counter',[B,C,D],.3,18);
+      if(!(area>=3000&&free(r,'dinset',.55,.65)))put(r,'table',[F,E,'b'],.7);
+      if(area>=4200){
+        put(r,'shelf',[F,E,'t'],.7);
+        if(map==='desert')put(r,'waterjars',[E,F,'b'],.9);
+        else if(cabin||map==='snow')put(r,'woodpile',[E,F,'b'],.9);
+      }
       break;}
     case 'bedroom':{
       const nb=st.beds++,double=nb===0&&area>=2900;
-      const sides=r.w>=r.h?['l','r','t','b']:['t','b','l','r'];
+      const sides=r.h>=46?['t',E,F,'b']:[E,F,'t','b'];                          // cabeceira no fundo sempre que o quarto tem altura para isso
       let bed=double?put(r,'bed2',sides,.5):null;
-      if(!bed)bed=put(r,'bed',sides,lr()<.5?0:1)||put(r,'bed',['t','l','r','b'],0,22);
+      if(!bed)bed=put(r,'bed',sides,corner)||put(r,'bed',['t',E,F],0,22);
       beside(r,bed,'nightstand');
       if(bed&&bed.k==='bed2')beside(r,bed,'nightstand');
       mat(r,bed,9,(st.rc+nb)%4);                                                          // tapete no pe da cama
-      put(r,'wardrobe',[OPP[bed?bed.s:A],A,B,C],.15);
-      if(nb===1){put(r,'desk',[C,D,A,B],.8);put(r,'toybox',[B,C,D,A],.2);}                 // quarto das criancas / de estudo
-      else{put(r,'dresser',[B,C,D,A],.85);if(cabin)put(r,'trunk',[C,D,A],.5);}
-      if(nb>=1&&area>=5200&&lr()<.6){const b2=put(r,'bed',sides,1);beside(r,b2,'nightstand');}
-      if(cabin){rugMid(r,.4,.35,3,'pelt');if(map==='snow')put(r,'heater',[C,D,B,A],1);}
-      else if(map==='desert')put(r,'fan',[D,C,B,A],.5);
-      put(r,'lamp',[D,C,B,A],0);
+      put(r,'wardrobe',['t',F,E],opposite);
+      if(nb===1){put(r,'desk',[F,E,'t'],.8);if(area>=3600)put(r,'toybox',[E,F,'b'],.8);}        // quarto das criancas / de estudo
+      else if(area>=3600){put(r,'dresser',[F,E,'t','b'],.85);if(cabin)put(r,'trunk',[E,F,'b'],.9);}
+      if(nb>=1&&area>=5200&&lr()<.6){const b2=put(r,'bed',sides,opposite);beside(r,b2,'nightstand');}
+      if(cabin){rugMid(r,.4,.35,3,'pelt');if(map==='snow'&&area>=3600)put(r,'heater',[F,E,'t'],1);}
+      else if(map==='desert'&&area>=3600)put(r,'fan',[F,E,'t'],.5);
+      if(area>=3000)put(r,'lamp',['t',E,F],opposite);
       break;}
     case 'bathroom':{
       if(b.type==='mil'){
-        const s1=put(r,'shower',[A,B,C,D],0);const s2=beside(r,s1,'shower');if(s2&&area>3600)beside(r,s2,'shower');
-        const t1=put(r,'toilet',[OPP[s1?s1.s:A],B,C,D],0);beside(r,t1,'toilet');
-        const w1=put(r,'sink',[B,C,D,A],.5);beside(r,w1,'sink');
-        put(r,'locker',[C,D,B,A],1);
+        /* primeiro um de cada (banho, vaso e pia separados); os extras so depois, no que sobrar */
+        const s1=put(r,'shower',['t',E,F],0);
+        const t1=put(r,'toilet',[F,E,'b'],.65);
+        const far_=min=>f=>!t1||rectGap(f,t1)>=min;
+        let w1=put(r,'sink',[E,F,'t'],.65,undefined,far_(18))||put(r,'sink',[E,'t','b',F],.5,undefined,far_(12))||put(r,'sink',['l','r','t','b'],.8,9);
+        if(!w1&&s1){b.furn=b.furn.filter(f=>f!==s1);w1=put(r,'sink',['t',E,F,'b'],0)||put(r,'sink',['l','r','t','b'],.8,9);T_.tryAdd(r,s1);}   // banheiro apertado: a pia vem antes do banho
+        const s2=beside(r,s1,'shower');if(s2&&area>3600)beside(r,s2,'shower');
+        if(area>=3000){
+          if(t1)beside(r,t1,'toilet');
+          if(w1)put(r,'sink',[w1.s],.2,undefined,f=>b.furn.every(o=>o.room!==r||o.k!=='toilet'||rectGap(f,o)>=12));
+          put(r,'locker',[E,F,'t'],1);
+        }
       }else{
+        /* chuveiro ou banheira no canto do fundo; vaso numa lateral e pia do outro lado */
         const work=b.type==='warehouse'||b.type==='office'||b.type==='shop';        // banheiro de trabalho: sem banho
-        const tub=!work&&area>=2600?put(r,lr()<.5?'tub':'shower',[A,B,C,D],1):null;
-        if(!tub&&!work)put(r,'shower',[A,B,C,D],1);
-        const t=put(r,'toilet',[B,C,D,A],0);
-        const w=near(r,t,'sink',[B,C,D,A]);mat(r,w,8,2,'mat');
-        if(work){beside(r,t,'toilet');if(b.type==='warehouse')put(r,'locker',[C,D,A],1);}
-        if((b.type==='house'||cabin)&&lr()<.55)put(r,'medcab',[C,D,B,A],.5);
-        if(b.type==='house'&&area>=3600&&!st.washer&&!st.laundry&&put(r,'washer',[D,C,B,A],.3))st.washer=true;
+        const tub=!work&&area>=2600&&r.w>=44&&lr()<.5?put(r,'tub',['t'],corner):null;
+        if(!tub&&!work)put(r,'shower',['t',E,F],corner);
+        let [t,w]=intBathPair(r,put,F);
+        if(!w){                                  // nao coube a pia: tira o banho, poe vaso e pia primeiro e devolve o banho se ainda couber
+          const had=b.furn.filter(f=>f.room===r&&f.k!=='fireplace');
+          b.furn=b.furn.filter(f=>!had.includes(f));
+          [t,w]=intBathPair(r,put,F);
+          for(const f of had)if(f.k==='tub'||f.k==='shower')T_.tryAdd(r,f);
+        }
+        mat(r,w,8,2,'mat');
+        if(work){if(area>=3000)beside(r,t,'toilet');if(b.type==='warehouse')put(r,'locker',[E,F,'t'],1);}
+        if((b.type==='house'||cabin)&&lr()<.55)put(r,'medcab',['t',E,F],.5);
+        if(b.type==='house'&&area>=3600&&!st.washer&&!st.laundry&&put(r,'washer',[E,F,'b'],.9))st.washer=true;
       }
       break;}
     case 'laundry':{
-      const w=put(r,'washer',[A,B,C,D],0);beside(r,w,'washer');beside(r,w,'sink');
+      const w=put(r,'washer',['t',E,F],corner);beside(r,w,'washer');beside(r,w,'sink');
       mat(r,w,8,2,'mat');
-      put(r,'shelf',[B,C,D],.3);put(r,'shelf',[C,D,B],.8);
-      put(r,map==='city'?'bike':map==='snow'?'skis':map==='desert'?'waterjars':'toolwall',[OPP[w?w.s:A],C,D,B],.5);
-      put(r,'crate',[D,B,C,A],1);put(r,'crate',[D,B,C,A],.85);
+      put(r,'shelf',['t',E,F],opposite);
+      if(area>=3500)put(r,'shelf',[F,E,'t'],.5);
+      put(r,map==='city'?'bike':map==='snow'?'skis':map==='desert'?'waterjars':'toolwall',[E,F,'t'],.8);
+      put(r,'crate',[F,E,'b'],1);if(area>=3500)put(r,'crate',[F,E,'b'],.85);
       break;}
     case 'storage':{
-      put(r,'shelf',[A,B,C],.2);put(r,'shelf',[B,C,D],.7);
-      if(b.type==='mil'){corners('crate',3);put(r,'drums',[C,D,B],.5);put(r,'generator',[D,C,A],.5);}
-      else if(b.type==='warehouse'){put(r,'boxstack',[C,D,A],0);put(r,'boxstack',[D,C,B],1);put(r,'drums',[B,C,D],.5);corners('crate',2);if(area>4500)free(r,'loadcart',.5,.5);}
+      put(r,'shelf',['t',E,F],.2);put(r,'shelf',['t',E,F],.8);
+      if(b.type==='mil'){corners('crate',3);put(r,'drums',[E,F,'t'],.5);put(r,'generator',[F,E,'b'],.5);}
+      else if(b.type==='warehouse'){put(r,'boxstack',[E,F,'t'],0);put(r,'boxstack',[F,E,'t'],1);put(r,'drums',[E,F,'t'],.5);corners('crate',2);if(area>4500)free(r,'loadcart',.5,.5);}
       else{
-        put(r,'woodpile',[C,D,A],0);put(r,'trunk',[D,C,B],.8);put(r,'barrel',[B,D,C],0);corners('crate',2);
-        put(r,map==='snow'?'skis':map==='desert'?'waterjars':'toolwall',[D,B,C,A],.5);
+        put(r,'woodpile',[E,F,'b'],0);put(r,'trunk',[F,E,'b'],.8);if(area>=3000)put(r,'barrel',[E,F,'t'],1);
+        corners('crate',area>=3500?2:1);
+        if(area>=3000)put(r,map==='snow'?'skis':map==='desert'?'waterjars':'toolwall',[F,E,'t'],.4);
       }
       break;}
     /* ---------- celeiro ---------- */
@@ -354,7 +405,7 @@ function furnishRoom(b,r,T_,lr,st){
         if(!bk)continue;
         beside(r,bk,'footlocker');
       }
-      const l1=put(r,'locker',[OPP[wl[0]],B,C,D],.2);beside(r,l1,'locker');
+      const l1=put(r,'locker',['t',F,E],.5);beside(r,l1,'locker');
       put(r,'footlocker',[C,D,A,B],.9);
       if(area>5200){free(r,'ctable',.5,.6);put(r,'bench',[D,C,B,A],.7);}
       r.deco.push({t:'lane',x:r.x+3,y:r.y+3,w:r.w-6,h:r.h-6,c:1});
@@ -405,7 +456,7 @@ function homeFurnish(b,lr,full){
   }
   /* lareira: sala sem parede livre usa outro comodo; sem lugar nenhum, o telhado perde a chamine */
   if(st.hearth){
-    for(const r of b.rooms.filter(r=>r.k==='bedroom'||r.k==='kitchen'||r.k==='storage'||r.k==='dining'||r.k==='living')){const f=T_.put(r,'fireplace',['t','l','r','b'],.5);if(f){b._hearth=f;break;}}
+    for(const r of b.rooms.filter(r=>r.k==='bedroom'||r.k==='kitchen'||r.k==='storage'||r.k==='dining'||r.k==='living')){const f=putHearth(b,r,T_,['t','l','r','b']);if(f){b._hearth=f;break;}}
   }
   /* todo comodo tem pelo menos um movel e todo predio pelo menos um que guarde loot */
   for(const r of b.rooms)if(!b.furn.some(f=>f.room===r)){for(const k of ['crate','barrel','lamp'])if(T_.put(r,k,['t','l','r','b'],0))break;}
@@ -473,6 +524,73 @@ function homesTheme(){
     homeLoot(b,lr);
   }
 }
+
+/* ---- save feito com a arrumacao antiga dos interiores (sem `il` no save ou menor que INT_LAYOUT) ----
+   Os moveis voltam da semente ja nos lugares novos; o save guarda posicoes de itens soltos e chaves de moveis quebrados, que precisam acompanhar.
+   Mudar a arrumacao dos moveis de novo = aumentar INT_LAYOUT. */
+const INT_LAYOUT=2;
+/* chave de movel quebrado (m:predio,x,y,tipo) -> o movel do mesmo tipo mais perto na arrumacao nova. Primeiro os que continuam no mesmo lugar */
+function intOldKeys(br){
+  if(!Array.isArray(br))return br;
+  const used=new Set(),out=br.slice();
+  const parse=k=>typeof k==='string'?/^m:(\d+),(-?\d+),(-?\d+),(.+)$/.exec(k):null;
+  for(const exact of [true,false])out.forEach((k,i)=>{
+    const m=parse(br[i]),b=m&&blds[+m[1]];if(!b||!b.furn||(!exact&&out[i]!==br[i]))return;
+    let best=null,bd=exact?.5:1e9;
+    for(const f of b.furn){if(f.k!==m[4]||used.has(f))continue;const d=Math.hypot(Math.round(f.x)-+m[2],Math.round(f.y)-+m[3]);if(d<bd){bd=d;best=f;}}
+    if(!best)return;
+    used.add(best);out[i]='m:'+m[1]+','+Math.round(best.x)+','+Math.round(best.y)+','+best.k;
+  });
+  return out;
+}
+/* pontos do piso do predio onde o jogador chega andando desde a porta (grade de 2 px, corpo de raio 5) */
+function intFloorPoints(b){
+  const g=2,nx=Math.ceil(b.w/g),ny=Math.ceil(b.h/g),bl=new Uint8Array(nx*ny),pts=[];
+  for(const list of [b.walls,b.furn])for(const q of list){
+    for(let cy=Math.max(0,Math.floor((q.y-5-b.y)/g));cy<Math.min(ny,Math.ceil((q.y+q.h+5-b.y)/g));cy++)for(let cx=Math.max(0,Math.floor((q.x-5-b.x)/g));cx<Math.min(nx,Math.ceil((q.x+q.w+5-b.x)/g));cx++){
+      const px=b.x+cx*g+1,py=b.y+cy*g+1,dx=Math.max(q.x-px,0,px-q.x-q.w),dy=Math.max(q.y-py,0,py-q.y-q.h);
+      if(dx*dx+dy*dy<26)bl[cy*nx+cx]=1;
+    }
+  }
+  const s0=Math.floor((b.h-WT-8)/g)*nx+Math.floor((b.doorX+b.door/2-b.x)/g),st=[s0];bl[s0]=1;
+  while(st.length){
+    const c=st.pop(),cx=c%nx;pts.push({x:b.x+cx*g+1,y:b.y+((c/nx)|0)*g+1});
+    for(const [n,v] of [[c-1,cx>0],[c+1,cx<nx-1],[c-nx,c>=nx],[c+nx,c+nx<nx*ny]])if(v&&!bl[n]){bl[n]=1;st.push(n);}
+  }
+  return pts;
+}
+const nearestPt=(pts,x,y)=>{let best=null,bd=1e9;for(const p of pts){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p;}}return best&&{x:best.x,y:best.y,d:bd};};
+/* item do loot da casa volta para um movel que combina, no mesmo comodo; o tipo nao muda. Item largado so sai do lugar se ficou inalcancavel */
+function intOldItems(){
+  for(const b of blds){
+    if(!b.furn||!b.rooms)continue;
+    const mine=items.filter(it=>it.x>=b.x&&it.x<=b.x+b.w&&it.y>=b.y&&it.y<=b.y+b.h);
+    if(!mine.length)continue;
+    const pts=intFloorPoints(b),lr=mkRng(((Math.round(b.x)*61+Math.round(b.y)*37+(b.w|0))%99991)/99991),used=new Map();
+    const spots=b.furn.filter(f=>f.loot&&(()=>{const p=nearestPt(pts,f.x+f.w/2,f.y+f.h/2);return p&&p.d<19;})());
+    for(const it of mine){
+      const room=b.rooms.find(r=>it.x>=r.x&&it.x<=r.x+r.w&&it.y>=r.y&&it.y<=r.y+r.h);
+      const here=spots.filter(f=>f.room===room),list=here.length?here:room?[]:spots;
+      if(it.h&&list.length){
+        const key=/^seed_/.test(it.t)?'seed':it.t;
+        const w=list.map(f=>{const tb=furnLootTable(f,b);let sum=0;for(const k in tb||{})sum+=tb[k];const share=tb&&sum?(tb[key]||0)/sum:0;return (share*share+.001)/(1+2*(used.get(f)||0));});
+        let v=lr()*w.reduce((a,c)=>a+c,0),i=0;for(;i<w.length-1;i++){v-=w[i];if(v<=0)break;}
+        const f=list[i];used.set(f,(used.get(f)||0)+1);
+        it.x=Math.round(f.x+f.w/2+(lr()*6-3));it.y=Math.round(f.y+f.h/2+(lr()*4-2));
+        continue;
+      }
+      const p=nearestPt(pts,it.x,it.y);
+      if(p&&p.d>=23){const q=nearestPt(room?pts.filter(c=>c.x>=room.x&&c.x<=room.x+room.w&&c.y>=room.y&&c.y<=room.y+room.h):pts,it.x,it.y)||p;it.x=Math.round(q.x);it.y=Math.round(q.y);}
+    }
+  }
+}
+/* jogador salvo onde agora ha um movel: vai para o piso livre mais perto */
+function intUnstick(e){
+  const b=blds.find(q=>q.furn&&e.x>q.x&&e.x<q.x+q.w&&e.y>q.y&&e.y<q.y+q.h);
+  if(!b||!b.furn.some(f=>Math.hypot(Math.max(f.x-e.x,0,e.x-f.x-f.w),Math.max(f.y-e.y,0,e.y-f.y-f.h))<(e.r||5)-.5))return;
+  const p=nearestPt(intFloorPoints(b),e.x,e.y);if(p){e.x=p.x;e.y=p.y;}
+}
+window.INT_LAYOUT=INT_LAYOUT;window.intOldKeys=intOldKeys;window.intOldItems=intOldItems;window.intUnstick=intUnstick;window.intFloorPoints=intFloorPoints;
 
 /* ---- pisos e decoracao do chao (tapetes, faixas, palha): pintados junto com o piso, nao barram ninguem ---- */
 const floorBase=floorDraw;
