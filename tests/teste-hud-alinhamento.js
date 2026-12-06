@@ -16,6 +16,8 @@ const { chromium } = require('playwright');
       const rows = () => [...document.querySelectorAll('#missions .ms-row')].map(e => e.getBoundingClientRect());
       const o = { sem: R('missions') }; const q0 = rows(); o.n = q0.length; o.mm = R('mm');
       o.topo = q0[0].top; o.base = q0[q0.length - 1].bottom;
+      $('clk').textContent = 'x'; updateHud(true); T += 700; updateHud(true);   // roda o codigo real do relogio
+      o.kl = !!document.getElementById('kl'); o.clkTxt = $('clk').textContent; o.clkH = $('clk').getBoundingClientRect().height;
       setChatButtonVisible(true); o.com = R('missions'); o.chat = R('bchat'); o.clk = R('clk'); o.mm2 = R('mm');
       return o;
     });
@@ -25,6 +27,8 @@ const { chromium } = require('playwright');
     ok(Math.abs(r.sem.r - r.com.r) < .6, t + ': os objetivos nao se deslocam com o chat');
     ok(Math.abs(r.chat.t - r.clk.t) < 1.2 && r.chat.t >= r.mm2.b, t + ': chat abaixo da lista, na linha do relogio');
     ok(r.chat.r <= r.mm2.l && Math.abs(r.chat.r - r.com.r) < 1, t + ': chat alinhado a direita da lista e sem cobrir o minimapa');
+    ok(!r.kl && /^Dia \d+\n\d\d:\d\d$/.test(r.clkTxt), t + ': sem contador de zumbis; relogio com o dia em cima e a hora embaixo (' + JSON.stringify(r.clkTxt) + ')');
+    ok(r.clk.r - r.clk.l <= r.mm2.r - r.mm2.l + .5 && r.chat.b >= r.clk.t + r.clkH, t + ': relogio cabe na largura do minimapa e termina dentro da altura do botao de chat');
     ok(errs.length === 0, t + ': sem erros de JS (' + errs.join('|') + ')');
     await pg.context().close();
   }

@@ -1401,9 +1401,7 @@ function updateHud(force){
   if(tpb){const tv=P.temp||0;tpb.style.width=clamp(50+tv/2,2,100)+'%';tpb.style.background=tv<-55?'#3f6fe0':tv<-28?'#6ab0f0':tv>55?'#e04030':tv>28?'#e8863a':'#6fcf6f';}
   const hr=(START_HOUR+T/DAY_SECONDS*24)%24;
   const wthKey=weather==='rain'?'rain':(weather==='snow'?'snow':(weather==='sand'?'wind':''));
-  const mpTxt=MP.active?(MP.isHost?' ['+(MP.playerName||'HOST').toUpperCase().slice(0,8)+']':' ['+(MP.playerName||'MP').toUpperCase().slice(0,8)+']'):'';
-  const clk=$('clk');if(clk)clk.textContent='Dia '+day+' '+pad(Math.floor(hr))+':'+pad(Math.floor((hr%1)*60))+mpTxt;
-  const kl=$('kl');if(kl)kl.textContent='Zumbis: '+kills;
+  {const clk=$('clk');if(clk){const t='Dia '+day+'\n'+pad(Math.floor(hr))+':'+pad(Math.floor((hr%1)*60));if(clk.textContent!==t)clk.textContent=t;}}   // dia em cima, hora embaixo (so isso: cabe na largura do minimapa, solo e multiplayer)
   const w=WEAPONS[P.weapon];
   /* o botão de trocar arma mostra a arma na mão; só arma de fogo/arco mostra a munição. O nome aparece um instante quando troca */
   {

@@ -5,7 +5,7 @@ html,body{margin:0;width:100%;height:100%;background:#0b100b;overflow:hidden;ove
 #hud *{pointer-events:none}
 #hud button{pointer-events:auto}
 /* HUD oculta: esconde só as barras e textos. Botões de ação e inventário ficam SEMPRE visíveis (senão o celular fica injogável). */
-body.nohud #bars,body.nohud #wpn,body.nohud #twn,body.nohud #clk,body.nohud #kl,body.nohud #missions{display:none!important}
+body.nohud #bars,body.nohud #wpn,body.nohud #twn,body.nohud #clk,body.nohud #missions{display:none!important}
 body.nomap #mm{display:none!important}
 #hud #mm{pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #bigmap{position:fixed;inset:0;z-index:1200;background:rgba(6,10,6,.96);display:flex;align-items:center;justify-content:center}
@@ -112,6 +112,7 @@ body.nomap #mm{display:none!important}
 #top{position:absolute;right:calc(8px*var(--ui,1));top:calc(8px*var(--ui,1));text-align:right;font-size:calc(11px*var(--ui,1))}
 #mm{width:calc(76px*var(--ui,1));height:calc(76px*var(--ui,1));border:1px solid rgba(255,255,255,.45);background:#142014;display:block;margin-left:auto;image-rendering:pixelated}
 #top div{margin-top:2px}
+#top #clk{white-space:pre;line-height:1.25}   /* duas linhas: Dia N e a hora */
 /* pausa e fabricar: mesmo tamanho, ícones centralizados e a dupla com a mesma largura do minimapa */
 #top .tbtns{display:flex;justify-content:flex-end;align-items:center;gap:calc(4px*var(--ui,1));margin-top:calc(5px*var(--ui,1))}
 #top .tbtns .sm{width:calc(36px*var(--ui,1));height:calc(32px*var(--ui,1));margin:0;padding:0;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box}
