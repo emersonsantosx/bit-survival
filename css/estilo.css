@@ -5,7 +5,7 @@ html,body{margin:0;width:100%;height:100%;background:#0b100b;overflow:hidden;ove
 #hud *{pointer-events:none}
 #hud button{pointer-events:auto}
 /* HUD oculta: esconde só as barras e textos. Botões de ação e inventário ficam SEMPRE visíveis (senão o celular fica injogável). */
-body.nohud #bars,body.nohud #wpn,body.nohud #twn,body.nohud #clk,body.nohud #kl,body.nohud #missions{display:none!important}
+body.nohud #bars,body.nohud #wpn,body.nohud #twn,body.nohud #clk,body.nohud #missions{display:none!important}
 body.nomap #mm{display:none!important}
 #hud #mm{pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #bigmap{position:fixed;inset:0;z-index:1200;background:rgba(6,10,6,.96);display:flex;align-items:center;justify-content:center}
@@ -112,6 +112,7 @@ body.nomap #mm{display:none!important}
 #top{position:absolute;right:calc(8px*var(--ui,1));top:calc(8px*var(--ui,1));text-align:right;font-size:calc(11px*var(--ui,1))}
 #mm{width:calc(76px*var(--ui,1));height:calc(76px*var(--ui,1));border:1px solid rgba(255,255,255,.45);background:#142014;display:block;margin-left:auto;image-rendering:pixelated}
 #top div{margin-top:2px}
+#top #clk{white-space:pre;line-height:1.25}   /* duas linhas: Dia N e a hora */
 /* pausa e fabricar: mesmo tamanho, ícones centralizados e a dupla com a mesma largura do minimapa */
 #top .tbtns{display:flex;justify-content:flex-end;align-items:center;gap:calc(4px*var(--ui,1));margin-top:calc(5px*var(--ui,1))}
 #top .tbtns .sm{width:calc(36px*var(--ui,1));height:calc(32px*var(--ui,1));margin:0;padding:0;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box}
@@ -195,7 +196,7 @@ body.nomap #mm{display:none!important}
 .veh-btn{position:absolute;pointer-events:auto;background:rgba(20,20,20,.75);border:2px solid rgba(255,255,255,.6);color:#fff;font-family:inherit;font-weight:bold;font-size:calc(11px*var(--ui,1));border-radius:calc(14px*var(--ui,1));display:flex;flex-direction:column;align-items:center;justify-content:center}
 /* Multiplayer chat — camada própria, não mexe na HUD */
 #mpchat-layer{position:fixed;inset:0;pointer-events:none;z-index:8}
-#bchat{position:fixed;top:calc(10px*var(--ui,1));right:calc(94px*var(--ui,1));width:calc(40px*var(--ui,1));height:calc(40px*var(--ui,1));border-radius:calc(10px*var(--ui,1));background:rgba(20,20,20,.75);border:2px solid rgba(140,180,220,.7);color:#fff;font-size:calc(18px*var(--ui,1));pointer-events:auto;z-index:9;display:none;align-items:center;justify-content:center;padding:0;line-height:1}
+#bchat{position:fixed;top:calc(8px*var(--ui,1) + var(--mmh) + 2px);right:calc(90px*var(--ui,1));width:calc(40px*var(--ui,1));height:calc(40px*var(--ui,1));border-radius:calc(10px*var(--ui,1));background:rgba(20,20,20,.75);border:2px solid rgba(140,180,220,.7);color:#fff;font-size:calc(18px*var(--ui,1));pointer-events:auto;z-index:9;display:none;align-items:center;justify-content:center;padding:0;line-height:1}
 #bchat.show{display:flex}
 #bchat.has-new{border-color:#ffd84a;box-shadow:0 0 calc(10px*var(--ui,1)) rgba(255,216,74,.5)}
 #chat-msgs{position:fixed;left:calc(148px*var(--ui,1));top:calc(8px*var(--ui,1));width:min(calc(240px*var(--ui,1)),42vw);max-height:calc(120px*var(--ui,1));overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:calc(3px*var(--ui,1));pointer-events:none;z-index:8}
@@ -531,7 +532,10 @@ canvas.ico{width:calc(36px*var(--ui,1));height:calc(36px*var(--ui,1));image-rend
 #missions{position:fixed;right:calc(90px*var(--ui,1));top:calc(8px*var(--ui,1));display:flex;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none}
 #missions:empty{display:none}
 #top #missions,#top #missions .ms-row:first-child{margin-top:0}   /* o topo da lista fica no mesmo nivel do topo do mapinha (o "#top div" dava 2px de margem na lista e na 1a linha) */
-body.haschat #missions{right:calc(140px*var(--ui,1))}
+:root{--mmh:calc(76px*var(--ui,1))}   /* altura do minimapa: a lista de 4 objetivos ocupa exatamente essa altura (topo e base alinhados) e o botao de chat se apoia nela */
+html.land.hle350{--mmh:calc(60px*var(--ui,1))}
+#missions{gap:calc(2px*var(--ui,1))}
+#top #missions .ms-row{height:calc((var(--mmh) - 6px*var(--ui,1))/4);margin:0;padding-top:0;padding-bottom:0}   /* sem a margem do "#top div": so o gap separa as linhas */
 #missions .ms-row{font:calc(9px*var(--ui,1))/1.2 "Courier New",monospace;color:var(--c-cream,#eee9d0);background:rgba(23,26,32,.62);border-right:calc(3px*var(--ui,1)) solid var(--c-amber,#C79A54);padding:2px calc(6px*var(--ui,1));white-space:nowrap;display:flex;align-items:center;gap:calc(5px*var(--ui,1))}
 #missions .ms-row b{color:var(--c-amber,#C79A54);font-weight:bold}
 #missions .ms-row.done{border-right-color:var(--c-moss,#8DA568);color:var(--c-moss,#8DA568)}
@@ -567,9 +571,8 @@ body.haschat #missions{right:calc(140px*var(--ui,1))}
 .ach-row .cnt{font:calc(8px*var(--ui,1))/1 var(--f-px,"Courier New",monospace);color:var(--c-amber,#C79A54);margin-top:calc(3px*var(--ui,1))}
 /* ===== Telas bem baixas (ate 350px de altura): coluna do canto menor para nao encostar no botao CORRER ===== */
 :where(html.land.hle350) #mm{width:calc(60px*var(--ui,1));height:calc(60px*var(--ui,1))}
-:where(html.land.hle350) #bchat{right:calc(78px*var(--ui,1))}
+:where(html.land.hle350) #bchat{right:calc(74px*var(--ui,1));top:calc(8px*var(--ui,1) + var(--mmh) + 1px)}
 :where(html.land.hle350) #missions{right:calc(74px*var(--ui,1))}
-:where(html.land.hle350) body.haschat #missions{right:calc(124px*var(--ui,1))}
 :where(html.land.hle350) #top div{margin-top:1px}
 :where(html.land.hle350) #top .tbtns{gap:calc(4px*var(--ui,1));margin-top:calc(3px*var(--ui,1))}
 :where(html.land.hle350) #top .tbtns .sm{width:calc(28px*var(--ui,1));height:calc(28px*var(--ui,1))}
