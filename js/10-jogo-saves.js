@@ -72,7 +72,7 @@ function saveGame(){
   try{
     const ps=JSON.parse(JSON.stringify(P,(k,v)=>(k==='inside'||k==='inVehicle'||k==='fish'||k==='sleeping'||k[0]==='_')?undefined:v));
     const data={
-      v:SAVE_VER, ws:WW, at:Date.now(), map:selectedMap, seed:worldSeed, sk:SKIN_SEL,
+      v:SAVE_VER, ws:WW, il:window.INT_LAYOUT, at:Date.now(), map:selectedMap, seed:worldSeed, sk:SKIN_SEL,
       T:_q(T,2), ds:DAY_SECONDS, day, kills, weather, weatherTimer:_q(weatherTimer,1), wk:_q(weatherK,2), wf:_q(wxF,2), spawnTimer:_q(spawnTimer,1),
       P:ps, inVeh:P.inVehicle?vehicles.indexOf(P.inVehicle):-1,
       trees:trees.map(t=>[t.x,t.y,_q(t.hp,2)]),
@@ -182,7 +182,9 @@ function restoreWorldState(d){
   if(Array.isArray(d.chests))d.chests.forEach((v,i)=>{if(chestList[i]&&v)chestList[i].open=true;});
   lootStateLoad(d.rl);
   iceLoad(d.ice);
-  plotsLoad(d.plots);fruitLoad(d.fr);ghLoad(d.gh);structLoad(d.br);fenceLoad(d.fn);cellLoad(d.pf);
+  const oldRooms=window.INT_LAYOUT&&(d.il|0)<INT_LAYOUT;   // save com a arrumacao antiga dos interiores (js/38)
+  plotsLoad(d.plots);fruitLoad(d.fr);ghLoad(d.gh);structLoad(oldRooms?intOldKeys(d.br):d.br);fenceLoad(d.fn);cellLoad(d.pf);
+  if(oldRooms)intOldItems();
   doorsLoad(d.doors);
   if(window.shopsFixItems)shopsFixItems();
   stashLoad(d.bx);wellLoad(d.wl);logLoad(d.lg);
@@ -198,6 +200,7 @@ function restorePlayerState(d){
   normalizeLoadout();
   try{msRender();}catch(e){}   // a linha da missao principal (js/48) depende do jogador carregado
   if(d.inVeh>=0&&vehicles[d.inVeh]){ const v=vehicles[d.inVeh]; P.x=v.x; P.y=v.y+28; } // volta ao lado do carro em que estava
+  else if(window.intUnstick)intUnstick(P);
   pushOut(P,P.r);
 }
 /* arruma o que o jogador carrega (inventario, armas, ferramentas) depois de carregado de um save: migra nomes antigos e descarta o que nao existe mais */

@@ -43,8 +43,8 @@ ROOMS.foyer=({r,put,beside,A,B,C,D,corners,map})=>{
 /* ---------- escritorio ---------- */
 ROOMS.oreception=({r,put,beside,free,A,B,C,D,corners,area})=>{
   const d=put(r,'recdesk',['t',A,B],.4)||put(r,'recdesk',['t','l','r'],.4,22);mat(r,d,10,1);
-  const s=put(r,'seats',['l','r','b'],.8);beside(r,s,'seats');
-  put(r,'couch',['r','l','b'],.7);if(area>4500)free(r,'ctable',.7,.6);
+  const s=put(r,'seats',['b'],.06)||put(r,'seats',['l','r'],.8);if(area>4500)put(r,'seats',['b'],.94);   // espera: bancos baixos junto da parede de baixo
+  put(r,'couch',['r','l'],.7);if(area>4500)free(r,'ctable',.7,.6);
   put(r,'cooler',['t',C,D],.95);put(r,'filecab',['t',D,C],.05);
   corners('plant',2);
 };
@@ -99,9 +99,9 @@ const MIDDLE={grocery:['aisle'],hardware:['aisle','aisle','wheelbarrow'],camping
 function salesFloor(kind,front){
   return ({r,put,free,A,B,C,D,corners,many,area})=>{
     if(front){const c=free(r,'checkout',.12,.84)||put(r,'checkout',['l','r','b'],.8);mat(r,c,8,1,'mat');}
-    const W=WALLS[kind],S=['t',A,B,C,D],AT=[.15,.85,.5,.25,.75,.35,.65,.5],total=many(1500,3,W.length);
+    const W=WALLS[kind],S=['t',A,B,C,D],AT=[.15,.85,.5,.25,.75,.35,.65,.5],total=many(1900,3,W.length);
     let w=0,c=0;
-    const walls=max=>{for(;w<W.length&&c<max;w++)if(put(r,W[w],w<2?S:[A,B,C,D,'t'],AT[w]))c++;};
+    const walls=max=>{for(;w<W.length&&c<max;w++)if(put(r,W[w],w<2?S:[A,B,C,D],AT[w]))c++;};
     walls(3);                                                   // primeiro as pecas que identificam o ramo
     const M=MIDDLE[kind],Q=[[.35,.4],[.72,.4],[.72,.74],[.3,.7],[.5,.22],[.5,.55]];
     for(let i=0,n=many(3200,1,5),k=0;i<Q.length&&k<n;i++)if(free(r,M[k%M.length],Q[i][0],Q[i][1]))k++;   // depois os expositores do meio

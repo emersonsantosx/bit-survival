@@ -145,6 +145,21 @@ function buildPlan(b,theme,lr,plain){
   return {rooms,salon,bottom};
 }
 
+/* ---- regras de arrumacao ----
+   Movel ALTO nunca fica encostado na parede sul do comodo: na visao 3/4 ele sobe por cima do piso e esconde quem passa atras.
+   (Alto = sobe 11 px ou mais na tela quando esta no sul; o personagem tem 18.) Na parede sul so entra peca baixa. */
+const ALTO={};
+for(const k of ['wardrobe','shelf','fridge','locker','medcab','bunk','rack','bookcase','lamp','pboxes','bottles','jukebox','pastry','medshelf','drinks','mannequin','fitting',
+  'oilrack','coffee','toolchest','vending','lockboxes','safe','atm','ivstand','teller','skis','huntrack','haystack','stallrail','filecab','drums','boxstack',
+  'printer','server','cooler','whiteboard','mailbox','stairs','tires'])ALTO[k]=1;   // pilha de pneus entra: parece tao alta quanto o personagem
+/* paredes pedidas -> [parede, posicao] sem o sul para peca alta; quem so pedia o sul vai para a ponta de baixo de uma lateral */
+function wallList(k,sides,at){
+  if(!ALTO[k])return sides.map(s=>[s,at]);
+  const ok=sides.filter(s=>s!=='b').map(s=>[s,at]);
+  if(ok.length)return ok;
+  return at===1?[['r',1],['l',1]]:[['l',1],['r',1]];
+}
+
 /* ---- colocacao dos moveis: cada peca so entra se nao tapar porta/passagem nem criar canto inalcancavel ---- */
 function placer(b,bottom,lr,check){   // check (opcional): teste de passagem proprio no lugar das buscas no predio inteiro
   const zones=[{x:b.doorX-4,y:bottom-30,w:b.door+8,h:32}];
@@ -169,17 +184,17 @@ function placer(b,bottom,lr,check){   // check (opcional): teste de passagem pro
   }
   const make=(r,k,x,y,w,h,s)=>({x:Math.round(x),y:Math.round(y),w,h,k,s,loot:!!FURN[k][3],sd:Math.floor(lr()*997),room:r});
   /* encostado numa parede; at = posicao desejada ao longo dela (0 a 1). sides: paredes em ordem de preferencia */
-  function wall(r,k,sides,at,len){
+  function wall(r,k,sides,at,len,ok){   // ok (opcional): condicao extra para o lugar (ex.: pia longe do vaso)
     const d=len?[len,FURN[k][1]]:FURN[k];   // len: versao mais curta para predio estreito
     const perp=FURN[k][2]==='perp';          // cama e maca: o comprimento sai da parede (cabeceira encostada)
-    for(const s of sides){
+    for(const [s,pos] of wallList(k,sides,at)){
       const horiz=s==='t'||s==='b',w=horiz!==perp?d[0]:d[1],h=horiz!==perp?d[1]:d[0];
       const span=(horiz?r.w-w:r.h-h);if(span<0||w>r.w||h>r.h)continue;
-      const want=Math.round(span*(at===undefined?lr():at));
+      const want=Math.round(span*(pos===undefined?lr():pos));
       for(let off=0;off<=span;off+=2)for(const p of off?[want-off,want+off]:[want]){
         if(p<0||p>span)continue;
         const x=horiz?r.x+p:(s==='l'?r.x:r.x+r.w-w),y=horiz?(s==='t'?r.y:r.y+r.h-h):r.y+p;
-        const f=make(r,k,x,y,w,h,s);if(tryAdd(r,f))return f;
+        const f=make(r,k,x,y,w,h,s);if(ok&&!ok(f))continue;if(tryAdd(r,f))return f;
       }
     }
     return null;
@@ -206,7 +221,23 @@ function placer(b,bottom,lr,check){   // check (opcional): teste de passagem pro
       tryAdd(r,make(r,'stool',x,y,7,7,s),bar);
     }
   }
-  return {wall,free,stools,tryAdd,make};
+  const keep=q=>{zones.push(q);};   // area que nenhum movel seguinte pode ocupar (frente da lareira)
+  return {wall,free,stools,tryAdd,make,keep};
+}
+/* banheiro: o vaso numa lateral e a pia longe dele (parede da frente, ou o mais afastada que couber) */
+function bathPair(r,wall,side){
+  const other=side==='l'?'r':'l';
+  const t=wall(r,'toilet',[side,other,'t'],.5)||wall(r,'toilet',['t','l','r','b']);
+  const gap=f=>!t||rectGap(f,t);
+  const opp=t&&t.s===side?other:side;
+  let w=null;
+  for(const min of [18,12]){
+    w=wall(r,'sink',[opp,'t'],.5,undefined,f=>gap(f)>=min)||wall(r,'sink',['b',t?t.s:side],.5,undefined,f=>gap(f)>=min);
+    if(w)break;
+  }
+  // banheiro apertado: qualquer parede, e por ultimo a pia pequena
+  if(!w)w=wall(r,'sink',[opp,'t','b',t?t.s:side],.2)||wall(r,'sink',['l','r','t','b'],.8,9);
+  return [t,w];
 }
 
 function furnish(b,theme,plan,lr){
@@ -238,8 +269,8 @@ function furnish(b,theme,plan,lr){
     wall(S,'plant',['b'],0);wall(S,'plant',['b'],1);
   }else if(theme==='farma'){
     wall(S,'pharmcounter',['t',side[0],side[1]],.5);
-    wall(S,'medshelf',[side[0],'t'],.15);wall(S,'medshelf',[side[0],'t'],.8);
-    wall(S,'medshelf',[far,'t'],.15);wall(S,'medcab',['t',far],.9);
+    wall(S,'medshelf',['t',side[0]],.05);wall(S,'medshelf',[side[0],'t'],.5);
+    wall(S,'medshelf',[far,'t'],.5);wall(S,'medcab',['t',far],.9);
     for(let i=0,n=many(5200,1,3);i<n;i++)free(S,'medisle',[.28,.72,.5][i],[.55,.55,.3][i]);
     wall(S,'bench',[far,'b'],.9);wall(S,'plant',['b'],0);
   }else if(theme==='market'){
@@ -268,18 +299,19 @@ function furnish(b,theme,plan,lr){
     wall(S,'tires',[far,'t'],.25);wall(S,'tires',['b',far],1);wall(S,'barrel',['b',side[0]],0);wall(S,'barrel',[far,'b'],.8);
     wall(S,'oilrack',[side[1],'t'],.6);
   }else if(theme==='hotel'){
+    /* recepcao: balcao e carrinho de malas no fundo; espera com sofas baixos de costas para a rua; nada solto no meio */
     wall(S,'hdesk',['t',side[0],side[1]],.12);
-    if(!R_.some(r=>r.k==='bedroom'))wall(S,'bed',['t','b',far],.9);   // hospedaria pequena: um leito na propria recepcao
-    wall(S,'couch',[far,'b'],.5);
-    free(S,'table',.75,.5);
-    free(S,'luggage',.2,.75);
-    wall(S,'couch',['b',side[0]],.9);
-    wall(S,'vending',['t',side[0]],1);
-    wall(S,'plant',['b'],0);wall(S,'plant',['b'],1);wall(S,'plant',['t'],.75);
+    if(!R_.some(r=>r.k==='bedroom'))wall(S,'bed',['t',far,'b'],.9);   // hospedaria pequena: um leito na propria recepcao
+    wall(S,'vending',['t',far],1);
+    wall(S,'couch',['b',far],.12);
+    wall(S,'couch',['b',side[0]],.88);
+    wall(S,'luggage',[side[0],'t'],.4);
+    wall(S,'plant',['t'],.62);
+    wall(S,'plant',['b'],0);wall(S,'plant',['b'],1);
   }else if(theme==='bank'){
     if(!wall(S,'teller',['t',side[0],side[1]],.2))wall(S,'teller',['t',side[0],side[1],'b'],0,26);
     if(!back.some(r=>r.k==='vault'))wall(S,'safe',[side[0],'t','b'],0);
-    wall(S,'atm',[far,'b'],.2);wall(S,'atm',[far,'b'],.55);wall(S,'atm',[far,'b'],.85);
+    wall(S,'atm',[far,'t'],.2);wall(S,'atm',[far,'t'],.55);wall(S,'atm',[far,'t'],.85);
     free(S,'rope',.35,.5);free(S,'rope',.35,.8);
     wall(S,'desk',[side[0],'b'],.7);
     wall(S,'bench',['b',side[0]],.1);
@@ -290,12 +322,12 @@ function furnish(b,theme,plan,lr){
       if(!wall(S,'medcab',['t',side[0],far],.5))wall(S,'medcab',[side[0],far,'b'],.5,9);
       if(!wall(S,'medbed',['t','b',far],.9))wall(S,'medbed',['t','b',far,side[0]],.9,20);
     }
-    wall(S,'seats',[side[0],'b'],.5);wall(S,'seats',[far,'b'],.5);
-    wall(S,'seats',['b',far],.9);
     wall(S,'medcab',['t',far],.85);
-    wall(S,'vending',[far,'t'],.1);
-    free(S,'table',.5,.55);
-    wall(S,'plant',['b'],0);wall(S,'plant',['b'],1);
+    wall(S,'vending',['t',far],.55);
+    /* sala de espera: bancos na parede sul, um de cada lado da porta (so vao para a lateral se nao couber) */
+    if(!wall(S,'seats',['b'],.06))wall(S,'seats',[side[0]],.7);
+    if(!wall(S,'seats',['b'],.94))wall(S,'seats',[far],.7);
+    wall(S,'plant',['t',side[0]],0);wall(S,'plant',['t',far],1);
   }else if(theme==='boutique'){
     free(S,'checkout',.86,.86);
     wall(S,'fitting',['t',side[0]],0);
@@ -313,8 +345,8 @@ function furnish(b,theme,plan,lr){
       const out=r.left?'l':'r',at=r.left?0:1;   // cama no canto de fora, longe da porta do quarto
       if(!wall(r,'bed',['t',out,'b'],at))wall(r,'bed',['t',out,'b',r.left?'r':'l'],at,22);
       wall(r,'nightstand',['t',out],r.left?.6:.4);
-      wall(r,lr()<.5?'wardrobe':'dresser',['b',out],at);
-      wall(r,'suitcase',['b',out],r.left?.8:.2);wall(r,'lamp',['b','t'],at);
+      wall(r,lr()<.5?'wardrobe':'dresser',['t',out],1-at);
+      wall(r,'suitcase',['b',out],at);wall(r,'lamp',['t',out],1-at);
     }
   }
   for(const r of back.filter(r=>r.k!=='bedroom'&&r.k!=='corridor')){
@@ -339,13 +371,13 @@ function furnish(b,theme,plan,lr){
     }
   }
   // todo predio precisa de pelo menos um movel que guarde loot
-  if(bath){wall(bath,'toilet',['t','l','r'],.5);wall(bath,'sink',['b','l','r','t'],.2);}
+  if(bath)bathPair(bath,wall,lr()<.5?'l':'r');
   needLoot(b,theme,P_,plan);
 }
 /* todo predio precisa de pelo menos um movel que guarde loot: tenta em todos os comodos e, em predio apertado, tira a peca mais nova para abrir espaco */
 function needLoot(b,theme,P_,plan){
   const has=()=>b.furn.some(f=>f.loot),k=theme==='clinic'?'medcab':theme==='garage'?'toolchest':'shelf';
-  const place=()=>{for(const r of [plan.salon].concat(plan.rooms.filter(r=>r!==plan.salon&&r.k!=='bathroom')))for(const len of [20,12,9])if(P_.wall(r,k,['t','l','r','b'],0,len))return true;return false;};
+  const place=()=>{for(const q of [k,'crate'])for(const r of [plan.salon].concat(plan.rooms.filter(r=>r!==plan.salon&&r.k!=='bathroom')))for(const len of q===k?[20,12,9]:[undefined])if(P_.wall(r,q,['t','l','r','b'],0,len))return true;return false;};
   const out=[];
   while(!has()&&!place()&&b.furn.length)out.push(b.furn.pop());
   for(const f of out.reverse())P_.tryAdd(f.room,f);   // o que saiu volta onde ainda couber
@@ -562,5 +594,5 @@ furnDraw=function(c,f,ox,oy){
   }
 };
 window.shopTheme=shopTheme;window.shopsTheme=shopsTheme;window.shopsFixItems=shopsFixItems;
-window.intPlacer=placer;window.FURN_ART={DRAW,OPEN,disc};   // usados pelos interiores das casas, cabanas, celeiros, galpoes e bases (arquivo 38)
+window.intPlacer=placer;window.intAlto=ALTO;window.intWallList=wallList;window.intBathPair=bathPair;window.FURN_ART={DRAW,OPEN,disc};   // usados pelos interiores das casas, cabanas, celeiros, galpoes e bases (arquivo 38)
 })();
