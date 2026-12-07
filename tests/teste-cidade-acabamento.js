@@ -1,5 +1,7 @@
 /* Cidade, desenho 4 (js/52, frontage): vagas pintadas e carros abandonados na frente das lojas, patio de servico nas industrias.
-   O desenho 3 (mundos criados antes) continua identico. Uso: node tests/teste-cidade-acabamento.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
+   Desenho 5: o patio so vai para galpao, garagem e predio militar - casa e posto em quarteirao industrial nao ganham
+   mais a borda amarela. O desenho 4 (mundos criados antes) continua identico, e o desenho 3 tambem.
+   Uso: node tests/teste-cidade-acabamento.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
 const path = require('path');
 const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
 const { chromium } = require('playwright');
@@ -43,16 +45,31 @@ const { chromium } = require('playwright');
       for (const q of blds) { const dc = q.doorX + q.door / 2; if (decorations.some(d => d.solid && Math.abs(d.x - dc) < 20 && d.y > q.y + q.h - 2 && d.y < q.y + q.h + 40 && d.type !== 'lamp')) S.portaObstruida++; }
     }
     worldSeed = 8; cityLayoutSet(4); genWorld(8); o.igual = hash() === hs[2];
+    // desenho 5: patio so para galpao, garagem e predio militar; casa e posto nao ganham patio
+    const S5 = { patios: 0, patioCasa: 0, patioSemPredio: 0 };
+    for (const sd of [1, 3, 8, 22]) {
+      worldSeed = sd; cityLayoutSet(5); genWorld(sd);
+      for (const y of cityPaint.filter(q => q.k === 'yard')) {
+        S5.patios++;
+        const dentro = blds.filter(q => q.x + q.w / 2 > y.x && q.x + q.w / 2 < y.x + y.w && q.y + q.h / 2 > y.y && q.y + q.h / 2 < y.y + y.h);
+        if (!dentro.length) S5.patioSemPredio++;
+        else if (!dentro.some(q => ['warehouse', 'garage', 'mil'].includes(q.type))) S5.patioCasa++;
+      }
+    }
+    o.S5 = S5;
     o.S = S;
     return o;
   });
   console.log(JSON.stringify(r));
   const S = r.S;
+  const S5 = r.S5;
   ok(r.d3 && r.d3semPintura, 'desenho 3 (mundos criados antes do 4) continua identico e sem pintura no piso');
   ok(S.carros / S.mundos >= 40 && S.carros / S.mundos <= 140 && S.carroPorta === 0 && S.carroPredio === 0 && S.carroRua === 0 && S.carroSobreposto === 0, 'carros abandonados nas vagas: ' + S.carros + ' (na porta ' + S.carroPorta + ', em predio ' + S.carroPredio + ', na rua ' + S.carroRua + ', sobrepostos ' + S.carroSobreposto + ')');
   ok(S.lojas > 100 && S.comBaseErrada === 0, 'frente das lojas com 46 px ate a calcada (' + S.comBaseErrada + ' fora de ' + S.comBase + ')');
   ok(S.baias > 50 && S.semBaias / S.lojas < .1, 'loja com largura para vagas tem vagas pintadas (' + S.baias + ' faixas, ' + S.semBaias + ' lojas sem)');
-  ok(S.patios >= 8 && S.patioSobre === 0 && S.caixotes >= 5 && S.barreiras >= 5, 'patio das industrias: ' + S.patios + ' patios, ' + S.patioSobre + ' sobrepostos, ' + S.caixotes + ' caixotes, ' + S.barreiras + ' barreiras');
+  ok(S.patios >= 8 && S.patioSobre === 0 && S.caixotes >= 5 && S.barreiras >= 5, 'patio das industrias (desenho 4, mundos antigos): ' + S.patios + ' patios, ' + S.patioSobre + ' sobrepostos, ' + S.caixotes + ' caixotes, ' + S.barreiras + ' barreiras');
+  ok(S5.patios >= 5 && S5.patioCasa === 0 && S5.patioSemPredio === 0, 'patio so para galpao/garagem/militar (desenho 5): ' + S5.patios + ' patios, ' + S5.patioCasa + ' em casa/posto, ' + S5.patioSemPredio + ' sem predio');
+  ok(S5.patios < S.patios, 'desenho 5 tirou patios que nao deviam existir (' + S.patios + ' -> ' + S5.patios + ')');
   ok(S.portaObstruida === 0, 'nada solido na faixa da porta (' + S.portaObstruida + ')');
   ok(r.igual, 'mesma semente gera o mesmo mundo');
   ok(!errs.length, 'sem erros de script ' + errs.join('|'));

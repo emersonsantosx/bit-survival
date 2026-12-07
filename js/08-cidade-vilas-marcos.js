@@ -45,8 +45,11 @@ function cityPickType(zone){
    1 = quarteiroes antigos (cityFillBlockOld); 2 = lotes (fachadas alinhadas, predios centralizados, sobra atras);
    3 = lotes + arvores de calçada e de lote, adereços por faixa, lotes vazios com mato e gramado na frente das casas (js/52).
    4 = desenho 3 + vagas pintadas e carros abandonados na frente das lojas, patio de servico (piso, barreiras, caixotes) nas industrias.
+   5 = desenho 4, mas o patio de servico so vai para galpao, garagem e predio militar: casa e posto em quarteirao
+       industrial nao ganham mais a borda amarela (o patio era decidido so pela zona do quarteirao, e um quarteirao
+       industrial pode ter casa - ver cityPickType em js/08).
    Mudar o desenho de novo = aumentar CITY_LAYOUT e conferir o save antigo. */
-const CITY_LAYOUT=4;
+const CITY_LAYOUT=5;
 let cityLayout=CITY_LAYOUT, cityBlocks=[];
 window.CITY_LAYOUT=CITY_LAYOUT;
 window.cityLayoutSet=n=>{cityLayout=n>=1&&n<=CITY_LAYOUT?n|0:CITY_LAYOUT;};

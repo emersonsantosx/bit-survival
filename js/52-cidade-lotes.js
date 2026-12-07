@@ -148,8 +148,11 @@ function frontage(b){
         decorations.push({x:Math.round(x+9),y:Math.round(y),type:'pt',solid:true,seed:0});
         n++;
       }
-    }else if((b.zone==='ind'||b.zone==='mil')&&q.w>=70){
-      /* patio: piso demarcado em volta do galpao (laterais e frente), com barreiras na entrada, caixotes empilhados e cones. A frente da porta fica livre */
+    }else if((b.zone==='ind'||b.zone==='mil')&&q.w>=70&&(cityLayout>=5?['warehouse','garage','mil'].includes(q.type):true)){
+      /* patio: piso demarcado em volta do galpao (laterais e frente), com barreiras na entrada, caixotes empilhados e cones. A frente da porta fica livre.
+         Desenho 5: so galpao, garagem e predio militar ganham patio. Antes o patio era decidido so pela zona do
+         quarteirao, e um quarteirao industrial pode ter casa ou posto (cityPickType), que ganhavam patio de fabrica sem sentido.
+         Mundos com desenho 4 mantem o comportamento antigo, para o save antigo nao mudar. */
       const px0=Math.max(b.bx+8,q.x-34),px1=Math.min(b.bx+b.bw-8,q.x+q.w+34);let py0=Math.max(b.by+8,q.y-16);const py1=Math.min(edge-8,front+26);
       for(const o of yards)if(px0<o.x+o.w&&px1>o.x)py0=Math.max(py0,o.y+o.h);   // patio de tras termina onde o da frente comeca
       if(px1-px0<60||py1-py0<40)continue;
