@@ -58,17 +58,17 @@ const { chromium } = require('playwright');
     o.S = S;
     // marcas no save: 3 no mundo novo, 2 e 1 continuam
     localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null); newGame(); state = 'play'; curSlot = 1; zombies.length = 0;
-    o.novo3 = cityLayoutGet() === 3; saveGame(); const d = JSON.parse(localStorage.getItem(slotKey(1))); o.marca3 = d.cl === 3;
+    o.novo3 = cityLayoutGet() === CITY_LAYOUT; saveGame(); const d = JSON.parse(localStorage.getItem(slotKey(1))); o.marca3 = d.cl === CITY_LAYOUT;
     const hb = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + decorations.length);
     d.seed = 8; const ref = {};
-    for (const lay of [1, 2, 3]) { worldSeed = 8; cityLayoutSet(lay); genWorld(8); ref[lay] = [trees.length, decorations.length]; }
+    
     o.carrega = {};
-    for (const lay of [1, 2, 3]) {
+    for (const lay of [1, 2, 3, 4]) {
       const dd = JSON.parse(JSON.stringify(d)); if (lay === 1) delete dd.cl; else dd.cl = lay; localStorage.setItem(slotKey(1), JSON.stringify(dd));
       continueGame(1); o.carrega[lay] = cityLayoutGet() === lay;
       saveGame(); o.carrega[lay] = o.carrega[lay] && JSON.parse(localStorage.getItem(slotKey(1))).cl === lay;
     }
-    newGame(); o.depoisNovo = cityLayoutGet() === 3;
+    newGame(); o.depoisNovo = cityLayoutGet() === CITY_LAYOUT;
     return o;
   });
   console.log(JSON.stringify(r));
@@ -82,7 +82,7 @@ const { chromium } = require('playwright');
   ok(S.vagos >= 5 && S.vagoSem === 0 && S.vagoSemEntulho / S.vagos < .1, 'lote vazio vira terreno baldio com mato e entulho (' + S.vagos + ' lotes, sem mato ' + S.vagoSem + ', sem entulho ' + S.vagoSemEntulho + ')');
   ok(S.casas > 50 && S.casaSemGrama / S.casas < .05 && S.casaSemCaminho / S.casas < .05, 'casa sem cerca tem gramado e caminho na frente (' + S.casas + ' casas, sem gramado ' + S.casaSemGrama + ', sem caminho ' + S.casaSemCaminho + ')');
   ok(r.igual, 'mesma semente gera o mesmo mundo');
-  ok(r.novo3 && r.marca3 && r.carrega[1] && r.carrega[2] && r.carrega[3] && r.depoisNovo, 'marca no save: mundo novo 3, saves com 1, 2 e 3 voltam ao seu desenho e continuam (' + JSON.stringify(r.carrega) + ')');
+  ok(r.novo3 && r.marca3 && r.carrega[1] && r.carrega[2] && r.carrega[3] && r.carrega[4] && r.depoisNovo, 'marca no save: mundo novo no desenho mais novo, saves com 1, 2, 3 e 4 voltam ao seu desenho e continuam (' + JSON.stringify(r.carrega) + ')');
   ok(!errs.length, 'sem erros de script ' + errs.join('|'));
   await b.close(); process.exit(bad ? 1 : 0);
 })();

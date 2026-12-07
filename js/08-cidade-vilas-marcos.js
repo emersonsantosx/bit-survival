@@ -3,7 +3,7 @@
    então nenhuma rua atravessa casa. Prédios ficam em fileiras com vão mínimo para passar a pé,
    e as portas (sempre no lado sul) abrem para um vão livre. */
 /* gramados da cidade (pracas, parques e lotes vazios): desenhados com grama e os unicos lugares onde da para arar. Guardados sem sortear nada. */
-let cityGardens=[],cityYards=[],cityPaths=[],cityDecor=[];   // cityYards: terrenos cercados das casas (carros e itens nao nascem em cima)
+let cityGardens=[],cityYards=[],cityPaths=[],cityDecor=[],cityPaint=[];   // cityPaint: pintura do piso (vagas das lojas, patio das industrias; js/52, desenho 4)   // cityYards: terrenos cercados das casas (carros e itens nao nascem em cima)
 function onCityPath(x,y){for(const g of cityPaths)if(x>g.x-1&&x<g.x+g.w+1&&y>g.y-1&&y<g.y+g.h+1)return true;return false;}
 function inCityGarden(x,y){for(const g of cityGardens)if(x>g.x&&x<g.x+g.w&&y>g.y&&y<g.y+g.h)return true;return false;}
 function onCityRoad(x,y,m){
@@ -44,8 +44,9 @@ function cityPickType(zone){
    nasce depois (loot, itens...), entao cada mundo guarda a versao com que nasceu (`cl` no save) e so mundos novos usam a mais nova:
    1 = quarteiroes antigos (cityFillBlockOld); 2 = lotes (fachadas alinhadas, predios centralizados, sobra atras);
    3 = lotes + arvores de calçada e de lote, adereços por faixa, lotes vazios com mato e gramado na frente das casas (js/52).
+   4 = desenho 3 + vagas pintadas e carros abandonados na frente das lojas, patio de servico (piso, barreiras, caixotes) nas industrias.
    Mudar o desenho de novo = aumentar CITY_LAYOUT e conferir o save antigo. */
-const CITY_LAYOUT=3;
+const CITY_LAYOUT=4;
 let cityLayout=CITY_LAYOUT, cityBlocks=[];
 window.CITY_LAYOUT=CITY_LAYOUT;
 window.cityLayoutSet=n=>{cityLayout=n>=1&&n<=CITY_LAYOUT?n|0:CITY_LAYOUT;};
@@ -57,7 +58,7 @@ function cityFillBlock(bx,by,bw,bh,zone){
   if(cityLayout===1)return cityFillBlockOld(bx,by,bw,bh,zone);
   const res=zone==='res';
   const GAPX=res?70:34, LANE=res?60:40;                       // vao minimo entre predios da fileira e entre fileiras
-  const sideM=res?40:14, topM=res?26:14, frontM=res?72:28;    // residencial deixa o gramado da frente (cabe o quintal cercado); comercio e industria colam na calcada
+  const sideM=res?40:14, topM=res?26:14, frontM=res?72:(cityLayout>=4&&zone==='com'?46:28);    // residencial deixa o gramado da frente (cabe o quintal cercado); comercio e industria colam na calcada
   const x0=bx+sideM, x1=bx+bw-sideM, yTop=by+topM, yBot=by+bh-frontM, avail=x1-x0;
   /* 1. fileiras de baixo para cima (as portas ficam no lado sul, entao a fileira de baixo e a da rua) */
   const rows=[]; let rem=yBot-yTop;

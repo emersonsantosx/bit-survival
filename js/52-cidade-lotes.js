@@ -128,6 +128,47 @@ function props(b){
     if(b.zone==='com'&&_rng()<.12){const bxp=dc+(_rng()<.5?-1:1)*56;if(okP(bxp,sy))deco(bxp,sy,'bike');}
   }
 }
+/* desenho 4: vagas pintadas na frente das lojas, com carros abandonados (nunca na faixa da porta), e patio de servico nas industrias */
+function frontage(b){
+  const edge=b.by+b.bh,yards=[];
+  for(const L of b.lots||[]){
+    if(!L.b)continue;
+    const q=L.b,dc=q.doorX+q.door/2,front=q.y+q.h,y0=front+8,y1=Math.min(edge-12,front+30);
+    if(b.zone==='com'&&y1-y0>=10){
+      const x0=Math.max(b.bx+16,L.x+4),x1=Math.min(b.bx+b.bw-16,L.x+L.w-4);
+      if(x1-x0<56)continue;
+      cityPaint.push({k:'bay',x:Math.round(x0),y:y0,w:Math.round(x1-x0),h:y1-y0,step:28});
+      let n=0;
+      for(let x=x0+14;x<x1-10&&n<2;x+=28){
+        if(Math.abs(x-dc)<40||hsh(x,front,31)>=.4)continue;
+        const y=(y0+y1)/2+4;
+        if(nearDeco(x,y,22)||nearInter(x,y,20)||onCityRoad(x,y,8)||blds.some(o=>dist2rect(x,y,o)<10))continue;
+        decorations.push({x:Math.round(x),y:Math.round(y),type:'wreck',solid:true,seed:hsh(x,y,32)});
+        decorations.push({x:Math.round(x-9),y:Math.round(y),type:'pt',solid:true,seed:0});
+        decorations.push({x:Math.round(x+9),y:Math.round(y),type:'pt',solid:true,seed:0});
+        n++;
+      }
+    }else if((b.zone==='ind'||b.zone==='mil')&&q.w>=70){
+      /* patio: piso demarcado em volta do galpao (laterais e frente), com barreiras na entrada, caixotes empilhados e cones. A frente da porta fica livre */
+      const px0=Math.max(b.bx+8,q.x-34),px1=Math.min(b.bx+b.bw-8,q.x+q.w+34);let py0=Math.max(b.by+8,q.y-16);const py1=Math.min(edge-8,front+26);
+      for(const o of yards)if(px0<o.x+o.w&&px1>o.x)py0=Math.max(py0,o.y+o.h);   // patio de tras termina onde o da frente comeca
+      if(px1-px0<60||py1-py0<40)continue;
+      const yd={k:'yard',x:Math.round(px0),y:Math.round(py0),w:Math.round(px1-px0),h:Math.round(py1-py0)};cityPaint.push(yd);yards.push(yd);
+      for(const side of [-1,1]){
+        const free=side<0?q.x-px0:px1-(q.x+q.w);
+        if(free<24)continue;
+        const cx=side<0?q.x-free/2:q.x+q.w+free/2,cy=q.y+q.h*.45;
+        if(hsh(q.x,q.y,40+side)<.7)for(let i=0;i<(hsh(q.x,q.y,43+side)<.5?2:3);i++){
+          const x=cx+(i%2?7:-7),y=cy+i*14;
+          if(!nearDeco(x,y,12)&&!blds.some(o=>dist2rect(x,y,o)<14))deco(x,y,'crate');
+        }
+        const by=front+12,bxp=side<0?px0+16:px1-16;   // barreira na quina da frente do patio
+        if(!nearDeco(bxp,by,18)&&!inYard(bxp,by,4)&&Math.abs(bxp-dc)>40)deco(bxp,by,'barrier');
+      }
+      for(const side of [-1,1]){const cxp=dc+side*34;if(cxp>px0+8&&cxp<px1-8&&!nearDeco(cxp,front+14,14))deco(cxp,front+14,'cone');}
+    }
+  }
+}
 /* tudo isto em um quarteirao so (b.zone, b.lots do genCity) */
 function cityPlanLots(blocks){
   cityLamps();   // postes primeiro: arvores e adereços desviam deles
@@ -148,6 +189,7 @@ function cityPlanLots(blocks){
   }
   for(const b of blocks)if(b.zone==='res')lotTrees(b);
   for(const b of blocks)props(b);
+  if(cityLayout>=4)for(const b of blocks)frontage(b);
 }
 window.cityPlanLots=cityPlanLots;window.cityFrontLawn=cityFrontLawn;
 })();
