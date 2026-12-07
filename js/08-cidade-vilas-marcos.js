@@ -40,7 +40,54 @@ function cityPickType(zone){
   if(zone==='ind') return r<.5?'warehouse':r<.8?'garage':r<.9?'gas':'house';
   return r<.7?'house':r<.82?'apartment':r<.93?'shop':'garage'; // residencial
 }
+/* Desenho dos quarteiroes: CITY_LAYOUT 2 = lotes (fachadas alinhadas na calcada da frente, sobra atras, predios centralizados).
+   Mundo salvo antes disso (sem `cl` no save) mantem o desenho antigo (cityLegacy): mudar a posicao dos predios muda o sorteio de
+   tudo que nasce depois (arvores, loot...), entao so mundos novos usam o desenho novo. Mudar de novo = aumentar CITY_LAYOUT. */
+const CITY_LAYOUT=2;
+let cityLegacy=false;
+window.CITY_LAYOUT=CITY_LAYOUT;
+window.cityLegacySet=v=>{cityLegacy=!!v;};
+window.cityLegacyGet=()=>cityLegacy;
 function cityFillBlock(bx,by,bw,bh,zone){
+  if(cityLegacy)return cityFillBlockOld(bx,by,bw,bh,zone);
+  const res=zone==='res';
+  const GAPX=res?70:34, LANE=res?60:40;                       // vao minimo entre predios da fileira e entre fileiras
+  const sideM=res?40:14, topM=res?26:14, frontM=res?72:28;    // residencial deixa o gramado da frente (cabe o quintal cercado); comercio e industria colam na calcada
+  const x0=bx+sideM, x1=bx+bw-sideM, yTop=by+topM, yBot=by+bh-frontM, avail=x1-x0;
+  /* 1. fileiras de baixo para cima (as portas ficam no lado sul, entao a fileira de baixo e a da rua) */
+  const rows=[]; let rem=yBot-yTop;
+  while(rows.length<3&&rem>=96){
+    const items=[]; let used=0;
+    for(let g=0;g<8;g++){
+      const type=cityPickType(zone), sz=bldSize(type);
+      let w=sz[0]; const h=Math.min(sz[1],rem);
+      const room=avail-used-(items.length?GAPX:0);
+      if(w>room){ if(room>=Math.max(48,w*.75))w=room; else break; }
+      if(w<48||h<(rows.length?90:44))break;
+      items.push({type,w,h,vago:_rng()<(res?.08:.1)}); used+=w+(items.length>1?GAPX:0);
+    }
+    if(!items.length)break;
+    const depth=Math.max(...items.map(q=>q.h));
+    rows.push({items,depth,used}); rem-=depth+LANE;
+  }
+  if(!rows.length)return;
+  if(rows[0].items.every(q=>q.vago))rows[0].items[0].vago=false;   // a fileira da rua nunca fica toda vazia (o quarteirao vazio e outra zona): a fachada sempre aparece na linha da calcada
+  /* 2. posicao: fachadas na mesma linha, predios centralizados (sobra dividida igual nas pontas) */
+  let yb=yBot;
+  rows.forEach((r,ri)=>{
+    const n=r.items.length, free=avail-r.items.reduce((s,q)=>s+q.w,0);
+    const inner=n>1?Math.max(GAPX,free/(n+1)):0, outer=(free-(n-1)*inner)/2;
+    let x=x0+outer;
+    for(const q of r.items){ q.x=Math.round(x); q.yb=yb; x+=q.w+inner; }
+    r.yb=yb; yb-=r.depth+LANE;
+  });
+  /* 3. a sobra de cima vira fundo do lote: a fileira de tras cresce um pouco ate perto da calcada de tras (comercio quase cola; casa guarda o fundo do quintal) */
+  const top=rows[rows.length-1];
+  const keep=res?56:zone==='ind'?24:10, cap=res?.3:.4;
+  for(const q of top.items){ const room=(q.yb-q.h)-yTop-keep; if(room>0)q.h=Math.round(q.h+Math.min(room,q.h*cap)); }
+  for(const r of rows)for(const q of r.items){ if(q.vago)continue; addBuilding(q.x,Math.round(q.yb-q.h),q.w,q.h,q.type); }
+}
+function cityFillBlockOld(bx,by,bw,bh,zone){
   const S=14, GAP=zone==='res'?70:40;   // calçada/recuo e vão mínimo entre prédios (bairro residencial: vão maior, cabe quintal)
   const res=zone==='res';
   const x0=bx+(res?40:S), y0=by+(res?36:S), x1=bx+bw-(res?40:S), y1=by+bh-(res?56:S);   // bairro residencial: sobra espaço para quintal em volta
