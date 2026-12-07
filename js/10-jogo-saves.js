@@ -2,6 +2,7 @@
 function newGame(){
   try{
     worldSeed=1+Math.floor(Math.random()*2147483000);
+    if(window.cityLegacySet)cityLegacySet(false);   // mundo novo: quarteiroes em lotes (js/08)
     genWorld(worldSeed);
     if(!plane){throw new Error('plane não gerado');}
     P={x:plane.x+70,y:plane.y,r:5,hp:100,food:85,water:85,stam:100,temp:0,
@@ -72,7 +73,7 @@ function saveGame(){
   try{
     const ps=JSON.parse(JSON.stringify(P,(k,v)=>(k==='inside'||k==='inVehicle'||k==='fish'||k==='sleeping'||k[0]==='_')?undefined:v));
     const data={
-      v:SAVE_VER, ws:WW, il:window.INT_LAYOUT, at:Date.now(), map:selectedMap, seed:worldSeed, sk:SKIN_SEL,
+      v:SAVE_VER, ws:WW, il:window.INT_LAYOUT, cl:selectedMap==='city'?(cityLegacyGet()?1:CITY_LAYOUT):undefined, at:Date.now(), map:selectedMap, seed:worldSeed, sk:SKIN_SEL,
       T:_q(T,2), ds:DAY_SECONDS, day, kills, weather, weatherTimer:_q(weatherTimer,1), wk:_q(weatherK,2), wf:_q(wxF,2), spawnTimer:_q(spawnTimer,1),
       P:ps, inVeh:P.inVehicle?vehicles.indexOf(P.inVehicle):-1,
       trees:trees.map(t=>[t.x,t.y,_q(t.hp,2)]),
@@ -263,6 +264,7 @@ function continueGame(n){
   restoreWalkHUD();
   try{
     selectedMap=d.map; worldSeed=d.seed; curSlot=n; pendingSlot=n;
+    cityLegacySet(d.map==='city'&&(d.cl|0)<CITY_LAYOUT);   // save feito com os quarteiroes antigos continua com eles (js/08)
     genWorld(d.seed);
     if(!plane) throw new Error('plane não gerado');
     restoreWorldState(d);
