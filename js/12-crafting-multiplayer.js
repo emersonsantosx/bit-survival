@@ -526,7 +526,7 @@ function hostResumeGuest(conn,id){
   const r=MP.roster[id];
   try{
     conn.send({type:'welcome',id:id,idx:MP_IDS.indexOf(id),ig:1,ver:window.GAME_VERSION});
-    conn.send({type:'worldInit',seed:MP.seed,map:selectedMap,cl:selectedMap==='city'?(cityLegacyGet()?1:CITY_LAYOUT):undefined,sv:worldExtraPack(),sp:P?[Math.round(P.x),Math.round(P.y)]:undefined});
+    conn.send({type:'worldInit',seed:MP.seed,map:selectedMap,cl:selectedMap==='city'?cityLayoutGet():undefined,sv:worldExtraPack(),sp:P?[Math.round(P.x),Math.round(P.y)]:undefined});
     conn.send({type:'start',map:selectedMap,resume:true,idx:MP_IDS.indexOf(id)});
   }catch(e){console.warn('[Host resume]',e);}
   hostSync();
@@ -553,12 +553,12 @@ function hostBuildWorld(){
   const seed = L?L.seed:(Math.floor(Math.random()*1e9) + 1);
   MP.seed = seed;
   worldSeed=seed;curSlot=MP.slot;pendingSlot=MP.slot;
-  cityLegacySet(!!(L&&L.map==='city'&&(L.cl|0)<CITY_LAYOUT));   // sala de mundo salvo antigo: convidado gera os mesmos quarteiroes (js/08)
+  cityLayoutSet(L&&L.map==='city'?cityLayoutOfSave(L.cl):CITY_LAYOUT);   // sala de mundo salvo antigo: convidado gera o mesmo desenho (js/08)
   genWorld(seed);
   if(!plane) throw new Error('plane não gerado');
   if(L) restoreWorldState(L);
   console.log('[Host] genWorld OK (seed='+seed+', slot='+MP.slot+'):',trees.length,'árvores,',rocks.length,'rochas');
-  return {seed:seed,map:selectedMap,cl:selectedMap==='city'?(cityLegacyGet()?1:CITY_LAYOUT):undefined,sv:worldExtraPack(),sp:L?[Math.round(L.P.x),Math.round(L.P.y)]:undefined};
+  return {seed:seed,map:selectedMap,cl:selectedMap==='city'?cityLayoutGet():undefined,sv:worldExtraPack(),sp:L?[Math.round(L.P.x),Math.round(L.P.y)]:undefined};
 }
 /* ===== SALA (host) =====
    O host e o centro: cada convidado tem uma conexao propria (MP.conns[g1..g3]) e uma vaga na tabela MP.roster.
@@ -802,7 +802,7 @@ function handleNetData(data,isHostSide,conn){
       try{
         selectedMap = map;
         worldSeed=data.seed;   // o mesmo valor do host (alguns detalhes do mundo dependem dele)
-        cityLegacySet(map==='city'&&(data.cl|0)===1);   // mesmos quarteiroes do host (js/08)
+        cityLayoutSet(map==='city'&&Number.isFinite(data.cl)?data.cl:CITY_LAYOUT);   // mesmo desenho do host (js/08)
         genWorld(data.seed);
         worldExtraApply(data.sv);   // portas, gelo quebrado e comida ja saqueada do mundo do host
         MP.spawn=(Array.isArray(data.sp)&&data.sp.length===2&&data.sp.every(isFiniteNum)&&Math.abs(data.sp[0])<=WW&&Math.abs(data.sp[1])<=WH)?[data.sp[0],data.sp[1]]:null;

@@ -335,8 +335,9 @@ function genWorld(seed) {
   const treeCount=Math.round((selectedMap==='desert'?180:selectedMap==='snow'?560:selectedMap==='city'?300:900)*WAREA*FL.tree);
   const centers=[];
   for(let i=0,nc=Math.round(40*WAREA);i<nc;i++)centers.push({x:rnd(100,WW-100),y:rnd(100,WH-100),r:rnd(140,400)*FL.clr});
+  const cityPlanned=selectedMap==='city'&&cityLayout>=3;   // desenho 3 da cidade: arvores e adereços vem do planejamento por lote (js/52, chamado no genCity)
   let count=0,g=0;
-  while(count<treeCount&&g<12000*WAREA){
+  while(!cityPlanned&&count<treeCount&&g<12000*WAREA){
     g++;
     let x,y;
     if(_rng()<FL.clp){const c=pick(centers),a=rnd(0,6.283),d=_rng()*c.r;x=c.x+Math.cos(a)*d;y=c.y+Math.sin(a)*d;}
@@ -375,7 +376,7 @@ function genWorld(seed) {
   const decorList = DECOR_BY_MAP[selectedMap] || DECOR_BY_MAP.forest;
   const decorCount = Math.round((selectedMap==='city'?280:selectedMap==='desert'?320:selectedMap==='snow'?340:450)*WAREA*FL.decor);
   let dc=0,dg=0;
-  while(dc<decorCount&&dg<14000*WAREA){
+  while(!cityPlanned&&dc<decorCount&&dg<14000*WAREA){
     dg++;
     const x=rnd(40,WW-40),y=rnd(40,WH-40);
     if(solidPoint(x,y,selectedMap==='city'?22:16))continue;
@@ -390,7 +391,7 @@ function genWorld(seed) {
     dc++;
   }
 
-  if(selectedMap==='city')cityLamps();
+  if(selectedMap==='city'&&!cityPlanned)cityLamps();
   lampList=decorations.filter(d=>d.type==='lamp'); // postes: abrem luz na escuridão à noite
   let oc=0,og=0;
   while(oc<Math.round(26*WAREA)&&og<700*WAREA){
