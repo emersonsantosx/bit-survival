@@ -40,16 +40,21 @@ function cityPickType(zone){
   if(zone==='ind') return r<.5?'warehouse':r<.8?'garage':r<.9?'gas':'house';
   return r<.7?'house':r<.82?'apartment':r<.93?'shop':'garage'; // residencial
 }
-/* Desenho dos quarteiroes: CITY_LAYOUT 2 = lotes (fachadas alinhadas na calcada da frente, sobra atras, predios centralizados).
-   Mundo salvo antes disso (sem `cl` no save) mantem o desenho antigo (cityLegacy): mudar a posicao dos predios muda o sorteio de
-   tudo que nasce depois (arvores, loot...), entao so mundos novos usam o desenho novo. Mudar de novo = aumentar CITY_LAYOUT. */
-const CITY_LAYOUT=2;
-let cityLegacy=false;
+/* Desenho da cidade, por versao (CITY_LAYOUT). Mudar a posicao dos predios ou o sorteio de arvores e adereços muda o sorteio de tudo que
+   nasce depois (loot, itens...), entao cada mundo guarda a versao com que nasceu (`cl` no save) e so mundos novos usam a mais nova:
+   1 = quarteiroes antigos (cityFillBlockOld); 2 = lotes (fachadas alinhadas, predios centralizados, sobra atras);
+   3 = lotes + arvores de calçada e de lote, adereços por faixa, lotes vazios com mato e gramado na frente das casas (js/52).
+   Mudar o desenho de novo = aumentar CITY_LAYOUT e conferir o save antigo. */
+const CITY_LAYOUT=3;
+let cityLayout=CITY_LAYOUT, cityBlocks=[];
 window.CITY_LAYOUT=CITY_LAYOUT;
-window.cityLegacySet=v=>{cityLegacy=!!v;};
-window.cityLegacyGet=()=>cityLegacy;
+window.cityLayoutSet=n=>{cityLayout=n>=1&&n<=CITY_LAYOUT?n|0:CITY_LAYOUT;};
+window.cityLayoutGet=()=>cityLayout;
+window.cityLayoutOfSave=cl=>{cl=cl|0;return cl>=1&&cl<=CITY_LAYOUT?cl:1;};   // save sem a marca = desenho 1
+window.cityLegacySet=v=>{cityLayout=v?1:CITY_LAYOUT;};   // atalhos antigos (testes)
+window.cityLegacyGet=()=>cityLayout===1;
 function cityFillBlock(bx,by,bw,bh,zone){
-  if(cityLegacy)return cityFillBlockOld(bx,by,bw,bh,zone);
+  if(cityLayout===1)return cityFillBlockOld(bx,by,bw,bh,zone);
   const res=zone==='res';
   const GAPX=res?70:34, LANE=res?60:40;                       // vao minimo entre predios da fileira e entre fileiras
   const sideM=res?40:14, topM=res?26:14, frontM=res?72:28;    // residencial deixa o gramado da frente (cabe o quintal cercado); comercio e industria colam na calcada
@@ -70,7 +75,7 @@ function cityFillBlock(bx,by,bw,bh,zone){
     const depth=Math.max(...items.map(q=>q.h));
     rows.push({items,depth,used}); rem-=depth+LANE;
   }
-  if(!rows.length)return;
+  if(!rows.length)return [];
   if(rows[0].items.every(q=>q.vago))rows[0].items[0].vago=false;   // a fileira da rua nunca fica toda vazia (o quarteirao vazio e outra zona): a fachada sempre aparece na linha da calcada
   /* 2. posicao: fachadas na mesma linha, predios centralizados (sobra dividida igual nas pontas) */
   let yb=yBot;
@@ -85,7 +90,13 @@ function cityFillBlock(bx,by,bw,bh,zone){
   const top=rows[rows.length-1];
   const keep=res?56:zone==='ind'?24:10, cap=res?.3:.4;
   for(const q of top.items){ const room=(q.yb-q.h)-yTop-keep; if(room>0)q.h=Math.round(q.h+Math.min(room,q.h*cap)); }
-  for(const r of rows)for(const q of r.items){ if(q.vago)continue; addBuilding(q.x,Math.round(q.yb-q.h),q.w,q.h,q.type); }
+  const lots=[];   // so para os desenhos 3 em diante (js/52): onde ficou cada lote e o que tem nele
+  for(const r of rows)for(const q of r.items){
+    const lot={x:q.x,y:Math.round(q.yb-q.h),w:q.w,h:q.h,front:q.yb,type:q.type,vago:!!q.vago,b:null};
+    if(!q.vago){ addBuilding(lot.x,lot.y,q.w,q.h,q.type); lot.b=blds[blds.length-1]; }
+    lots.push(lot);
+  }
+  return lots;
 }
 function cityFillBlockOld(bx,by,bw,bh,zone){
   const S=14, GAP=zone==='res'?70:40;   // calçada/recuo e vão mínimo entre prédios (bairro residencial: vão maior, cabe quintal)
@@ -114,7 +125,7 @@ function cityRubble(b,n){
   for(let i=0,g=0;i<n&&g<80;g++){
     const x=rnd(x0,x1), y=rnd(y0,y1);
     let bad=false;
-    for(const q of blds) if(x>q.x-34&&x<q.x+q.w+34&&y>q.y-34&&y<q.y+q.h+34){bad=true;break;}
+    for(const q of blds) if(x>q.x-34&&x<q.x+q.w+34&&y>q.y-34&&y<q.y+q.h+(cityLayout>=3?64:34)){bad=true;break;}   // desenho 3: nada de entulho na frente da fachada
     if(bad) continue;
     if(rocks.some(r=>Math.hypot(r.x-x,r.y-y)<22)) continue;
     rocks.push({x:Math.round(x),y:Math.round(y),hp:5,k:rint(0,4),seed:_rng()}); i++;
@@ -163,7 +174,7 @@ function cityPlaza(b,fountain){
   for(const a of [trees,rocks])for(let i=a.length-1;i>=0;i--){const o=a[i];if(o.x>b.bx&&o.x<b.bx+b.bw&&o.y>b.by&&o.y<b.by+b.bh&&hit(o))a.splice(i,1);}
 }
 function genCity(){
-  const M=170, xs=[], ys=[];
+  const M=170, xs=[], ys=[]; cityBlocks=[];
   for(const arr of [xs,ys]){ let p=M+rint(0,30); while(p<WW-M){ arr.push(p); p+=rint(330,400); } }   // vãos maiores: os quarteirões mantêm o tamanho com as ruas mais largas
   const rw=i=>(i%3===1?92:68);                 // a cada 3 ruas, uma avenida mais larga
   const ya=ys[0]-80, yb=ys[ys.length-1]+80, xa=xs[0]-80, xb=xs[xs.length-1]+80;
@@ -203,17 +214,22 @@ function genCity(){
     else if(b.zone==='empty') cityRubble(b,rint(5,8));                       // lote vazio com entulho
     else {
       const n0=blds.length;
-      cityFillBlock(b.bx,b.by,b.bw,b.bh,b.zone); if(b.zone==='ind') cityRubble(b,rint(1,3));
-      for(const h of blds.slice(n0)) cityHouseFence(h,b);
+      b.lots=cityFillBlock(b.bx,b.by,b.bw,b.bh,b.zone)||[]; if(b.zone==='ind') cityRubble(b,rint(1,3));
+      for(const h of blds.slice(n0)){
+        const fenced=cityHouseFence(h,b);
+        if(cityLayout>=3&&!fenced&&b.zone==='res'&&h.type==='house'&&window.cityFrontLawn)cityFrontLawn(h,b);   // casa sem cerca ganha gramado e caminho na frente (js/52)
+      }
     }
   }
+  cityBlocks=blocks;
+  if(cityLayout>=3&&window.cityPlanLots)cityPlanLots(blocks);   // lotes vazios, arvores, adereços (js/52)
   // bairros (usados para espalhar zumbis iniciais): longe do ponto de partida
   const cand=shuffle(blocks.filter(b=>b!==crash&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>520&&b.zone!=='park'&&b.zone!=='empty'));
   for(let k=0;k<Math.min(Math.round(12*WAREA*.7),cand.length);k++) towns.push({x:cand[k].cx,y:cand[k].cy,mil:cand[k].zone==='mil'});
 }
 /* cerquinha branca em volta de algumas casas (estilo americano), com portinha na frente da porta. So um hash da posicao: nao sorteia nada. */
 function cityHouseFence(h,b){
-  if(h.type!=='house'||(((h.x*73856093)^(h.y*19349663))>>>0)%100>=55)return;
+  if(h.type!=='house'||(((h.x*73856093)^(h.y*19349663))>>>0)%100>=55)return false;
   /* quintal: tenta o maior (2 casas de grade nas laterais, ate 6 nos fundos, 3 na frente), depois menores, conforme o espaco livre.
      Tudo alinhado a grade de 16 px (a mesma dos canteiros), para dar para arar e plantar dentro dele. */
   let X0,Y0,X1,Y1,found=false;
@@ -228,7 +244,7 @@ function cityHouseFence(h,b){
     for(let j=Y0;j<=Y1&&ok;j++)for(const xx of [X0*16,X1*16])if(onCityRoad(xx,j*16,4))ok=false;
     if(ok){found=true;break;}
   }
-  if(!found)return;
+  if(!found)return false;
   const L=[];
   for(let i=X0;i<X1;i++){L.push([i,Y0,0,0]);L.push([i,Y1,0,0]);}
   for(let j=Y0;j<Y1;j++){L.push([X0,j,1,0]);L.push([X1,j,1,0]);}
@@ -254,6 +270,7 @@ function cityHouseFence(h,b){
     const wx=Math.round(x0+24+hh(121)*Math.max(0,(x1-x0)-48)),wy=Math.round(y0+24+hh(122)*Math.max(0,hy-y0-38));
     if(wy<=hy-14)wellCand(wx,wy);   // todos os quintais com fundo livre sao candidatos; so 2 viram poco (js/23)
   }
+  return true;
 }
 function cityFree(x,y,hw,hh){
   for(const q of cityYards) if(x+hw>q.x&&x-hw<q.x+q.w&&y+hh>q.y&&y-hh<q.y+q.h) return false;
