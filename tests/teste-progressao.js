@@ -3,7 +3,10 @@
    cozinhar, colher, pescar, andar, bau, predio novo e dia rendem); niveis de 0 a 10 pela tabela; bonus pequenos e certos (dano, folego, madeira ou pedra a mais,
    economia de material); a barrinha da HUD aparece e some; a tela HABILIDADES abre pelo inventario e fecha; vai no save, e save antigo (sem o campo) carrega
    zerado; partida nova recomeca do zero; erro nenhum no console.
-   Uso: node tests/teste-progressao.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
+   Uso: node tests/teste-progressao.js [caminho/index.html]. Sai com codigo 1 se algo falhar.
+   A secao 10b protege o layout da tela: nao basta o DOM existir, o CSS de
+   progressao.css tem de estar aplicado (grade 2x2, caixas e barras). Sem ele a
+   tela vira texto solto no meio, como aconteceu com cache preso na 1.13.9. */
 const path = require('path');
 const fs = require('fs');
 const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
@@ -182,6 +185,24 @@ const { chromium } = require('playwright');
   await pg.click('#bskills'); await pg.click('#skClose');
   r = await pg.evaluate(() => ({ hide: document.getElementById('skillscr').classList.contains('hide'), st: state }));
   ok(r.hide && r.st === 'play', 'VOLTAR fecha e devolve o jogo');
+
+  /* 10b) o CSS de progressao.css esta aplicado de verdade (nao so o DOM): sem ele
+     a tela vira texto solto sem caixa nem barra, como no cache preso da 1.13.9 */
+  await pg.click('#bskills');
+  r = await pg.evaluate(() => {
+    const cs = (el, p) => getComputedStyle(el)[p];
+    const list = document.querySelector('.sk-list'), row = document.querySelector('.sk-row'), pb = document.querySelector('.sk-row .pb');
+    const cols = cs(list, 'gridTemplateColumns').split(' ').filter(Boolean).length;
+    return { link: !!document.querySelector('link[href*="progressao.css"]'),
+      lista: cs(list, 'display'), cols, esquerda: cs(list, 'textAlign'),
+      linha: cs(row, 'display'), fundo: cs(row, 'backgroundColor'), borda: cs(row, 'borderTopWidth'),
+      barraAltura: parseFloat(cs(pb, 'height')), barraFundo: cs(pb, 'backgroundColor'), barraBorda: cs(pb, 'borderTopWidth') };
+  });
+  ok(r.link, 'o index.html carrega css/progressao.css');
+  ok(r.lista === 'grid' && r.cols === 2 && r.esquerda === 'left', 'a lista e grade 2x2, alinhada a esquerda (' + r.lista + ', ' + r.cols + ' colunas)');
+  ok(r.linha === 'flex' && r.fundo === 'rgb(31, 36, 44)' && r.borda === '2px', 'cada habilidade e uma caixa: linha flex, fundo #1f242c, borda 2px');
+  ok(r.barraAltura > 0 && r.barraFundo === 'rgb(12, 14, 18)' && r.barraBorda === '2px', 'a barra de progresso tem altura, fundo #0c0e12 e borda (' + r.barraAltura + 'px)');
+  await pg.click('#skClose');
 
   /* 11) save: leva a progressao; save antigo sem o campo carrega zerado; partida nova recomeca */
   r = await pg.evaluate(() => {
