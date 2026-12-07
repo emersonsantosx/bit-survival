@@ -77,7 +77,10 @@ window.goreSfx=function(name,x,y){
   const cat=name.split('_')[0],step=name==='step';
   const vol=volFor(step?'step':'sfx');if(vol<=0)return false;
   const sp=creatureGain(x,y,360);if(!sp)return false;
-  if(sndBusy(cat==='die'||cat==='burst'||cat==='heavy'?110:70)||!sndThrottle('gore_'+cat,GAP[cat]||90))return false;   // vários ao mesmo tempo: um só
+  if(sndBusy(cat==='die'||cat==='burst'||cat==='heavy'||cat==='gurgle'?110:70)||!sndThrottle('gore_'+cat,GAP[cat]||90))return false;   // vários ao mesmo tempo: um só
+  /* B1: o gurgle do Chefe tambem e som de morte especial e vai no teto de 110, como die/burst/heavy.
+     Antes ele caia no teto de 70 e era descartado quando a morte do Chefe ja tinha muitas fontes ativas,
+     entao o teste do gore falhava as vezes e, no jogo, o gurgle sumia nos momentos mais barulhentos. */
   try{SFX[name](channel(sp.gain*vol,sp.pan),AC.currentTime+.002);}catch(e){return false;}
   if(log)log.push(name);
   return true;
