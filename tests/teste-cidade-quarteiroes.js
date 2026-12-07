@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
         const bl = blds.filter(q => q.x >= bx && q.x + q.w <= bx + bw && q.y >= by && q.y + q.h <= by + bh);
         if (!bl.length) continue; blocos++;
         const base = by + bh - Math.max(...bl.map(q => q.y + q.h)), topo = Math.min(...bl.map(q => q.y)) - by;
-        if (Math.abs(base - 28) > 1 && Math.abs(base - 72) > 1) baseErrada++;   // comercio/industria: 28; residencial: 72 (gramado da frente)
+        if (Math.abs(base - 28) > 1 && Math.abs(base - 46) > 1 && Math.abs(base - 72) > 1) baseErrada++;   // comercio/industria: 28; residencial: 72 (gramado da frente)
         if (topo > 110) topoGrande++; if (base > 110) baseGrande++;
         if (bl.length === 1) { uns++; const q = bl[0]; if (Math.abs((q.x - bx) - (bx + bw - q.x - q.w)) > 1) descentra++; }
         for (const q of bl) if (q.x < bx + 14 || q.x + q.w > bx + bw - 14 || q.y < by + 14) foraDoBloco++;
@@ -61,7 +61,7 @@ const { chromium } = require('playwright');
   console.log(JSON.stringify(r));
   ok(r.antigoIgual, 'desenho antigo continua identico ao de antes (4 sementes)');
   ok(r.blocos > 800, 'quarteiroes com predio nas 4 sementes (' + r.blocos + ')');
-  ok(r.baseErrada === 0, 'fachada sempre na linha da calcada da frente (28 comercial, 72 residencial); fora: ' + r.baseErrada);
+  ok(r.baseErrada === 0, 'fachada sempre na linha da calcada da frente (28 industrial e militar, 46 comercial, 72 residencial); fora: ' + r.baseErrada);
   ok(r.uns > 300 && r.descentra === 0, 'predio unico centralizado no quarteirao (' + r.descentra + ' de ' + r.uns + ' fora do centro)');
   ok(r.topoGrande / r.blocos < .04 && r.baseGrande / r.blocos < .04, 'pouco vazio em cima (' + r.topoGrande + ') e embaixo (' + r.baseGrande + ') de ' + r.blocos);
   ok(r.colados === 0 && r.foraDoBloco === 0, 'predios nao colam uns nos outros nem na calcada de tras e das laterais (' + r.colados + ' colados, ' + r.foraDoBloco + ' fora)');

@@ -232,7 +232,7 @@ function genWorld(seed) {
   if(window.layerCachesFlush)layerCachesFlush();   // blocos prontos de chao/ruas (js/30) eram do mundo anterior
   solidGrid=null;SPG=null;FIELD=null;LM=null;chestList=[];   // grades de colisão do mundo anterior não podem vazar para a geração (senão o mesmo seed gera mundos diferentes)
   try {
-  roadReset();cityGardens=[];cityYards=[];cityPaths=[];cityDecor=[];fenceCityClear();ghLoad([]);
+  roadReset();cityGardens=[];cityYards=[];cityPaths=[];cityDecor=[];cityPaint=[];fenceCityClear();ghLoad([]);
   if(window.towerReset)towerReset();   // o posto do mundo anterior nao pode interferir na geracao deste
   trees=[];rocks=[];blds=[];walls=[];items=[];zombies=[];roads=[];decals=[];parts=[];tracers=[];towns=[];lakes=[];vehicles=[];campfires=[];tents=[];spits=[];decorations=[];animals=[];if(window.stashReset)stashReset();if(window.bloodReset)bloodReset();if(window.goreReset)goreReset();if(window.wellReset)wellReset();if(window.logReset)logReset();
   cityInter=[];cityCrash=null;lampList=[];ORLA=null;

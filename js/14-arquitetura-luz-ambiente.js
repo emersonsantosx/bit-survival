@@ -1430,6 +1430,19 @@ function render(){
       for(let yy=q.y+4;yy<q.y+q.h;yy+=5)R(q.x,yy,q.w,1,'#9a958a');
       R(q.x,q.y,1,q.h,'#c8c4b8');R(q.x+q.w-1,q.y,1,q.h,'#8c887e');
     }
+    for(const q of cityPaint){   // piso pintado: vagas das lojas e patio das industrias (js/52)
+      if(q.x>vx1||q.x+q.w<vx0||q.y>vy1||q.y+q.h<vy0)continue;
+      if(q.k==='bay'){
+        R(q.x,q.y,q.w,q.h,'rgba(30,32,38,.38)');   // asfalto das vagas
+        for(let xx=q.x;xx<=q.x+q.w;xx+=q.step)R(xx,q.y,2,q.h,'rgba(228,228,214,.78)');   // divisorias das vagas
+        R(q.x,q.y,q.w+2,1,'rgba(228,228,214,.5)');
+      }else{   // patio: piso mais escuro, borda amarela tracejada, manchas de oleo por hash da posicao
+        R(q.x,q.y,q.w,q.h,'rgba(32,34,40,.42)');
+        for(let xx=q.x;xx<q.x+q.w-6;xx+=12){R(xx,q.y,7,1,'#b89a28');R(xx,q.y+q.h-1,7,1,'#b89a28');}
+        for(let yy=q.y;yy<q.y+q.h-6;yy+=12){R(q.x,yy,1,7,'#b89a28');R(q.x+q.w-1,yy,1,7,'#b89a28');}
+        for(let i=0;i<5;i++){const h=(((q.x*73856093)^(q.y*19349663)^(i*83492791))>>>0);R(q.x+6+h%Math.max(1,q.w-18),q.y+6+(h>>>8)%Math.max(1,q.h-14),6+h%5,3,'rgba(10,10,14,.35)');}
+      }
+    }
     for(const d of cityDecor){
       if(d.x>vx1+10||d.x<vx0-10||d.y>vy1+10||d.y<vy0-12)continue;
       if(d.t==='bush'){
