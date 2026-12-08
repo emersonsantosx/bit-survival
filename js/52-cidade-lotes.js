@@ -129,17 +129,27 @@ function props(b){
   }
 }
 /* desenho 4: vagas pintadas na frente das lojas (so o piso, sem carcaca de carro) e patio de servico nas industrias */
+const BAY_W=22,BAY_D=32;   // vaga: 22 de largura (carro 15) e 32 de fundo (carro 28)
 function frontage(b){
   const edge=b.by+b.bh,yards=[];
   for(const L of b.lots||[]){
     if(!L.b)continue;
-    const q=L.b,dc=q.doorX+q.door/2,front=q.y+q.h,y0=front+8,y1=Math.min(edge-12,front+30);
+    const q=L.b,dc=q.doorX+q.door/2,front=q.y+q.h,y0=front+8,y1=Math.min(edge-6,front+40);
     if(q.type==='house')continue;   // casa (tem gramado e cerca na frente) nunca ganha vaga nem patio, mesmo num quarteirao comercial ou industrial
     if(q.type==='gas'&&b.zone!=='com')continue;   // posto no meio da zona industrial tambem nao ganha patio de galpao
-    if(b.zone==='com'&&y1-y0>=10){
-      const x0=Math.max(b.bx+16,L.x+4),x1=Math.min(b.bx+b.bw-16,L.x+L.w-4);
-      if(x1-x0<56)continue;
-      cityPaint.push({k:'bay',x:Math.round(x0),y:y0,w:Math.round(x1-x0),h:y1-y0,step:28});
+    if(b.zone==='com'&&y1-y0>=BAY_D){
+      /* vagas de frente para a loja (o carro entra de ponta): cada uma tem a largura do carro (15) com folga e o comprimento dele (28) com folga;
+         a largura total e um numero inteiro de vagas, para as divisorias fecharem nas duas pontas */
+      const x0=Math.max(b.bx+16,L.x+4),x1=Math.min(b.bx+b.bw-16,L.x+L.w-4),n=Math.floor((x1-x0)/BAY_W);
+      if(n<2)continue;
+      /* poste, lixeira, hidrante, bicicleta ou arvore no meio da vaga: aquela vaga nao existe (a fileira se parte em trechos de 2 ou mais vagas) */
+      const bx0=Math.round(x0),busy=i=>{const sx=bx0+i*BAY_W-3,ex=sx+BAY_W+6;
+        return decorations.some(d=>d.x>sx&&d.x<ex&&d.y>y0-4&&d.y<y0+BAY_D+4)||trees.some(t=>t.x>sx-4&&t.x<ex+4&&t.y>y0-4&&t.y<y0+BAY_D+4);};
+      for(let i=0,j;i<n;i=j+1){
+        j=i;if(busy(i))continue;
+        while(j+1<n&&!busy(j+1))j++;
+        if(j-i+1>=2)cityPaint.push({k:'bay',x:bx0+i*BAY_W,y:y0,w:(j-i+1)*BAY_W,h:BAY_D,step:BAY_W});
+      }
     }else if((b.zone==='ind'||b.zone==='mil')&&q.w>=70){
       /* patio: piso demarcado em volta do galpao (laterais e frente), com barreiras na entrada, caixotes empilhados e cones. A frente da porta fica livre */
       const px0=Math.max(b.bx+8,q.x-34),px1=Math.min(b.bx+b.bw-8,q.x+q.w+34);let py0=Math.max(b.by+8,q.y-16);const py1=Math.min(edge-8,front+26);
@@ -184,5 +194,20 @@ function cityPlanLots(blocks){
   for(const b of blocks)props(b);
   if(cityLayout>=4)for(const b of blocks)frontage(b);
 }
+/* carro estacionado numa vaga de loja: de ponta, de frente para a loja, no meio da vaga mais perto de (x, y) e longe da porta. Devolve null se nao ha vaga ali */
+function cityBayCar(x,y,door0,door1){
+  let best=null,bd=1e9;
+  for(const q of cityPaint){
+    if(q.k!=='bay'||Math.abs(q.y-y)>BAY_D+12||x<q.x-30||x>q.x+q.w+30)continue;
+    for(let i=0;i<q.w/q.step;i++){
+      const cx=q.x+1+i*q.step+q.step/2,cy=q.y+q.h/2;
+      if(cx>door0-12&&cx<door1+12)continue;   // nao tapa a porta
+      const d=Math.abs(cx-x)+Math.abs(cy-y);if(d<bd){bd=d;best={x:Math.round(cx),y:Math.round(cy)};}
+    }
+  }
+  return best;
+}
+function cityInBay(x,y,hw,hh){return cityPaint.some(q=>q.k==='bay'&&x+hw>q.x&&x-hw<q.x+q.w&&y+hh>q.y&&y-hh<q.y+q.h);}
+window.cityBayCar=cityBayCar;window.cityInBay=cityInBay;
 window.cityPlanLots=cityPlanLots;window.cityFrontLawn=cityFrontLawn;
 })();

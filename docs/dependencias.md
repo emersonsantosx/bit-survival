@@ -73,7 +73,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 05-geometria | 118 | 11 | 28 | 163 | . | 6 |  | 6 | 10 |  | 4 | 1 | 11 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 06-interiores-portas | 42 | 11 | 7 | 36 | 1 | . |  |  |  |  |  | 1 | 30 |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 07-loot-mapa | 135 | 3 | 30 | 139 | 3 | 9 | . | 14 | 22 | 2 | 5 | 4 | 5 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 08-cidade-vilas-marcos | 135 | 3 | 20 | 142 | 21 |  | 3 | . | 5 |  | 3 | 3 | 27 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 08-cidade-vilas-marcos | 136 | 3 | 20 | 143 | 23 |  | 3 | . | 5 |  | 3 | 3 | 27 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 09-milharal-geracao | 212 | 10 | 87 | 295 | 41 |  | 1 | 43 | . | 2 | 3 | 8 | 125 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 10-jogo-saves | 85 | 51 | 60 | 707 | 18 | 3 | 12 | 9 | 7 | . | 79 | 23 | 10 |  | 18 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 11-pesca-update | 279 | 41 | 88 | 921 | 63 | 2 | 3 | 5 | 21 | 66 | . | 14 | 13 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |
@@ -117,7 +117,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 49-veiculo-34 | 13 |  |  | 2 |  |  |  | 4 |  |  |  |  | 6 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |
 | 50-objetos-34 | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |
 | 51-moveis-34 | 10 |  |  | 9 |  |  |  |  |  |  |  |  | 9 |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
-| 52-cidade-lotes | 33 |  |  | 12 |  |  |  | 12 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |
+| 52-cidade-lotes | 33 |  |  | 14 |  |  |  | 14 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |
 | 53-animais-34 | 8 |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
@@ -148,7 +148,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | zombies | let | 04-estado:11 | 16 | 65 |
 | bldAt | funcao | 05-geometria:643 | 15 | 35 |
 | solidPoint | funcao | 05-geometria:364 | 15 | 34 |
-| trees | let | 04-estado:11 | 14 | 60 |
+| trees | let | 04-estado:11 | 14 | 61 |
 | weather | let | 04-estado:6 | 13 | 92 |
 | ITEMS | const | 03-dados:182 | 12 | 74 |
 | campfires | let | 04-estado:11 | 12 | 42 |
@@ -166,7 +166,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | Z | let | 01-base:49 | 9 | 133 |
 | H | let | 01-base:49 | 9 | 100 |
 | shake | let | 04-estado:15 | 9 | 48 |
-| decorations | let | 04-estado:11 | 9 | 46 |
+| decorations | let | 04-estado:11 | 9 | 47 |
 | ORLA | let | 05-geometria:159 | 9 | 38 |
 | lakes | let | 04-estado:11 | 9 | 34 |
 | sprintHeld | let | 04-estado:17 | 9 | 17 |
@@ -175,12 +175,12 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | CFG | const | 01-base:129 | 8 | 80 |
 | joy | const | 04-estado:205 | 8 | 62 |
 | aud | funcao | 02-audio:13 | 8 | 56 |
-| pick | const | 01-base:18 | 8 | 23 |
+| pick | const | 01-base:18 | 8 | 24 |
 | seeIn | funcao | 13-render-personagens:1903 | 8 | 20 |
 | pushOut | funcao | 05-geometria:448 | 8 | 15 |
 | removeInv | funcao | 04-estado:289 | 8 | 12 |
 | AC | let | 02-audio:2 | 7 | 228 |
-| vehicles | let | 04-estado:11 | 7 | 53 |
+| vehicles | let | 04-estado:11 | 7 | 54 |
 | KBM | let | 01-base:45 | 7 | 33 |
 | DAY_SECONDS | const | 03-dados:8 | 7 | 30 |
 | camX | let | 01-base:49 | 7 | 25 |
@@ -215,4 +215,4 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 ## Possivelmente mortas (revisar antes de apagar: podem ser chamadas por onclick no HTML ou pelos testes)
 
 - `updateCreatureVoices` (funcao, 02-audio:462)
-- `drawAurora` (funcao, 08-cidade-vilas-marcos:686)
+- `drawAurora` (funcao, 08-cidade-vilas-marcos:690)
