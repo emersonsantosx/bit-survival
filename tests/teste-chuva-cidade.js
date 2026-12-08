@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     const start = map => { localStorage.clear(); window.requestAnimationFrame = () => 0; selectedMap = map; pendingSlot = 1; weather = 'none'; showScreen(null); newGame(); state = 'play'; zombies.length = 0; };
     start('city');
     // pocas: varre o mapa inteiro
-    weather = 'rain'; WX.wet = 1;
+    weather = 'rain'; WX.wet = 1; WX.gut = 1;
     let n = 0, fora = 0; const seen = new Set();
     for (let y = 0; y < WH; y += 300) for (let x = 0; x < WW; x += 600) {
       drawPuddles(x, y, x + 600, y + 300);
@@ -27,9 +27,9 @@ const { chromium } = require('playwright');
     // rua: conta o que e desenhado num cruzamento com e sem chuva
     const q = cityInter[Math.floor(cityInter.length / 2)];
     const draw = () => { const R0 = R; let k = 0; R = (...a) => { k++; return R0(...a); }; try { drawPuddles(q.x - 200, q.y - 100, q.x + 260, q.y + 160); } finally { R = R0; } return { k, refl: wxPuddles().filter(p => p.curb).length }; };
-    o.molhado = draw(); weather = 'none'; WX.wet = 0; o.seco = draw();
+    o.molhado = draw(); weather = 'none'; WX.wet = 0; WX.gut = 0; o.seco = draw();
     // bueiros e reflexo ficam no asfalto, fora dos cruzamentos
-    weather = 'rain'; WX.wet = 1; draw();
+    weather = 'rain'; WX.wet = 1; WX.gut = 1; draw();
     o.reflOk = wxPuddles().filter(p => p.curb).every(p => onCityRoad(p.x, p.y, 0) && !cityInter.some(c => p.x > c.x && p.x < c.x + c.w && p.y > c.y && p.y < c.y + c.h));
     // lagos sem vitoria-regia: desenhar com e sem pads da o mesmo resultado
     start('forest'); weather = 'none';

@@ -8,12 +8,16 @@
      chao; poca so na terra dos gramados (parques, lotes vazios e quintais).
    Nada aqui pinta a tela inteira. */
 (function(){
-const WX={wet:0,snow:0,k:-1};window.WX=WX;
+const WX={wet:0,snow:0,gut:0,fl:0,k:-1};window.WX=WX;
 window.wxUpdate=function(dt){
   const seed=window.WX_SEED|0;
-  if(WX.k!==seed){WX.k=seed;WX.wet=weather==='rain'?wxAmt():0;WX.snow=weather==='snow'?wxAmt():0;PCELL.clear();}   // mundo novo ou carregado: parte do ponto em que o clima esta
+  if(WX.k!==seed){WX.k=seed;WX.wet=weather==='rain'?wxAmt():0;WX.snow=weather==='snow'?wxAmt():0;WX.gut=WX.wet;PCELL.clear();}   // mundo novo ou carregado: parte do ponto em que o clima esta
   WX.wet=weather==='rain'?Math.min(1,WX.wet+dt*wxAmt()/50):Math.max(0,WX.wet-dt/110);
   WX.snow=weather==='snow'?Math.min(1,WX.snow+dt*wxAmt()/70):Math.max(0,WX.snow-dt/150);
+  /* agua da sarjeta: so aparece depois que o chao ja molhou um pouco, cresce devagar e, quando a chuva para, escoa em cerca de 25 s (a rua continua molhada por mais tempo) */
+  const tg=Math.min(1,Math.max(0,(WX.wet-.1)/.4))*Math.min(1,.35+wxAmt());
+  WX.gut=weather==='rain'?(WX.gut<tg?Math.min(tg,WX.gut+dt*.07):Math.max(tg,WX.gut-dt*.05)):Math.max(0,WX.gut-dt/25);
+  WX.fl+=dt*22*Math.min(1,WX.gut*2.2);   // o fluxo desacelera junto com o nivel da agua
 };
 window.snowAcc=()=>selectedMap==='snow'?1:WX.snow;
 window.snowOn=()=>selectedMap==='snow'||WX.snow>=.5;
@@ -62,7 +66,7 @@ function curbSpans(r,a0,a1){
   return out;
 }
 function cityRain(vx0,vy0,vx1,vy1){
-  const w=(P&&P.inside)?0:WX.wet,wet=w>=.04,rain=weather==='rain',sky=1-dark*.85;
+  const w=(P&&P.inside)?0:WX.wet,wet=w>=.04,g=(P&&P.inside)?0:WX.gut,trick=g>=.03,rain=weather==='rain',sky=1-dark*.85;
   const vr=roads.filter(r=>r.x-8<vx1&&r.x+r.w+8>vx0&&r.y-8<vy1&&r.y+r.h+8>vy0);
   if(wet){   // asfalto e calcada escurecidos (um caminho so: os cruzamentos nao escurecem em dobro)
     ctx.fillStyle='rgba(14,26,48,'+(.2*w).toFixed(3)+')';ctx.beginPath();
@@ -72,18 +76,18 @@ function cityRain(vx0,vy0,vx1,vy1){
     }
     ctx.fill();
   }
-  const gw=1+Math.round(2*w),water='rgba('+(dark>.5?'80,108,155':'138,172,208')+','+((.28+.32*sky)*w).toFixed(3)+')',foam='rgba(225,240,252,'+((.25+.4*sky)*w).toFixed(3)+')';
+  const gw=1+Math.round(2*g),water='rgba('+(dark>.5?'80,108,155':'138,172,208')+','+((.28+.32*sky)*g).toFixed(3)+')',foam='rgba(225,240,252,'+((.25+.4*sky)*Math.min(1,g*1.6)).toFixed(3)+')',foamOn=g>=.18;
   for(const r of vr){
     const v=r.vert,a0=v?vy0:vx0,a1=v?vy1:vx1;
     for(const sp of curbSpans(r,a0-DRAIN,a1+DRAIN))for(let side=0;side<2;side++){
       const c=v?(side?r.x+r.w:r.x):(side?r.y+r.h:r.y),dir=side?-1:1;   // dir: para dentro da rua
       const bar=(a,len,off,th,col)=>{const o=dir>0?c+off:c-off-th;if(v)R(o,a,th,len,col);else R(a,o,len,th,col);};
-      if(wet){   // agua encostada no meio-fio, correndo
+      if(trick){   // agua encostada no meio-fio, correndo (nivel proprio: aparece e some aos poucos)
         const s=Math.max(sp[0],a0),e=Math.min(sp[1],a1);
         if(e>s){
           bar(s,e-s,0,gw,water);
-          const flow=rain?T*22:0;
-          for(let k=Math.floor((s-flow)/22)-1;;k++){
+          const flow=WX.fl;
+          if(foamOn)for(let k=Math.floor((s-flow)/22)-1;;k++){
             const j=Math.floor(hash(k,side+(v?2:0),11)*8),a=Math.round(k*22+j+flow);if(a>=e)break;
             const m=Math.max(a,s),n=Math.min(a+5,e);if(n>m)bar(m,n-m,k&1?0:gw-1,1,foam);
           }
@@ -93,8 +97,8 @@ function cityRain(vx0,vy0,vx1,vy1){
         if(a-7<sp[0]+14||a+7>sp[1]-14||a+20<a0||a-20>a1)continue;
         bar(a-7,14,0,5,'#6a6d74');bar(a-6,12,1,3,'#17181c');
         for(let i=-4;i<=4;i+=4)bar(a+i,1,1,3,'#55585f');
-        if(wet){
-          if(rain){const t=(T*2+hash(a,c,12))%1;bar(a-10+Math.round(t*4),2,1,1,foam);bar(a+8-Math.round(t*4),2,1,1,foam);}   // a agua entrando pelos dois lados
+        if(trick){
+          if(rain&&foamOn){const t=(T*2+hash(a,c,12))%1;bar(a-10+Math.round(t*4),2,1,1,foam);bar(a+8-Math.round(t*4),2,1,1,foam);}   // a agua entrando pelos dois lados
           VP.push({x:v?c+dir*3:a,y:v?a:c+dir*3,rx:v?4:16,ry:v?12:4,s:1,curb:true});   // a luz reflete na agua da sarjeta
         }
       }
