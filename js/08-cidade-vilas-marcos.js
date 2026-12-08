@@ -297,6 +297,10 @@ function genCityVehicles(vId,carCols){
     if((b.type!=='garage'&&b.type!=='gas')||_rng()>.6) continue;
     const cx=b.doorX+b.door+26, cy=b.y+b.h+20;
     if(cx>b.x+b.w-6) continue;
+    /* ha vaga pintada na frente? entao ele estaciona nela, de ponta e de frente para a loja (face -90 graus), igual ao desenho das vagas */
+    const bay=window.cityBayCar?cityBayCar(cx,cy,b.doorX,b.doorX+b.door):null;
+    if(bay){if(cityFree(bay.x,bay.y,8,14)) vehicles.push({id:vId++,x:bay.x,y:bay.y,w:36,h:20,col:pick(carCols),looted:false,spd:0,face:-Math.PI/2,hp:VEH.car.hp,maxHp:VEH.car.hp});continue;}
+    if(window.cityInBay&&cityInBay(cx,cy,18,10)) continue;   // sem vaga dele, mas o lugar de sempre cai na vaga de outra loja: nao estaciona atravessado
     if(cityFree(cx,cy,18,10)) vehicles.push({id:vId++,x:cx,y:cy,w:36,h:20,col:pick(carCols),looted:false,spd:0,face:0,hp:VEH.car.hp,maxHp:VEH.car.hp});
   }
   return vId;
