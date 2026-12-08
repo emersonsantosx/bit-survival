@@ -559,7 +559,7 @@ function castRay(x,y,ang,maxd){
     // Animais ao longo do raio (todas as armas de fogo / arco)
     for(const an of animals){
       if(an.dead) continue;
-      const hitR=an.k==='deer'||an.k==='boar'||an.k==='camel'?14:10;
+      const hitR=ANIMAL_BIG[an.k]?14:10;
       const dx=an.x-px, dy=(an.y-3)-py;
       if(dx*dx+dy*dy<hitR*hitR&&!wallBlocks(px,py,an.x,an.y-3)) return{x:px,y:py,z:null,animal:an};
     }

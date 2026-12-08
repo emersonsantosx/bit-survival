@@ -1223,7 +1223,7 @@ function update(dt){
       if(P.inVehicle){const v=vehHalf(P.inVehicle);near=Math.hypot(Math.max(0,Math.abs(a.x-v.x)-v._hx),Math.max(0,Math.abs(a.y-v.y)-v._hy))<14;} // dirigindo: alcance medido até a lataria
       if(near && a._hitCD<=0 && !wallBlocks(a.x,a.y,P.x,P.y)){
         a._hitCD=1.1;a.lunge=.12;sendEvt('aAtk',{x:Math.round(a.x),y:Math.round(a.y),k:a.k});
-        animalHurt(a.k==='boar'?12:(a.k==='wolf'?10:(a.k==='scorpion'?8:6)),0.15);
+        animalHurt(ANIMAL_DMG[a.k]||6,0.15);
       }
     }
   }
