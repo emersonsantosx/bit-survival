@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     const o = {}, d3 = { 1: 807577794, 3: 220352722, 8: 1552723849, 22: 103628545 };   // desenho 3, tirado antes do desenho 4
     o.d3 = true; o.d3semPintura = true;
     for (const sd in d3) { worldSeed = +sd; cityLayoutSet(3); genWorld(+sd); if (hash() !== d3[sd]) o.d3 = false; if (cityPaint.length) o.d3semPintura = false; }
-    const S = { baias: 0, carros: 0, carroPorta: 0, carroPredio: 0, carroRua: 0, carroSobreposto: 0, patios: 0, patioSobre: 0, caixotes: 0, barreiras: 0, semBaias: 0, lojas: 0, portaObstruida: 0, comBase: 0, comBaseErrada: 0, mundos: 0 };
+    const S = { casaBaia: 0, casaPatio: 0, casaPintada: 0, baias: 0, carros: 0, carroPorta: 0, carroPredio: 0, carroRua: 0, carroSobreposto: 0, patios: 0, patioSobre: 0, caixotes: 0, barreiras: 0, semBaias: 0, lojas: 0, portaObstruida: 0, comBase: 0, comBaseErrada: 0, mundos: 0 };
     const hs = [];
     for (const sd of [1, 3, 8, 22]) {
       worldSeed = sd; cityLayoutSet(4); genWorld(sd); hs.push(hash()); S.mundos++;
@@ -26,6 +26,8 @@ const { chromium } = require('playwright');
         if (onCityRoad(w.x, w.y, 4)) S.carroRua++;
         if (decorations.some(d => d !== w && d.type !== 'pt' && Math.abs(d.x - w.x) < 14 && Math.abs(d.y - w.y) < 10)) S.carroSobreposto++;
       }
+      // casa nunca ganha vaga nem patio (so lojas e galpoes); carcaca de carro nao e mais colocada nas vagas
+      for (const q of cityPaint) for (const h of blds) if (h.type === 'house') { const dc = h.doorX + h.door / 2; if (dc > q.x && dc < q.x + q.w && q.y >= h.y + h.h - 4 && q.y < h.y + h.h + 60) S.casaPintada++; }
       S.baias += cityPaint.filter(q => q.k === 'bay').length;
       const yards = cityPaint.filter(q => q.k === 'yard'); S.patios += yards.length;
       for (let i = 0; i < yards.length; i++) for (let j = i + 1; j < yards.length; j++) { const a = yards[i], c = yards[j]; if (a.x < c.x + c.w && a.x + a.w > c.x && a.y < c.y + c.h && a.y + a.h > c.y) S.patioSobre++; }
@@ -49,7 +51,8 @@ const { chromium } = require('playwright');
   console.log(JSON.stringify(r));
   const S = r.S;
   ok(r.d3 && r.d3semPintura, 'desenho 3 (mundos criados antes do 4) continua identico e sem pintura no piso');
-  ok(S.carros / S.mundos >= 40 && S.carros / S.mundos <= 140 && S.carroPorta === 0 && S.carroPredio === 0 && S.carroRua === 0 && S.carroSobreposto === 0, 'carros abandonados nas vagas: ' + S.carros + ' (na porta ' + S.carroPorta + ', em predio ' + S.carroPredio + ', na rua ' + S.carroRua + ', sobrepostos ' + S.carroSobreposto + ')');
+  ok(S.casaPintada === 0, 'nenhuma casa ganha vaga nem patio pintado na frente (' + S.casaPintada + ')');
+  ok(S.carros === 0, 'sem carcaca de carro nas vagas (' + S.carros + ')');
   ok(S.lojas > 100 && S.comBaseErrada === 0, 'frente das lojas com 46 px ate a calcada (' + S.comBaseErrada + ' fora de ' + S.comBase + ')');
   ok(S.baias > 50 && S.semBaias / S.lojas < .1, 'loja com largura para vagas tem vagas pintadas (' + S.baias + ' faixas, ' + S.semBaias + ' lojas sem)');
   ok(S.patios >= 8 && S.patioSobre === 0 && S.caixotes >= 5 && S.barreiras >= 5, 'patio das industrias: ' + S.patios + ' patios, ' + S.patioSobre + ' sobrepostos, ' + S.caixotes + ' caixotes, ' + S.barreiras + ' barreiras');

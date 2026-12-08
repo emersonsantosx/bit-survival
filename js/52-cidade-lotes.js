@@ -128,30 +128,23 @@ function props(b){
     if(b.zone==='com'&&_rng()<.12){const bxp=dc+(_rng()<.5?-1:1)*56;if(okP(bxp,sy))deco(bxp,sy,'bike');}
   }
 }
-/* desenho 4: vagas pintadas na frente das lojas, com carros abandonados (nunca na faixa da porta), e patio de servico nas industrias */
+/* desenho 4: vagas pintadas na frente das lojas (so o piso, sem carcaca de carro) e patio de servico nas industrias */
 function frontage(b){
   const edge=b.by+b.bh,yards=[];
   for(const L of b.lots||[]){
     if(!L.b)continue;
     const q=L.b,dc=q.doorX+q.door/2,front=q.y+q.h,y0=front+8,y1=Math.min(edge-12,front+30);
+    if(q.type==='house')continue;   // casa (tem gramado e cerca na frente) nunca ganha vaga nem patio, mesmo num quarteirao comercial ou industrial
+    if(q.type==='gas'&&b.zone!=='com')continue;   // posto no meio da zona industrial tambem nao ganha patio de galpao
     if(b.zone==='com'&&y1-y0>=10){
       const x0=Math.max(b.bx+16,L.x+4),x1=Math.min(b.bx+b.bw-16,L.x+L.w-4);
       if(x1-x0<56)continue;
       cityPaint.push({k:'bay',x:Math.round(x0),y:y0,w:Math.round(x1-x0),h:y1-y0,step:28});
-      let n=0;
-      for(let x=x0+14;x<x1-10&&n<2;x+=28){
-        if(Math.abs(x-dc)<40||hsh(x,front,31)>=.4)continue;
-        const y=(y0+y1)/2+4;
-        if(nearDeco(x,y,22)||nearInter(x,y,20)||onCityRoad(x,y,8)||blds.some(o=>dist2rect(x,y,o)<10))continue;
-        decorations.push({x:Math.round(x),y:Math.round(y),type:'wreck',solid:true,seed:hsh(x,y,32)});
-        decorations.push({x:Math.round(x-9),y:Math.round(y),type:'pt',solid:true,seed:0});
-        decorations.push({x:Math.round(x+9),y:Math.round(y),type:'pt',solid:true,seed:0});
-        n++;
-      }
     }else if((b.zone==='ind'||b.zone==='mil')&&q.w>=70){
       /* patio: piso demarcado em volta do galpao (laterais e frente), com barreiras na entrada, caixotes empilhados e cones. A frente da porta fica livre */
       const px0=Math.max(b.bx+8,q.x-34),px1=Math.min(b.bx+b.bw-8,q.x+q.w+34);let py0=Math.max(b.by+8,q.y-16);const py1=Math.min(edge-8,front+26);
       for(const o of yards)if(px0<o.x+o.w&&px1>o.x)py0=Math.max(py0,o.y+o.h);   // patio de tras termina onde o da frente comeca
+      for(const L2 of b.lots)if(L2.b&&L2.b.type==='house'&&px0<L2.b.x+L2.b.w+30&&px1>L2.b.x-30&&L2.b.y+L2.b.h<=front)py0=Math.max(py0,L2.b.y+L2.b.h+72);   // patio nao invade o gramado e a cerca de uma casa que fica atras
       if(px1-px0<60||py1-py0<40)continue;
       const yd={k:'yard',x:Math.round(px0),y:Math.round(py0),w:Math.round(px1-px0),h:Math.round(py1-py0)};cityPaint.push(yd);yards.push(yd);
       for(const side of [-1,1]){
