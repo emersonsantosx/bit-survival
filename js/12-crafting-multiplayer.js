@@ -270,6 +270,12 @@ function handleEvt(kind, data){
       if(d<bd){bd=d;best=a;}
     }
     if(best) damageAnimal(best, Number.isFinite(data.dmg)?data.dmg:3, true);
+  } else if(kind==='petA'){
+    // convidado fez carinho: o anfitriao e quem manda no bicho (ele para e o coracao sobe nos dois aparelhos)
+    if(!MP.isHost || !Number.isFinite(data.x)) return;
+    let best=null,bd=40;
+    for(const a of animals){if(a.dead||!PET[a.k])continue;const d=Math.hypot(a.x-data.x,a.y-data.y);if(d<bd){bd=d;best=a;}}
+    if(best) petAnimal(best);
   }
 }
 
@@ -1117,7 +1123,7 @@ function applySnapshot(snap){
     else vehicles = newList;
     if(P?.inVehicle && !vehicles.some(v=>v.id===P.inVehicle.id)) P.inVehicle=null;
   }
-  const ain = Array.isArray(snap.an) ? snap.an.map(a=>({k:a[0],x:a[1],y:a[2],face:a[3]/100,hp:a[4],max:a[5],lg:a[6]|0})) : snap.animals;
+  const ain = Array.isArray(snap.an) ? snap.an.map(a=>({k:a[0],x:a[1],y:a[2],face:a[3]/100,hp:a[4],max:a[5],lg:a[6]|0,pn:a[7]|0})) : snap.animals;
   if(Array.isArray(ain)){
     const oldA=animals||[],usedA=new Set(),nextA=[];
     for(const a of ain){
@@ -1139,7 +1145,8 @@ function applySnapshot(snap){
         x:prev?prev.x:a.x,y:prev?prev.y:a.y,k:k,face:a.face||0,
         hp:hp,max:a.max||(Number.isFinite(a.hp)?Math.max(a.hp,1):4),
         dead:false,flee:0,wt:1,tx:a.x,ty:a.y,atkCD:0,_nx:a.x,_ny:a.y,lunge:a.lg?.12:0,
-        _predT:pred,_hitCD:prev?prev._hitCD:0
+        _predT:pred,_hitCD:prev?prev._hitCD:0,
+        petN:prev?prev.petN:0,hpn:a.pn|0,_ht:(prev&&(a.pn|0)!==(prev.hpn|0)&&T-(prev._ht||-9)>1)?T:(prev?prev._ht:undefined)   // carinho novo no anfitriao: o coracao sobe aqui tambem
       });
     }
     // Mortos por predição que o host ainda não confirmou continuam um instante
@@ -1253,7 +1260,7 @@ function packSnapshot(){
     return {a,minD};
   });
   aScored.sort((x,y)=>x.minD-y.minD);
-  const aPack=aScored.slice(0,30).map(({a})=>[a.k,Math.round(a.x),Math.round(a.y),Math.round((a.face||0)*100),Math.round(a.hp),a.max|0,a.lunge>0?1:0]);
+  const aPack=aScored.slice(0,30).map(({a})=>[a.k,Math.round(a.x),Math.round(a.y),Math.round((a.face||0)*100),Math.round(a.hp),a.max|0,a.lunge>0?1:0,a.petN|0]);
   // Veículos: lista completa só a cada 3s; nos outros snapshots só os que estão perto de alguém ou em movimento
   const nowMs=performance.now();
   const fullV=!(MP._vNext>nowMs);

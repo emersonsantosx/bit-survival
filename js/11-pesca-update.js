@@ -235,7 +235,7 @@ function attack(){
     }
     // Caça animais corpo a corpo
     let aNear=null,aDist=(w.range||18)+8;
-    for(const a of animals){ if(a.dead)continue; const d=Math.hypot(a.x-P.x,a.y-P.y); if(d<aDist&&!wallBlocks(P.x,P.y,a.x,a.y)){aDist=d;aNear=a;} }
+    for(const a of animals){ if(a.dead||PET[a.k])continue; const d=Math.hypot(a.x-P.x,a.y-P.y); if(d<aDist&&!wallBlocks(P.x,P.y,a.x,a.y)){aDist=d;aNear=a;} }
     if(aNear && aDist<=(w.range||18)+6){
       P.face=Math.atan2(aNear.y-P.y,aNear.x-P.x);
       P.cd=w.cd;P.swing=.18;
@@ -349,7 +349,7 @@ function attack(){
         // Aim assist em animais (todas as armas de fogo)
         let bestA=null,ad=w.range;
         for(const an of animals){
-          if(an.dead) continue;
+          if(an.dead||PET[an.k]) continue;
           const dx=an.x-P.x,dy=an.y-P.y,d=Math.hypot(dx,dy);
           if(d>ad || d<6) continue;
           const ang=Math.abs(wrap(Math.atan2(dy,dx)-P.face));
@@ -645,7 +645,7 @@ function updateP(dt){
     // Atropelar animais
     if(Math.abs(v.spd)>30){
       for(const an of animals){
-        if(an.dead) continue;
+        if(an.dead||PET[an.k]) continue;
         an._carHit=(an._carHit||0)-dt;
         if(an._carHit>0) continue;
         if(Math.hypot(an.x-v.x,an.y-v.y)<22){
@@ -1007,7 +1007,7 @@ function update(dt){
   try{updateLootRespawn(dt);}catch(e){}
   try{updateRegrow(dt);}catch(e){}
   updatePings();
-  P.cd=Math.max(0,P.cd-dt);P.swing=Math.max(0,P.swing-dt);P.flash=Math.max(0,P.flash-dt);
+  P.cd=Math.max(0,P.cd-dt);P.swing=Math.max(0,P.swing-dt);P.petT=Math.max(0,(P.petT||0)-dt);if(P.petT>0&&(P.moving||P.swing>0||P.inVehicle||P.sleeping))P.petT=0;P.flash=Math.max(0,P.flash-dt);
   if(atkHeld&&!P.dead&&!chatOpen&&(P.hold||!WEAPONS[P.weapon]?.rod))attack();
   placeTick();
   eatTick(dt);
@@ -1451,6 +1451,7 @@ function updateHud(force){
   else if(TG&&TG.k==='plot'){btnText=TG.act;}
   else if(TG&&TG.k==='fruit'){btnText='COLHER';}
   else if(TG&&TG.k==='veh'){if(TG.v.looted)btnText='ENTRAR';}
+  else if(TG&&TG.k==='pet'){btnText='CARINHO';}
   if(!TG&&nearestCactus()){canInteract=true;btnText='ÁGUA';}
   if(cf && P.hold && cookOf(P.hold)){canInteract=true;btnText='ASSAR';}
   if(P.tw)canInteract=false;   // no alto do posto de vigia nada do chao esta ao alcance

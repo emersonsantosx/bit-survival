@@ -657,6 +657,11 @@ function pickTarget(){
     vehHalf(v);const r=rectD(v.x-v._hx,v.y-v._hy,v._hx*2,v._hy*2);
     add({k:'veh',d:r.d,b:0,v},r.px,r.py,'v'+v.id);
   }
+  for(let i=0;i<animals.length;i++){   // cachorro, gato e raposa por perto: o botao PEGAR vira carinho
+    const a=animals[i];if(a.dead||!PET[a.k])continue;
+    const dd=Math.hypot(a.x-P.x,a.y-P.y);if(dd>34||wallBlocks(P.x,P.y,a.x,a.y))continue;
+    add({k:'pet',d:Math.max(0,dd-P.r-6),b:-1,a},a.x,a.y,'p'+i);
+  }
   if(!c.length){P._ptKey=null;return null;}
   let best=null,bs=1e9;
   for(const a of c){
@@ -793,6 +798,13 @@ function cookOf(t){
   if(t==='potato')return {out:'bakedpotato',n:1};
   return null;
 }
+/* carinho: o personagem olha para o bicho, se abaixa e passa a mao (js/13); no convidado o anfitriao confirma pelo evento petA */
+function petDo(a){
+  if((P._petCD||0)>T)return;P._petCD=T+.9;
+  P.face=Math.atan2(a.y-P.y,a.x-P.x);P.petT=1.2;
+  if(MP.active&&!MP.isHost){a._ht=T;try{animalVoice(a,'idle');}catch(e){}sendEvt('petA',{x:Math.round(a.x),y:Math.round(a.y),k:a.k});}
+  else petAnimal(a);
+}
 function pickup(){
   if(state!=='play')return;
   if(placeCancel())return;   // com um kit na mão o botão de pegar é o CANCELAR
@@ -839,6 +851,7 @@ function pickup(){
   if(TG&&TG.k==='door'){setDoor(TG.dr,TG.dr.open?0:1);return;}
   if(TG&&TG.k==='fgate'){fenceToggle(TG.f);return;}
   if(TG&&TG.k==='bed'){const sp=findSleepSpot();if(sp){trySleep(sp);return;}}
+  if(TG&&TG.k==='pet'){petDo(TG.a);return;}
   // Pesca no lago (só Floresta/Neve) — inventário local de cada player (sem sync de item no chão)
   if(ORLA&&inSea(P.x,P.y)&&!nearFountain(P.x,P.y)&&!TG){ say('Água salgada, não dá pra beber'); beep(140,.06,'square',.04); return; }
   if((pointInLake(P.x,P.y)||nearFountain(P.x,P.y)) && mapHasLake() && !TG){ // item solto por perto tem prioridade sobre a água
@@ -956,7 +969,7 @@ function takeItem(it){
 function scareAnimals(x,y,r){ // tiro e explosão: caça e animais mansos disparam para longe
   if(MP.active&&!MP.isHost)return;
   for(const a of animals){
-    if(a.dead||ANIMAL_AGGRO[a.k])continue;
+    if(a.dead||ANIMAL_AGGRO[a.k]||PET[a.k])continue;
     const d=Math.hypot(a.x-x,a.y-y);if(d>r*.6||d<1)continue;
     a.flee=2.8;a.fsp=62;a.face=Math.atan2(a.y-y,a.x-x)+rnd(-.5,.5);
   }

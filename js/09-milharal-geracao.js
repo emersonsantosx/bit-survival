@@ -534,7 +534,8 @@ function zombieScale(z){
   return 1;
 }
 // Agressivos perseguem; caças fogem — zumbis ignoram animais
-const ANIMAL_AGGRO={wolf:1,boar:1,dog:1,scorpion:1,rat:1,jackal:1,snake:1};
+const ANIMAL_AGGRO={wolf:1,boar:1,scorpion:1,rat:1,jackal:1,snake:1};
+const PET={dog:1,cat:1,fox:1,afox:1};   // bichos de estimacao: nao atacam, nao fogem, nao levam dano nem tiro; param quando o jogador chega perto e aceitam carinho (botao PEGAR)
 const ANIMAL_PREY={deer:1,rabbit:1,camel:1,crow:1,vulture:1,hare:1,reindeer:1,fox:1,afox:1,squirrel:1,skunk:1,lizard:1,cat:1,pigeon:1,raccoon:1};
 /* numeros de cada bicho (quem nao esta na tabela usa o valor depois do ||) */
 const ANIMAL_HP={boar:12,wolf:12,jackal:10,deer:8,camel:8,reindeer:8,fox:6,afox:6,snake:6,raccoon:6,skunk:5,cat:5};   // 4
@@ -848,10 +849,11 @@ function updateAnimals(dt0){
       if(near){ a._lodT=0; }
       else{ a._lodT=(a._lodT||0)+dt0; if((_animTick+ai)&3) continue; dt=Math.min(a._lodT,.3); a._lodT=0; }
     }
-    a.atkCD=(a.atkCD||0)-dt;
+    a.atkCD=(a.atkCD||0)-dt;if(a.petT>0)a.petT-=dt;
     const _ax0=a.x,_ay0=a.y;
     const aggressive=!!ANIMAL_AGGRO[a.k];
-    const prey=!!ANIMAL_PREY[a.k] || !aggressive;
+    const pet=!!PET[a.k];
+    const prey=!pet&&(!!ANIMAL_PREY[a.k] || !aggressive);
     // Alvo: player local + remote (host vê os dois)
     let target=null, tDist=1e9;
     if(P&&!P.dead&&!P.tw){ const d=Math.hypot(P.x-a.x,P.y-a.y); if(d<tDist){tDist=d;target=P;} }   // no alto do posto de vigia o bicho nao alcanca
@@ -863,7 +865,10 @@ function updateAnimals(dt0){
         if(d<tDist){ tDist=d; target={x:rp.x,y:rp.y,_remote:true,id}; }
       }
     }
-    if(aggressive && target && tDist<160){
+    if(pet&&target&&!(target===P&&P.inVehicle)&&tDist<(a.petT>0?90:50)&&!wallBlocks(a.x,a.y,target.x,target.y)){
+      /* bicho de estimacao: para e olha para quem chegou perto, esperando carinho */
+      a.face=Math.atan2(target.y-a.y,target.x-a.x);if(a.wt<1)a.wt=1;
+    } else if(aggressive && target && tDist<160){
       // Persegue até ~22px e para (não cola no player). Se o alvo está dirigindo, o alcance conta a partir da lataria
       let reach=tDist;
       if(target===P&&P.inVehicle){const v=vehHalf(P.inVehicle);const ex=Math.max(0,Math.abs(a.x-v.x)-v._hx),ey=Math.max(0,Math.abs(a.y-v.y)-v._hy);reach=Math.hypot(ex,ey)+10;}
@@ -896,9 +901,10 @@ function updateAnimals(dt0){
       a.x+=Math.cos(a.face)*fs*dt; a.y+=Math.sin(a.face)*fs*dt;
     } else {
       a.wt-=dt;
-      if(a.wt<=0){ a.wt=rnd(2,5); a.tx=clamp(a.x+rnd(-70,70),40,WW-40); a.ty=clamp(a.y+rnd(-70,70),40,WH-40); }
-      const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);
-      if(d>4){ a.x+=dx/d*16*dt; a.y+=dy/d*16*dt; a.face=Math.atan2(dy,dx); }
+      const rg=pet?110:70;   // bicho de estimacao anda mais e mais longe: passeia livre pelo mapa
+      if(a.wt<=0){ a.wt=pet?rnd(1.5,4):rnd(2,5); a.tx=clamp(a.x+rnd(-rg,rg),40,WW-40); a.ty=clamp(a.y+rnd(-rg,rg),40,WH-40); }
+      const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),ws=pet?22:16;
+      if(d>4){ a.x+=dx/d*ws*dt; a.y+=dy/d*ws*dt; a.face=Math.atan2(dy,dx); }
     }
     a.x=clamp(a.x,20,WW-20); a.y=clamp(a.y,20,WH-20);
     // Colisão com ambiente (árvores, pedras, paredes, veículos): anda em subpassos, sem atravessar
@@ -920,8 +926,14 @@ function updateAnimals(dt0){
   }
   animals=animals.filter(a=>!a.dead);
 }
+/* carinho: o bicho fica parado esperando por uns segundos e sobe um coracao (desenho em js/53); a.petN conta os carinhos e vai no pacote da rede */
+function petAnimal(a){
+  if(!a||a.dead||!PET[a.k])return;
+  a.petN=((a.petN|0)+1)%100;a.petT=2.6;a._ht=T;
+  try{animalVoice(a,'idle');}catch(e){}
+}
 function damageAnimal(a,dmg,net){
-  if(!a||a.dead) return;
+  if(!a||a.dead||PET[a.k]) return;   // cachorro, gato e raposa nao levam dano de arma, tiro nem atropelamento
   if(!net&&window.PROG)dmg*=PROG.dmgMul();   // Combate (o dano que vem da rede ja foi multiplicado por quem bateu)
   a.hp-=dmg; a.flee=1.2;
   if(MP.active&&!MP.isHost)a._predT=0.8; // convidado: mantém o dano local até o host confirmar

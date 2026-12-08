@@ -16,8 +16,8 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 06-interiores-portas | 42 | 27 | 15 | 0 | 8 | 10 |
 | 07-loot-mapa | 68 | 33 | 35 | 0 | 13 | 14 |
 | 08-cidade-vilas-marcos | 54 | 26 | 27 | 1 | 12 | 20 |
-| 09-milharal-geracao | 71 | 39 | 32 | 0 | 14 | 12 |
-| 10-jogo-saves | 117 | 85 | 32 | 0 | 14 | 19 |
+| 09-milharal-geracao | 73 | 41 | 32 | 0 | 14 | 12 |
+| 10-jogo-saves | 118 | 85 | 33 | 0 | 14 | 19 |
 | 11-pesca-update | 48 | 14 | 34 | 0 | 15 | 21 |
 | 12-crafting-multiplayer | 76 | 29 | 47 | 0 | 15 | 24 |
 | 13-render-personagens | 98 | 53 | 45 | 0 | 13 | 29 |
@@ -70,14 +70,14 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 02-audio | 25 | . | 3 | 40 | 4 |  |  | 2 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 03-dados | 2 |  | . | 32 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 04-estado | 25 | 1 | 3 | . |  |  | 1 |  |  | 3 |  | 3 |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 05-geometria | 118 | 11 | 28 | 163 | . | 6 |  | 6 | 10 |  | 4 | 1 | 11 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 05-geometria | 118 | 11 | 28 | 163 | . | 6 |  | 6 | 11 |  | 4 | 1 | 11 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 06-interiores-portas | 42 | 11 | 7 | 36 | 1 | . |  |  |  |  |  | 1 | 30 |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 07-loot-mapa | 135 | 3 | 30 | 139 | 3 | 9 | . | 14 | 22 | 2 | 5 | 4 | 5 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 08-cidade-vilas-marcos | 136 | 3 | 20 | 143 | 23 |  | 3 | . | 5 |  | 3 | 3 | 27 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 09-milharal-geracao | 212 | 10 | 87 | 295 | 41 |  | 1 | 43 | . | 2 | 3 | 8 | 125 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 10-jogo-saves | 85 | 51 | 60 | 707 | 18 | 3 | 12 | 9 | 7 | . | 79 | 23 | 10 |  | 18 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 11-pesca-update | 279 | 41 | 88 | 921 | 63 | 2 | 3 | 5 | 21 | 66 | . | 14 | 13 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |
-| 12-crafting-multiplayer | 59 | 30 | 33 | 717 | 9 | 1 | 11 | 7 | 11 | 48 | 33 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |  |  |  |  |  |
+| 09-milharal-geracao | 213 | 11 | 87 | 298 | 42 |  | 1 | 43 | . | 2 | 3 | 8 | 125 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 10-jogo-saves | 85 | 52 | 60 | 725 | 19 | 3 | 12 | 9 | 10 | . | 79 | 24 | 10 |  | 18 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 11-pesca-update | 279 | 41 | 88 | 929 | 63 | 2 | 3 | 5 | 24 | 66 | . | 14 | 13 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |
+| 12-crafting-multiplayer | 59 | 30 | 33 | 721 | 9 | 1 | 11 | 7 | 13 | 48 | 33 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |  |  |  |  |  |
 | 13-render-personagens | 261 | 25 | 24 | 212 | 10 | 21 | 2 |  |  | 2 | 7 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |
 | 14-arquitetura-luz-ambiente | 700 | 13 | 28 | 334 | 17 |  | 10 | 10 | 24 | 8 | 6 | 1 | 145 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  | 1 |  |  |  |  |  |  |
 | 15-missoes-ui-controles | 181 | 62 | 21 | 260 |  |  | 17 |  |  | 68 | 10 | 24 | 6 |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -118,7 +118,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 50-objetos-34 | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |
 | 51-moveis-34 | 10 |  |  | 9 |  |  |  |  |  |  |  |  | 9 |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
 | 52-cidade-lotes | 33 |  |  | 14 |  |  |  | 14 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |
-| 53-animais-34 | 8 |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
+| 53-animais-34 | 15 |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
 
@@ -126,17 +126,17 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
-| P | let | 04-estado:15 | 33 | 2269 |
+| P | let | 04-estado:15 | 33 | 2290 |
 | selectedMap | let | 04-estado:3 | 31 | 249 |
-| ctx | const | 01-base:28 | 30 | 1296 |
-| MP | let | 04-estado:20 | 28 | 718 |
-| T | let | 04-estado:15 | 25 | 148 |
+| ctx | const | 01-base:28 | 30 | 1303 |
+| MP | let | 04-estado:20 | 28 | 721 |
+| T | let | 04-estado:15 | 25 | 155 |
 | R | funcao | 13-render-personagens:2 | 22 | 1132 |
-| rnd | const | 01-base:16 | 22 | 444 |
+| rnd | const | 01-base:16 | 22 | 445 |
 | beep | funcao | 02-audio:44 | 21 | 141 |
 | clamp | const | 01-base:4 | 21 | 137 |
 | toast | funcao | 11-pesca-update:1387 | 21 | 103 |
-| sendEvt | funcao | 12-crafting-multiplayer:79 | 21 | 65 |
+| sendEvt | funcao | 12-crafting-multiplayer:79 | 21 | 66 |
 | WW | let | 03-dados:2 | 20 | 107 |
 | WH | let | 03-dados:2 | 20 | 96 |
 | parts | let | 04-estado:11 | 19 | 75 |
@@ -151,8 +151,8 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | trees | let | 04-estado:11 | 14 | 61 |
 | weather | let | 04-estado:6 | 13 | 92 |
 | ITEMS | const | 03-dados:182 | 12 | 74 |
+| animals | let | 04-estado:11 | 12 | 45 |
 | campfires | let | 04-estado:11 | 12 | 42 |
-| animals | let | 04-estado:11 | 12 | 42 |
 | onCityRoad | funcao | 08-cidade-vilas-marcos:9 | 12 | 24 |
 | say | funcao | 11-pesca-update:1336 | 11 | 94 |
 | dark | let | 04-estado:15 | 11 | 68 |
@@ -175,8 +175,9 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | CFG | const | 01-base:129 | 8 | 80 |
 | joy | const | 04-estado:205 | 8 | 62 |
 | aud | funcao | 02-audio:13 | 8 | 56 |
+| wallBlocks | funcao | 05-geometria:546 | 8 | 25 |
 | pick | const | 01-base:18 | 8 | 24 |
-| seeIn | funcao | 13-render-personagens:1903 | 8 | 20 |
+| seeIn | funcao | 13-render-personagens:1906 | 8 | 20 |
 | pushOut | funcao | 05-geometria:448 | 8 | 15 |
 | removeInv | funcao | 04-estado:289 | 8 | 12 |
 | AC | let | 02-audio:2 | 7 | 228 |
@@ -185,9 +186,8 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | DAY_SECONDS | const | 03-dados:8 | 7 | 30 |
 | camX | let | 01-base:49 | 7 | 25 |
 | day | let | 04-estado:15 | 7 | 25 |
-| camY | let | 01-base:49 | 7 | 24 |
 
-(119 no total, mostrando ate 60)
+(120 no total, mostrando ate 60)
 
 ## Candidatas a esconder (so usadas dentro do proprio arquivo)
 
@@ -200,7 +200,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 - **07-loot-mapa** (35): LOOT_RESPAWN, PING_LIFE, pingAdd, pingBadge, pingCandidate, pingCol, myColor, wpColor, mmMark, bmDiamond, wpUpdate, WP_COL, wpDist, wpPick, bigTimer, bigPrevState, bigMapTap, drawPingsMini, RG_CELL, RG_FRAC, RG_TREE_S, RG_ROCK_S, RG_BT, RG_BR, RG_SET_T, ...
 - **08-cidade-vilas-marcos** (27): bldDims, bldDims0, bldSize, cityPickType, cityBlocks, cityFillBlock, cityFillBlockOld, cityRubble, cityPark, cityPlaza, cityHouseFence, bldSizeRural, ruralPickType, genTown, ruralCarFree, SLED_COLS, BUGGY_COLS, ATV_COLS, prints, tracks, LM_SIDE_D, LM_SIDE_S, chestLoot, lmCurse, TRACK_W, ...
 - **09-milharal-geracao** (32): CORNT, genField, YT, _stalkCache, worldFlavor, MM_K, buildMinimap, bigBase, ANIMAL_PREY, ANIMAL_HP, ANIMAL_ATK_SPD, ANIMAL_FLEE_SPD, ANIMAL_MID, BIRD_MAP, BIRD_FLOCK, birds, birdsReady, flockT, birdChirpT, birdSeq, BKEYS, BST, birdAnchors, birdOK, birdSound, ...
-- **10-jogo-saves** (32): SAVE_KEY, SAVE_PREFIX, SAVE_VER, slotKey, autoSlot, packObj, canSave, saveWorldOk, saveDayScale, iceLoad, doorsLoad, normalizeLoadout, GUEST_SKIP, guestKey, guestForget, FRUIT_FOOD, eatLock, SEED_OF, seedGain, giveSeedFor, applyUse, consumeOne, chooseWeapon, dropWeaponFromArsenal, buildWeaponWheel, ...
+- **10-jogo-saves** (33): SAVE_KEY, SAVE_PREFIX, SAVE_VER, slotKey, autoSlot, packObj, canSave, saveWorldOk, saveDayScale, iceLoad, doorsLoad, normalizeLoadout, GUEST_SKIP, guestKey, guestForget, FRUIT_FOOD, eatLock, SEED_OF, seedGain, giveSeedFor, applyUse, consumeOne, chooseWeapon, dropWeaponFromArsenal, buildWeaponWheel, ...
 - **11-pesca-update** (34): fishPop, reelHeld, rr, fishCastWait, fishPickSpecies, tryFish, fishStartReel, fishEnd, drawFishLine, autoSwitchMelee, meleeDmg, TEMP_MAP, envTemp, tempTick, BURN_R, BURN_T, BURN_DPS, burnTick, updateP, updateZ, CHAINSAW_LEN, CHAINSAW_R, chainsawHit, CAM_FAR, camSpeedZoom, ...
 - **12-crafting-multiplayer** (47): craftLock, craft, STRUCT_EVT, LOCAL_GRACE, handleEvt, loadPeerJS, makeRoomCode, joinFormSync, joinErrMsg, lastRoomSet, lastRoomForget, hostRetryTimer, hostOpenPeer, hostSignalRetry, RECONN_MAX_MS, showReconnectUI, updateReconnectUI, hideReconnectUI, mpReconnectFail, mpGuestReconnectAttempt, hostResumeGuest, guestResumed, hostBuildWorld, MAP_NOME, hostSync, ...
 - **13-render-personagens** (45): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, meleeLeft, swingAngle, _heldCv, _heldG, _heldZ, drawHeld, TWO_HAND, TURN_K, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, TREE_ALTS, treeAlt, SNOWTOP, ...
