@@ -495,6 +495,7 @@ function humanDraw(x,y,face,o){
     if(o.moving)o.ub=Math.abs(Math.sin(o.anim))<.45?-1:0;           // andando: o corpo sobe 1 px quando as pernas se cruzam
     else if(!(o.swing>0))o.ub=Math.sin(T*2.4+x*.05)>.55?1:0;        // parado: respira (afunda 1 px por um instante)
   }
+  if(o.petT>0&&!o.zombie)o.ub=2;   // fazendo carinho: se abaixa
   humanBody(R,o,bface);
   let hx=Math.round(fx*6),hy=Math.round(fy*4)-5;
   if(o.zombie){
@@ -531,10 +532,11 @@ function humanDraw(x,y,face,o){
     if(o.yeti){R(-6,-10,12,3,'#f4f8fb');R(-5,-15,10,3,'#f4f8fb');R(-4,-3,8,3,'#e6edf3');R(-2,-12,1,1,'#ff3030');R(1,-12,1,1,'#ff3030');R(-2,-10,1,2,'#fff');R(1,-10,1,2,'#fff');R(hx-3,hy+1,2,3,'#f4f8fb');R(hx+2,hy+1,2,3,'#f4f8fb');if(window.goreWounds)goreWounds(R,o,bface);}   // no Yeti os ferimentos vão por cima do pelo
     if(o.boss){R(hx-3,hy-3,7,2,'#ffe040');R(hx-3,hy-5,2,2,'#ffe040');R(hx+2,hy-5,2,2,'#ffe040');R(hx,hy-6,2,3,'#ffe040');}
   }else{
+    const pet=!!(o.petT>0);   // carinho: sem arma na mao, braco estendido para o bicho e a mao vai e volta
     {
       const sl=(o.os==='tank'||o.os==='bare')?o.skin:o.shirt,sgn=bfx>=-.15?1:-1,sv=Math.abs(bfx)>.6;
       const gk=o.glove||o.skin;                                         // luvas: a mão usa a cor da luva
-      const two=TWO_HAND[o.wpn]&&!o.hold,ph=o.moving?Math.sin(o.anim):0,am=o.sprint?2.4:1.5;   // ph: fase da passada (o braco solto balanca ao contrario)
+      const two=TWO_HAND[o.wpn]&&!o.hold&&!pet,ph=o.moving?Math.sin(o.anim):0,am=o.sprint?2.4:1.5;   // ph: fase da passada (o braco solto balanca ao contrario)
       const shR=sv?(fx>0?3:-3):4,shL=sv?shR:-4,sY=-8;                 // centros dos ombros
       const mS=sgn>0?shR:shL,oS=sgn>0?shL:shR;                        // ombro do braço principal / do outro
       if(two){
@@ -550,6 +552,7 @@ function humanDraw(x,y,face,o){
       } else {
         // uma mão só (punhos, pistola, item): braço principal em direção à mira, o outro solto ao lado, balançando ao andar
         hx=Math.round(fx*(o.female?4:5))+(sv?mS:mS+sgn);hy=-6+Math.round(fy*(o.female?2:3));
+        if(pet){const ps=Math.sin(o.petT*16);hx+=Math.round(fx*2+(sv?0:ps*2));hy+=2+(sv?Math.round(ps):0);}
         if(o.swing>0&&o.wpn==='fists'&&!o.hold){
           // soco: recua o punho, estica o braço na direção do alvo e volta; a cada golpe troca de mão, a outra fica em guarda
           const p=1-o.swing/.18,ext=p<.3?-.45*(p/.3):Math.sin((p-.3)/.7*Math.PI);
@@ -573,9 +576,9 @@ function humanDraw(x,y,face,o){
     R(hx-1,hy-1,2,2,o.glove||o.skin);
     const a=swingAngle(o,face);
     const wx=Math.cos(a),wy=Math.sin(a);
-    drawHeld(o.wpn,hx,hy,a,meleeLeft(o.wpn,face));
-    if(o.kit&&wy>-.7){const kc=pxCanvasLit(o.kit);if(kc){ctx.imageSmoothingEnabled=false;ctx.drawImage(kc,Math.round(hx+wx*5-kc.width/2),Math.round(hy+wy*3-kc.height/2-1));}}   // kit de construção carregado com as duas mãos (de costas, o corpo esconde)
-    if(o.hold&&ITEMS[o.hold]){const hc=pxCanvas(ITEMS[o.hold].e);if(hc){ctx.imageSmoothingEnabled=false;ctx.drawImage(hc,Math.round(hx+wx*5-hc.width/2),Math.round(hy+wy*4-hc.height/2));}}
+    if(!pet)drawHeld(o.wpn,hx,hy,a,meleeLeft(o.wpn,face));
+    if(!pet&&o.kit&&wy>-.7){const kc=pxCanvasLit(o.kit);if(kc){ctx.imageSmoothingEnabled=false;ctx.drawImage(kc,Math.round(hx+wx*5-kc.width/2),Math.round(hy+wy*3-kc.height/2-1));}}   // kit de construção carregado com as duas mãos (de costas, o corpo esconde)
+    if(!pet&&o.hold&&ITEMS[o.hold]){const hc=pxCanvas(ITEMS[o.hold].e);if(hc){ctx.imageSmoothingEnabled=false;ctx.drawImage(hc,Math.round(hx+wx*5-hc.width/2),Math.round(hy+wy*4-hc.height/2));}}
     const _fl={pistol:8,smg:10,shotgun:11,rifle:13}[o.wpn];
     if(_fl&&o.flash>0)R(hx+wx*_fl-2,hy+wy*_fl-2,5,4,'#ffe27a');
     if(o.wpn==='bow'&&o.swing>0){ const bx=hx+wx*4, by=hy+wy*4; R(bx+wx*6,by+wy*6-1,8,1,'#c0c0c8'); R(bx+wx*14,by+wy*14-1,2,2,'#a0a0a8'); }
