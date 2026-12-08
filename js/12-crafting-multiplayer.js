@@ -275,7 +275,7 @@ function handleEvt(kind, data){
     if(!MP.isHost || !Number.isFinite(data.x)) return;
     let best=null,bd=40;
     for(const a of animals){if(a.dead||!PET[a.k])continue;const d=Math.hypot(a.x-data.x,a.y-data.y);if(d<bd){bd=d;best=a;}}
-    if(best) petAnimal(best);
+    if(best) petAnimal(best,data.f===1);
   }
 }
 
@@ -1146,7 +1146,7 @@ function applySnapshot(snap){
         hp:hp,max:a.max||(Number.isFinite(a.hp)?Math.max(a.hp,1):4),
         dead:false,flee:0,wt:1,tx:a.x,ty:a.y,atkCD:0,_nx:a.x,_ny:a.y,lunge:a.lg?.12:0,
         _predT:pred,_hitCD:prev?prev._hitCD:0,
-        petN:prev?prev.petN:0,hpn:a.pn|0,_ht:(prev&&(a.pn|0)!==(prev.hpn|0)&&T-(prev._ht||-9)>1)?T:(prev?prev._ht:undefined)   // carinho novo no anfitriao: o coracao sobe aqui tambem
+        petN:prev?prev.petN:0,hpn:a.pn|0,_ht:(prev&&(a.pn|0)!==(prev.hpn|0)&&T-(prev._ht||-9)>1)?T:(prev?prev._ht:undefined),_hb:(prev&&(a.pn|0)!==(prev.hpn|0)&&T-(prev._ht||-9)>1)?(a.pn&1):(prev?prev._hb:0)   // carinho novo no anfitriao: o coracao sobe aqui tambem
       });
     }
     // Mortos por predição que o host ainda não confirmou continuam um instante
@@ -1260,7 +1260,7 @@ function packSnapshot(){
     return {a,minD};
   });
   aScored.sort((x,y)=>x.minD-y.minD);
-  const aPack=aScored.slice(0,30).map(({a})=>[a.k,Math.round(a.x),Math.round(a.y),Math.round((a.face||0)*100),Math.round(a.hp),a.max|0,a.lunge>0?1:0,a.petN|0]);
+  const aPack=aScored.slice(0,30).map(({a})=>[a.k,Math.round(a.x),Math.round(a.y),Math.round((a.face||0)*100),Math.round(a.hp),a.max|0,a.lunge>0?1:0,(a.petN|0)*2+(a._hb?1:0)]);
   // Veículos: lista completa só a cada 3s; nos outros snapshots só os que estão perto de alguém ou em movimento
   const nowMs=performance.now();
   const fullV=!(MP._vNext>nowMs);

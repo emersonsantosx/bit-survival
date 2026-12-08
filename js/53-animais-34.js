@@ -182,7 +182,7 @@ function draw(a,x,y){
   shadow(x,y+1,S.sr*sw,S.sr*sw*.42);
   let ox=0,oy=0;
   const pt=T-(a._ht===undefined?-9:a._ht);   // segundos desde o ultimo carinho (so bicho de estimacao tem _ht)
-  if(pt<1.2)oy-=Math.round(Math.abs(Math.sin(pt*9))*2);   // pulinho de contentamento
+  if(pt<(a._hb?2.4:1.2))oy-=Math.round(Math.abs(Math.sin(pt*9))*2);   // pulinho de contentamento
   if(a.lunge>0){ox=p.c*3;oy=p.s*2;}   // bote do ataque
   if(S.hop&&p.mv&&(p.frame===1||p.frame===2))oy-=2;   // pulinho
   const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
@@ -190,18 +190,19 @@ function draw(a,x,y){
   if(p.mir)ctx.scale(-1,1);
   ctx.drawImage(sp.cv,-sp.ox,-sp.oy);
   ctx.restore();ctx.imageSmoothingEnabled=sm;
-  if(pt>=0&&pt<2.4)hearts(x,y-top(a.k)-3+oy,pt);
+  if(pt>=0&&pt<(a._hb?4:2.4))hearts(x,y-top(a.k)-3+oy,pt,!!a._hb);
   return true;
 }
 /* coracoezinhos (5 x 4 px) que sobem sobre o bicho, balancando e sumindo: tres, um atras do outro */
-function hearts(x,y,pt){
+function hearts(x,y,pt,big){
   const H=[[-2,0],[-1,0],[1,0],[2,0],[-2,1],[-1,1],[0,1],[1,1],[2,1],[-1,2],[0,2],[1,2],[0,3]],ga=ctx.globalAlpha;
-  for(let i=0;i<3;i++){
-    const t=pt-i*.25;if(t<=0||t>=1.1)continue;
-    const u=t/1.1,hx=Math.round(x+Math.sin(u*6+i*2)*3+(i-1)*3),hy=Math.round(y-u*16-i);
+  const n=big?6:3,sc=big?2:1;   // alimentado: seis coracoes, o dobro do tamanho
+  for(let i=0;i<n;i++){
+    const t=pt-i*(big?.3:.25);if(t<=0||t>=1.1)continue;
+    const u=t/1.1,hx=Math.round(x+Math.sin(u*6+i*2)*(big?5:3)+((i%3)-1)*(big?6:3)),hy=Math.round(y-u*(big?22:16)-(i%3)*(big?3:1));
     ctx.globalAlpha=ga*(u<.7?1:(1-u)/.3);
-    ctx.fillStyle='#e8405a';for(const c of H)ctx.fillRect(hx+c[0],hy+c[1],1,1);
-    ctx.fillStyle='#ffb0bc';ctx.fillRect(hx-2,hy,1,1);
+    ctx.fillStyle='#e8405a';for(const c of H)ctx.fillRect(hx+c[0]*sc,hy+c[1]*sc,sc,sc);
+    ctx.fillStyle='#ffb0bc';ctx.fillRect(hx-2*sc,hy,sc,sc);
   }
   ctx.globalAlpha=ga;
 }

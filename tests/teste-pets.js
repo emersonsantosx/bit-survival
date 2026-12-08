@@ -30,6 +30,19 @@ const { chromium } = require('playwright');
     // coracao e personagem desenham sem erro durante o carinho
     try { for (let i = 0; i < 20; i++) { T += .1; drawAnimal(d); } o.desenho = 'ok'; } catch (e) { o.desenho = e.message; }
     try { drawPlayer && drawPlayer(); o.player = 'ok'; } catch (e) { o.player = e.message; }
+    // bichos fofos tambem viram estimacao; coelho e lebre continuam sendo caca
+    o.fofos = ['squirrel', 'skunk', 'raccoon', 'pigeon', 'lizard'].every(k => PET[k]);
+    o.caca = !PET.rabbit && !PET.hare && !PET.deer && !PET.boar;
+    const co = mk('rabbit'); damageAnimal(co, 99); o.coelhoMorre = co.dead || co.hp < 5;
+    // alimentar: segurando carne, o carinho consome 1 e vira coracao grande
+    pets.forEach(a => { a.x = P.x + 400; }); const g = pets[1]; g.x = P.x + 30; g.y = P.y; P._petCD = 0; P.inv = [{ t: 'cookedmeat', n: 2 }]; P.hold = 'cookedmeat';
+    window.TG = { k: 'pet', a: g, d: 0, b: -1 }; pickup();
+    o.restou = countInv('cookedmeat'); o.alim = g._hb === 1 && g.petT > 6;
+    try { for (let i = 0; i < 40; i++) { T += .1; drawAnimal(g); } o.desenhoGrande = 'ok'; } catch (e) { o.desenhoGrande = e.message; }
+    o.iconeAlim = actionIcon('ALIMENTAR', { k: 'pet' }, P);
+    // sem comida na mao: so carinho, nada e consumido
+    g.x = P.x + 400; const g2 = pets[2]; g2.x = P.x + 30; g2.y = P.y; P._petCD = 0; P.hold = null; window.TG = { k: 'pet', a: g2, d: 0, b: -1 }; pickup();
+    o.semComida = countInv('cookedmeat') === 1 && g2._hb === 0 && g2.petT < 3;
     // tiro e golpe nao acertam
     o.icone = typeof actionIcon === 'function' ? actionIcon('CARINHO', { k: 'pet' }, P) : 'sem';
     // rede: pacote leva o contador
@@ -44,6 +57,12 @@ const { chromium } = require('playwright');
   ok(r.petT && r.petN === 1 && r.petTA, 'carinho conta, anima o jogador e o bicho');
   ok(r.desenho === 'ok', 'coracao desenha sem erro (' + r.desenho + ')');
   ok(r.icone === 'heart', 'icone do botao e o coracao');
+  ok(r.fofos && r.caca, 'esquilo, gamba, guaxinim, pombo e lagarto viram estimacao; coelho, lebre, veado e javali seguem como caca');
+  ok(r.coelhoMorre, 'coelho ainda pode ser caçado');
+  ok(r.restou === 1 && r.alim, 'segurando carne: alimenta, gasta 1 e fica mais tempo');
+  ok(r.desenhoGrande === 'ok', 'coracao grande desenha sem erro (' + r.desenhoGrande + ')');
+  ok(r.iconeAlim === 'cookedmeat', 'icone do botao e o da comida (' + r.iconeAlim + ')');
+  ok(r.semComida, 'sem comida na mao: so carinho e nada e consumido');
   ok(!errs.length, 'sem erros de pagina ' + errs.join('|'));
   await b.close(); process.exit(bad ? 1 : 0);
 })();

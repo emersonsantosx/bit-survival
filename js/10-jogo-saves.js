@@ -799,11 +799,15 @@ function cookOf(t){
   return null;
 }
 /* carinho: o personagem olha para o bicho, se abaixa e passa a mao (js/13); no convidado o anfitriao confirma pelo evento petA */
+const PET_FOOD=it=>it==='meat'||it==='cookedmeat'||it==='cookedfish'||isFishItem(it);   // o que o bicho aceita: carne e peixe
 function petDo(a){
   if((P._petCD||0)>T)return;P._petCD=T+.9;
   P.face=Math.atan2(a.y-P.y,a.x-P.x);P.petT=1.2;
-  if(MP.active&&!MP.isHost){a._ht=T;try{animalVoice(a,'idle');}catch(e){}sendEvt('petA',{x:Math.round(a.x),y:Math.round(a.y),k:a.k});}
-  else petAnimal(a);
+  const fed=!!(P.hold&&PET_FOOD(P.hold)&&countInv(P.hold)>0);
+  if(fed){consumeOne(P.hold);P.petT=1.6;}
+  else if(!P._petHint&&P.inv.some(s=>PET_FOOD(s.t))){P._petHint=1;say('Segure carne ou peixe na mão para alimentar');}
+  if(MP.active&&!MP.isHost){a._ht=T;a._hb=fed?1:0;try{animalVoice(a,'idle');}catch(e){}sendEvt('petA',{x:Math.round(a.x),y:Math.round(a.y),k:a.k,f:fed?1:0});}
+  else petAnimal(a,fed);
 }
 function pickup(){
   if(state!=='play')return;
