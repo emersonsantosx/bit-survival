@@ -412,10 +412,10 @@ function genWorld(seed) {
   // Animais por mapa (passivos, caça = comida)
   plotsLoad([]);fruitReset();fenceLoad([]);cellLoad(null);animals=[];birds=[];birdsReady=false;flockT=rnd(15,40);
   const animalPlan=
-    selectedMap==='forest'?[{k:'deer',n:8},{k:'rabbit',n:12},{k:'boar',n:5}]:
-    selectedMap==='snow'?[{k:'rabbit',n:10},{k:'wolf',n:6},{k:'deer',n:4}]:
-    selectedMap==='desert'?[{k:'camel',n:5},{k:'scorpion',n:8}]:
-    selectedMap==='city'?[{k:'rat',n:14},{k:'dog',n:6}]:[];
+    selectedMap==='forest'?[{k:'deer',n:6},{k:'rabbit',n:8},{k:'boar',n:4},{k:'fox',n:3},{k:'squirrel',n:5},{k:'skunk',n:3}]:
+    selectedMap==='snow'?[{k:'wolf',n:5},{k:'hare',n:8},{k:'reindeer',n:4},{k:'afox',n:4}]:
+    selectedMap==='desert'?[{k:'camel',n:4},{k:'scorpion',n:5},{k:'snake',n:3},{k:'lizard',n:4},{k:'jackal',n:3},{k:'vulture',n:2}]:
+    selectedMap==='city'?[{k:'rat',n:10},{k:'dog',n:4},{k:'cat',n:5},{k:'pigeon',n:6},{k:'raccoon',n:3}]:[];   // cada mapa tem os seus bichos: nenhum se repete em outro mapa
   for(const plan of animalPlan){
     let ac=0,ag=0;
     while(ac<Math.round(plan.n*WAREA*FL.fauna)&&ag<400*WAREA){
@@ -423,7 +423,7 @@ function genWorld(seed) {
       const x=rnd(60,WW-60),y=rnd(60,WH-60);
       if(solidPoint(x,y,12)||pointInLake(x,y))continue;
       if(plane&&Math.hypot(x-plane.x,y-plane.y)<120)continue;
-      const aHp=plan.k==='boar'||plan.k==='wolf'?12:(plan.k==='deer'||plan.k==='camel'?8:4);
+      const aHp=ANIMAL_HP[plan.k]||4;
       animals.push({x,y,k:plan.k,face:rnd(0,6.28),spd:0,hp:aHp,
         max:aHp, flee:0, wt:rnd(0,3), tx:x, ty:y, dead:false});
       ac++;
@@ -534,8 +534,14 @@ function zombieScale(z){
   return 1;
 }
 // Agressivos perseguem; caças fogem — zumbis ignoram animais
-const ANIMAL_AGGRO={wolf:1,boar:1,dog:1,scorpion:1,rat:1};
-const ANIMAL_PREY={deer:1,rabbit:1,camel:1,crow:1,vulture:1};
+const ANIMAL_AGGRO={wolf:1,boar:1,dog:1,scorpion:1,rat:1,jackal:1,snake:1};
+const ANIMAL_PREY={deer:1,rabbit:1,camel:1,crow:1,vulture:1,hare:1,reindeer:1,fox:1,afox:1,squirrel:1,skunk:1,lizard:1,cat:1,pigeon:1,raccoon:1};
+/* numeros de cada bicho (quem nao esta na tabela usa o valor depois do ||) */
+const ANIMAL_HP={boar:12,wolf:12,jackal:10,deer:8,camel:8,reindeer:8,fox:6,afox:6,snake:6,raccoon:6,skunk:5,cat:5};   // 4
+const ANIMAL_DMG={boar:12,wolf:10,jackal:8,scorpion:8,snake:7};                                                         // 6
+const ANIMAL_ATK_SPD={wolf:48,dog:48,boar:38,scorpion:42,jackal:46,snake:40};                                           // 36
+const ANIMAL_FLEE_SPD={rabbit:68,crow:68,hare:68,squirrel:70,deer:52,reindeer:52,fox:58,afox:58,cat:56,pigeon:60,lizard:60};   // 40
+const ANIMAL_BIG={deer:1,camel:1,boar:1,reindeer:1},ANIMAL_MID={wolf:1,dog:1,jackal:1,fox:1,afox:1,raccoon:1};            // tamanho: grande (raio 8, tiro 14) e medio (raio 6)
 
 /* ===== PÁSSAROS: cada mapa tem as suas espécies. Andam no chão, voam quando sentem alguém chegando e cruzam o céu em bandos ===== */
 const BIRD_SP={
@@ -863,13 +869,13 @@ function updateAnimals(dt0){
       if(target===P&&P.inVehicle){const v=vehHalf(P.inVehicle);const ex=Math.max(0,Math.abs(a.x-v.x)-v._hx),ey=Math.max(0,Math.abs(a.y-v.y)-v._hy);reach=Math.hypot(ex,ey)+10;}
       if(reach>22){
         const dx=target.x-a.x, dy=target.y-a.y, d=Math.hypot(dx,dy)||1;
-        const spd=a.k==='wolf'||a.k==='dog'?48:(a.k==='boar'?38:(a.k==='scorpion'?42:36));
+        const spd=ANIMAL_ATK_SPD[a.k]||36;
         a.x+=dx/d*spd*dt; a.y+=dy/d*spd*dt;
         a.face=Math.atan2(dy,dx);
       } else if(a.atkCD<=0 && !target._remote && !wallBlocks(a.x,a.y,target.x,target.y)){
         // Ataca só o player local (guest aplica via proximidade no host... host ataca local; remote toma se perto no client deles)
         a.atkCD=1.1;
-        animalHurt(a.k==='boar'?12:(a.k==='wolf'?10:(a.k==='scorpion'?8:6)), 0.15);
+        animalHurt(ANIMAL_DMG[a.k]||6, 0.15);
         a.lunge=0.12;
         animalVoice(a,'attack');
       }
@@ -879,7 +885,7 @@ function updateAnimals(dt0){
       // Foge, mas só até ~180 de distância — depois para (dá pra caçar)
       if(tDist<175){
         const dx=a.x-target.x, dy=a.y-target.y, d=Math.hypot(dx,dy)||1;
-        const spd=a.k==='rabbit'||a.k==='crow'?68:(a.k==='deer'?52:40);
+        const spd=ANIMAL_FLEE_SPD[a.k]||40;
         a.x+=dx/d*spd*dt; a.y+=dy/d*spd*dt;
         a.face=Math.atan2(dy,dx);
         a.flee=0.8;
@@ -896,7 +902,7 @@ function updateAnimals(dt0){
     }
     a.x=clamp(a.x,20,WW-20); a.y=clamp(a.y,20,WH-20);
     // Colisão com ambiente (árvores, pedras, paredes, veículos): anda em subpassos, sem atravessar
-    const ar=a.k==='deer'||a.k==='camel'||a.k==='boar'?8:(a.k==='wolf'||a.k==='dog'?6:4);
+    const ar=ANIMAL_BIG[a.k]?8:(ANIMAL_MID[a.k]?6:4);
     if(a.k==='crow'||a.k==='vulture'){pushOut(a,ar);}
     else{const mdx=a.x-_ax0,mdy=a.y-_ay0;a.x=_ax0;a.y=_ay0;stepMove(a,mdx,mdy,ar);}
     // Evita lago (não-voadores)
@@ -942,7 +948,8 @@ function drawAnimal(a){
   if(a.dead) return;
   const x=a.x,y=a.y,dep=lakeDepth(x,y);
   if(dep>=.04){ctx.save();ctx.beginPath();ctx.rect(x-24,y-40,48,40+3-dep*6);ctx.clip();}   // na água só a parte de cima do bicho aparece
-  shadow(x,y+2,6,3);
+  const own=!!(window.ANIM34&&ANIM34.draw(a,x,y));   // bicho em visao 3/4 (arquivo 53); o desenho de retangulos abaixo so serve para um tipo desconhecido
+  if(!own){shadow(x,y+2,6,3);
   ctx.save();ctx.translate(x,y);ctx.rotate(a.face||0);
   const col=
     a.k==='deer'?'#8a6a40':a.k==='rabbit'?'#c8c0b0':a.k==='boar'?'#4a3a2a':
@@ -956,13 +963,14 @@ function drawAnimal(a){
   else if(a.k==='scorpion'){ R(-4,-1,8,3,col); R(3,-2,3,2,col); R(5,-4,1,4,'#6a4a20'); }
   else if(a.k==='vulture'||a.k==='crow'){ R(-4,-1,8,3,col); R(-6,-3,5,2,col); R(1,-3,5,2,col); R(3,-2,3,2,'#c07040'); }
   else { R(-3,-2,6,4,col); }
-  ctx.restore();
+  ctx.restore();}
   if(dep>=.04){ctx.restore();waterSurface(x,y+3-dep*6,dep,.7);}
   // Barra de vida (vermelha, igual zumbis)
   if(a.max && (a.hp<a.max || (P && Math.hypot(P.x-x,P.y-y)<100))){
     const bw=12, ratio=clamp(a.hp/a.max,0,1);
-    R(x-bw/2,y-16,bw,2,'#300000');
-    R(x-bw/2,y-16,Math.max(1,bw*ratio),2,'#dd3333');
+    const by=own?y-ANIM34.top(a.k)-3:y-16;
+    R(x-bw/2,by,bw,2,'#300000');
+    R(x-bw/2,by,Math.max(1,bw*ratio),2,'#dd3333');
   }
 }
 const ZSHIRTS=['#6b4e3a','#8a8a98','#8ab0c0','#3d5a4a','#58503a'];
