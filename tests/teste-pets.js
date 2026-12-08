@@ -12,9 +12,9 @@ const { chromium } = require('playwright');
     const o = {};
     localStorage.clear(); window.requestAnimationFrame = () => 0; selectedMap = 'city'; pendingSlot = 1; weather = 'none'; showScreen(null); newGame(); state = 'play';
     zombies.length = 0; animals.length = 0;
-    o.aggro = ['dog', 'cat', 'fox'].some(k => ANIMAL_AGGRO[k]);
+    o.aggro = ['dog', 'cat', 'fox', 'afox'].some(k => ANIMAL_AGGRO[k]);
     const mk = k => { const a = { x: P.x + 200, y: P.y, k, face: 0, spd: 0, hp: 5, max: 5, dead: false, wt: 0, atkCD: 0 }; animals.push(a); return a; };
-    const pets = ['dog', 'cat', 'fox'].map(mk);
+    const pets = ['dog', 'cat', 'fox', 'afox'].map(mk);
     // sem dano
     o.hpAntes = pets.map(a => a.hp).join();
     pets.forEach(a => damageAnimal(a, 99));
