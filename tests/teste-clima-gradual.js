@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     const r = await pg.evaluate(([mapa, tipo]) => {
       const o = {}, R0 = weatherRoll;
       localStorage.clear(); window.requestAnimationFrame = () => 0; selectedMap = mapa; startGame(); zombies.length = 0; state = 'play';
-      weather = 'none'; weatherTimer = .01; WX.wet = 0; WX.snow = 0; weatherParticles.length = 0;
+      weather = 'none'; weatherTimer = .01; WX.wet = 0; WX.gut = 0; WX.snow = 0; weatherParticles.length = 0;
       weatherRoll = () => ({ w: tipo, dur: 200, k: 1 });
       const anda = s => { for (let i = 0; i < s * 10; i++) { P.hp = 100; P.dead = false; zombies.length = 0; update(.1); } };
       const foto = () => ({ f: +wxAmt().toFixed(2), n: weatherParticles.length });
