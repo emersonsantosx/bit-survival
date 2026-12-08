@@ -1451,7 +1451,7 @@ function updateHud(force){
   else if(TG&&TG.k==='plot'){btnText=TG.act;}
   else if(TG&&TG.k==='fruit'){btnText='COLHER';}
   else if(TG&&TG.k==='veh'){if(TG.v.looted)btnText='ENTRAR';}
-  else if(TG&&TG.k==='pet'){btnText='CARINHO';}
+  else if(TG&&TG.k==='pet'){btnText=(P.hold&&PET_FOOD(P.hold))?'ALIMENTAR':'CARINHO';}
   if(!TG&&nearestCactus()){canInteract=true;btnText='ÁGUA';}
   if(cf && P.hold && cookOf(P.hold)){canInteract=true;btnText='ASSAR';}
   if(P.tw)canInteract=false;   // no alto do posto de vigia nada do chao esta ao alcance

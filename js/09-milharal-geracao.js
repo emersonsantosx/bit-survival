@@ -535,7 +535,7 @@ function zombieScale(z){
 }
 // Agressivos perseguem; caças fogem — zumbis ignoram animais
 const ANIMAL_AGGRO={wolf:1,boar:1,scorpion:1,rat:1,jackal:1,snake:1};
-const PET={dog:1,cat:1,fox:1,afox:1};   // bichos de estimacao: nao atacam, nao fogem, nao levam dano nem tiro; param quando o jogador chega perto e aceitam carinho (botao PEGAR)
+const PET={dog:1,cat:1,fox:1,afox:1,squirrel:1,skunk:1,raccoon:1,pigeon:1,lizard:1};   // coelho e lebre seguem como caca   // bichos de estimacao: nao atacam, nao fogem, nao levam dano nem tiro; param quando o jogador chega perto e aceitam carinho (botao PEGAR)
 const ANIMAL_PREY={deer:1,rabbit:1,camel:1,crow:1,vulture:1,hare:1,reindeer:1,fox:1,afox:1,squirrel:1,skunk:1,lizard:1,cat:1,pigeon:1,raccoon:1};
 /* numeros de cada bicho (quem nao esta na tabela usa o valor depois do ||) */
 const ANIMAL_HP={boar:12,wolf:12,jackal:10,deer:8,camel:8,reindeer:8,fox:6,afox:6,snake:6,raccoon:6,skunk:5,cat:5};   // 4
@@ -927,9 +927,9 @@ function updateAnimals(dt0){
   animals=animals.filter(a=>!a.dead);
 }
 /* carinho: o bicho fica parado esperando por uns segundos e sobe um coracao (desenho em js/53); a.petN conta os carinhos e vai no pacote da rede */
-function petAnimal(a){
+function petAnimal(a,fed){
   if(!a||a.dead||!PET[a.k])return;
-  a.petN=((a.petN|0)+1)%100;a.petT=2.6;a._ht=T;
+  a.petN=((a.petN|0)+1)%100;a.petT=fed?7:2.6;a._ht=T;a._hb=fed?1:0;   // alimentado: fica mais tempo e o coracao e maior
   try{animalVoice(a,'idle');}catch(e){}
 }
 function damageAnimal(a,dmg,net){
