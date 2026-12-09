@@ -670,8 +670,8 @@ function pickTarget(){
     a.s=a.d+turn+a.b-(a.key===P._ptKey?3:0);
     if(a.s<bs){bs=a.s;best=a;}
   }
-  /* itens no chão têm prioridade sobre dormir, porta, água (pia/torneira) e carro destruído (a carcaça é grande e ficava na frente do item ao lado dela) */
-  if(best.k==='door'||best.k==='fgate'||best.k==='bed'||best.k==='tap'||best.k==='well'||best.k==='log'||(best.k==='veh'&&(best.v.destroyed||best.v.dying))){
+  /* itens no chão têm prioridade sobre carinho em bicho, dormir, porta, água (pia/torneira) e carro destruído (a carcaça é grande e ficava na frente do item ao lado dela) */
+  if(best.k==='door'||best.k==='fgate'||best.k==='bed'||best.k==='tap'||best.k==='well'||best.k==='log'||best.k==='pet'||(best.k==='veh'&&(best.v.destroyed||best.v.dying))){
     let bi=null;for(const a of c)if(a.k==='item'&&a.take&&(!bi||a.s<bi.s))bi=a;
     if(bi)best=bi;
   }
