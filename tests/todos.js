@@ -3,7 +3,7 @@
    - Roda varios testes ao mesmo tempo (cada um abre o proprio navegador e nao divide nada com os outros): padrao = numero de nucleos, no maximo 4.
      Mudar: TESTES_PARALELO=1 node tests/todos.js (1 = um por vez, como antes).
    - Testes que MEDEM TEMPO (ms por quadro, etc.) rodam sozinhos no final, para a carga dos outros nao atrapalhar a medida.
-   - Em mais de uma maquina: TESTES_FATIA=1/2 e TESTES_FATIA=2/2 dividem a lista (cada maquina roda so a sua fatia). A divisao usa tests/pesos.json
+   - Em mais de uma maquina: TESTES_FATIA=1/4 a 4/4 (ou qualquer N/M) dividem a lista (cada maquina roda so a sua fatia). A divisao usa tests/pesos.json
      (tempo aproximado de cada teste; os que nao estao la contam 3 s) e o mesmo calculo em todas as fatias, entao cada teste cai em exatamente uma.
    - Se um teste falhar na rodada paralela, ele roda de novo sozinho antes de ser dado como falha (descarta falha causada so por carga). */
 const { spawn } = require('child_process');
