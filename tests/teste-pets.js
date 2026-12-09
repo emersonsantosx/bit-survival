@@ -43,6 +43,9 @@ const { chromium } = require('playwright');
     // sem comida na mao: so carinho, nada e consumido
     g.x = P.x + 400; const g2 = pets[2]; g2.x = P.x + 30; g2.y = P.y; P._petCD = 0; P.hold = null; window.TG = { k: 'pet', a: g2, d: 0, b: -1 }; pickup();
     o.semComida = countInv('cookedmeat') === 1 && g2._hb === 0 && g2.petT < 3;
+    // item no chao vence o carinho: bicho colado no jogador nao impede de pegar o item
+    pets.forEach(a => { a.x = P.x + 400; }); const pp = pets[0]; pp.x = P.x + 12; pp.y = P.y; items.length = 0; items.push({ x: P.x + 3, y: P.y + 3, t: 'wood', n: 1 });
+    o.itemVence = pickTarget().k; items.length = 0; o.semItem = pickTarget().k;
     // tiro e golpe nao acertam
     o.icone = typeof actionIcon === 'function' ? actionIcon('CARINHO', { k: 'pet' }, P) : 'sem';
     // rede: pacote leva o contador
@@ -63,6 +66,7 @@ const { chromium } = require('playwright');
   ok(r.desenhoGrande === 'ok', 'coracao grande desenha sem erro (' + r.desenhoGrande + ')');
   ok(r.iconeAlim === 'cookedmeat', 'icone do botao e o da comida (' + r.iconeAlim + ')');
   ok(r.semComida, 'sem comida na mao: so carinho e nada e consumido');
+  ok(r.itemVence === 'item' && r.semItem === 'pet', 'item no chao vence o carinho (' + r.itemVence + ', sem item: ' + r.semItem + ')');
   ok(!errs.length, 'sem erros de pagina ' + errs.join('|'));
   await b.close(); process.exit(bad ? 1 : 0);
 })();
