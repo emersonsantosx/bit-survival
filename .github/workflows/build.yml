@@ -40,6 +40,8 @@ jobs:
           cp ../config.xml .
           # Copia o ícone para a raiz do projeto Cordova
           cp ../icon.png .
+          # icones do app (adaptavel) e imagem da abertura
+          cp -r ../android/res res
           cordova platform add android@13.0.0
           # tela acesa, tela cheia com a area da camera e aviso de teclado (android/plugin-bit)
           cordova plugin add ../android/plugin-bit

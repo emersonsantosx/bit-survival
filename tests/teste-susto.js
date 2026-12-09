@@ -90,8 +90,8 @@ const { chromium } = require('playwright');
     o.cadaUma = [0, 1, 2].every(k => { cena(k); ficar(); const certo = ghScareInfo().kind === k; passar(3.2); return certo && P.dead; });
     /* volume zero: sem grito, morre do mesmo jeito; tremor desligado: sem vibrar nem tremer */
     CFG.sfx = 0; cena(1); ficar(); passar(1.6); o.mudo = TOCOU.length === 0; passar(1.6); o.mudoMorre = P.dead; CFG.sfx = .8;
-    CFG.shake = false; cena(2); ficar(); let jit = false; for (let i = 0; i < 80; i++) { ghScareStep(1 / 30); const q = ghScareInfo(); if (q.jx || q.jy) jit = true; }
-    o.semTremor = !jit && VIB.length === 0 && TOCOU.length === 1; passar(1); o.semTremorMorre = P.dead; CFG.shake = true;
+    CFG.shake = false; CFG.vibrate = false; cena(2); ficar(); let jit = false; for (let i = 0; i < 80; i++) { ghScareStep(1 / 30); const q = ghScareInfo(); if (q.jx || q.jy) jit = true; }
+    o.semTremor = !jit && VIB.length === 0 && TOCOU.length === 1; passar(1); o.semTremorMorre = P.dead; CFG.shake = true; CFG.vibrate = true;
     /* sair da sala/partida no meio: cancela e ninguem morre */
     cena(0); ficar(); passar(1.5); const eu = P; state = 'menu'; ghScareStep(1 / 30);
     o.cancela = !ghScaring() && !eu.dead && !GH.on && VIB[VIB.length - 1] === 0 && getComputedStyle(el).display === 'none';
@@ -131,7 +131,7 @@ const { chromium } = require('playwright');
   ok(r.volta, 'o volume do jogo volta ao normal');
   ok(r.rostos && r.cadaUma, 'cada entidade tem o proprio rosto e mata o jogador');
   ok(r.mudo && r.mudoMorre, 'com volume zero nao grita, mas mata');
-  ok(r.semTremor && r.semTremorMorre, 'com "Tremor de tela" desligado nao treme nem vibra');
+  ok(r.semTremor && r.semTremorMorre, 'com "Tremor de tela" e "Vibracao" desligados nao treme nem vibra');
   ok(r.cancela, 'sair da partida no meio cancela o susto sem matar');
   ok(r.minimiza, 'minimizar no meio nao salva ninguem');
   ok(r.mpPreso, 'multiplayer: o mundo segue, o jogador fica preso e a morte espera');

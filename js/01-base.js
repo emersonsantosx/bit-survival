@@ -128,7 +128,7 @@ window.addEventListener('resize',resize);
 /* ============ CONFIG ============ */
 const CFG={master:0.8,sfx:1.0,amb:0.6,rain:0.7,step:0.8,music:0.5,hud:true,minimap:true,dmgflash:true,screenflash:true,fullscreen:true,tracers:true,
   quality:0, fps:60,
-  joyS:1, sens:1, ui:1, shake:true, night:1, showFps:false};
+  joyS:1, sens:1, ui:1, shake:true, vibrate:true, night:1, showFps:false};
 try{const raw=localStorage.getItem('minisurv_cfg');if(raw)Object.assign(CFG,JSON.parse(raw));}catch(e){}
 if(CFG.minimap===undefined) CFG.minimap=true;
 // Versão 3 das configurações: o "modo economia" antigo ligava sozinho no celular (30 FPS, poucos efeitos).
@@ -145,10 +145,20 @@ delete CFG.autoperf;delete CFG.autolvl;   // ajuste automatico removido: quem ti
 // Controles e jogo: valores fora do intervalo (save antigo/editado) voltam para dentro dele
 const _cl=(v,a,b,d)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):d;
 CFG.joyS=_cl(CFG.joyS,.7,1.5,1);CFG.sens=_cl(CFG.sens,.5,1.5,1);CFG.ui=_cl(CFG.ui,.8,1.3,1);
-CFG.shake=CFG.shake!==false;CFG.showFps=CFG.showFps===true;if(![0,1,2].includes(CFG.night))CFG.night=1;
+CFG.shake=CFG.shake!==false;CFG.vibrate=CFG.vibrate!==false;CFG.showFps=CFG.showFps===true;if(![0,1,2].includes(CFG.night))CFG.night=1;
 // Estas opções não aparecem mais nas configurações: ficam sempre ligadas, mesmo que uma versão antiga tenha salvo desligado
 CFG.fullscreen=CFG.tracers=CFG.dmgflash=CFG.screenflash=true;
 function saveCfg(){try{localStorage.setItem('minisurv_cfg',JSON.stringify(CFG));}catch(e){}}
+/* VIBRACAO (celular): dano, morte, tiro e susto. Respeita a opcao JOGO > Vibracao, nunca empilha pedidos (minimo de 90 ms entre eles) e
+   nao faz nada onde o aparelho nao vibra (computador). Padrao: numero de ms ou lista [vibra, pausa, vibra...]. */
+let _vibT=0;
+function vibra(p){
+  try{
+    if(!CFG.vibrate||!navigator.vibrate)return false;
+    const t=Date.now();if(t-_vibT<90)return false;_vibT=t;
+    return navigator.vibrate(p)!==false;
+  }catch(e){return false;}
+}
 function applyHudClasses(){
   document.body.classList.toggle('nohud', !CFG.hud);
   document.body.classList.toggle('nomap', !CFG.minimap);

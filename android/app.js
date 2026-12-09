@@ -124,6 +124,12 @@
   const ajustaChat=window.fitChatPanel;
   window.fitChatPanel=function(){ajustaChat();ajustarTeclado();};
 
+  /* backup dos saves (js/54-backup.js): abre a janela "salvar como" do Android e grava o arquivo onde o jogador escolher.
+     ok() quando gravou; erro('cancelado') se ele fechou a janela, erro('falhou') se nao deu para gravar */
+  window.apkSalvarArquivo=function(nome,texto,ok,erro){
+    if(!(window.cordova&&cordova.exec)){erro('falhou');return;}
+    cordova.exec(()=>ok(),e=>erro(e==='cancelado'?'cancelado':'falhou'),'BitApp','salvar',[nome,texto]);
+  };
   document.addEventListener('deviceready',()=>{
     document.addEventListener('backbutton',e=>{if(e&&e.preventDefault)e.preventDefault();try{voltar();}catch(err){console.error('[voltar]',err);}},false);
     document.addEventListener('pause',minimizou,false);

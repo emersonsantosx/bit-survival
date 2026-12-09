@@ -297,6 +297,9 @@ bindSlider('cfg_music','music','v_music');
 bindToggle('cfg_hud','hud');
 bindToggle('cfg_minimap','minimap');
 bindToggle('cfg_shake','shake');
+bindToggle('cfg_vibrate','vibrate');
+(function(){const el=$('cfg_vibrate');if(!el)return;if(!navigator.vibrate)el.classList.add('hide');   // computador nao vibra: a opcao some
+  el.addEventListener('click',()=>{if(CFG.vibrate){_vibT=0;vibra(35);}});})();
 bindToggle('cfg_showFps','showFps');
 /* CONTROLES: tamanho do joystick, sensibilidade e tamanho da interface (refaz o layout na hora) */
 function bindSliderResize(id,key,labelId){
@@ -328,7 +331,7 @@ const CFG_DEF={
   perf:{quality:0,fps:60},
   ui:{hud:true,minimap:true},
   ctl:{joyS:1,sens:1,ui:1},
-  game:{night:1,shake:true,showFps:false}
+  game:{night:1,shake:true,vibrate:true,showFps:false}
 };
 function cfgRestore(sec){
   const d=CFG_DEF[sec];if(!d)return;
@@ -522,7 +525,7 @@ function cfgOpen(sec){
   document.querySelectorAll('.cfg-pane').forEach(e=>e.classList.toggle('hide',e.id!=='cfgPane_'+cfgSec));
   const pane=cfgSec&&$('cfgPane_'+cfgSec);
   if(t)t.textContent=pane?pane.dataset.title:'CONFIGURAÇÕES';
-  const rs=$('btnReset');if(rs)rs.classList.toggle('hide',!cfgSec);   // RESTAURAR so dentro de uma secao (restaura aquela secao)
+  const rs=$('btnReset');if(rs)rs.classList.toggle('hide',!cfgSec||cfgSec==='dados');   // RESTAURAR so dentro de uma secao (restaura aquela secao)
   const sc=document.querySelector('#configscreen .ui-scroll');if(sc)sc.scrollTop=0;
 }
 document.querySelectorAll('.cfg-hubbtn').forEach(b=>b.addEventListener('click',()=>{aud();cfgOpen(b.dataset.cfgsec);}));
