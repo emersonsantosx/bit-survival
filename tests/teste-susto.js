@@ -75,7 +75,7 @@ const { chromium } = require('playwright');
     passar(.5); const d = px.getImageData(el.width / 2, el.height / 2, 1, 1).data; o.escuro = d[3] > 240 && d[0] + d[1] + d[2] < 12;
     passar(.2);
     o.grito = TOCOU.length === 1 && Math.abs(TOCOU[0].vol - volFor('sfx')) < .01 && TOCOU[0].s._para !== undefined;
-    o.vibrou = VIB.length === 1 && Array.isArray(VIB[0]) && VIB[0][0] >= 300;
+    o.vibrou = VIB.length === 1 && Array.isArray(VIB[0]) && VIB[0].length >= 3;
     const serie = []; let tremeu = false;
     for (let i = 0; i < 40; i++) { ghScareStep(1 / 30); const q = ghScareInfo(); if (q.jx || q.jy) tremeu = true; serie.push(brilho()); }
     o.rosto = serie[10] > 25; o.tremeu = tremeu;

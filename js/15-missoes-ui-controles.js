@@ -299,7 +299,7 @@ bindToggle('cfg_minimap','minimap');
 bindToggle('cfg_shake','shake');
 bindToggle('cfg_vibrate','vibrate');
 (function(){const el=$('cfg_vibrate');if(!el)return;if(!navigator.vibrate)el.classList.add('hide');   // computador nao vibra: a opcao some
-  el.addEventListener('click',()=>{if(CFG.vibrate){_vibT=0;vibra(35);}});})();
+  el.addEventListener('click',()=>{if(CFG.vibrate){_vibT=0;vibra(20);}});})();
 bindToggle('cfg_showFps','showFps');
 /* CONTROLES: tamanho do joystick, sensibilidade e tamanho da interface (refaz o layout na hora) */
 function bindSliderResize(id,key,labelId){

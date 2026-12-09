@@ -229,6 +229,7 @@ function gunshot(kind,far){
   }catch(e){}
 }
 function chopWood(){
+  vibra(13);   // golpe em arvore, madeira: levinho
   if(!AC)return;
   const vol=volFor('sfx');if(vol<=0)return;
   try{
@@ -247,6 +248,7 @@ function chopWood(){
 }
 /* golpe em planta: farfalhar das folhas e estalo macio de talo; no cacto, pancada abafada e umida */
 function chopPlant(cactus,broke){
+  vibra(broke?10:7);
   if(!AC||!nbuf)return;
   const v=volFor('sfx');if(v<=0)return;
   const t=AC.currentTime,p=.9+Math.random()*.2;
@@ -267,6 +269,7 @@ function chopPlant(cactus,broke){
   stepNoise(t+.005,.022,'bandpass',1100*p,3,.17*v);
 }
 function chopStone(){
+  vibra(16);   // pedra e metal: um tiquinho mais firme que a madeira
   if(!AC)return;
   const vol=volFor('sfx');if(vol<=0)return;
   try{
