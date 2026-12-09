@@ -112,11 +112,12 @@ body.nomap #mm{display:none!important}
 #top{position:absolute;right:calc(8px*var(--ui,1));top:calc(8px*var(--ui,1));text-align:right;font-size:calc(11px*var(--ui,1))}
 #mm{width:calc(76px*var(--ui,1));height:calc(76px*var(--ui,1));border:1px solid rgba(255,255,255,.45);background:#142014;display:block;margin-left:auto;image-rendering:pixelated}
 #top div{margin-top:2px}
-#top #clk{white-space:pre;line-height:1.25}   /* duas linhas: Dia N e a hora */
+#top #clk{white-space:pre;line-height:1.25}   /* uma linha so: Dia N • hora */
 /* pausa e fabricar: mesmo tamanho, ícones centralizados e a dupla com a mesma largura do minimapa */
 #top .tbtns{display:flex;justify-content:flex-end;align-items:center;gap:calc(4px*var(--ui,1));margin-top:calc(5px*var(--ui,1))}
 #top .tbtns .sm{width:calc(36px*var(--ui,1));height:calc(32px*var(--ui,1));margin:0;padding:0;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box}
 #top .tbtns .sm .pxi{display:block;margin:0}
+#top .tbtns #bchat{position:relative;top:auto;right:auto;width:calc(36px*var(--ui,1));height:calc(32px*var(--ui,1));margin:0;padding:0;box-sizing:border-box;align-items:center;justify-content:center}   /* chat (so no multiplayer): na linha do martelo e da pausa, a esquerda do martelo */
 #bflash.on{border-color:#ffe27a;background:rgba(255,226,122,.28);box-shadow:0 0 calc(8px*var(--ui,1)) rgba(255,226,122,.7)}
 #bflash.on .pxi{filter:drop-shadow(0 0 2px #ffe27a)}
 #top .tbtns #bflash.hide{display:none!important}   /* precisa de mais especificidade que '#top .tbtns .sm', senao o botao aparece antes de pegar a lanterna */
@@ -571,7 +572,7 @@ html.land.hle350{--mmh:calc(60px*var(--ui,1))}
 .ach-row .cnt{font:calc(8px*var(--ui,1))/1 var(--f-px,"Courier New",monospace);color:var(--c-amber,#C79A54);margin-top:calc(3px*var(--ui,1))}
 /* ===== Telas bem baixas (ate 350px de altura): coluna do canto menor para nao encostar no botao CORRER ===== */
 :where(html.land.hle350) #mm{width:calc(60px*var(--ui,1));height:calc(60px*var(--ui,1))}
-:where(html.land.hle350) #bchat{right:calc(74px*var(--ui,1));top:calc(8px*var(--ui,1) + var(--mmh) + 1px)}
+:where(html.land.hle350) #top .tbtns #bchat{width:calc(28px*var(--ui,1));height:calc(28px*var(--ui,1))}
 :where(html.land.hle350) #missions{right:calc(74px*var(--ui,1))}
 :where(html.land.hle350) #top div{margin-top:1px}
 :where(html.land.hle350) #top .tbtns{gap:calc(4px*var(--ui,1));margin-top:calc(3px*var(--ui,1))}
