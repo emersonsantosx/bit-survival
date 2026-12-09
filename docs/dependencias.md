@@ -77,7 +77,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 08-cidade-vilas-marcos | 136 | 3 | 20 | 143 | 23 |  | 3 | . | 5 |  | 3 | 3 | 27 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 09-milharal-geracao | 213 | 11 | 87 | 298 | 42 |  | 1 | 43 | . | 2 | 3 | 8 | 125 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 10-jogo-saves | 87 | 52 | 61 | 734 | 19 | 3 | 12 | 9 | 10 | . | 80 | 24 | 10 |  | 18 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 11-pesca-update | 280 | 41 | 88 | 933 | 63 | 2 | 3 | 5 | 24 | 67 | . | 14 | 13 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |
+| 11-pesca-update | 280 | 41 | 88 | 933 | 64 | 2 | 3 | 5 | 24 | 67 | . | 14 | 13 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |
 | 12-crafting-multiplayer | 59 | 30 | 33 | 722 | 9 | 1 | 11 | 7 | 13 | 48 | 33 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |  |  |  |  |  |  |
 | 13-render-personagens | 261 | 25 | 24 | 212 | 10 | 21 | 2 |  |  | 2 | 7 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |
 | 14-arquitetura-luz-ambiente | 700 | 13 | 28 | 334 | 17 |  | 10 | 10 | 24 | 8 | 6 | 1 | 145 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  | 1 |  |  |  |  |  |  |  |
@@ -137,7 +137,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | rnd | const | 01-base:16 | 22 | 445 |
 | beep | funcao | 02-audio:44 | 21 | 141 |
 | clamp | const | 01-base:4 | 21 | 137 |
-| toast | funcao | 11-pesca-update:1387 | 21 | 103 |
+| toast | funcao | 11-pesca-update:1388 | 21 | 103 |
 | sendEvt | funcao | 12-crafting-multiplayer:79 | 21 | 66 |
 | WW | let | 03-dados:2 | 20 | 107 |
 | WH | let | 03-dados:2 | 20 | 96 |
@@ -156,7 +156,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | animals | let | 04-estado:11 | 12 | 45 |
 | campfires | let | 04-estado:11 | 12 | 42 |
 | onCityRoad | funcao | 08-cidade-vilas-marcos:9 | 12 | 24 |
-| say | funcao | 11-pesca-update:1336 | 11 | 95 |
+| say | funcao | 11-pesca-update:1337 | 11 | 95 |
 | dark | let | 04-estado:15 | 11 | 68 |
 | tents | let | 04-estado:11 | 11 | 23 |
 | W | let | 01-base:49 | 10 | 96 |
