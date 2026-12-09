@@ -412,10 +412,10 @@ function genWorld(seed) {
   // Animais por mapa (passivos, caça = comida)
   plotsLoad([]);fruitReset();fenceLoad([]);cellLoad(null);animals=[];birds=[];birdsReady=false;flockT=rnd(15,40);
   const animalPlan=
-    selectedMap==='forest'?[{k:'deer',n:6},{k:'rabbit',n:8},{k:'boar',n:4},{k:'fox',n:3},{k:'squirrel',n:5},{k:'skunk',n:3}]:
-    selectedMap==='snow'?[{k:'wolf',n:5},{k:'hare',n:8},{k:'reindeer',n:4},{k:'afox',n:4}]:
-    selectedMap==='desert'?[{k:'camel',n:4},{k:'scorpion',n:5},{k:'snake',n:3},{k:'lizard',n:4},{k:'jackal',n:3},{k:'vulture',n:2}]:
-    selectedMap==='city'?[{k:'rat',n:10},{k:'dog',n:4},{k:'cat',n:5},{k:'pigeon',n:6},{k:'raccoon',n:3}]:[];   // cada mapa tem os seus bichos: nenhum se repete em outro mapa
+    selectedMap==='forest'?[{k:'deer',n:5},{k:'rabbit',n:7},{k:'boar',n:3},{k:'fox',n:2},{k:'squirrel',n:3},{k:'skunk',n:2}]:
+    selectedMap==='snow'?[{k:'wolf',n:4},{k:'hare',n:7},{k:'reindeer',n:3},{k:'afox',n:3}]:
+    selectedMap==='desert'?[{k:'camel',n:3},{k:'scorpion',n:4},{k:'snake',n:3},{k:'lizard',n:3},{k:'jackal',n:2},{k:'vulture',n:2}]:
+    selectedMap==='city'?[{k:'rat',n:5},{k:'dog',n:2},{k:'cat',n:3},{k:'pigeon',n:4},{k:'raccoon',n:2}]:[];   // cada mapa tem os seus bichos: nenhum se repete em outro mapa
   for(const plan of animalPlan){
     let ac=0,ag=0;
     while(ac<Math.round(plan.n*WAREA*FL.fauna)&&ag<400*WAREA){
@@ -978,7 +978,7 @@ function drawAnimal(a){
   ctx.restore();}
   if(dep>=.04){ctx.restore();waterSurface(x,y+3-dep*6,dep,.7);}
   // Barra de vida (vermelha, igual zumbis)
-  if(a.max && (a.hp<a.max || (P && Math.hypot(P.x-x,P.y-y)<100))){
+  if(a.max && !PET[a.k] && (a.hp<a.max || (P && Math.hypot(P.x-x,P.y-y)<100))){
     const bw=12, ratio=clamp(a.hp/a.max,0,1);
     const by=own?y-ANIM34.top(a.k)-3:y-16;
     R(x-bw/2,by,bw,2,'#300000');
