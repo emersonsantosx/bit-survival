@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
       o.topo = q0[0].top; o.base = q0[q0.length - 1].bottom;
       $('clk').textContent = 'x'; updateHud(true); T += 700; updateHud(true);   // roda o codigo real do relogio
       o.kl = !!document.getElementById('kl'); o.skl = R('bskills'); o.flash0 = R('bflash'); $('bflash').classList.remove('hide'); o.flash = R('bflash'); o.craft = R('bcraft'); o.pause = R('bpause'); o.skills = R('bskills'); o.clkTxt = $('clk').textContent; o.clkH = $('clk').getBoundingClientRect().height;
-      setChatButtonVisible(true); o.com = R('missions'); o.chat = R('bchat'); o.clk = R('clk'); o.mm2 = R('mm'); o.craft2 = R('bcraft'); o.pause2 = R('bpause');
+      setChatButtonVisible(true); o.com = R('missions'); o.chat = R('bchat'); o.clk = R('clk'); o.mm2 = R('mm'); const rg = document.createRange(); rg.selectNodeContents($('clk')); const tq = rg.getBoundingClientRect(); o.txt = { l: tq.left, r: tq.right, t: tq.top }; o.craft2 = R('bcraft'); o.pause2 = R('bpause');
       return o;
     });
     const t = w + 'x' + h;
@@ -33,6 +33,7 @@ const { chromium } = require('playwright');
     ok(Math.abs(r.flash.t - r.skills.t) < 1 && r.flash.r <= r.skills.l + .5 && r.flash.l >= r.craft2.l - 1, t + ': lanterna ao lado das habilidades (sob o martelo)');
     ok(!r.kl && /^Dia \d+ • \d\d:\d\d$/.test(r.clkTxt), t + ': sem contador de zumbis; relogio numa linha so (' + JSON.stringify(r.clkTxt) + ')');
     ok(r.clkH < 20 && Math.abs(r.clk.r - r.mm2.r) < 1, t + ': relogio de uma linha, alinhado a direita com o minimapa');
+    ok(r.txt.t - r.mm2.b >= 2 && r.txt.l >= r.mm2.l - 8, t + ': relogio com respiro embaixo do minimapa e o texto sem sair mais que 8 px para a esquerda (' + (r.txt.t - r.mm2.b).toFixed(1) + ' px de folga, ' + Math.max(0, r.mm2.l - r.txt.l).toFixed(1) + ' px para fora)');
     ok(errs.length === 0, t + ': sem erros de JS (' + errs.join('|') + ')');
     await pg.context().close();
   }
