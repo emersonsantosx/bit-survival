@@ -665,6 +665,7 @@ function updateP(dt){
         if(v.hp<=0){ startVehicleDeath(v); return; }
       }
     }
+    iceTick(dt);   // dirigindo tambem pesa no gelo do lago (o veiculo rachava so vazio; ver js/05)
     return;
   }
   if(P.fish)tickFishing(dt);

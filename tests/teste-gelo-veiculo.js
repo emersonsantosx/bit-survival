@@ -42,8 +42,13 @@ const { chromium } = require('playwright');
     o.guest = sec(() => { v.spd = 0; }, 20); MP.active = act; MP.isHost = host;
     // ocupado por outro jogador: quem dirige conta, o resto nao
     reset(); v.driverId = 'outro'; o.ocupado = sec(() => { v.spd = 0; }, 20); v.driverId = null;
+    // pelo quadro REAL do jogo (updateP): o motorista parado no gelo, sem chamar iceTick na mao. Antes o quadro de quem dirige saia antes do gelo e nunca quebrava
+    reset(); v.x = q.x; v.y = q.y; v.spd = 0; v.face = 0; v.dying = false; v.destroyed = false; v.driverId = null; v.passId = null; v.hp = 100; P.inVehicle = v; P.x = v.x; P.y = v.y; P.dead = false;
+    { let t = 0, a = 0; o.motorista = -1; while (t < 40) { v.spd = 0; v.x = q.x; v.y = q.y; updateP(1 / 30); t += 1 / 30; if (l._st) for (const c of l._st.values()) a = Math.max(a, c.a); if (l.holes && l.holes.length) { o.motorista = t; break; } } o.motoristaRachou = a; }
     return o;
   });
+  ok(r.motorista > 0 && r.motorista < r.pe, 'dirigindo (quadro real do jogo) o veiculo parado no gelo quebra, e mais rapido que a pe (' + r.motorista.toFixed(1) + ' s)');
+  ok(r.motoristaRachou >= 2, 'dirigindo, o gelo racha (estala e avisa) antes de quebrar');
   ok(r.pe > 5 && r.pe < 14, 'a pe parado no gelo quebra em ~11 s (' + r.pe.toFixed(1) + ' s)');
   ok(r.dentro > 0 && r.dentro < r.pe, 'veiculo parado com o jogador dentro quebra o gelo, e mais rapido que a pe (' + r.dentro.toFixed(1) + ' s)');
   ok(r.rachou >= 2, 'o gelo racha (estalos e aviso) antes de quebrar sob o veiculo');

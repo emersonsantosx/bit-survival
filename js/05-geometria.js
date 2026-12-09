@@ -35,13 +35,13 @@ function addIceHole(l,x,y,remote){
 /* Peso dos veiculos no gelo (cada mapa tem o seu: moto de neve na Neve): todos pesam mais que uma pessoa a pe, carro e buggy mais que quadriciclo e moto de neve. Parado em cima do gelo o veiculo acumula tensao
    mais rapido que o jogador a pe (a tensao e a mesma por celula de 26 px: pessoa e veiculo na mesma celula somam); andando devagar pesa quase igual,
    em velocidade o peso "passa" mais depressa por cada celula. Ao quebrar abre dois buracos (frente e traseira) para o corpo todo ficar na agua, e o
-   veiculo perde a velocidade. Conta o veiculo que eu dirijo (ou sou passageiro) e, parado sem ninguem, so quem e dono do mundo (anfitriao ou jogo solo),
+   veiculo perde a velocidade. Conta o veiculo que eu dirijo e, parado sem ninguem, so quem e dono do mundo (anfitriao ou jogo solo),
    para os buracos nao nascerem duplicados no multiplayer. */
 const ICE_VW={car:3.4,buggy:2.8,atv:2.3,sled:2.4};
 function iceVehicles(dt){
   for(const v of vehicles){
     if(v.destroyed||v.dying)continue;
-    const mine=P&&P.inVehicle===v;
+    const mine=P&&P.inVehicle===v&&!imPassenger();   // so o motorista conta o veiculo (o passageiro nao: evita buracos em dobro no multiplayer)
     if(!mine&&(MP.active&&!MP.isHost))continue;
     if(!mine&&(v.driverId||v.passId))continue;   // ocupado por outro jogador: quem dirige conta
     for(const l of lakes){
