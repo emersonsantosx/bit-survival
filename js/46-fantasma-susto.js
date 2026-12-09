@@ -210,7 +210,7 @@ function gritar(){
       s.buffer=ghScreamBuffer(S.kind);gn.gain.value=vol;s.connect(gn);gn.connect(AC.destination);s.start();S.som=s;
     }catch(e){console.error('[susto]',e);}
   }
-  if(CFG.shake&&navigator.vibrate){try{navigator.vibrate([450,50,200,50,400]);}catch(e){}}
+  vibra([450,50,200,50,400]);
 }
 function tela(){
   let c=S.tela;

@@ -363,7 +363,7 @@ function attack(){
     // Arco quase silencioso
     makeNoise(P.x,P.y,w.bow?70:(w.heavy?700:420));
     if(w.bow){ bowRelease(); shake=Math.max(shake,1); }
-    else { gunshot(P.weapon);shake=Math.max(shake,w.heavy?4:(P.weapon==='shotgun'?3:2)); }
+    else { gunshot(P.weapon);shake=Math.max(shake,w.heavy?4:(P.weapon==='shotgun'?3:2));vibra(w.heavy||P.weapon==='shotgun'?40:22); }
     if(MP.active){
       sendEvt('shot', {
         x:Math.round(P.x), y:Math.round(P.y),

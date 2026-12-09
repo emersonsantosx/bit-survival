@@ -1,6 +1,9 @@
 package com.bitsurvival.app;
 
+import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Rect;
+import android.net.Uri;
 import android.os.Build;
 import android.view.DisplayCutout;
 import android.view.View;
@@ -16,13 +19,20 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
 /**
  * Ajustes de tela do app: tela sempre acesa, tela cheia imersiva usando tambem a area da camera, e aviso ao jogo (android/app.js)
  * de quanto a camera ocupa em cada lado e de quanto o teclado cobre, tudo em px do jogo.
+ * Tambem abre a janela "salvar como" do Android para o backup dos saves (acao "salvar"), sem pedir permissao nenhuma ao jogador.
  */
 public class BitApp extends CordovaPlugin {
+    private static final int PEDIDO_SALVAR = 7101;
     private CallbackContext ouvinte;
     private String ultimo = "";
+    private CallbackContext salvarRetorno;
+    private String salvarTexto;
 
     @Override
     protected void pluginInitialize() {
@@ -68,6 +78,22 @@ public class BitApp extends CordovaPlugin {
 
     @Override
     public boolean execute(String action, JSONArray args, CallbackContext callbackContext) {
+        if ("salvar".equals(action)) {
+            String nome = args.optString(0, "backup.json");
+            String texto = args.optString(1, "");
+            if (texto.isEmpty()) {
+                callbackContext.error("vazio");
+                return true;
+            }
+            salvarRetorno = callbackContext;
+            salvarTexto = texto;
+            Intent pedido = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            pedido.addCategory(Intent.CATEGORY_OPENABLE);
+            pedido.setType("application/json");
+            pedido.putExtra(Intent.EXTRA_TITLE, nome);
+            cordova.startActivityForResult(this, pedido, PEDIDO_SALVAR);
+            return true;
+        }
         if (!"observar".equals(action)) {
             return false;
         }
@@ -76,6 +102,40 @@ public class BitApp extends CordovaPlugin {
             avisar(true);
         });
         return true;
+    }
+
+    /** O jogador escolheu (ou nao) onde guardar o arquivo do backup. */
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent intent) {
+        if (requestCode != PEDIDO_SALVAR) {
+            super.onActivityResult(requestCode, resultCode, intent);
+            return;
+        }
+        final CallbackContext retorno = salvarRetorno;
+        final String texto = salvarTexto;
+        salvarRetorno = null;
+        salvarTexto = null;
+        if (retorno == null || texto == null) {
+            return;
+        }
+        if (resultCode != Activity.RESULT_OK || intent == null || intent.getData() == null) {
+            retorno.error("cancelado");
+            return;
+        }
+        final Uri destino = intent.getData();
+        cordova.getThreadPool().execute(() -> {
+            try (OutputStream saida = cordova.getActivity().getContentResolver().openOutputStream(destino, "wt")) {
+                if (saida == null) {
+                    retorno.error("falhou");
+                    return;
+                }
+                saida.write(texto.getBytes(StandardCharsets.UTF_8));
+                saida.flush();
+                retorno.success();
+            } catch (Exception e) {
+                retorno.error("falhou");
+            }
+        });
     }
 
     private void avisar(boolean sempre) {

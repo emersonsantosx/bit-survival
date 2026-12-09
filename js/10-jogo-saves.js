@@ -998,6 +998,7 @@ function hurt(n,bleedChance){
   if(P.sleeping)wakeUp(true);
   if(EAT){EAT=null;eatLock=true;}
   P.hp-=n;flash=.45;shake=4;
+  vibra(n>=25?[70,30,110]:n>=10?55:30);   // dano forte vibra mais
   if(P.fish)cancelFishing('A linha se soltou!');
   if(Math.random()<bleedChance&&!P.bleed){P.bleed=true;toast('Você está sangrando!');}
   beep(120,.18,'sawtooth',.07,-60);
@@ -1058,6 +1059,7 @@ function die(){
   if(!P || P.dead) return;
   if(window.ghScaring&&ghScaring()) return;   // durante o susto do fantasma a morte espera ele terminar (arquivo 46)
   closeWeaponWheel();closeChat();
+  vibra([160,70,320]);
   statBump('deaths');
   P.sleeping=null;P.sitting=null;SLP.fade=0;P.hp=0;P.dead=true;P.fish=null;atkHeld=false;sprintHeld=false;touchGas=0;touchSteer=0;
   if(P.inVehicle){ try{exitVehicle();}catch(e){} }

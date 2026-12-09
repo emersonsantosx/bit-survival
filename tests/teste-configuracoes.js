@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
   const vis = (id) => pg.evaluate((id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none' && !e.closest('.hide'); }, id);
   const h0 = { hub: await vis('cfgHub'), audio: await vis('cfgPane_audio'), reset: await vis('btnReset'), title: await pg.evaluate(() => document.getElementById('cfgTitle').textContent) };
   ok(h0.hub && !h0.audio && !h0.reset && h0.title === 'CONFIGURAÇÕES', 'ao abrir, aparece o menu com um botao por secao (sem os controles soltos)');
-  ok(await pg.evaluate(() => [...document.querySelectorAll('.cfg-hubbtn')].map(b => b.dataset.cfgsec).join()) === 'audio,perf,ui,ctl,game', '5 secoes: audio, desempenho, interface, controles, jogo');
+  ok(await pg.evaluate(() => [...document.querySelectorAll('.cfg-hubbtn')].map(b => b.dataset.cfgsec).join()) === 'audio,perf,ui,ctl,game,dados', '6 secoes: audio, desempenho, interface, controles, jogo, dados');
   await pg.click('[data-cfgsec="audio"]');
   const h1 = { hub: await vis('cfgHub'), audio: await vis('cfgPane_audio'), ctl: await vis('cfgPane_ctl'), reset: await vis('btnReset'), title: await pg.evaluate(() => document.getElementById('cfgTitle').textContent), sl: await vis('cfg_music') };
   ok(!h1.hub && h1.audio && !h1.ctl && h1.reset && h1.title === 'ÁUDIO' && h1.sl, 'escolher a secao mostra so ela (titulo ÁUDIO, controles de audio, sem o menu)');
