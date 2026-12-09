@@ -20,14 +20,6 @@
     <allow-intent href="https://*/*" />
     <platform name="android">
         <allow-intent href="market:*" />
-        <!-- Icone do app (arquivos em android/res, gerados por tools/gerar-icones-apk.py; o build.yml copia a pasta para res/):
-             adaptavel (Android 8+: frente transparente + cor de fundo) e o quadrado antigo para versoes mais velhas -->
-        <resource-file src="res/values/bit_cores.xml" target="app/src/main/res/values/bit_cores.xml" />
-        <icon density="mdpi" src="res/icon/antigo-mdpi.png" background="@color/bit_fundo_icone" foreground="res/icon/frente-mdpi.png" />
-        <icon density="hdpi" src="res/icon/antigo-hdpi.png" background="@color/bit_fundo_icone" foreground="res/icon/frente-hdpi.png" />
-        <icon density="xhdpi" src="res/icon/antigo-xhdpi.png" background="@color/bit_fundo_icone" foreground="res/icon/frente-xhdpi.png" />
-        <icon density="xxhdpi" src="res/icon/antigo-xxhdpi.png" background="@color/bit_fundo_icone" foreground="res/icon/frente-xxhdpi.png" />
-        <icon density="xxxhdpi" src="res/icon/antigo-xxxhdpi.png" background="@color/bit_fundo_icone" foreground="res/icon/frente-xxxhdpi.png" />
         <!-- Abertura (Android 12+): a arte da fogueira no centro, sobre o verde escuro -->
         <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/screen/android/abertura.png" />
     </platform>

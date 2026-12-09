@@ -737,3 +737,8 @@ body.kbm #pauseKeys{display:block}
 :where(html.hle520) #mpscreen.desatualizado #mpDesc{display:none}
 :where(html.hle520) #mpscreen.desatualizado .menu-btns{gap:calc(7px*var(--ui,1));margin:calc(6px*var(--ui,1)) 0 0}
 :where(html.hle520) #mpscreen.desatualizado .menu-btn{min-height:calc(34px*var(--ui,1));padding-top:calc(6px*var(--ui,1));padding-bottom:calc(6px*var(--ui,1))}
+
+/* abertura do app (so no APK, ver o script no inicio do body): a fogueira sobre o verde escuro, some sozinha */
+#abertura{position:fixed;inset:0;z-index:100000;background:#0C1D16;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:abertura-some .5s ease 1.4s forwards}
+#abertura img{width:min(52vh,52vw);height:auto;image-rendering:pixelated}
+@keyframes abertura-some{to{opacity:0;visibility:hidden}}

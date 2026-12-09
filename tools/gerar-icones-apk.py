@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Gera, a partir do icon.png (fogueira), os arquivos de icone e de abertura do app Android que ficam em android/res/:
-  - icone adaptavel: camada da frente (a arte com a borda esmaecida, fundo transparente) em 5 tamanhos + cor de fundo (values/bit_cores.xml);
-  - icone antigo (Android 7): o icon.png redimensionado em 5 tamanhos;
-  - abertura (splash): a mesma arte, grande, para o Android 12+.
-Uso: python3 tools/gerar-icones-apk.py   (precisa do Pillow e do numpy). Os arquivos gerados vao para o repositorio; o build.yml so os copia."""
+"""Gera a imagem de abertura do app Android (android/res/screen/android/abertura.png, usada pelo Android 12+) a partir do icon.png.
+O icone do app continua sendo o icon.png de sempre. Uso: python3 tools/gerar-icones-apk.py (precisa do Pillow e do numpy).
+A abertura dentro do jogo (css/abertura.png) e a mesma arte, reduzida para 256 px."""
 import os
 import numpy as np
 from PIL import Image
@@ -38,14 +36,6 @@ def gravar(img, caminho):
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
     img.save(caminho, optimize=True)
 
-DENS = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
-for nome, k in DENS.items():
-    gravar(camada(int(108 * k), 0.66), f'icon/frente-{nome}.png')           # 108 dp; a arte fica na zona segura do icone adaptavel
-    lado = int(48 * k)
-    gravar(icon.resize((lado, lado), Image.LANCZOS), f'icon/antigo-{nome}.png')  # 48 dp: icone de antes do Android 8
 # abertura do Android 12+: tela de 288 dp, o sistema mostra so o circulo central (192 dp): a arte cabe nele
 gravar(camada(1152, 0.62), 'screen/android/abertura.png')
-os.makedirs(os.path.join(SAIDA, 'values'), exist_ok=True)
-with open(os.path.join(SAIDA, 'values', 'bit_cores.xml'), 'w', encoding='utf-8') as f:
-    f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="bit_fundo_icone">#%02X%02X%02X</color>\n</resources>\n' % FUNDO)
 print('gerado em', SAIDA)
