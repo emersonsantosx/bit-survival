@@ -5,14 +5,14 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Os testes rodam em 2 maquinas ao mesmo tempo (fatias 1/2 e 2/2 da lista, equilibradas por tests/pesos.json).
+  # Os testes rodam em 4 maquinas ao mesmo tempo (fatias 1/4 a 4/4 da lista, equilibradas por tests/pesos.json).
   fatia:
     name: testes (fatia ${{ matrix.fatia }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false      # uma fatia falhar nao cancela a outra: mostra todas as falhas de uma vez
       matrix:
-        fatia: ['1/2', '2/2']
+        fatia: ['1/4', '2/4', '3/4', '4/4']
     steps:
       - name: Baixar codigo do repositorio
         uses: actions/checkout@v4
