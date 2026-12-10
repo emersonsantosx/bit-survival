@@ -1007,6 +1007,7 @@ function update(dt){
   updateVehicles(dt);
   motorATVUpdate();   // motor do quadriciclo segue a velocidade (js/57); parado some sozinho
   motorBuggyUpdate(); // motor do buggy segue a velocidade (js/57); parado some sozinho
+  motorSledUpdate();  // motor da moto de neve segue a velocidade (js/57); parado some sozinho
   try{updateLootRespawn(dt);}catch(e){}
   try{updateRegrow(dt);}catch(e){}
   updatePings();

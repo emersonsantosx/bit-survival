@@ -252,3 +252,61 @@ function motorBuggyUpdate(){
   }catch(e){}
 }
 function motorBuggyStop(){if(motorBuggy&&AC){try{motorBuggy.out.gain.setTargetAtTime(0,AC.currentTime,.05);}catch(e){}}}
+
+/* ---------- 6) motor da moto de neve (sled, neve) ----------
+   Mesmo padrao dos motores do ATV e do buggy (secoes 4 e 5): som continuo,
+   os nos sao criados uma vez e o giro e o volume seguem a velocidade do
+   veiculo a cada quadro (update() chama motorSledUpdate). Versao limpa, sem
+   chiado: o esportivo turbo (opcao 3 escolhida pelo Emerson), com o assobio
+   do turbo mais baixo como ele pediu. Marcha lenta 2800 rpm, apice
+   10000 rpm; o tom principal e a serra 2x a ignicao, o harmonico e a
+   quadrada 4x e o assobio e um seno que sobe de 1000 a 3000 Hz com a
+   velocidade. A moto de neve e a mais rapida do jogo, por isso o giro
+   mais alto. So a moto de neve tem este motor; o carro continua mudo. */
+const SLED_RPM_IDLE=2800,SLED_RPM_PEAK=10000;
+let motorSled=null;   // {ctx,out,osc1,osc2,osc3,lp,lfo}
+function motorSledStart(){
+  if(!AC||!AOUT)return;
+  try{
+    const out=AC.createGain();out.gain.value=0;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1140;lp.Q.value=.7;
+    const am=AC.createGain();am.gain.value=.80;
+    const lfo=AC.createOscillator();lfo.type='sine';lfo.frequency.value=SLED_RPM_IDLE/120;
+    const lg=AC.createGain();lg.gain.value=.20;lfo.connect(lg);lg.connect(am.gain);
+    const o1=AC.createOscillator();o1.type='sawtooth';o1.frequency.value=2*SLED_RPM_IDLE/120;
+    const g1=AC.createGain();g1.gain.value=1;
+    const o2=AC.createOscillator();o2.type='square';o2.frequency.value=4*SLED_RPM_IDLE/120;
+    const g2=AC.createGain();g2.gain.value=.55;
+    const o3=AC.createOscillator();o3.type='sine';o3.frequency.value=1000;   // assobio do turbo (baixo, como o Emerson pediu)
+    const g3=AC.createGain();g3.gain.value=.06;
+    o1.connect(g1);g1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(am);am.connect(out);
+    o3.connect(g3);g3.connect(out);out.connect(AOUT);
+    o1.start();o2.start();o3.start();lfo.start();
+    motorSled={ctx:AC,out:out,osc1:o1,osc2:o2,osc3:o3,lp:lp,lfo:lfo};
+  }catch(e){}
+}
+function motorSledUpdate(){
+  if(!AC||!AOUT)return;
+  const v=(P&&P.inVehicle&&!P.dead)?P.inVehicle:null;
+  const ok=!!(v&&!v.dying&&v.hp>0&&vehKind(v)==='sled');
+  if(ok&&(!motorSled||motorSled.ctx!==AC))motorSledStart();
+  if(!motorSled)return;
+  const t=AC.currentTime,vol=volFor('sfx');
+  let g=0,rpm=SLED_RPM_IDLE,r=0;
+  if(ok&&vol>0.002){
+    const top=(vehSpec(v).top)||122;
+    r=Math.min(1,Math.abs(v.spd||0)/top);
+    rpm=SLED_RPM_IDLE+r*(SLED_RPM_PEAK-SLED_RPM_IDLE);
+    g=(0.03+r*0.10)*vol;
+  }
+  const firing=rpm/120;
+  try{
+    motorSled.osc1.frequency.setTargetAtTime(2*firing,t,.06);
+    motorSled.osc2.frequency.setTargetAtTime(4*firing,t,.06);
+    motorSled.osc3.frequency.setTargetAtTime(1000+2000*r,t,.08);
+    motorSled.lfo.frequency.setTargetAtTime(firing,t,.06);
+    motorSled.lp.frequency.setTargetAtTime(1140+1710*r,t,.08);
+    motorSled.out.gain.setTargetAtTime(g,t,.09);
+  }catch(e){}
+}
+function motorSledStop(){if(motorSled&&AC){try{motorSled.out.gain.setTargetAtTime(0,AC.currentTime,.05);}catch(e){}}}
