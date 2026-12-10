@@ -135,6 +135,55 @@ const { chromium } = require('playwright');
   ok(eCarro.pk < .005, 'fora da floresta: o carro da cidade continua mudo (' + eCarro.pk.toFixed(3) + ')');
   await pg.evaluate(() => { P.inVehicle = null; motorATVStop(); });
 
+  /* ---- motor do buggy (V8, deserto) ---- */
+  const bNaFloresta = await pg.evaluate(async () => {
+    const v = vehicles.find(x => vehKind(x) === 'atv') || vehicles[0];
+    P.inVehicle = v; v.spd = 98;
+    const r = await __render(() => motorBuggyUpdate());
+    P.inVehicle = null; v.spd = 0;
+    return r;
+  });
+  ok(bNaFloresta.pk < .005, 'na floresta: o motor do buggy continua mudo (' + bNaFloresta.pk.toFixed(3) + ')');
+  await pg.evaluate(() => { selectedMap = 'desert'; pendingSlot = 1; startGame(); zombies.length = 0; });
+  await pg.waitForTimeout(400);
+  const bug = await pg.evaluate(() => {
+    const v = vehicles.find(x => vehKind(x) === 'buggy') || vehicles[0];
+    return v ? { x: v.x, y: v.y } : null;
+  });
+  ok(!!bug, 'o mapa do deserto tem um buggy para testar o motor');
+  const engB = async (spd, sfx) => await pg.evaluate(async ([s, f]) => {
+    const v = vehicles.find(x => vehKind(x) === 'buggy') || vehicles[0];
+    P.inVehicle = v; v.spd = s;
+    const r = await __render(() => motorBuggyUpdate(), f);
+    P.inVehicle = null; v.spd = 0;
+    return r;
+  }, [spd, sfx]);
+  const bIdle = await engB(0), bPeak = await engB(108);
+  console.log('buggy marcha lenta', JSON.stringify(bIdle, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+  console.log('buggy apice       ', JSON.stringify(bPeak, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+  ok(bIdle.pk > .01 && bIdle.pk < 1.2, 'buggy na marcha lenta: audivel e sem estourar (' + bIdle.pk.toFixed(3) + ')');
+  ok(bPeak.pk > bIdle.pk * 1.3, 'buggy no apice: mais alto que na marcha lenta (' + bPeak.pk.toFixed(3) + ' > ' + bIdle.pk.toFixed(3) + ')');
+  ok(bPeak.zc > bIdle.zc * 1.5, 'buggy no apice: o giro sobe (mais cruzamentos por zero: ' + bPeak.zc.toFixed(2) + ' > ' + bIdle.zc.toFixed(2) + ')');
+  ok(bPeak.low > .5, 'buggy e grave, como o V8 escolhido (grave ' + bPeak.low.toFixed(2) + ')');
+  const bMudo = await engB(108, 0);
+  ok(bMudo.pk === 0, 'buggy respeita o volume de efeitos (' + bMudo.pk + ')');
+  const bFora = await pg.evaluate(async () => {
+    P.inVehicle = null;
+    const r = await __render(() => motorBuggyUpdate());
+    return r;
+  });
+  ok(bFora.pk < .005, 'fora do veiculo: motor do buggy calado (' + bFora.pk.toFixed(3) + ')');
+  const aNoDeserto = await pg.evaluate(async () => {
+    const v = vehicles.find(x => vehKind(x) === 'buggy') || vehicles[0];
+    P.inVehicle = v; v.spd = 108;
+    const r = await __render(() => motorATVUpdate());
+    P.inVehicle = null; v.spd = 0;
+    return r;
+  });
+  ok(aNoDeserto.pk < .005, 'no deserto: o motor do ATV continua mudo (' + aNoDeserto.pk.toFixed(3) + ')');
+  await pg.evaluate(() => { P.inVehicle = null; motorBuggyStop(); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; });
+  await pg.waitForTimeout(400);
+
   /* ---- o jogo chama os sons nos lugares certos ---- */
   const uso = await pg.evaluate(() => {
     const n = { agua: [], cur: [] }, oa = window.somAgua, oc = window.somCurativo;
@@ -150,6 +199,7 @@ const { chromium } = require('playwright');
   const src = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const j10 = src('js/10-jogo-saves.js'), j23 = src('js/23-poco.js');
   ok(/motorATVUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorATVUpdate todo quadro');
+  ok(/motorBuggyUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorBuggyUpdate todo quadro');
   ok(/somAgua\('torneira',enche\)/.test(j10), 'torneira chama o som de agua');
   ok(/somAgua\('lago',enche\)/.test(j10), 'lago e fonte chamam o som de agua');
   ok(/somAgua\('poco',enche\)/.test(j23), 'poco chama o som de agua');
