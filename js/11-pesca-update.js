@@ -1195,7 +1195,7 @@ function update(dt){
       }
     }
   }
-  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.t-=dt;}
+  for(const p of parts){if(p.fx){fogoMover(p,dt);continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.t-=dt;}
   parts=parts.filter(p=>p.t>0);
   for(const f of floaters){f.y+=f.vy*dt;f.t-=dt;f.vy*=0.98;}
   floaters=floaters.filter(f=>f.t>0);
@@ -1208,10 +1208,7 @@ function update(dt){
   }
   for(const c of campfires){
     c.flicker=(c.flicker||0)+dt*8;
-    const fireRate=dt*perf().fireRate;
-    const smokeRate=dt*perf().smokeRate;
-    if(Math.random()<fireRate)parts.push({x:c.x+rnd(-4,4),y:c.y-8,vx:rnd(-6,6),vy:rnd(-40,-20),t:rnd(.5,1.2),c:Math.random()<.5?'#ffb040':'#ff7020'});
-    if(Math.random()<smokeRate)parts.push({x:c.x+rnd(-3,3),y:c.y-14,vx:rnd(-8,8),vy:rnd(-30,-15),t:rnd(1,2),c:'rgba(80,80,80,.7)'});
+    fogoEmitir(c,dt);   // faiscas e fumaca que sobem (js/56)
   }
   flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt*12);
   if(P&&P._grace>0)P._grace-=dt;

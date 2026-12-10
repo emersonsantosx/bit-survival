@@ -1363,7 +1363,7 @@ function render(){
         ctx.beginPath();ctx.moveTo(t.x1,t.y1);ctx.lineTo(t.x2,t.y2);ctx.stroke();ctx.globalAlpha=1;
       }
     }
-    for(const p of parts)if(!p.g)R(p.x,p.y,2,2,p.c);
+    for(const p of parts)if(!p.g){if(p.fx)fogoDesenhar(p);else R(p.x,p.y,2,2,p.c);}
     // Números de dano / feedback
     ctx.textAlign='center';ctx.font='bold 9px "Courier New",monospace';
     for(const f of floaters){
@@ -1682,7 +1682,7 @@ function render(){
       ctx.beginPath();ctx.moveTo(t.x1,t.y1);ctx.lineTo(t.x2,t.y2);ctx.stroke();ctx.globalAlpha=1;
     }
   }
-  for(const p of parts)if(!p.g)R(p.x,p.y,2,2,p.c);
+  for(const p of parts)if(!p.g){if(p.fx)fogoDesenhar(p);else R(p.x,p.y,2,2,p.c);}
   ctx.textAlign='center';ctx.font='bold 9px "Courier New",monospace';
   for(const f of floaters){
     ctx.globalAlpha=Math.min(1,f.t*1.4);

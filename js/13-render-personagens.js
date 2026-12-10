@@ -1224,30 +1224,8 @@ function drawDecoration0(d){
 function drawCampfire(c){
   const x=c.x,y=c.y;shadow(x,y+2,10,4);
   OBJ34.fireBack(x,y);   // cinzas, pedras de tras e lenha armada (visao 3/4, js/50)
-  // Chamas animadas (pontiagudas, não bloco de lava)
-  const flick=c.flicker||0;
-  const tongues=[
-    {ox:0,  h:12+Math.sin(flick)*3,     w:5, phase:0},
-    {ox:-4, h:9+Math.sin(flick*1.3+1)*2,w:3, phase:1},
-    {ox:4,  h:8+Math.sin(flick*0.9+2)*2,w:3, phase:2},
-    {ox:-2, h:6+Math.sin(flick*1.7)*2,  w:2, phase:3},
-    {ox:2,  h:7+Math.cos(flick*1.1)*2,  w:2, phase:4}
-  ];
-  for(const t of tongues){
-    const h=Math.max(3,Math.round(t.h)), w=t.w;
-    const baseY=y-3;
-    // base vermelha
-    R(x+t.ox-w/2, baseY-h*0.35, w, Math.round(h*0.45), '#c02810');
-    // meio laranja
-    R(x+t.ox-w/2+0.5, baseY-h*0.7, Math.max(1,w-1), Math.round(h*0.4), '#ff7018');
-    // ponta amarela
-    R(x+t.ox-1, baseY-h, Math.max(1,w-2), Math.round(h*0.35), '#ffc030');
-    // núcleo branco quente
-    if(t.phase===0) R(x-1, baseY-Math.round(h*0.5), 2, Math.round(h*0.25), '#fff2a0');
-  }
+  fogoChamas(x,y,c);   // chamas em camadas que afunilam e balancam (js/56)
   OBJ34.fireFront(x,y);   // as pedras da frente cobrem o pe das chamas
-  // Brasas
-  if(Math.random()<0.35) parts.push({x:x+rnd(-4,4),y:y-8,vx:rnd(-8,8),vy:rnd(-40,-15),t:rnd(.4,.8),c:pick(['#ff8020','#ffc040','#ffe080'])});
   if(dark>.1){ctx.fillStyle='rgba(255,120,30,'+(0.12*dark).toFixed(3)+')';ctx.beginPath();ctx.arc(x,y-4,52,0,6.283);ctx.fill();}
   if(weather==='rain'){ R(x-3,y-18,6,5,'rgba(90,90,90,.4)'); }
 }
