@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de Privacidade | Bit Survival</title>
+<meta name="description" content="Política de privacidade do jogo Bit Survival: o que o jogo guarda no aparelho, o que usa da internet e como falar com o desenvolvedor.">
+<style>
+:root{--fundo:#f6f4ec;--texto:#1d2418;--suave:#4a5544;--linha:#d6d2c0;--destaque:#2f6b2f;--caixa:#ffffff}
+@media (prefers-color-scheme:dark){:root{--fundo:#0b100b;--texto:#eee9d0;--suave:#aab5a0;--linha:#2a3326;--destaque:#8fd18f;--caixa:#141b13}}
+*{box-sizing:border-box}
+html{background:var(--fundo)}
+body{margin:0;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fundo)}
+main{max-width:46rem;margin:0 auto;padding:2rem 1rem 4rem}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 .25rem}
+h2{font-size:1.25rem;margin:2.2rem 0 .5rem;padding-top:1.2rem;border-top:1px solid var(--linha)}
+p,li{margin:.5rem 0}
+ul{padding-left:1.3rem}
+.data{color:var(--suave);margin:0 0 1.5rem}
+.resumo{background:var(--caixa);border:1px solid var(--linha);border-left:4px solid var(--destaque);border-radius:6px;padding:.8rem 1rem;margin:1.2rem 0}
+.resumo p{margin:.3rem 0}
+a{color:var(--destaque)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.95rem}
+th,td{border:1px solid var(--linha);padding:.5rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--caixa)}
+.tabela{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Política de Privacidade</h1>
+<p class="data">Bit Survival (com.bitsurvival.game) &middot; Última atualização: 9 de dezembro de 2026</p>
+
+<div class="resumo">
+<p><strong>Resumo:</strong> o Bit Survival não tem conta, anúncios, compras nem análise de uso. O desenvolvedor não recebe nenhum dado seu. O progresso fica só no seu aparelho. A internet é usada apenas no multiplayer (opcional) e para conferir se há versão nova.</p>
+</div>
+
+<p>Esta política vale para o aplicativo Android Bit Survival e para a versão do jogo que roda no navegador, em <a href="https://emersonsantosx.github.io/bit-survival/">emersonsantosx.github.io/bit-survival</a>. O jogo é desenvolvido por Emerson, desenvolvedor independente. O contato está no final desta página.</p>
+
+<h2>1. O que o jogo guarda no seu aparelho</h2>
+<ul>
+<li>O progresso das partidas (os espaços de save), as conquistas e as configurações (som, vibração, qualidade e outras).</li>
+<li>O apelido que você digita para jogar o multiplayer, para já aparecer preenchido na próxima vez.</li>
+</ul>
+<p>Tudo isso fica na memória interna do aplicativo, no seu aparelho. O desenvolvedor não tem acesso a esses dados e eles não são enviados para nenhum servidor do jogo. Ao desinstalar o aplicativo ou limpar os dados dele nas configurações do Android, esses dados são apagados.</p>
+
+<h2>2. Backup dos saves (opcional)</h2>
+<p>Na tela DADOS, em Configurações, você pode exportar os seus saves para um arquivo. O aplicativo abre a janela &quot;salvar como&quot; do próprio Android e você escolhe onde guardar. O arquivo fica no lugar que você escolheu e só é lido de novo se você mesmo importá-lo. O aplicativo não pede permissão de acesso aos seus arquivos para isso.</p>
+
+<h2>3. Multiplayer (opcional)</h2>
+<p>O multiplayer só é usado se você criar uma sala ou entrar em uma. Ele funciona de jogador para jogador (conexão direta, tecnologia WebRTC), sem servidor próprio do jogo. Durante a partida, o que você faz no jogo (posição, ações, itens e mensagens de chat) é enviado para os outros jogadores da sala, junto com o seu apelido. Essas informações não são guardadas pelo desenvolvedor.</p>
+<p>Para que os aparelhos se encontrem, o jogo usa serviços públicos de terceiros, que enxergam o endereço IP do seu aparelho e o código da sala, como acontece em qualquer conexão pela internet:</p>
+<div class="tabela">
+<table>
+<tr><th>Serviço</th><th>Para que serve</th></tr>
+<tr><td>Servidor público de sinalização do PeerJS</td><td>Registrar o código da sala e apresentar os aparelhos uns aos outros.</td></tr>
+<tr><td>Servidores STUN do Google e da Cloudflare</td><td>Descobrir como o seu aparelho pode ser alcançado pela internet.</td></tr>
+<tr><td>Servidor TURN público Open Relay (Metered)</td><td>Repassar a conexão quando os aparelhos não conseguem se ligar diretamente. O conteúdo do jogo passa criptografado.</td></tr>
+</table>
+</div>
+<p>Esses serviços têm as próprias políticas de privacidade, que o desenvolvedor não controla. Pela natureza da conexão direta, os outros jogadores da sala também podem ver o seu endereço IP. Jogue o multiplayer só com quem você confia, e não digite no chat nem no apelido informações pessoais. O chat não é moderado.</p>
+
+<h2>4. Verificação de versão</h2>
+<p>Ao abrir o multiplayer, o aplicativo baixa o arquivo <code>config.xml</code> publicado em emersonsantosx.github.io (GitHub Pages) para saber se existe uma versão mais nova do jogo. Essa consulta não leva nenhuma informação sua, mas o GitHub, como qualquer site, vê o endereço IP de quem faz o pedido. Nesse caso vale a política de privacidade do GitHub.</p>
+
+<h2>5. Versão no navegador</h2>
+<p>O aplicativo Android funciona sem baixar nada da internet ao abrir. Já a versão no navegador carrega a fonte das telas do Google Fonts e, para o multiplayer, o PeerJS do unpkg.com, então esses serviços também veem o endereço IP de quem abre a página. O progresso na versão do navegador fica no armazenamento local do próprio navegador.</p>
+
+<h2>6. Permissões do Android</h2>
+<ul>
+<li><strong>Internet e estado da rede:</strong> para o multiplayer e para avisar quando você está sem conexão.</li>
+<li><strong>Vibração:</strong> para os efeitos do jogo. Dá para desligar nas configurações.</li>
+</ul>
+<p>O jogo mantém a tela acesa enquanto está aberto. Ele não pede acesso a localização, câmera, microfone, contatos, fotos, arquivos nem a qualquer outro dado do aparelho.</p>
+
+<h2>7. O que o jogo não faz</h2>
+<ul>
+<li>Não tem cadastro, login nem conta.</li>
+<li>Não mostra anúncios e não tem compras dentro do jogo.</li>
+<li>Não usa ferramentas de análise, rastreamento ou publicidade, nem vende ou compartilha dados.</li>
+</ul>
+
+<h2>8. Crianças e classificação</h2>
+<p>O jogo é de sobrevivência com violência fictícia contra zumbis (sangue e mutilação em pixel art) e não é direcionado a crianças. O desenvolvedor não coleta dados de ninguém, inclusive de crianças. Pais e responsáveis devem observar a classificação indicativa da loja.</p>
+
+<h2>9. Seus direitos e exclusão de dados</h2>
+<p>Como o desenvolvedor não coleta nem guarda dados pessoais, não há dados seus para consultar, corrigir ou excluir comigo. Os dados que existem estão no seu aparelho, e você pode apagá-los a qualquer momento desinstalando o aplicativo ou limpando os dados dele. Se quiser tirar dúvidas ou exercer qualquer direito previsto na Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018), escreva para o contato abaixo.</p>
+
+<h2>10. Mudanças nesta política</h2>
+<p>Se o jogo passar a usar algo novo (por exemplo, voz no multiplayer, que exigiria acesso ao microfone), esta página será atualizada antes e a data do início será trocada. A versão mais recente fica sempre neste endereço.</p>
+
+<h2>11. Contato</h2>
+<p>Emerson, desenvolvedor do Bit Survival: <a href="mailto:emerson.alves2002@outlook.com">emerson.alves2002@outlook.com</a></p>
+</main>
+</body>
+</html>

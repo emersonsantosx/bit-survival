@@ -21,7 +21,7 @@ Abra o `index.html` em qualquer navegador moderno. Não precisa de servidor. O m
 
 ## Como gerar o APK
 
-O workflow `.github/workflows/build.yml` compila o APK de debug (Cordova) a cada push na `main` (e nas branches `ajuste/apk-...`, para testar antes do merge) e guarda o arquivo como artefato da execução (aba Actions). As dependências vêm do espelho do Google para o Maven Central (o endereço original às vezes recusa os servidores do GitHub por excesso de pedidos), ficam guardadas entre compilações e, se um download falhar, a etapa tenta de novo até 4 vezes.
+O workflow `.github/workflows/build.yml` usa o Cordova 13 com o cordova-android 15.1.0 (Android 16, API 36, exigência da Play Store; precisa de Node 22, Java 17 e das ferramentas de build 36.0.0, que o próprio workflow garante) e compila o APK de debug a cada push na `main` (e nas branches `ajuste/apk-...`, para testar antes do merge) e guarda o arquivo como artefato da execução (aba Actions). As dependências vêm do espelho do Google para o Maven Central (o endereço original às vezes recusa os servidores do GitHub por excesso de pedidos), ficam guardadas entre compilações e, se um download falhar, a etapa tenta de novo até 4 vezes.
 
 O APK é o mesmo jogo do link, com ajustes que só existem nele (o link não carrega nada disso):
 
@@ -36,6 +36,12 @@ Onde fica: `config.xml` (orientação e tela cheia), `android/app.js` (comportam
 ### Assinatura e versão
 
 O APK é assinado sempre com a mesma chave, então um novo atualiza o instalado sem desinstalar e sem apagar o progresso. A chave fica só nos segredos do repositório (`ANDROID_KEYSTORE_BASE64` e `ANDROID_KEYSTORE_PASSWORD`, em Settings > Secrets and variables > Actions) e numa cópia guardada pelo dono; `android/assinatura.sha256` é a impressão pública dela, usada para conferir o APK. Sem os segredos, o artefato sai com `-chave-temporaria` no nome.
+
+### AAB para a Play Store
+
+Além do APK, o mesmo workflow gera o **AAB de lançamento** (`cordova build android --release -- --packageType=bundle`) e o assina com `tools/assinar-aab.sh`, com a mesma chave dos segredos (ela vira a chave de **upload** no Play Console; o Play App Signing guarda a chave final). Diferente do APK, o AAB nunca é assinado com chave temporária: sem os segredos ele não é assinado nem guardado. O artefato se chama `bit-survival-v<versão>-aab` (aba Actions). O `versionCode` vem da versão do `config.xml` (1.17.1 vira 11701), então a versão nunca pode diminuir: a Play Store recusa um AAB com `versionCode` já enviado.
+
+A política de privacidade é a página `privacidade.html` (no GitHub Pages: `https://emersonsantosx.github.io/bit-survival/privacidade.html`). Se o jogo passar a usar algo novo (voz, anúncios, contas), atualizar a página antes.
 
 Versionamento Semântico: **MAJOR** quando o save antigo deixa de funcionar, **MINOR** para conteúdo ou função nova, **PATCH** para correção ou ajuste. Cada PR que muda o jogo ganha uma entrada no topo de `NOTAS` (`js/43-novidades.js`, o texto que o jogador lê) e o mesmo número no `config.xml`, no `package.json` e nos `?v=` dos arquivos no `index.html` (o número nunca pode diminuir). PR só de teste ou documentação não muda a versão. `tests/teste-novidades.js` confere que os números são iguais. O multiplayer só aceita jogadores com a mesma versão, e o jogo compara a sua com o `config.xml` publicado (`js/44-versao.js`).
 

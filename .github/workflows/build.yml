@@ -1,4 +1,4 @@
-name: Compilar APK
+name: Compilar APK e AAB
 
 on:
   push:
@@ -18,13 +18,22 @@ jobs:
           java-version: '17'
 
       - name: Configurar Node.js
+        # o cordova-android 15 pede Node 20.17 ou mais novo (ou 22.9 ou mais novo)
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
 
       - name: Instalar Cordova
         # versoes fixas: uma atualizacao do Cordova nao muda o app sem aviso
-        run: npm install -g cordova@12.0.0
+        run: npm install -g cordova@13.0.0
+
+      - name: Garantir o Android 16 (API 36) no SDK
+        # o cordova-android 15 compila para a API 36 e pede as ferramentas de build 36.0.0 (se o servidor ja tem, nao baixa nada)
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Baixar a fonte e o PeerJS que vao dentro do app
         # versoes fixas; o PeerJS e a mesma versao que o link carrega (js/12-crafting-multiplayer.js)
@@ -40,7 +49,8 @@ jobs:
           cp ../config.xml .
           # Copia o ícone para a raiz do projeto Cordova
           cp ../icon.png .
-          cordova platform add android@13.0.0
+          # Android 15.x mira a API 36 (Android 16), exigencia da Play Store para apps novos e atualizacoes
+          cordova platform add android@15.1.0
           # tela acesa, tela cheia com a area da camera e aviso de teclado (android/plugin-bit)
           cordova plugin add ../android/plugin-bit
 
@@ -59,7 +69,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-android-13.0.0-v1
+          key: gradle-android-15.1.0-v1
 
       - name: Compilar APK de Debug
         # se um download falhar, tenta de novo ate 4 vezes, esperando mais a cada tentativa
@@ -98,6 +108,8 @@ jobs:
           for f in cordova.js js/apk.js js/vendor/peerjs.min.js css/fonte-telas.css css/vendor/press-start-2p-latin-400-normal.woff2; do
             grep -F " assets/www/$f" conteudo.txt || { echo "Faltou $f no APK"; exit 1; }
           done
+          grep -q "targetSdkVersion:'36'" selo.txt || { echo "O app nao mira a API 36 (Android 16)"; grep -E "sdkVersion|targetSdkVersion" selo.txt; exit 1; }
+          grep -iE "appCategory" manifesto.txt || { echo "Faltou android:appCategory (jogo) no manifesto"; exit 1; }
           grep -q 'name="BitApp"' projeto/platforms/android/app/src/main/res/xml/config.xml
           for d in $(grep -oE "classes[0-9]*\.dex" conteudo.txt); do unzip -p "$APK" "$d"; done | grep -a -c "com/bitsurvival/app/BitApp"
           cp "$APK" "bit-survival-v$VERSAO.apk"
@@ -108,3 +120,40 @@ jobs:
           # "-chave-temporaria" no nome = os segredos da chave nao estao cadastrados e este APK nao atualiza os proximos
           name: bit-survival-v${{ env.VERSAO }}${{ steps.assinatura.outputs.sufixo }}
           path: bit-survival-v${{ env.VERSAO }}.apk
+
+      - name: Compilar o AAB de lancamento
+        # o AAB e o pacote que a Play Store recebe (o APK so serve para instalar direto). Sai sem assinatura e e assinado na etapa seguinte
+        run: |
+          cd projeto
+          for i in 1 2 3 4; do
+            cordova build android --release -- --packageType=bundle && exit 0
+            echo "Tentativa $i falhou"
+            if [ $i -lt 4 ]; then echo "Esperando para tentar de novo..."; sleep $((i * 45)); fi
+          done
+          exit 1
+
+      - name: Assinar o AAB
+        # mesma chave dos segredos do APK (sera a chave de UPLOAD no Play Console). Sem os segredos o AAB nao e assinado nem guardado
+        id: assinatura-aab
+        env:
+          CHAVE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          CHAVE_SENHA: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: bash tools/assinar-aab.sh projeto/platforms/android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Conferir o AAB
+        if: steps.assinatura-aab.outputs.assinado == 'sim'
+        run: |
+          AAB=projeto/platforms/android/app/build/outputs/bundle/release/app-release.aab
+          unzip -l "$AAB" > conteudo-aab.txt
+          for f in base/manifest/AndroidManifest.xml base/assets/www/index.html base/assets/www/cordova.js base/assets/www/js/apk.js base/assets/www/js/vendor/peerjs.min.js base/assets/www/css/fonte-telas.css; do
+            grep -F " $f" conteudo-aab.txt || { echo "Faltou $f no AAB"; exit 1; }
+          done
+          for d in $(grep -oE "base/dex/classes[0-9]*\.dex" conteudo-aab.txt); do unzip -p "$AAB" "$d"; done | grep -a -c "com/bitsurvival/app/BitApp"
+          cp "$AAB" "bit-survival-v$VERSAO.aab"
+
+      - name: Salvar AAB assinado
+        if: steps.assinatura-aab.outputs.assinado == 'sim'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bit-survival-v${{ env.VERSAO }}-aab
+          path: bit-survival-v${{ env.VERSAO }}.aab
