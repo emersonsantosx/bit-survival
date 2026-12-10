@@ -33,14 +33,15 @@ function wellUse(w){
     w.q=Math.min(DESERT_MAX,w.q+Math.max(0,T-w.qt)/DESERT_REFILL);w.qt=T;
     if(w.q<1){toast('O poço secou por agora. Volte daqui a pouco');beep(140,.06,'square',.04);return;}
   }
+  let enche=false;
   if(P.water<97){
     P.water=Math.min(100,P.water+SIP);say('Você bebeu água do poço');
   }else{
     if(!addItem('water')){say('Sede saciada · inventário cheio');return;}
-    say('Garrafa enchida no poço');
+    enche=true;say('Garrafa enchida no poço');
   }
   if(selectedMap==='desert')w.q-=1;
-  beep(430,.1,'sine',.045);splash();
+  somAgua('poco',enche);splash();
 }
 
 /* ---------- espaco e montagem ---------- */

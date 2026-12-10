@@ -1,0 +1,120 @@
+/* Sons vivos (js/57-sons-vivos.js): ataque proprio de cada tipo de zumbi (so no golpe), agua (torneira, garrafa, lago, poco)
+   e curativos. Renderiza cada som num contexto offline e confere que e audivel, que os 10 tipos de zumbi soam diferentes,
+   que respeita o volume de efeitos e que o jogo chama os sons nos lugares certos.
+   Uso: node tests/teste-sons-vivos.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
+const path = require('path');
+const fs = require('fs');
+const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); let bad = 0;
+  const ok = (c, m) => { console.log(c ? 'OK  ' : 'FAIL', m); if (!c) bad++; };
+  const pg = await (await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })).newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(e.message)); await pg.goto('file://' + file); await pg.waitForTimeout(300);
+  await pg.evaluate(() => { localStorage.clear(); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; });
+  await pg.waitForTimeout(400);
+
+  /* renderiza o que fn() toca; devolve pico, energia, taxa de cruzamento por zero e energia em 3 faixas (grave, medio, agudo) */
+  await pg.evaluate(() => {
+    window.__render = async (fn, sfx) => {
+      aud();
+      const off = new OfflineAudioContext(1, 44100 * 1.6, 44100), real = { AC, nbuf, AOUT };
+      const nb = off.createBuffer(1, nbuf.length, 44100); nb.copyToChannel(nbuf.getChannelData(0), 0);
+      AC = off; nbuf = nb; AOUT = off.createGain(); AOUT.connect(off.destination);
+      const cm = CFG.master, cs = CFG.sfx; CFG.master = 1; CFG.sfx = sfx == null ? 1 : sfx;
+      for (const k in _sndT) delete _sndT[k];
+      try { fn(); } finally { AC = real.AC; nbuf = real.nbuf; AOUT = real.AOUT; CFG.master = cm; CFG.sfx = cs; }
+      const d = (await off.startRendering()).getChannelData(0);
+      let pk = 0, e = 0, zc = 0, last = 0, act = 0;
+      for (let i = 0; i < d.length; i++) { const s = d[i]; pk = Math.max(pk, Math.abs(s)); e += s * s; if (i && (s >= 0) !== (d[i - 1] >= 0)) zc++; }
+      { let c = 0; for (let i = 0; i < d.length; i++) { c += d[i] * d[i]; if (c < e * .97) act = i / 44100; } }   // quando 97% da energia ja tocou
+      // 3 faixas com passa-baixa de um polo (300 Hz e 2 kHz)
+      const lp = fc => { const a = 1 - Math.exp(-2 * Math.PI * fc / 44100), y = new Float32Array(d.length); let v = 0; for (let i = 0; i < d.length; i++) { v += a * (d[i] - v); y[i] = v; } return y; };
+      const l1 = lp(300), l2 = lp(2000); let e1 = 0, e2 = 0;
+      for (let i = 0; i < d.length; i++) { e1 += l1[i] * l1[i]; e2 += (l2[i] - l1[i]) ** 2; }
+      const et = e || 1e-12;
+      return { pk, rms: Math.sqrt(e / d.length), zc: zc / d.length * 44100 / 1000, dur: act, low: e1 / et, mid: e2 / et };
+    };
+  });
+
+  /* ---- ataque de cada tipo ---- */
+  const NOMES = ['Comum', 'Rapido', 'Acougueiro', 'Chefe', 'Cuspidor', 'Rastejante', 'Gritador', 'Inchado', 'Furioso', 'Yeti'];
+  const atk = [];
+  for (let k = 0; k < 10; k++) {
+    const r = await pg.evaluate(k => __render(() => zumbiAtaqueSom({ kind: k }, { gain: 1, pan: 0 })), k);
+    atk.push(r);
+    console.log(NOMES[k].padEnd(11), JSON.stringify(r, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+    ok(r.pk > .02, NOMES[k] + ': audivel (pico ' + r.pk.toFixed(3) + ')');
+    ok(r.pk < 1.2, NOMES[k] + ': sem estourar (pico ' + r.pk.toFixed(3) + ')');
+    ok(r.dur > .05 && r.dur < 1.3, NOMES[k] + ': curto, um golpe so (' + r.dur.toFixed(2) + ' s)');
+  }
+  /* distancia entre tipos: perfil de faixas + cruzamentos por zero + duracao; nenhum par pode soar igual */
+  const feat = r => [r.low * 2, r.mid * 2, Math.min(1, r.zc / 3), r.dur / 1.2];
+  let minD = 9, par = '';
+  for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) {
+    const a = feat(atk[i]), c = feat(atk[j]), d = Math.hypot(...a.map((x, n) => x - c[n]));
+    if (d < minD) { minD = d; par = NOMES[i] + ' x ' + NOMES[j]; }
+  }
+  ok(minD > .06, 'os 10 tipos soam diferentes (par mais proximo: ' + par + ', distancia ' + minD.toFixed(3) + ')');
+  ok(atk[2].dur > .3 && atk[2].dur > atk[0].dur * 2, 'Acougueiro: motor longo da motosserra');
+  ok(atk[3].low > atk[6].low && atk[3].low > atk[1].low, 'Chefe e mais grave que o Gritador e o Rapido');
+  ok(atk[6].mid + atk[1].mid > atk[3].mid + atk[9].mid, 'Gritador e Rapido mais agudos que Chefe e Yeti');
+
+  /* ---- volume de efeitos ---- */
+  const mudo = await pg.evaluate(() => __render(() => zumbiAtaqueSom({ kind: 2 }, { gain: 1, pan: 0 }), 0));
+  ok(mudo.pk === 0, 'efeitos no zero: silencio (' + mudo.pk + ')');
+  const meio = await pg.evaluate(() => __render(() => zumbiAtaqueSom({ kind: 2 }, { gain: 1, pan: 0 }), .5));
+  ok(meio.pk < atk[2].pk * .75, 'efeitos pela metade: mais baixo (' + meio.pk.toFixed(3) + ' < ' + atk[2].pk.toFixed(3) + ')');
+
+  /* ---- so no ataque: parado, ferido e morrendo continuam com a voz de sempre ---- */
+  const rot = await pg.evaluate(() => {
+    P.x = 1000; P.y = 1000; P.inside = null;
+    const z = { kind: 2, x: 1050, y: 1000 }, n = { atk: 0 }, o = window.zumbiAtaqueSom;
+    window.zumbiAtaqueSom = () => { n.atk++; return true; };
+    for (const a of ['idle', 'alert', 'hurt', 'death']) { for (const k in _sndT) delete _sndT[k]; try { zombieVoice(z, a); } catch (e) {} }
+    const semAtaque = n.atk;
+    for (const k in _sndT) delete _sndT[k]; zombieVoice(z, 'attack');
+    const comAtaque = n.atk - semAtaque;
+    window.zumbiAtaqueSom = o;
+    return { semAtaque, comAtaque };
+  });
+  ok(rot.semAtaque === 0, 'idle, alerta, ferido e morte nao usam o som de ataque (' + rot.semAtaque + ')');
+  ok(rot.comAtaque === 1, 'zombieVoice(attack) usa o som do tipo (' + rot.comAtaque + ')');
+
+  /* ---- agua ---- */
+  const ag = {};
+  const dif = (a, c) => Math.abs(a.mid - c.mid) + Math.abs(a.low - c.low) + Math.abs(a.dur - c.dur) / 2;
+  for (const [nome, modo, en] of [['torneira', 'torneira', false], ['torneiraEncher', 'torneira', true], ['garrafa', 'garrafa', false], ['lago', 'lago', false], ['lagoEncher', 'lago', true], ['poco', 'poco', false], ['pocoEncher', 'poco', true]]) {
+    ag[nome] = await pg.evaluate(([m, e]) => __render(() => somAgua(m, e)), [modo, en]);
+    ok(ag[nome].pk > .01 && ag[nome].pk < 1.2, 'agua ' + nome + ': audivel e sem estourar (' + ag[nome].pk.toFixed(3) + ')');
+    ok(ag[nome].dur > .2, 'agua ' + nome + ': dura mais que um estalo (' + ag[nome].dur.toFixed(2) + ' s)');
+  }
+  ok(dif(ag.torneiraEncher, ag.torneira) > .03, 'encher a garrafa e beber na torneira soam diferentes');
+  ok(dif(ag.torneira, ag.garrafa) > .05, 'torneira e garrafa soam diferentes');
+  const agMudo = await pg.evaluate(() => __render(() => somAgua('torneira', false), 0));
+  ok(agMudo.pk === 0, 'agua respeita o volume de efeitos');
+  const cur = {};
+  for (const t of ['bandagem', 'kit']) { cur[t] = await pg.evaluate(t => __render(() => somCurativo(t)), t); ok(cur[t].pk > .01, 'curativo ' + t + ' audivel (' + cur[t].pk.toFixed(3) + ')'); }
+
+  /* ---- o jogo chama os sons nos lugares certos ---- */
+  const uso = await pg.evaluate(() => {
+    const n = { agua: [], cur: [] }, oa = window.somAgua, oc = window.somCurativo;
+    window.somAgua = (m, e) => { n.agua.push(m + (e ? '+' : '')); };
+    window.somCurativo = t => { n.cur.push(t); };
+    P.inv = [{ t: 'water', n: 2 }, { t: 'bandage', n: 2 }, { t: 'medkit', n: 1 }]; P.water = 30; P.hp = 40; P.bleed = true; P.sick = 0;
+    for (let i = 0; i < 3; i++) useItem(P.inv.findIndex(s => s.t === ['water', 'bandage', 'medkit'][i]));
+    window.somAgua = oa; window.somCurativo = oc;
+    return n;
+  });
+  ok(uso.agua.join() === 'garrafa', 'beber a garrafa toca o som de garrafa (' + uso.agua.join() + ')');
+  ok(uso.cur.join() === 'bandagem,kit', 'bandagem e kit medico tocam o som deles (' + uso.cur.join() + ')');
+  const src = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const j10 = src('js/10-jogo-saves.js'), j23 = src('js/23-poco.js');
+  ok(/somAgua\('torneira',enche\)/.test(j10), 'torneira chama o som de agua');
+  ok(/somAgua\('lago',enche\)/.test(j10), 'lago e fonte chamam o som de agua');
+  ok(/somAgua\('poco',enche\)/.test(j23), 'poco chama o som de agua');
+  ok(/class="?[^>]*>|js\/57-sons-vivos\.js\?v=/.test(src('index.html')), 'index.html carrega js/57-sons-vivos.js');
+
+  ok(!errs.length, 'sem erros ' + errs.join(' | '));
+  await b.close(); process.exit(bad ? 1 : 0);
+})();

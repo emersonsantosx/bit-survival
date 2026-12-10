@@ -367,9 +367,9 @@ function applyUse(it){
   else if(it==='melon'){if(P.food<98||P.water<98){P.food=Math.min(100,P.food+10);P.water=Math.min(100,P.water+22);ok=true;say('Melancia fresca!');}}
   else if(it==='cookedcorn'){if(P.food<95){P.temp=Math.min(100,(P.temp||0)+6);P.food=Math.min(100,P.food+32);P.hp=Math.min(100,P.hp+3);ok=true;say('Milho assado! +3 HP');}}
   else if(FRUIT_FOOD[it]){const f=FRUIT_FOOD[it];if(P.food<97||(f[1]>0&&P.water<97)){P.food=Math.min(100,P.food+f[0]);P.water=Math.min(100,P.water+f[1]);P.hp=Math.min(100,P.hp+f[2]);ok=true;toast(f[3]);}}
-  else if(it==='water'){if(P.water<95){P.water=Math.min(100,P.water+40);ok=true;say('Você bebeu água');}}
-  else if(it==='bandage'){if(P.bleed||P.hp<95){P.bleed=false;P.hp=Math.min(100,P.hp+10);ok=true;say('Bandagem usada');track('use_bandage');}}
-  else if(it==='medkit'){if(P.bleed||P.hp<90||P.sick>0){P.bleed=false;P.sick=0;P.hp=Math.min(100,P.hp+50);ok=true;say('Kit médico usado');}}
+  else if(it==='water'){if(P.water<95){P.water=Math.min(100,P.water+40);ok=true;say('Você bebeu água');somAgua('garrafa');}}
+  else if(it==='bandage'){if(P.bleed||P.hp<95){P.bleed=false;P.hp=Math.min(100,P.hp+10);ok=true;say('Bandagem usada');somCurativo('bandagem');track('use_bandage');}}
+  else if(it==='medkit'){if(P.bleed||P.hp<90||P.sick>0){P.bleed=false;P.sick=0;P.hp=Math.min(100,P.hp+50);ok=true;say('Kit médico usado');somCurativo('kit');}}
   seedGain=(ok&&SEED_OF[it])||null;   // entregue depois que o item sai do inventario (abre vaga)
   return ok;
 }
@@ -406,7 +406,7 @@ function useItem(i){
   if(slot.n<=0)P.inv.splice(i,1);
   giveSeedFor();
   buildInv();
-  beep(520,.1,'sine',.06,200);
+  if(it!=='water'&&it!=='bandage'&&it!=='medkit')beep(520,.1,'sine',.06,200);   // agua e curativos tem som proprio
 }
 /* comer segurando o botão (como no Minecraft) */
 function eatStart(){
@@ -837,9 +837,10 @@ function pickup(){
   const TG=pickTarget();   // alvo mais perto do personagem (porta, cama, baú, torneira, item ou veiculo)
   {const tap=TG&&TG.k==='tap'&&TG.tap;   // torneira da pia (cozinha e banheiro): bebe direto ou enche uma garrafa
     if(tap){
+      let enche=false;
       if(P.water<97){P.water=Math.min(100,P.water+14);say('Você bebeu água da torneira');}
-      else{if(!addItem('water')){say('Sede saciada · inventário cheio');return;}say('Garrafa enchida na torneira');}
-      beep(430,.1,'sine',.045);
+      else{if(!addItem('water')){say('Sede saciada · inventário cheio');return;}enche=true;say('Garrafa enchida na torneira');}
+      somAgua('torneira',enche);
       for(let i=0;i<5;i++)parts.push({x:tap.x+tap.w/2+rnd(-4,4),y:tap.y+tap.h/2,vx:rnd(-10,10),vy:rnd(-30,-10),t:.35,c:'#8cc8f0'});
       return;
     }
@@ -859,14 +860,15 @@ function pickup(){
   // Pesca no lago (só Floresta/Neve) — inventário local de cada player (sem sync de item no chão)
   if(ORLA&&inSea(P.x,P.y)&&!nearFountain(P.x,P.y)&&!TG){ say('Água salgada, não dá pra beber'); beep(140,.06,'square',.04); return; }
   if((pointInLake(P.x,P.y)||nearFountain(P.x,P.y)) && mapHasLake() && !TG){ // item solto por perto tem prioridade sobre a água
+    let enche=false;
     if(P.water<97){
       P.water=Math.min(100,P.water+14);
     } else {
       // Sede saciada: enche uma garrafa (empilha no inventário)
       if(!addItem('water')){ say('Sede saciada · inventário cheio'); return; }
-      say('Garrafa enchida');
+      say('Garrafa enchida');enche=true;
     }
-    beep(430,.1,'sine',.045);
+    somAgua('lago',enche);
     for(let i=0;i<5;i++)parts.push({x:P.x+rnd(-5,5),y:P.y,vx:rnd(-12,12),vy:rnd(-30,-10),t:.35,c:'#8cc8f0'});
     return;
   }
