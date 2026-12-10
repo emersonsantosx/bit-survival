@@ -96,6 +96,45 @@ const { chromium } = require('playwright');
   const cur = {};
   for (const t of ['bandagem', 'kit']) { cur[t] = await pg.evaluate(t => __render(() => somCurativo(t)), t); ok(cur[t].pk > .01, 'curativo ' + t + ' audivel (' + cur[t].pk.toFixed(3) + ')'); }
 
+  /* ---- motor do quadriciclo (ATV, floresta) ---- */
+  const atv = await pg.evaluate(() => {
+    const v = vehicles.find(x => vehKind(x) === 'atv') || vehicles[0];
+    return v ? { x: v.x, y: v.y } : null;
+  });
+  ok(!!atv, 'o mapa da floresta tem um quadriciclo para testar o motor');
+  const eng = async (spd, sfx) => await pg.evaluate(async ([s, f]) => {
+    const v = vehicles.find(x => vehKind(x) === 'atv') || vehicles[0];
+    P.inVehicle = v; v.spd = s;
+    const r = await __render(() => motorATVUpdate(), f);
+    P.inVehicle = null; v.spd = 0;
+    return r;
+  }, [spd, sfx]);
+  const eIdle = await eng(0), ePeak = await eng(98);
+  console.log('motor marcha lenta', JSON.stringify(eIdle, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+  console.log('motor apice      ', JSON.stringify(ePeak, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+  ok(eIdle.pk > .01 && eIdle.pk < 1.2, 'motor na marcha lenta: audivel e sem estourar (' + eIdle.pk.toFixed(3) + ')');
+  ok(ePeak.pk > eIdle.pk * 1.3, 'motor no apice: mais alto que na marcha lenta (' + ePeak.pk.toFixed(3) + ' > ' + eIdle.pk.toFixed(3) + ')');
+  ok(ePeak.zc > eIdle.zc * 1.5, 'motor no apice: o giro sobe (mais cruzamentos por zero: ' + ePeak.zc.toFixed(2) + ' > ' + eIdle.zc.toFixed(2) + ')');
+  ok(ePeak.low > .5, 'motor e grave, como o diesel/quatro-tempos escolhido (grave ' + ePeak.low.toFixed(2) + ')');
+  const eMudo = await eng(98, 0);
+  ok(eMudo.pk === 0, 'motor respeita o volume de efeitos (' + eMudo.pk + ')');
+  const eFora = await pg.evaluate(async () => {
+    P.inVehicle = null;
+    const r = await __render(() => motorATVUpdate());
+    return r;
+  });
+  ok(eFora.pk < .005, 'fora do veiculo: motor calado (' + eFora.pk.toFixed(3) + ')');
+  const eCarro = await pg.evaluate(async () => {
+    selectedMap = 'city';
+    const v = vehicles.find(x => vehKind(x) === 'atv') || vehicles[0];
+    P.inVehicle = v; v.spd = 98;
+    const r = await __render(() => motorATVUpdate());
+    P.inVehicle = null; v.spd = 0; selectedMap = 'forest';
+    return r;
+  });
+  ok(eCarro.pk < .005, 'fora da floresta: o carro da cidade continua mudo (' + eCarro.pk.toFixed(3) + ')');
+  await pg.evaluate(() => { P.inVehicle = null; motorATVStop(); });
+
   /* ---- o jogo chama os sons nos lugares certos ---- */
   const uso = await pg.evaluate(() => {
     const n = { agua: [], cur: [] }, oa = window.somAgua, oc = window.somCurativo;
@@ -110,6 +149,7 @@ const { chromium } = require('playwright');
   ok(uso.cur.join() === 'bandagem,kit', 'bandagem e kit medico tocam o som deles (' + uso.cur.join() + ')');
   const src = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const j10 = src('js/10-jogo-saves.js'), j23 = src('js/23-poco.js');
+  ok(/motorATVUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorATVUpdate todo quadro');
   ok(/somAgua\('torneira',enche\)/.test(j10), 'torneira chama o som de agua');
   ok(/somAgua\('lago',enche\)/.test(j10), 'lago e fonte chamam o som de agua');
   ok(/somAgua\('poco',enche\)/.test(j23), 'poco chama o som de agua');

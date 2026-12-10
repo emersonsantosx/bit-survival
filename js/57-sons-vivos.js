@@ -145,3 +145,57 @@ function somCurativo(tipo){
     svTom(.5,.16,'sine',440,587,.025,1000);
   }
 }
+
+/* ---------- 4) motor do quadriciclo (ATV, floresta) ----------
+   Som continuo, como a chuva (js/02): os nos sao criados uma vez e o giro e o
+   volume seguem a velocidade do veiculo a cada quadro (update() chama
+   motorATVUpdate). Versao limpa, sem chiado: so o motor quatro-tempos
+   (opcao 1 escolhida pelo Emerson). Marcha lenta 1500 rpm, apice 6200 rpm;
+   a frequencia de ignicao (4 tempos: 1 explosao a cada 2 voltas) e rpm/120,
+   o tom principal e o 2o harmonico, o tremulo e a propria ignicao e o
+   harmonico agudo deixa o som audivel no celular, que quase nao reproduz
+   graves. So o ATV tem motor por enquanto (floresta primeiro); carro, moto
+   de neve e buggy continuam mudos. */
+const ATV_RPM_IDLE=1500,ATV_RPM_PEAK=6200;
+let motorATV=null;   // {ctx,out,osc1,osc2,lp,lfo}
+function motorATVStart(){
+  if(!AC||!AOUT)return;
+  try{
+    const out=AC.createGain();out.gain.value=0;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=540;lp.Q.value=.7;
+    const am=AC.createGain();am.gain.value=.72;
+    const lfo=AC.createOscillator();lfo.type='sine';lfo.frequency.value=ATV_RPM_IDLE/120;
+    const lg=AC.createGain();lg.gain.value=.28;lfo.connect(lg);lg.connect(am.gain);
+    const o1=AC.createOscillator();o1.type='sawtooth';o1.frequency.value=2*ATV_RPM_IDLE/120;
+    const g1=AC.createGain();g1.gain.value=1;
+    const o2=AC.createOscillator();o2.type='square';o2.frequency.value=4*ATV_RPM_IDLE/120;
+    const g2=AC.createGain();g2.gain.value=.5;
+    o1.connect(g1);g1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(am);am.connect(out);out.connect(AOUT);
+    o1.start();o2.start();lfo.start();
+    motorATV={ctx:AC,out:out,osc1:o1,osc2:o2,lp:lp,lfo:lfo};
+  }catch(e){}
+}
+function motorATVUpdate(){
+  if(!AC||!AOUT)return;
+  const v=(P&&P.inVehicle&&!P.dead)?P.inVehicle:null;
+  const ok=!!(v&&!v.dying&&v.hp>0&&vehKind(v)==='atv');
+  if(ok&&(!motorATV||motorATV.ctx!==AC))motorATVStart();
+  if(!motorATV)return;
+  const t=AC.currentTime,vol=volFor('sfx');
+  let g=0,rpm=ATV_RPM_IDLE;
+  if(ok&&vol>0.002){
+    const top=(vehSpec(v).top)||98;
+    const r=Math.min(1,Math.abs(v.spd||0)/top);
+    rpm=ATV_RPM_IDLE+r*(ATV_RPM_PEAK-ATV_RPM_IDLE);
+    g=(0.03+r*0.10)*vol;
+  }
+  const firing=rpm/120;
+  try{
+    motorATV.osc1.frequency.setTargetAtTime(2*firing,t,.06);
+    motorATV.osc2.frequency.setTargetAtTime(4*firing,t,.06);
+    motorATV.lfo.frequency.setTargetAtTime(firing,t,.06);
+    motorATV.lp.frequency.setTargetAtTime(540+810*(rpm-ATV_RPM_IDLE)/(ATV_RPM_PEAK-ATV_RPM_IDLE),t,.08);
+    motorATV.out.gain.setTargetAtTime(g,t,.09);
+  }catch(e){}
+}
+function motorATVStop(){if(motorATV&&AC){try{motorATV.out.gain.setTargetAtTime(0,AC.currentTime,.05);}catch(e){}}}
