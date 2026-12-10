@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.bitsurvival.game" version="1.17.1" xmlns="http://www.w3.org/ns/widgets">
+<widget id="com.bitsurvival.game" version="1.17.1" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
     <name>Bit Survival</name>
     <description>Um jogo de sobrevivencia zumbi em pixel art.</description>
-    <author email="seu-email@example.com">Emerson</author>
+    <author email="emerson.alves2002@outlook.com">Emerson</author>
     <content src="index.html" />
     
     <!-- Ícone principal do jogo -->
@@ -20,5 +20,9 @@
     <allow-intent href="https://*/*" />
     <platform name="android">
         <allow-intent href="market:*" />
+        <!-- Android 16 (API 36) deixa de respeitar a trava de orientacao em telas grandes (tablets e dobraveis), exceto em jogos: declara o app como jogo -->
+        <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
+            <application android:appCategory="game" />
+        </edit-config>
     </platform>
 </widget>
