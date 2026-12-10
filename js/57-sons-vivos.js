@@ -310,3 +310,58 @@ function motorSledUpdate(){
   }catch(e){}
 }
 function motorSledStop(){if(motorSled&&AC){try{motorSled.out.gain.setTargetAtTime(0,AC.currentTime,.05);}catch(e){}}}
+
+/* ---------- 7) motor do carro (cidade) ----------
+   Mesmo padrao dos outros motores (secoes 4 a 6): som continuo, os nos sao
+   criados uma vez e o giro e o volume seguem a velocidade do veiculo a cada
+   quadro (update() chama motorCarUpdate). Versao limpa, sem chiado: o
+   popular 1.0 tres cilindros (opcao 1 da segunda leva, escolhida pelo
+   Emerson depois de rejeitar a primeira leva por soar igual aos outros
+   mapas). Marcha lenta 1100 rpm, apice 6000 rpm; a frequencia de ignicao
+   do 3 cilindros e rpm/40 (3 explosoes a cada 2 voltas), o tom principal
+   e a serra 2x a ignicao, o harmonico e a quadrada 4x e o tremulo e forte
+   (0.65), que e o que da o ronco do motorzinho urbano. Com este, os quatro
+   mapas tem motor. */
+const CAR_RPM_IDLE=1100,CAR_RPM_PEAK=6000;
+let motorCar=null;   // {ctx,out,osc1,osc2,lp,lfo}
+function motorCarStart(){
+  if(!AC||!AOUT)return;
+  try{
+    const out=AC.createGain();out.gain.value=0;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=660;lp.Q.value=.7;
+    const am=AC.createGain();am.gain.value=.675;
+    const lfo=AC.createOscillator();lfo.type='sine';lfo.frequency.value=CAR_RPM_IDLE/40;
+    const lg=AC.createGain();lg.gain.value=.325;lfo.connect(lg);lg.connect(am.gain);
+    const o1=AC.createOscillator();o1.type='sawtooth';o1.frequency.value=2*CAR_RPM_IDLE/40;
+    const g1=AC.createGain();g1.gain.value=1;
+    const o2=AC.createOscillator();o2.type='square';o2.frequency.value=4*CAR_RPM_IDLE/40;
+    const g2=AC.createGain();g2.gain.value=.4;
+    o1.connect(g1);g1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(am);am.connect(out);out.connect(AOUT);
+    o1.start();o2.start();lfo.start();
+    motorCar={ctx:AC,out:out,osc1:o1,osc2:o2,lp:lp,lfo:lfo};
+  }catch(e){}
+}
+function motorCarUpdate(){
+  if(!AC||!AOUT)return;
+  const v=(P&&P.inVehicle&&!P.dead)?P.inVehicle:null;
+  const ok=!!(v&&!v.dying&&v.hp>0&&vehKind(v)==='car');
+  if(ok&&(!motorCar||motorCar.ctx!==AC))motorCarStart();
+  if(!motorCar)return;
+  const t=AC.currentTime,vol=volFor('sfx');
+  let g=0,rpm=CAR_RPM_IDLE;
+  if(ok&&vol>0.002){
+    const top=(vehSpec(v).top)||118;
+    const r=Math.min(1,Math.abs(v.spd||0)/top);
+    rpm=CAR_RPM_IDLE+r*(CAR_RPM_PEAK-CAR_RPM_IDLE);
+    g=(0.03+r*0.10)*vol;
+  }
+  const firing=rpm/40;
+  try{
+    motorCar.osc1.frequency.setTargetAtTime(2*firing,t,.06);
+    motorCar.osc2.frequency.setTargetAtTime(4*firing,t,.06);
+    motorCar.lfo.frequency.setTargetAtTime(firing,t,.06);
+    motorCar.lp.frequency.setTargetAtTime(660+990*(rpm-CAR_RPM_IDLE)/(CAR_RPM_PEAK-CAR_RPM_IDLE),t,.08);
+    motorCar.out.gain.setTargetAtTime(g,t,.09);
+  }catch(e){}
+}
+function motorCarStop(){if(motorCar&&AC){try{motorCar.out.gain.setTargetAtTime(0,AC.currentTime,.05);}catch(e){}}}

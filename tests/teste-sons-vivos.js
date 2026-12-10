@@ -234,6 +234,57 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => { P.inVehicle = null; motorSledStop(); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; });
   await pg.waitForTimeout(400);
 
+  /* ---- motor do carro (popular 1.0 tres cilindros, cidade) ---- */
+  const cNaFloresta = await pg.evaluate(async () => {
+    const v = vehicles.find(x => vehKind(x) === 'atv') || vehicles[0];
+    P.inVehicle = v; v.spd = 98;
+    const r = await __render(() => motorCarUpdate());
+    P.inVehicle = null; v.spd = 0;
+    return r;
+  });
+  ok(cNaFloresta.pk < .005, 'na floresta: o motor do carro continua mudo (' + cNaFloresta.pk.toFixed(3) + ')');
+  await pg.evaluate(() => { selectedMap = 'city'; pendingSlot = 1; startGame(); zombies.length = 0; });
+  await pg.waitForTimeout(400);
+  const car = await pg.evaluate(() => {
+    const v = vehicles.find(x => vehKind(x) === 'car') || vehicles[0];
+    return v ? { x: v.x, y: v.y } : null;
+  });
+  ok(!!car, 'o mapa da cidade tem um carro para testar o motor');
+  const engC = async (spd, sfx) => await pg.evaluate(async ([s, f]) => {
+    const v = vehicles.find(x => vehKind(x) === 'car') || vehicles[0];
+    P.inVehicle = v; v.spd = s;
+    const r = await __render(() => motorCarUpdate(), f);
+    P.inVehicle = null; v.spd = 0;
+    return r;
+  }, [spd, sfx]);
+  const cIdle = await engC(0), cPeak = await engC(118);
+  console.log('carro marcha lenta', JSON.stringify(cIdle, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+  console.log('carro apice       ', JSON.stringify(cPeak, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+  ok(cIdle.pk > .01 && cIdle.pk < 1.2, 'carro na marcha lenta: audivel e sem estourar (' + cIdle.pk.toFixed(3) + ')');
+  ok(cPeak.pk > cIdle.pk * 1.3, 'carro no apice: mais alto que na marcha lenta (' + cPeak.pk.toFixed(3) + ' > ' + cIdle.pk.toFixed(3) + ')');
+  ok(cPeak.zc > cIdle.zc * 1.5, 'carro no apice: o giro sobe (mais cruzamentos por zero: ' + cPeak.zc.toFixed(2) + ' > ' + cIdle.zc.toFixed(2) + ')');
+  ok(cPeak.mid > .35, 'carro e o motor mais medio, o ronco do 1.0 tres cilindros (medio ' + cPeak.mid.toFixed(2) + ', o maior dos quatro motores)');
+  const cMudo = await engC(118, 0);
+  ok(cMudo.pk === 0, 'carro respeita o volume de efeitos (' + cMudo.pk + ')');
+  const cFora = await pg.evaluate(async () => {
+    P.inVehicle = null;
+    const r = await __render(() => motorCarUpdate());
+    return r;
+  });
+  ok(cFora.pk < .005, 'fora do veiculo: motor do carro calado (' + cFora.pk.toFixed(3) + ')');
+  const absNaCidade = await pg.evaluate(async () => {
+    const v = vehicles.find(x => vehKind(x) === 'car') || vehicles[0];
+    P.inVehicle = v; v.spd = 118;
+    const a = await __render(() => motorATVUpdate());
+    const b = await __render(() => motorBuggyUpdate());
+    const s = await __render(() => motorSledUpdate());
+    P.inVehicle = null; v.spd = 0;
+    return { a: a.pk, b: b.pk, s: s.pk };
+  });
+  ok(absNaCidade.a < .005 && absNaCidade.b < .005 && absNaCidade.s < .005, 'na cidade: os motores do ATV, do buggy e da moto continuam mudos (' + absNaCidade.a.toFixed(3) + ', ' + absNaCidade.b.toFixed(3) + ', ' + absNaCidade.s.toFixed(3) + ')');
+  await pg.evaluate(() => { P.inVehicle = null; motorCarStop(); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; });
+  await pg.waitForTimeout(400);
+
   /* ---- o jogo chama os sons nos lugares certos ---- */
   const uso = await pg.evaluate(() => {
     const n = { agua: [], cur: [] }, oa = window.somAgua, oc = window.somCurativo;
@@ -251,6 +302,7 @@ const { chromium } = require('playwright');
   ok(/motorATVUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorATVUpdate todo quadro');
   ok(/motorBuggyUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorBuggyUpdate todo quadro');
   ok(/motorSledUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorSledUpdate todo quadro');
+  ok(/motorCarUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorCarUpdate todo quadro');
   ok(/somAgua\('torneira',enche\)/.test(j10), 'torneira chama o som de agua');
   ok(/somAgua\('lago',enche\)/.test(j10), 'lago e fonte chamam o som de agua');
   ok(/somAgua\('poco',enche\)/.test(j23), 'poco chama o som de agua');
