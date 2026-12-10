@@ -1006,6 +1006,7 @@ function update(dt){
   if(fishPop&&fishPop.t>0)fishPop.t-=dt;
   updateVehicles(dt);
   motorATVUpdate();   // motor do quadriciclo segue a velocidade (js/57); parado some sozinho
+  motorBuggyUpdate(); // motor do buggy segue a velocidade (js/57); parado some sozinho
   try{updateLootRespawn(dt);}catch(e){}
   try{updateRegrow(dt);}catch(e){}
   updatePings();

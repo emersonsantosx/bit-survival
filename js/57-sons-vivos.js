@@ -199,3 +199,56 @@ function motorATVUpdate(){
   }catch(e){}
 }
 function motorATVStop(){if(motorATV&&AC){try{motorATV.out.gain.setTargetAtTime(0,AC.currentTime,.05);}catch(e){}}}
+
+/* ---------- 5) motor do buggy (deserto) ----------
+   Mesmo padrao do motor do ATV (secao 4): som continuo, os nos sao criados
+   uma vez e o giro e o volume seguem a velocidade do veiculo a cada quadro
+   (update() chama motorBuggyUpdate). Versao limpa, sem chiado: so o V8
+   (opcao 5 escolhida pelo Emerson). Marcha lenta 1000 rpm, apice 5500 rpm;
+   o tom principal e a propria frequencia de ignicao (onda quadrada, 1x) e
+   o harmonico e a serra 2x; o tremulo e bem mais forte que no ATV (0.80),
+   que e o que da o ronco do V8. So o buggy tem este motor; o ATV continua
+   com o dele e carro e moto de neve continuam mudos. */
+const BUGGY_RPM_IDLE=1000,BUGGY_RPM_PEAK=5500;
+let motorBuggy=null;   // {ctx,out,osc1,osc2,lp,lfo}
+function motorBuggyStart(){
+  if(!AC||!AOUT)return;
+  try{
+    const out=AC.createGain();out.gain.value=0;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.Q.value=.7;
+    const am=AC.createGain();am.gain.value=.60;
+    const lfo=AC.createOscillator();lfo.type='sine';lfo.frequency.value=BUGGY_RPM_IDLE/120;
+    const lg=AC.createGain();lg.gain.value=.40;lfo.connect(lg);lg.connect(am.gain);
+    const o1=AC.createOscillator();o1.type='square';o1.frequency.value=BUGGY_RPM_IDLE/120;
+    const g1=AC.createGain();g1.gain.value=1;
+    const o2=AC.createOscillator();o2.type='sawtooth';o2.frequency.value=2*BUGGY_RPM_IDLE/120;
+    const g2=AC.createGain();g2.gain.value=.5;
+    o1.connect(g1);g1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(am);am.connect(out);out.connect(AOUT);
+    o1.start();o2.start();lfo.start();
+    motorBuggy={ctx:AC,out:out,osc1:o1,osc2:o2,lp:lp,lfo:lfo};
+  }catch(e){}
+}
+function motorBuggyUpdate(){
+  if(!AC||!AOUT)return;
+  const v=(P&&P.inVehicle&&!P.dead)?P.inVehicle:null;
+  const ok=!!(v&&!v.dying&&v.hp>0&&vehKind(v)==='buggy');
+  if(ok&&(!motorBuggy||motorBuggy.ctx!==AC))motorBuggyStart();
+  if(!motorBuggy)return;
+  const t=AC.currentTime,vol=volFor('sfx');
+  let g=0,rpm=BUGGY_RPM_IDLE;
+  if(ok&&vol>0.002){
+    const top=(vehSpec(v).top)||108;
+    const r=Math.min(1,Math.abs(v.spd||0)/top);
+    rpm=BUGGY_RPM_IDLE+r*(BUGGY_RPM_PEAK-BUGGY_RPM_IDLE);
+    g=(0.03+r*0.10)*vol;
+  }
+  const firing=rpm/120;
+  try{
+    motorBuggy.osc1.frequency.setTargetAtTime(firing,t,.06);
+    motorBuggy.osc2.frequency.setTargetAtTime(2*firing,t,.06);
+    motorBuggy.lfo.frequency.setTargetAtTime(firing,t,.06);
+    motorBuggy.lp.frequency.setTargetAtTime(420+630*(rpm-BUGGY_RPM_IDLE)/(BUGGY_RPM_PEAK-BUGGY_RPM_IDLE),t,.08);
+    motorBuggy.out.gain.setTargetAtTime(g,t,.09);
+  }catch(e){}
+}
+function motorBuggyStop(){if(motorBuggy&&AC){try{motorBuggy.out.gain.setTargetAtTime(0,AC.currentTime,.05);}catch(e){}}}
