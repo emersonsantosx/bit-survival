@@ -320,6 +320,42 @@ const { chromium } = require('playwright');
   ok(fSem.pk < .005, 'sem fogueira: some sozinha (' + fSem.pk.toFixed(3) + ')');
   await pg.evaluate(() => { fogueiraStop(); });
 
+  /* ---- plop da pesca (gravacao, 1.19.7) ---- */
+  await pg.evaluate(() => { aud(); carregarPlop(); });
+  await pg.waitForFunction(() => plopBuf, { timeout: 5000 });
+  const plop = await pg.evaluate(() => __render(() => somPescaPlop()));
+  console.log('plop da pesca   ', JSON.stringify(plop, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+  ok(plop.pk > .05 && plop.pk < .4, 'plop da pesca: audivel e sem estourar (' + plop.pk.toFixed(3) + ')');
+  ok(plop.low + plop.mid > .5, 'plop e grave/medio, como a gravacao escolhida (grave ' + plop.low.toFixed(2) + ' medio ' + plop.mid.toFixed(2) + ')');
+  ok(plop.dur < .8, 'plop e curto, como um lancamento (' + plop.dur.toFixed(2) + 's)');
+  const plopMudo = await pg.evaluate(() => __render(() => somPescaPlop(), 0));
+  ok(plopMudo.pk === 0, 'plop respeita o volume de efeitos (' + plopMudo.pk + ')');
+  const plopFallback = await pg.evaluate(async () => {
+    const salvo = plopBuf; plopBuf = false;
+    const r = await __render(() => somPescaPlop());
+    plopBuf = salvo; return r;
+  });
+  ok(plopFallback.pk > .01, 'sem a gravacao, o lancamento volta o bipe (' + plopFallback.pk.toFixed(3) + ')');
+  const pesca = await pg.evaluate(() => {
+    P.fish = null;
+    let tocou = 0; const orig = window.somPescaPlop;
+    window.somPescaPlop = () => { tocou++; };
+    const px = P.x, py = P.y, pf = P.face;
+    let achou = false;
+    if (lakes.length) {
+      const l = lakes[0];
+      P.x = l.cx + 20; P.y = l.cy;
+      P.face = Math.atan2(l.cy - P.y, l.cx - P.x);
+      tryFish();
+      achou = true;
+    }
+    P.x = px; P.y = py; P.face = pf;
+    window.somPescaPlop = orig;
+    return { tocou, achou };
+  });
+  ok(pesca.achou, 'tem um lago perto do jogador para testar o lancamento');
+  ok(pesca.tocou === 1, 'lancar a isca toca o plop (' + pesca.tocou + ')');
+
   /* ---- o jogo chama os sons nos lugares certos ---- */
   const uso = await pg.evaluate(() => {
     const n = { agua: [], cur: [] }, oa = window.somAgua, oc = window.somCurativo;
@@ -339,6 +375,8 @@ const { chromium } = require('playwright');
   ok(/motorSledUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorSledUpdate todo quadro');
   ok(/motorCarUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorCarUpdate todo quadro');
   ok(/fogueiraUpdate\(dt\)/.test(src('js/11-pesca-update.js')), 'update() chama fogueiraUpdate todo quadro');
+  ok(/somPescaPlop\(\)/.test(src('js/11-pesca-update.js')), 'tryFish() toca o plop da pesca no lancamento');
+  ok(/carregarPlop\(\)/.test(src('js/02-audio.js')), 'aud() carrega o plop da pesca assim que o audio existe');
   ok(/somAgua\('torneira',enche\)/.test(j10), 'torneira chama o som de agua');
   ok(/somAgua\('lago',enche\)/.test(j10), 'lago e fonte chamam o som de agua');
   ok(/somAgua\('poco',enche\)/.test(j23), 'poco chama o som de agua');

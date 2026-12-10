@@ -29,6 +29,7 @@ function aud(){
       for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
     }
     if(AC.state==='suspended')AC.resume();
+    if(typeof carregarPlop==='function')carregarPlop();   // carrega o plop da pesca (js/57) assim que o audio existe
   }catch(e){}
 }
 function volFor(cat){
