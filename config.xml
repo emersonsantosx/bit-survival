@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.bitsurvival.game" version="1.19.3" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
+<widget id="com.bitsurvival.game" version="1.19.4" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
     <name>Bit Survival</name>
     <description>Um jogo de sobrevivencia zumbi em pixel art.</description>
     <author email="emerson.alves2002@outlook.com">Emerson</author>

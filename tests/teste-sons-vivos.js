@@ -184,6 +184,56 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => { P.inVehicle = null; motorBuggyStop(); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; });
   await pg.waitForTimeout(400);
 
+  /* ---- motor da moto de neve (turbo, neve) ---- */
+  const sNaFloresta = await pg.evaluate(async () => {
+    const v = vehicles.find(x => vehKind(x) === 'atv') || vehicles[0];
+    P.inVehicle = v; v.spd = 98;
+    const r = await __render(() => motorSledUpdate());
+    P.inVehicle = null; v.spd = 0;
+    return r;
+  });
+  ok(sNaFloresta.pk < .005, 'na floresta: o motor da moto de neve continua mudo (' + sNaFloresta.pk.toFixed(3) + ')');
+  await pg.evaluate(() => { selectedMap = 'snow'; pendingSlot = 1; startGame(); zombies.length = 0; });
+  await pg.waitForTimeout(400);
+  const sled = await pg.evaluate(() => {
+    const v = vehicles.find(x => vehKind(x) === 'sled') || vehicles[0];
+    return v ? { x: v.x, y: v.y } : null;
+  });
+  ok(!!sled, 'o mapa da neve tem uma moto de neve para testar o motor');
+  const engS = async (spd, sfx) => await pg.evaluate(async ([s, f]) => {
+    const v = vehicles.find(x => vehKind(x) === 'sled') || vehicles[0];
+    P.inVehicle = v; v.spd = s;
+    const r = await __render(() => motorSledUpdate(), f);
+    P.inVehicle = null; v.spd = 0;
+    return r;
+  }, [spd, sfx]);
+  const sIdle = await engS(0), sPeak = await engS(122);
+  console.log('moto marcha lenta', JSON.stringify(sIdle, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+  console.log('moto apice       ', JSON.stringify(sPeak, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+  ok(sIdle.pk > .01 && sIdle.pk < 1.2, 'moto na marcha lenta: audivel e sem estourar (' + sIdle.pk.toFixed(3) + ')');
+  ok(sPeak.pk > sIdle.pk * 1.3, 'moto no apice: mais alto que na marcha lenta (' + sPeak.pk.toFixed(3) + ' > ' + sIdle.pk.toFixed(3) + ')');
+  ok(sPeak.zc > sIdle.zc * 1.5, 'moto no apice: o giro sobe (mais cruzamentos por zero: ' + sPeak.zc.toFixed(2) + ' > ' + sIdle.zc.toFixed(2) + ')');
+  ok(sPeak.low > .4, 'moto e o motor mais agudo, mas continua com corpo grave (grave ' + sPeak.low.toFixed(2) + ')');
+  const sMudo = await engS(122, 0);
+  ok(sMudo.pk === 0, 'moto respeita o volume de efeitos (' + sMudo.pk + ')');
+  const sFora = await pg.evaluate(async () => {
+    P.inVehicle = null;
+    const r = await __render(() => motorSledUpdate());
+    return r;
+  });
+  ok(sFora.pk < .005, 'fora do veiculo: motor da moto calado (' + sFora.pk.toFixed(3) + ')');
+  const abNaNeve = await pg.evaluate(async () => {
+    const v = vehicles.find(x => vehKind(x) === 'sled') || vehicles[0];
+    P.inVehicle = v; v.spd = 122;
+    const a = await __render(() => motorATVUpdate());
+    const b = await __render(() => motorBuggyUpdate());
+    P.inVehicle = null; v.spd = 0;
+    return { a: a.pk, b: b.pk };
+  });
+  ok(abNaNeve.a < .005 && abNaNeve.b < .005, 'na neve: os motores do ATV e do buggy continuam mudos (' + abNaNeve.a.toFixed(3) + ', ' + abNaNeve.b.toFixed(3) + ')');
+  await pg.evaluate(() => { P.inVehicle = null; motorSledStop(); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; });
+  await pg.waitForTimeout(400);
+
   /* ---- o jogo chama os sons nos lugares certos ---- */
   const uso = await pg.evaluate(() => {
     const n = { agua: [], cur: [] }, oa = window.somAgua, oc = window.somCurativo;
@@ -200,6 +250,7 @@ const { chromium } = require('playwright');
   const j10 = src('js/10-jogo-saves.js'), j23 = src('js/23-poco.js');
   ok(/motorATVUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorATVUpdate todo quadro');
   ok(/motorBuggyUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorBuggyUpdate todo quadro');
+  ok(/motorSledUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorSledUpdate todo quadro');
   ok(/somAgua\('torneira',enche\)/.test(j10), 'torneira chama o som de agua');
   ok(/somAgua\('lago',enche\)/.test(j10), 'lago e fonte chamam o som de agua');
   ok(/somAgua\('poco',enche\)/.test(j23), 'poco chama o som de agua');
