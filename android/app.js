@@ -56,6 +56,7 @@
     const campo=document.activeElement;
     if(campo&&campo.tagName==='INPUT'&&campo.type==='text')campo.blur();
     if(visivel('loading'))return;
+    if(visivel('privscr')){if(window.PRIV&&window.PRIV.aceita())toque('privOk');return;}   // na primeira vez so o ACEITAR fecha
     if(visivel('newsscr')){toque('newsClose');return;}
     if(chatOpen){closeChat();return;}
     if(weaponWheelOpen){closeWeaponWheel();return;}
