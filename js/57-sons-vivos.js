@@ -1,0 +1,146 @@
+/* ============ SONS VIVOS ============
+   1) Ataque dos zumbis: cada tipo tem o seu som, tocado so no momento do golpe (a voz parada, de andar e de morrer continua
+      a de js/02-audio.js). zombieVoice(z,'attack') chama zumbiAtaqueSom, entao vale no jogo solo e no multiplayer.
+   2) Agua: torneira, garrafa, lago/fonte e poco (somAgua).
+   3) Curativos: bandagem e kit medico (somCurativo).
+   Tudo e sintetizado (sem arquivo de som), segue o volume de efeitos e some quando ha muita coisa tocando (sndBusy). */
+
+/* sopro de ruido filtrado: a base de agua, tecido e respiracao. De f0 a f1 em dur segundos, atraso d, com tremulo am (0..1) a amHz */
+function svRuido(d,dur,tipo,f0,f1,q,v,pan,am,amHz){
+  if(!AC||!nbuf)return;
+  const vol=volFor('sfx');if(vol<=0.002)return;
+  try{
+    const t0=AC.currentTime+d,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+    s.buffer=nbuf;s.loop=true;f.type=tipo;f.Q.value=q||.8;
+    f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t0+dur);
+    gAtk(g.gain,v*vol,t0);g.gain.setValueAtTime(v*vol,t0+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    let bus=g;
+    if(am){const ag=AC.createGain();ag.gain.value=1-am/2;const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=amHz||20;lg.gain.value=am/2;
+      lf.connect(lg);lg.connect(ag.gain);g.connect(ag);lf.start(t0);lf.stop(t0+dur+.02);bus=ag;}
+    s.connect(f);f.connect(g);
+    let dest=AOUT;
+    if(AC.createStereoPanner&&pan){const pn=AC.createStereoPanner();pn.pan.value=Math.max(-1,Math.min(1,pan));pn.connect(AOUT);dest=pn;}
+    bus.connect(dest);
+    s.start(t0,Math.random()*(nbuf.duration-.01));s.stop(t0+dur+.03);
+  }catch(e){}
+}
+/* tom curto com deslizamento (gole, bolha, estalo) */
+function svTom(d,dur,tipo,f0,f1,v,lp){
+  if(!AC)return;
+  const vol=volFor('sfx');if(vol<=0.002)return;
+  try{
+    const t0=AC.currentTime+d,o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();
+    o.type=tipo||'sine';f.type='lowpass';f.frequency.value=lp||1800;
+    o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t0+dur);
+    gAtk(g.gain,v*vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(f);f.connect(g);g.connect(AOUT);o.start(t0);o.stop(t0+dur+.02);
+  }catch(e){}
+}
+
+/* ---------- 1) ataque dos zumbis, por tipo (indice = z.kind, como ZVB em js/02-audio.js) ----------
+   Cada entrada e uma lista de vozes (opcoes de voice()); o atraso d separa as camadas. */
+const ZATK=[
+  /* 0 Comum: grunhido curto e a mordida */
+  [{f0:165,f1:95,dur:.3,type:'sawtooth',lp:700,vib:.04,vibHz:8,am:.5,amHz:9,nf:600,nt:'lowpass',nv:.3,v:.08},
+   {dur:.07,nf:2600,nt:'bandpass',nq:1.4,nv:1,v:.05,delay:.13}],
+  /* 1 Rapido: chiado agudo em duas rajadas */
+  [{f0:330,f1:560,dur:.22,type:'sawtooth',lp:2300,am:.7,amHz:30,nf:2600,nt:'bandpass',nq:1.2,nv:.5,v:.06,rep:2,gap:.1}],
+  /* 2 Acougueiro: motosserra acelerando, som continuo (svMotosserra) */
+  null,
+  /* 3 Chefe: rugido fundo e pancada */
+  [{f0:62,f1:38,dur:.75,type:'square',lp:420,vib:.03,vibHz:5,am:.4,amHz:6,nf:330,nt:'lowpass',nv:.5,v:.11},
+   {f0:96,f1:42,dur:.28,type:'sine',lp:320,v:.09,delay:.05}],
+  /* 4 Cuspidor: gargarejo e esguicho */
+  [{f0:105,f1:78,dur:.5,type:'sawtooth',lp:520,am:.9,amHz:24,nf:900,nt:'bandpass',nq:1,nv:.6,v:.07},
+   {dur:.25,nf:3200,nt:'highpass',nv:.8,v:.035,delay:.18}],
+  /* 5 Rastejante: chiado e arranhado no chao */
+  [{dur:.42,am:.95,amHz:17,nf:2700,nt:'bandpass',nq:1.3,nv:1,v:.06},
+   {f0:125,f1:95,dur:.35,type:'sawtooth',lp:450,nf:300,nt:'lowpass',nv:.2,v:.04,delay:.05}],
+  /* 6 Gritador: o grito que sobe */
+  [{f0:520,f1:980,fm:1180,dur:.6,type:'sawtooth',lp:2800,vib:.08,vibHz:11,nf:2200,nt:'bandpass',nv:.2,v:.065}],
+  /* 7 Inchado: tripa estourando, mole e molhado */
+  [{f0:82,f1:48,dur:.55,type:'sawtooth',lp:380,am:.85,amHz:10,nf:420,nt:'lowpass',nv:.7,v:.1},
+   {dur:.09,nf:900,nt:'bandpass',nq:2,nv:1,v:.05,delay:.3}],
+  /* 8 Furioso: rosnado picotado, duas vezes */
+  [{f0:205,f1:140,dur:.3,type:'sawtooth',lp:1200,am:.9,amHz:30,nf:1300,nt:'bandpass',nv:.4,v:.075,rep:2,gap:.16}],
+  /* 9 Yeti: rugido frio com bafo */
+  [{f0:88,f1:54,dur:.8,type:'sawtooth',lp:520,vib:.03,vibHz:5,am:.45,amHz:7,nf:950,nt:'bandpass',nq:.7,nv:.6,v:.12},
+   {dur:.5,nf:2400,nt:'highpass',nv:.5,v:.03,delay:.1}]
+];
+/* sp = {gain,pan} de creatureGain(); devolve true se tocou um som proprio */
+function zumbiAtaqueSom(z,sp){
+  if((z.kind|0)===2){svMotosserra(sp);return true;}
+  const tbl=ZATK[z.kind|0]||ZATK[0];
+  for(const v of tbl)voice(Object.assign({},v,{gain:sp.gain,pan:sp.pan}));
+  return true;
+}
+
+/* motosserra: motor grave que acelera com a serra pulsando por cima; diferente das outras vozes, que decaem logo, este som se sustenta ~0,55 s */
+function svMotosserra(sp){
+  if(!AC||!nbuf||sndBusy(56))return;
+  const vol=volFor('sfx')*sp.gain;if(vol<=0.002)return;
+  try{
+    const t0=AC.currentTime,dur=.55,out=AC.createGain();
+    out.gain.setValueAtTime(.0001,t0);out.gain.linearRampToValueAtTime(.11*vol*VOICE_BOOST,t0+.04);
+    out.gain.setValueAtTime(.11*vol*VOICE_BOOST,t0+dur*.7);out.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    let dest=AOUT;
+    if(AC.createStereoPanner&&sp.pan){const pn=AC.createStereoPanner();pn.pan.value=Math.max(-1,Math.min(1,sp.pan));pn.connect(AOUT);dest=pn;}
+    out.connect(dest);
+    for(const [tipo,f0,f1,lp,amHz,lvl] of [['sawtooth',68,150,900,34,1],['square',136,300,1600,52,.42],['sawtooth',204,450,2200,40,.22]]){   // motor e dois harmonicos
+      const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),ag=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();
+      o.type=tipo;f.type='lowpass';f.frequency.value=lp;g.gain.value=lvl;
+      o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+dur*.8);
+      ag.gain.value=.55;lf.frequency.value=amHz;lg.gain.value=.45;lf.connect(lg);lg.connect(ag.gain);
+      o.connect(f);f.connect(g);g.connect(ag);ag.connect(out);
+      o.start(t0);o.stop(t0+dur+.02);lf.start(t0);lf.stop(t0+dur+.02);
+    }
+    const ns=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();   // corrente raspando
+    ns.buffer=nbuf;ns.loop=true;nf.type='bandpass';nf.frequency.value=2200;nf.Q.value=.8;ng.gain.value=.35;
+    ns.connect(nf);nf.connect(ng);ng.connect(out);ns.start(t0);ns.stop(t0+dur+.02);
+  }catch(e){}
+}
+
+/* ---------- 2) agua ----------
+   modo: 'torneira' | 'garrafa' | 'lago' | 'poco'; enche = true quando enche a garrafa em vez de beber */
+function svGole(d,v){   // um gole: o "glup" desce de tom, com um pouco de ar
+  svTom(d,.11,'sine',260,130,v,900);
+  svRuido(d,.07,'bandpass',900,500,1.2,v*.35);
+}
+function somAgua(modo,enche){
+  if(!AC||!nbuf||!sndThrottle('somAgua',180))return;
+  const vol=volFor('sfx');if(vol<=0.002)return;
+  if(modo==='torneira'){
+    /* fio de agua correndo: chiado medio com tremulo rapido; ao encher a garrafa o tom sobe */
+    svRuido(0,enche?.9:.6,'bandpass',enche?900:1700,enche?2600:2100,.9,.075,0,.5,26);
+    svRuido(0,enche?.9:.6,'highpass',3000,3600,.7,.02);
+    if(enche){for(let i=0;i<5;i++)svTom(.1+i*.15,.06,'sine',500+i*90,700+i*110,.025,1600);}   // bolhas subindo
+    else{for(let i=0;i<3;i++)svGole(.3+i*.24,.07);}
+  }else if(modo==='garrafa'){
+    /* tampa e tres goles */
+    svTom(0,.04,'square',900,700,.03,2000);
+    for(let i=0;i<3;i++)svGole(.1+i*.22,.08);
+  }else if(modo==='poco'){
+    /* balde batendo na agua, escorrendo, e o gole */
+    svTom(0,.05,'triangle',420,300,.045,1400);
+    svRuido(.04,.3,'bandpass',1300,600,.8,.09);
+    if(enche)for(let i=0;i<4;i++)svTom(.25+i*.12,.06,'sine',480+i*80,650+i*90,.025,1600);
+    else for(let i=0;i<2;i++)svGole(.3+i*.24,.07);
+  }else{   // lago e fonte: mergulha a mao, respingo e gole
+    svRuido(0,.22,'bandpass',1500,700,.9,.08);
+    svTom(.03,.08,'sine',700,380,.03,1500);
+    if(enche)for(let i=0;i<4;i++)svTom(.2+i*.12,.06,'sine',480+i*80,650+i*90,.025,1600);
+    else for(let i=0;i<2;i++)svGole(.28+i*.24,.07);
+  }
+}
+
+/* ---------- 3) curativos ---------- */
+function somCurativo(tipo){
+  if(!AC||!nbuf||!sndThrottle('somCurativo',200))return;
+  if(tipo==='kit'){   // fecho abrindo (dois estalos) e o tecido
+    svTom(0,.03,'square',1700,1300,.035,3000);svTom(.09,.03,'square',1500,1100,.035,3000);
+    svRuido(.16,.2,'highpass',3000,4600,.8,.06);
+  }else{              // bandagem: tira rasgando e enrolando
+    svRuido(0,.22,'highpass',2600,5200,.9,.07);
+    svRuido(.24,.3,'bandpass',1900,1200,1.1,.045,0,.6,18);
+  }
+}

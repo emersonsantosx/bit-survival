@@ -387,6 +387,7 @@ function creatureGain(x,y,range){
 function zombieVoice(z,act){
   if(act!=='idle'&&!sndThrottle('zv_'+act,act==='attack'?70:90))return;   // varios zumbis levando tiro no mesmo instante: uma voz so
   const sp=creatureGain(z.x,z.y,380);if(!sp||sp.gain<.05)return;
+  if(act==='attack'&&typeof zumbiAtaqueSom==='function'){zumbiAtaqueSom(z,sp);return;}   // som proprio de cada tipo (js/57-sons-vivos.js)
   const b=ZVB[z.kind|0]||ZVB[0],o=Object.assign({},b,{gain:sp.gain,pan:sp.pan});
   if(act==='attack'){if(o.f0){o.f0*=1.35;o.f1*=1.1;}o.dur*=.5;o.v*=1.5;}
   else if(act==='hurt'){if(o.f0){o.f0*=1.3;o.f1=o.f0*.75;}o.dur*=.45;o.v*=1.15;}
