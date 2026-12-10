@@ -139,8 +139,9 @@ function somCurativo(tipo){
   if(tipo==='kit'){   // fecho abrindo (dois estalos) e o tecido
     svTom(0,.03,'square',1700,1300,.035,3000);svTom(.09,.03,'square',1500,1100,.035,3000);
     svRuido(.16,.2,'highpass',3000,4600,.8,.06);
-  }else{              // bandagem: tira rasgando e enrolando
-    svRuido(0,.22,'highpass',2600,5200,.9,.07);
-    svRuido(.24,.3,'bandpass',1900,1200,1.1,.045,0,.6,18);
+  }else{              // bandagem: tecido macio enrolando (sem rasgo agudo)
+    svRuido(0,.5,'bandpass',1100,650,1,.055,0,.4,9);
+    svTom(.12,.08,'sine',160,100,.04,400);
+    svTom(.5,.16,'sine',440,587,.025,1000);
   }
 }
