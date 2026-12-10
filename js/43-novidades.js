@@ -8,6 +8,9 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+{v:'1.18.0',data:'09/12/2026',titulo:'Novidades',novo:[
+  'Novidades no jogo.'
+]},
 {v:'1.17.1',data:'09/12/2026',titulo:'Ajustes e melhorias',melhor:[
   'Ajustes e melhorias no jogo.'
 ]},
@@ -189,7 +192,7 @@ el('btnNews').querySelector('b').textContent='v'+VERSAO;
 el('btnNews').addEventListener('click',()=>{try{aud();}catch(e){}abrir();});
 el('newsClose').addEventListener('click',fechar);
 window.addEventListener('keydown',e=>{
-  if(!aberta()||(e.code!=='Escape'&&e.code!=='Enter'))return;
+  if(!aberta()||(window.PRIV&&window.PRIV.aberta())||(e.code!=='Escape'&&e.code!=='Enter'))return;   // a tela de privacidade (js/55) fica por cima e cuida das teclas
   e.preventDefault();e.stopImmediatePropagation();fechar();
 },true);
 /* Navegador controlado por automacao (testes) nao abre sozinho, para a tela nao cobrir o menu; o teste desta tela liga com __novidadesAuto */
