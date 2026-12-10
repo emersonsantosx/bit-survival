@@ -285,6 +285,41 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => { P.inVehicle = null; motorCarStop(); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; });
   await pg.waitForTimeout(400);
 
+  /* ---- fogueira (brasas, 1.19.6) ----
+     O som e continuo (base + chiado) com estalos agendados; o teste avanca
+     fogueiraUpdate 96 vezes (1,6 s) dentro do render, para os estalos
+     cairem ao longo da janela. A fogueira fica a 30 do jogador (dentro
+     do alcance de 180); longe (300) e sem fogueira ela some sozinha. */
+  const fogTem = await pg.evaluate(() => {
+    campfires.push({ x: P.x + 30, y: P.y, t: 0, flicker: 0 });
+    return campfires.length;
+  });
+  ok(fogTem > 0, 'tem uma fogueira perto do jogador para testar o som');
+  const fogSom = async (sfx) => await pg.evaluate(async (f) => {
+    const r = await __render(() => { for (let i = 0; i < 96; i++) fogueiraUpdate(1 / 60); }, f);
+    return r;
+  }, sfx);
+  const fPerto = await fogSom();
+  console.log('fogueira perto   ', JSON.stringify(fPerto, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v));
+  ok(fPerto.pk > .01 && fPerto.pk < 1.2, 'fogueira perto: audivel e sem estourar (' + fPerto.pk.toFixed(3) + ')');
+  ok(fPerto.rms > .01, 'fogueira perto: a base continua soando no nivel do som aprovado (' + fPerto.rms.toFixed(3) + ')');
+  ok(fPerto.low > .3, 'fogueira e grave, como as brasas escolhidas (grave ' + fPerto.low.toFixed(2) + ')');
+  const fMudo = await fogSom(0);
+  ok(fMudo.pk === 0, 'fogueira respeita o volume de efeitos (' + fMudo.pk + ')');
+  const fLonge = await pg.evaluate(async () => {
+    const c = campfires[campfires.length - 1]; c.x = P.x + 300; c.y = P.y;
+    const r = await __render(() => { for (let i = 0; i < 96; i++) fogueiraUpdate(1 / 60); });
+    return r;
+  });
+  ok(fLonge.pk < .005, 'fogueira longe (300): some sozinha (' + fLonge.pk.toFixed(3) + ')');
+  const fSem = await pg.evaluate(async () => {
+    campfires.length = 0;
+    const r = await __render(() => { for (let i = 0; i < 96; i++) fogueiraUpdate(1 / 60); });
+    return r;
+  });
+  ok(fSem.pk < .005, 'sem fogueira: some sozinha (' + fSem.pk.toFixed(3) + ')');
+  await pg.evaluate(() => { fogueiraStop(); });
+
   /* ---- o jogo chama os sons nos lugares certos ---- */
   const uso = await pg.evaluate(() => {
     const n = { agua: [], cur: [] }, oa = window.somAgua, oc = window.somCurativo;
@@ -303,6 +338,7 @@ const { chromium } = require('playwright');
   ok(/motorBuggyUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorBuggyUpdate todo quadro');
   ok(/motorSledUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorSledUpdate todo quadro');
   ok(/motorCarUpdate\(\)/.test(src('js/11-pesca-update.js')), 'update() chama motorCarUpdate todo quadro');
+  ok(/fogueiraUpdate\(dt\)/.test(src('js/11-pesca-update.js')), 'update() chama fogueiraUpdate todo quadro');
   ok(/somAgua\('torneira',enche\)/.test(j10), 'torneira chama o som de agua');
   ok(/somAgua\('lago',enche\)/.test(j10), 'lago e fonte chamam o som de agua');
   ok(/somAgua\('poco',enche\)/.test(j23), 'poco chama o som de agua');

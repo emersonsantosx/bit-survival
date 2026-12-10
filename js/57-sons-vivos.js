@@ -365,3 +365,126 @@ function motorCarUpdate(){
   }catch(e){}
 }
 function motorCarStop(){if(motorCar&&AC){try{motorCar.out.gain.setTargetAtTime(0,AC.currentTime,.05);}catch(e){}}}
+
+/* ---------- 8) fogueira (som de proximidade) ----------
+   Som continuo, como a chuva e os motores: a base e o chiado sao nos
+   persistentes e o volume e o panorama seguem a distancia ate a fogueira
+   mais proxima a cada quadro (update() chama fogueiraUpdate). Os estalos
+   sao agendados com antecedencia, num relogio proprio, para nao depender
+   do ritmo dos quadros.
+   Receita do som aprovado pelo Emerson (brasas, opcao 3, 1.19.6): base
+   fina de ruido (lowpass 260 Hz, highpass 40 Hz — o highpass tira a deriva
+   subsonica que fazia o falante distorcer), chiado leve de 6 kHz, estalos
+   em rajadas de 2-4 a ~2,5/s e um estalo alto com grave a cada ~8-18 s.
+   O volume segue creatureGain (alcance 180, some fora dele e abafa para
+   metade se a fogueira estiver fora do predio do jogador), como as vozes
+   dos zumbis. So toca fora do menu, com o jogador vivo e o volume de
+   efeitos acima de zero. */
+const FOG_RANGE=180;
+const FOG_BED=0.35;    // ganho da base (ruido, lowpass 260 / highpass 40)
+const FOG_SIZ=0.018;   // ganho do chiado leve (6 kHz)
+const FOG_POP=0.21;    // ganho do estalo
+const FOG_SNAP=0.42;   // ganho do estalo alto
+const FOG_THUMP=0.11;  // ganho do grave do estalo alto (100 Hz)
+// Niveis calibrados pelo teste (teste-sons-vivos.js): a primeira versao
+// media rms 0.005 a 30 da fogueira, 3,5x mais baixo que o som aprovado no
+// WhatsApp (rms 0.018); os ganhos acima ja incluem esse fator, para a
+// fogueira ficar entre a marcha lenta (rms 0.010) e o apice (rms 0.045)
+// do ATV, como na comparacao feita com o Emerson.
+let fog=null;          // {ctx,out,pan,bed,siz}
+let fogT0=0,fogClock=0,fogNext=0,fogBurst=0,fogSnapT=8;
+function fogBuf(){
+  /* ruido branco de 4 s com emenda sem estalo no loop (como a chuva em
+     js/02): o fim se mistura com o comeco, para a base nao dar um
+     solavanco a cada volta. */
+  const sr=AC.sampleRate,n=Math.floor(sr*4),xf=Math.floor(sr*.4);
+  const buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);
+  let pk=0;
+  for(let i=0;i<n;i++){d[i]=Math.random()*2-1;pk=Math.max(pk,Math.abs(d[i]));}
+  for(let i=0;i<n;i++)d[i]/=pk||1;
+  for(let i=0;i<xf;i++){const k=i/xf;d[i]=d[i]*k+d[n-xf+i]*(1-k);}
+  return buf;
+}
+function fogueiraStart(){
+  if(!AC||!AOUT)return;
+  try{
+    const out=AC.createGain();out.gain.value=0;
+    const pan=AC.createStereoPanner?AC.createStereoPanner():null;
+    if(pan){pan.pan.value=0;pan.connect(AOUT);out.connect(pan);}else out.connect(AOUT);
+    const buf=fogBuf();
+    const bed=AC.createBufferSource();bed.buffer=buf;bed.loop=true;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;lp.Q.value=.7;
+    const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=40;hp.Q.value=.7;
+    const bg=AC.createGain();bg.gain.value=FOG_BED;
+    const lfo=AC.createOscillator();lfo.type='sine';lfo.frequency.value=.11;
+    const lg=AC.createGain();lg.gain.value=FOG_BED*.15;lfo.connect(lg);lg.connect(bg.gain);
+    bed.connect(lp);lp.connect(hp);hp.connect(bg);bg.connect(out);
+    const siz=AC.createBufferSource();siz.buffer=buf;siz.loop=true;
+    const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=6000;bp.Q.value=.6;
+    const sg=AC.createGain();sg.gain.value=FOG_SIZ;
+    siz.connect(bp);bp.connect(sg);sg.connect(out);
+    bed.start(0,Math.random()*3);siz.start(0,Math.random()*3);lfo.start();
+    fog={ctx:AC,out:out,pan:pan,bed:bed,siz:siz};
+    fogT0=AC.currentTime;fogClock=0;fogNext=0;fogBurst=0;fogSnapT=8+Math.random()*10;
+  }catch(e){}
+}
+function fogPopAt(t){
+  if(!AC||!nbuf||!fog)return;
+  try{
+    const dur=.002+Math.random()*.006;   // 2-8 ms, como no som aprovado
+    const s=AC.createBufferSource();s.buffer=nbuf;
+    const g=AC.createGain();
+    g.gain.setValueAtTime(FOG_POP,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    s.connect(g);g.connect(fog.out);
+    s.start(t,Math.random()*(nbuf.duration-.01),dur+.01);
+    s.stop(t+dur+.02);
+  }catch(e){}
+}
+function fogSnapAt(t){
+  if(!AC||!nbuf||!fog)return;
+  try{
+    const dur=.004+Math.random()*.006;
+    const s=AC.createBufferSource();s.buffer=nbuf;
+    const g=AC.createGain();
+    g.gain.setValueAtTime(FOG_SNAP,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    s.connect(g);g.connect(fog.out);
+    s.start(t,Math.random()*(nbuf.duration-.01),dur+.01);
+    s.stop(t+dur+.02);
+    const o=AC.createOscillator();o.type='sine';o.frequency.value=100;
+    const og=AC.createGain();
+    og.gain.setValueAtTime(FOG_THUMP,t);
+    og.gain.exponentialRampToValueAtTime(.0001,t+.12);
+    o.connect(og);og.connect(fog.out);
+    o.start(t);o.stop(t+.15);
+  }catch(e){}
+}
+function fogueiraUpdate(dt){
+  if(!AC||!AOUT||!P)return;
+  fogClock+=dt||0;
+  let c=null,bd=FOG_RANGE;
+  for(const f of campfires){const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;c=f;}}
+  const sp=c?creatureGain(c.x,c.y,FOG_RANGE):null;
+  const ok=!!(c&&sp&&sp.gain>.02&&state!=='menu'&&!P.dead);
+  if(ok&&(!fog||fog.ctx!==AC))fogueiraStart();
+  if(!fog)return;
+  const t=AC.currentTime,vol=volFor('sfx');
+  let g=0;
+  if(ok&&vol>.002)g=sp.gain*vol;
+  try{
+    fog.out.gain.setTargetAtTime(g,t,.09);
+    if(fog.pan)fog.pan.pan.setTargetAtTime(sp?sp.pan:0,t,.09);
+  }catch(e){}
+  if(!ok||vol<=.002)return;
+  const horizon=fogT0+fogClock+.25;
+  while(fogNext<horizon){
+    if(fogNext<fogT0+fogClock)fogNext=fogT0+fogClock+.02;
+    fogPopAt(fogNext);
+    if(fogBurst>0){fogBurst--;fogNext+=.03+Math.random()*.05;}
+    else{fogBurst=1+Math.floor(Math.random()*3);fogNext+=.4+Math.random()*.8;}
+  }
+  fogSnapT-=dt||0;
+  if(fogSnapT<=0){fogSnapAt(fogT0+fogClock+.05);fogSnapT=8+Math.random()*10;}
+}
+function fogueiraStop(){if(fog&&AC){try{fog.out.gain.setTargetAtTime(0,AC.currentTime,.05);}catch(e){}}}
