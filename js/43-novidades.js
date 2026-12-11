@@ -11,6 +11,12 @@ const NOTAS=[
 {v:'1.21.0',data:'11/12/2026',titulo:'Novidades',novo:[
   'Novidades no jogo.'
 ]},
+{v:'1.20.9',data:'11/12/2026',titulo:'Ajustes e melhorias',melhor:[
+  'Ajustes e melhorias no jogo.'
+]},
+{v:'1.20.8',data:'11/12/2026',titulo:'Ajustes e melhorias',melhor:[
+  'Ajustes e melhorias no jogo.'
+]},
 {v:'1.20.5',data:'11/12/2026',titulo:'Ajustes e melhorias',melhor:[
   'Ajustes e melhorias no jogo.'
 ]},

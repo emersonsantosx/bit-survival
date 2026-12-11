@@ -214,6 +214,9 @@ const { chromium } = require('playwright');
   ok(sPeak.pk > sIdle.pk * 1.3, 'moto no apice: mais alto que na marcha lenta (' + sPeak.pk.toFixed(3) + ' > ' + sIdle.pk.toFixed(3) + ')');
   ok(sPeak.zc > sIdle.zc * 1.5, 'moto no apice: o giro sobe (mais cruzamentos por zero: ' + sPeak.zc.toFixed(2) + ' > ' + sIdle.zc.toFixed(2) + ')');
   ok(sPeak.low > .4, 'moto e o motor mais agudo, mas continua com corpo grave (grave ' + sPeak.low.toFixed(2) + ')');
+  ok(sPeak.pk < .09, 'moto de neve mais baixa para nao cobrir o lo-fi do radio (pico ' + sPeak.pk.toFixed(3) + ')');
+  const sledGanho = await pg.evaluate(() => typeof SLED_GANHO === 'number' ? SLED_GANHO : null);
+  ok(sledGanho !== null && sledGanho > 0 && sledGanho <= .7, 'ganho da moto de neve reduzido (SLED_GANHO=' + sledGanho + ')');
   const sMudo = await engS(122, 0);
   ok(sMudo.pk === 0, 'moto respeita o volume de efeitos (' + sMudo.pk + ')');
   const sFora = await pg.evaluate(async () => {
@@ -264,6 +267,9 @@ const { chromium } = require('playwright');
   ok(cPeak.pk > cIdle.pk * 1.3, 'carro no apice: mais alto que na marcha lenta (' + cPeak.pk.toFixed(3) + ' > ' + cIdle.pk.toFixed(3) + ')');
   ok(cPeak.zc > cIdle.zc * 1.5, 'carro no apice: o giro sobe (mais cruzamentos por zero: ' + cPeak.zc.toFixed(2) + ' > ' + cIdle.zc.toFixed(2) + ')');
   ok(cPeak.mid > .35, 'carro e o motor mais medio, o ronco do 1.0 tres cilindros (medio ' + cPeak.mid.toFixed(2) + ', o maior dos quatro motores)');
+  ok(cPeak.pk < .06, 'carro mais baixo para nao cobrir o lo-fi do radio (pico ' + cPeak.pk.toFixed(3) + ')');
+  const carGanho = await pg.evaluate(() => typeof CAR_GANHO === 'number' ? CAR_GANHO : null);
+  ok(carGanho !== null && carGanho > 0 && carGanho <= .7, 'ganho do carro reduzido (CAR_GANHO=' + carGanho + ')');
   const cMudo = await engC(118, 0);
   ok(cMudo.pk === 0, 'carro respeita o volume de efeitos (' + cMudo.pk + ')');
   const cFora = await pg.evaluate(async () => {
