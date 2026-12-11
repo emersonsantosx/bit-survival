@@ -106,15 +106,20 @@ function svGole(d,v){   // um gole: o "glup" desce de tom, com um pouco de ar
   svTom(d,.11,'sine',260,130,v,900);
   svRuido(d,.07,'bandpass',900,500,1.2,v*.35);
 }
+function svEncherGarrafa(){   // encher garrafa (opcao 1, sem chiado): 9 glugs redondos, base subindo 220->520 Hz, fio grave quieto por baixo
+  svRuido(0,1.3,'lowpass',400,400,.8,.02,0,0,0);   // fio grave quieto
+  for(let i=0;i<9;i++){const b=220+i*37.5;svTom(.05+i*.13,.11,'sine',b*1.4,b,.26,1200);}   // glug: cai de tom, a base sobe conforme a garrafa enche
+}
 function somAgua(modo,enche){
   if(!AC||!nbuf||!sndThrottle('somAgua',180))return;
   const vol=volFor('sfx');if(vol<=0.002)return;
   if(modo==='torneira'){
-    /* fio de agua correndo: chiado medio com tremulo rapido; ao encher a garrafa o tom sobe */
-    svRuido(0,enche?.9:.6,'bandpass',enche?900:1700,enche?2600:2100,.9,.075,0,.5,26);
-    svRuido(0,enche?.9:.6,'highpass',3000,3600,.7,.02);
-    if(enche){for(let i=0;i<5;i++)svTom(.1+i*.15,.06,'sine',500+i*90,700+i*110,.025,1600);}   // bolhas subindo
-    else{for(let i=0;i<3;i++)svGole(.3+i*.24,.07);}
+    if(enche){svEncherGarrafa();}   // encher: glug-glug (opcao 1); o fio agudo com chiado saiu
+    else{   // beber direto: fio correndo + goles
+      svRuido(0,.6,'bandpass',1700,2100,.9,.075,0,.5,26);
+      svRuido(0,.6,'highpass',3000,3600,.7,.02);
+      for(let i=0;i<3;i++)svGole(.3+i*.24,.07);
+    }
   }else if(modo==='garrafa'){
     /* tampa e tres goles */
     svTom(0,.04,'square',900,700,.03,2000);
@@ -122,14 +127,12 @@ function somAgua(modo,enche){
   }else if(modo==='poco'){
     /* balde batendo na agua, escorrendo, e o gole */
     svTom(0,.05,'triangle',420,300,.045,1400);
-    svRuido(.04,.3,'bandpass',1300,600,.8,.09);
-    if(enche)for(let i=0;i<4;i++)svTom(.25+i*.12,.06,'sine',480+i*80,650+i*90,.025,1600);
-    else for(let i=0;i<2;i++)svGole(.3+i*.24,.07);
+    if(enche){svEncherGarrafa();}
+    else{svRuido(.04,.3,'bandpass',1300,600,.8,.09);for(let i=0;i<2;i++)svGole(.3+i*.24,.07);}
   }else{   // lago e fonte: mergulha a mao, respingo e gole
-    svRuido(0,.22,'bandpass',1500,700,.9,.08);
-    svTom(.03,.08,'sine',700,380,.03,1500);
-    if(enche)for(let i=0;i<4;i++)svTom(.2+i*.12,.06,'sine',480+i*80,650+i*90,.025,1600);
-    else for(let i=0;i<2;i++)svGole(.28+i*.24,.07);
+    svTom(.03,.08,'sine',700,380,.03,1500);   // mergulha a mao
+    if(enche){svEncherGarrafa();}
+    else{svRuido(0,.22,'bandpass',1500,700,.9,.08);for(let i=0;i<2;i++)svGole(.28+i*.24,.07);}
   }
 }
 
