@@ -114,19 +114,21 @@ jobs:
           grep -iE "appCategory" manifesto.txt || { echo "Faltou android:appCategory (jogo) no manifesto"; exit 1; }
           grep -q 'name="BitApp"' projeto/platforms/android/app/src/main/res/xml/config.xml
           for d in $(grep -oE "classes[0-9]*\.dex" conteudo.txt); do unzip -p "$APK" "$d"; done | grep -a -c "com/bitsurvival/app/BitApp"
-          # icone adaptavel (fundo e frente) e tematico (monocromatico, Android 13+) dentro do APK
-          XMLS=$(grep -oE "res/[^ ]*mipmap-anydpi[^ ]*\.xml" conteudo.txt | sort -u)
+          # icone adaptavel (fundo e frente) e tematico (monocromatico, Android 13+) dentro do APK: uma definicao por densidade, cada uma com as tres camadas
+          XMLS=$(grep -oE "res/mipmap-[a-z]+-v26/ic_launcher\.xml" conteudo.txt | sort -u)
           echo "$XMLS"
-          [ -n "$XMLS" ] || { echo "Sem icone adaptavel (mipmap-anydpi) no APK"; grep -E "mipmap|ic_launcher" conteudo.txt | head -40; exit 1; }
-          ACHOU=0
+          [ "$(echo "$XMLS" | grep -c .)" -ge 6 ] || { echo "Faltam definicoes do icone adaptavel (esperadas 6 densidades)"; grep -E "ic_launcher" conteudo.txt | head -40; exit 1; }
           for x in $XMLS; do
             "$AAPT" dump xmltree --file "$x" "$APK" > icone.txt
-            if grep -q "adaptive-icon" icone.txt && grep -q "background" icone.txt && grep -q "foreground" icone.txt && grep -q "monochrome" icone.txt; then ACHOU=1; cat icone.txt; fi
+            for el in adaptive-icon background foreground monochrome; do
+              grep -q "$el" icone.txt || { echo "$x sem <$el>"; cat icone.txt; exit 1; }
+            done
           done
-          [ "$ACHOU" = 1 ] || { echo "O icone adaptavel do APK nao tem fundo, frente e monocromatico"; exit 1; }
-          N=$(grep -cE "ic_launcher_foreground\.png" conteudo.txt)
-          echo "camadas da frente no APK: $N"
-          [ "$N" -ge 5 ] || { echo "Faltam densidades do icone (frente)"; grep -E "ic_launcher" conteudo.txt | head -40; exit 1; }
+          for camada in background foreground monochrome; do
+            N=$(grep -cE "res/mipmap-[a-z]+-v26/ic_launcher_$camada\.png" conteudo.txt)
+            echo "camada $camada: $N densidades"
+            [ "$N" -ge 6 ] || { echo "Faltam densidades da camada $camada"; exit 1; }
+          done
           cp "$APK" "bit-survival-v$VERSAO.apk"
 
       - name: Salvar APK gerado
