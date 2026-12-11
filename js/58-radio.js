@@ -40,9 +40,12 @@ function radEmbaralhar(evitar){
   radOrdem=o;radPos=0;
 }
 function radFaixa(){return RADIO_FAIXAS[radOrdem[radPos]]||null;}
+/* As faixas vem masterizadas altas (media perto de -15 dB, picos em 0 dB) e passavam por cima do motor, do atropelo e dos golpes.
+   Este ganho fixo (cerca de -12 dB) deixa a musica ao fundo; o ajuste MUSICA das configuracoes continua mandando de 0 ao maximo. */
+const RADIO_GANHO=.25;
 function radVolume(){
   if(!radEl)return;
-  const v=volFor('music');
+  const v=volFor('music')*RADIO_GANHO;
   radEl.volume=Math.max(0,Math.min(1,v));
   radEl.muted=v<=0.001;
 }
