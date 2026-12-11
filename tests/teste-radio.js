@@ -117,7 +117,9 @@ function wav(freq) {
 
   /* volume: segue MUSICA e o geral */
   const vol = await pg.evaluate(() => { CFG.master = 1; CFG.music = .5; radVolume(); const a = radEl.volume; CFG.music = 0; radVolume(); const m = radEl.muted; CFG.music = .5; radVolume(); return { a, m }; });
-  ok(Math.abs(vol.a - .5) < .01 && vol.m, 'o volume segue o ajuste de MUSICA (0,5 e mudo com 0)');
+  const gan = await pg.evaluate(() => RADIO_GANHO);
+  ok(gan > 0 && gan <= .35, 'o radio tem ganho fixo baixo para nao cobrir motor e golpes (' + gan + ')');
+  ok(Math.abs(vol.a - .5 * gan) < .01 && vol.m, 'o volume segue o ajuste de MUSICA com o ganho (e mudo com 0)');
 
   /* sem faixas: o radio nao aparece */
   await sair();
