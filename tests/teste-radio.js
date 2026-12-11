@@ -19,7 +19,7 @@ function wav(freq) {
   const pg = await (await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })).newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(e.message)); await pg.goto('file://' + file); await pg.waitForTimeout(300);
   const faixas = [['Lo-fi Um', 220], ['Lo-fi Dois', 330], ['Lo-fi Tres', 440]].map(([t, f]) => ({ t, f: wav(f) }));
-  await pg.evaluate(f => { localStorage.clear(); RADIO_FAIXAS.push(...f); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; }, faixas);
+  await pg.evaluate(f => { localStorage.clear(); RADIO_FAIXAS.length = 0; RADIO_FAIXAS.push(...f); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; }, faixas);
   await pg.waitForTimeout(500);
   const est = () => pg.evaluate(() => ({
     btn: !document.getElementById('v-radio').classList.contains('hide'),

@@ -6,7 +6,14 @@
    Enquanto o radio toca, a musica de fundo do jogo (js/02) fica muda. Volume: ajuste MUSICA das configuracoes (e o geral).
    As faixas vem de RADIO_FAIXAS: {t:'Titulo', f:'audio/radio/arquivo.ogg'}. Sem faixas, o radio nao aparece. */
 const RADIO_FAIXAS=[
-  // {t:'Titulo da faixa',f:'audio/radio/arquivo.ogg'},
+  {t:'Morning Coffee',f:'audio/radio/lofi-01.ogg'},
+  {t:'Pretty Little Lies',f:'audio/radio/lofi-02.ogg'},
+  {t:'Windows Down',f:'audio/radio/lofi-03.ogg'},
+  {t:'First Snow',f:'audio/radio/lofi-04.ogg'},
+  {t:'Vintage',f:'audio/radio/lofi-05.ogg'},
+  {t:'Something In the Air',f:'audio/radio/lofi-06.ogg'},
+  {t:'Foggy Headed',f:'audio/radio/lofi-07.ogg'},
+  {t:'Everything You Ever Dreamed',f:'audio/radio/lofi-08.ogg'},
 ];
 const RADIO_KEY='minisurv_radio';
 const RAD={on:true,popup:true};   // escolhas lembradas: toca ao entrar? faixa visivel?
