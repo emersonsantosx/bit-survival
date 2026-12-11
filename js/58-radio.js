@@ -14,6 +14,8 @@ const RADIO_FAIXAS=[
   {t:'Something In the Air',f:'audio/radio/lofi-06.ogg'},
   {t:'Foggy Headed',f:'audio/radio/lofi-07.ogg'},
   {t:'Everything You Ever Dreamed',f:'audio/radio/lofi-08.ogg'},
+  {t:'Come Again',f:'audio/radio/lofi-09.ogg'},
+  {t:'Laundry On The Wire',f:'audio/radio/lofi-10.ogg'},
 ];
 const RADIO_KEY='minisurv_radio';
 const RAD={on:true,popup:true};   // escolhas lembradas: toca ao entrar? faixa visivel?
