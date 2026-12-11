@@ -382,6 +382,40 @@ const { chromium } = require('playwright');
   ok(/somAgua\('poco',enche\)/.test(j23), 'poco chama o som de agua');
   ok(/class="?[^>]*>|js\/57-sons-vivos\.js\?v=/.test(src('index.html')), 'index.html carrega js/57-sons-vivos.js');
 
+  /* ---- sons continuos calam quando o update() nao roda (pausa, craft, morte, susto) e voltam ao retomar ---- */
+  await pg.evaluate(() => { selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; });
+  await pg.waitForTimeout(500);
+  const ganhos = () => pg.evaluate(() => ({
+    motor: motorATV ? +motorATV.out.gain.value.toFixed(4) : 0,
+    fogo: fog ? +fog.out.gain.value.toFixed(4) : 0
+  }));
+  await pg.evaluate(() => {
+    aud(); CFG.master = 1; CFG.sfx = 1;
+    const v = vehicles.find(x => vehKind(x) === 'atv') || vehicles[0];
+    P.x = v.x; P.y = v.y; P.inVehicle = v; v.spd = 80; v.hp = v.hp || 100; v.dying = false;
+    campfires.push({ x: P.x + 40, y: P.y, t: 0, flicker: 0 });
+  });
+  await pg.waitForTimeout(900);
+  const jogando = await ganhos();
+  ok(jogando.motor > .02, 'jogando de quadriciclo: o motor toca (' + jogando.motor + ')');
+  ok(jogando.fogo > .02, 'jogando perto da fogueira: ela toca (' + jogando.fogo + ')');
+  for (const est of ['pause', 'craft', 'dead', 'susto']) {
+    await pg.evaluate(e => { state = e; }, est);
+    await pg.waitForTimeout(800);
+    const g = await ganhos();
+    ok(g.motor < .002 && g.fogo < .002, 'em "' + est + '" motor e fogueira calam (motor ' + g.motor + ', fogueira ' + g.fogo + ')');
+    await pg.evaluate(() => { state = 'play'; });
+    await pg.waitForTimeout(800);
+    const v = await ganhos();
+    ok(v.motor > .02 && v.fogo > .02, 'ao voltar de "' + est + '" os dois voltam a tocar (motor ' + v.motor + ', fogueira ' + v.fogo + ')');
+  }
+  await pg.evaluate(() => { state = 'menu'; });
+  await pg.waitForTimeout(800);
+  const menu = await ganhos();
+  ok(menu.motor < .002 && menu.fogo < .002, 'no menu motor e fogueira calam (motor ' + menu.motor + ', fogueira ' + menu.fogo + ')');
+  await pg.evaluate(() => { state = 'play'; });
+  ok(/contAtivos\(false\)/.test(src('js/15-missoes-ui-controles.js')), 'frame() cala os sons continuos quando o update() nao roda');
+
   ok(!errs.length, 'sem erros ' + errs.join(' | '));
   await b.close(); process.exit(bad ? 1 : 0);
 })();
