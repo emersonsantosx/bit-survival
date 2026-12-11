@@ -911,6 +911,7 @@ function camSpeedZoom(dt){
     const v=P.inVehicle,top=Math.max(1,(vehSpec(v)&&vehSpec(v).top)||CAR_TOP);
     target=Math.min(1,Math.max(0,(Math.abs(v.spd||0)/top-.1)/.9))*CAM_FAR;   // so comeca depois de 10% da velocidade maxima
   }
+  else if(window.towerFar&&towerFar())target=CAM_TORRE;   // passarela do posto de vigia, fora da cabine: enxerga mais longe (js/36)
   camZoom+=(target-camZoom)*(1-Math.exp(-Math.min(dt,.1)*(target>camZoom?1.6:2.2)));   // abre devagar, fecha um pouco mais rapido
   if(target===0&&camZoom<.0005)camZoom=0;
   Z=Z0*(1-camZoom);
@@ -1455,9 +1456,10 @@ function updateHud(force){
   else if(TG&&TG.k==='fruit'){btnText='COLHER';}
   else if(TG&&TG.k==='veh'){if(TG.v.looted)btnText='ENTRAR';}
   else if(TG&&TG.k==='pet'){btnText=(P.hold&&PET_FOOD(P.hold))?'ALIMENTAR':'CARINHO';}
+  else if(TG&&TG.k==='twf'){btnText=TG.f.k==='cot'?'DORMIR':TG.f.k==='stove'?'ASSAR':'REVISTAR';}
   if(!TG&&nearestCactus()){canInteract=true;btnText='ÁGUA';}
   if(cf && P.hold && cookOf(P.hold)){canInteract=true;btnText='ASSAR';}
-  if(P.tw)canInteract=false;   // no alto do posto de vigia nada do chao esta ao alcance
+  if(P.tw&&!(TG&&TG.k==='twf'))canInteract=false;   // no alto do posto de vigia nada do chao esta ao alcance, so os moveis da cabine
   if(P.sleeping||P.sitting){canInteract=true;btnText='LEVANTAR';}
   if(P.fish){canInteract=true;btnText='RECOLHER';}   // pickup() recolhe a linha primeiro
   else if(TG&&TG.k==='bed'){btnText='DORMIR';}

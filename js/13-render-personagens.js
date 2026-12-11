@@ -1435,7 +1435,7 @@ function sleepBlock(){
   if(P.bleed)return 'Estanque o sangramento antes de dormir';
   if(P.food<15)return 'Fome demais para dormir';
   if(P.water<15)return 'Sede demais para dormir';
-  for(const z of zombies)if(!z.dead&&Math.hypot(z.x-P.x,z.y-P.y)<150)return 'Há zumbis por perto';
+  if(!P.tw)for(const z of zombies)if(!z.dead&&Math.hypot(z.x-P.x,z.y-P.y)<150)return 'Há zumbis por perto';   // no alto do posto de vigia eles nao chegam
   if(GH.on)return 'Algo não está certo aqui...';
   return null;
 }
@@ -1468,7 +1468,8 @@ function wakeUp(quiet){
     const f=sl.ref,o=9,m={t:[sl.x,f.y+f.h+o],b:[sl.x,f.y-o],l:[f.x+f.w+o,sl.y],r:[f.x-o,sl.y]}[sl.s];
     c=[m,[f.x+f.w+o,f.y+f.h/2],[f.x-o,f.y+f.h/2],[f.x+f.w/2,f.y+f.h+o],[f.x+f.w/2,f.y-o]];
   }
-  for(const q of c)if(wakeSpotOk(q[0],q[1])&&!(window.wallBlocks&&wallBlocks(sl.x,sl.y,q[0],q[1]))){P.x=q[0];P.y=q[1];break;}   // sem acordar do outro lado de uma parede
+  const tor=P.tw&&window.towerFree;if(tor)c=towerWakeCands(sl);   // cama do posto de vigia (js/36)
+  for(const q of c)if((tor?towerFree(q[0],q[1]):wakeSpotOk(q[0],q[1]))&&!(!tor&&window.wallBlocks&&wallBlocks(sl.x,sl.y,q[0],q[1]))){P.x=q[0];P.y=q[1];break;}   // sem acordar do outro lado de uma parede
   if(!quiet)beep(400,.08,'sine',.03,60);
 }
 function sleepTick(dt){
@@ -1513,7 +1514,7 @@ function sleepSkipApply(nT){
   const hr=START_HOUR+T/DAY_SECONDS*24,nd=Math.floor(hr/24)+1;
   day=nd;update._lastDay=nd;dark=darkness(hr%24);
   if(nd>oldDay)dayAdvanced(nd-oldDay);
-  const roofed=!!(P.sleeping&&P.sleeping.ref&&P.sleeping.ref.k==='mattress'&&window.bedCovered&&bedCovered(P.sleeping.ref));   // cama debaixo de telhado: dorme melhor
+  const roofed=!!(P.sleeping&&P.sleeping.ref&&((P.sleeping.ref.k==='mattress'&&window.bedCovered&&bedCovered(P.sleeping.ref))||(P.tw===2&&P.sleeping.ref.k==='cot')));   // cama debaixo de telhado: dorme melhor
   P.hp=Math.min(100,P.hp+(roofed?35:22));P.food=Math.max(8,P.food-10);P.water=Math.max(8,P.water-14);
   P.stam=100;P.exhausted=false;P.sick=0;P.temp=(P.temp||0)*.35;
   wakeUp(true);SLP.fade=1;
