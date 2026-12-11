@@ -4,7 +4,9 @@
    abre e fecha essa faixa. As musicas ficam no repositorio (audio/radio/) e tocam offline, no site e no APK. Ao sair do veiculo, na pausa,
    no craft, na tela de morte, no menu e com o app em segundo plano o radio para, e continua da mesma faixa na proxima vez.
    Enquanto o radio toca, a musica de fundo do jogo (js/02) fica muda. Volume: ajuste MUSICA das configuracoes (e o geral).
-   As faixas vem de RADIO_FAIXAS: {t:'Titulo', f:'audio/radio/arquivo.ogg'}. Sem faixas, o radio nao aparece. */
+   As faixas vem de RADIO_FAIXAS: {t:'Titulo', f:'audio/radio/arquivo.ogg'}. Sem faixas, o radio nao aparece.
+   Cada veiculo tem a sua propria estacao (veja radGuardar/radioEntrar): um sorteio guardado no proprio veiculo, entao dois veiculos
+   proximos podem estar ou nao na mesma faixa, e num jogo novo o sorteio e novo e a primeira musica nao se repete. */
 const RADIO_FAIXAS=[
   {t:'Morning Coffee',f:'audio/radio/lofi-01.ogg'},
   {t:'Pretty Little Lies',f:'audio/radio/lofi-02.ogg'},
@@ -29,7 +31,7 @@ PXG.radiostop=['YYYYY','YYYYY','YYYYY','YYYYY','YYYYY'];
 PXG.radioplay=['Y....','YY...','YYY..','YYYY.','YYY..','YY...','Y....'];
 PXG.note=['..AAA','..A.A','..A.A','AA.AA','AAA..'];
 
-let radEl=null,radOrdem=[],radPos=0,radDentro=false,radPausaJogo=false,radErros=0,radTimer=0,radSemSinal=false;
+let radEl=null,radOrdem=[],radPos=0,radDentro=false,radPausaJogo=false,radErros=0,radTimer=0,radSemSinal=false,radVeiculo=null;
 const radTem=()=>RADIO_FAIXAS.length>0;
 const radEl$=id=>document.getElementById(id);
 function radTocando(){return !!(radDentro&&RAD.on&&!radPausaJogo&&!radSemSinal&&radEl&&!radEl.paused);}
@@ -42,6 +44,16 @@ function radEmbaralhar(evitar){
   radOrdem=o;radPos=0;
 }
 function radFaixa(){return RADIO_FAIXAS[radOrdem[radPos]]||null;}
+/* Cada veiculo tem a sua propria estacao: um sorteio (ordem embaralhada) guardado no proprio veiculo, em _radio. O _ fica fora do
+   save (packObj em js/10 so guarda numero/texto/booleano e pula o que comeca com _), entao nao muda o formato do save. Dois veiculos
+   proximos podem estar ou nao na mesma faixa, porque o sorteio de cada um e independente. Ao sair, a estacao fica guardada no veiculo;
+   ao voltar nele, continua de onde parou. Num jogo novo os veiculos sao outros, entao o sorteio e novo e a primeira musica nao se repete. */
+function radOrdemValida(o){
+  return Array.isArray(o)&&o.length===RADIO_FAIXAS.length&&o.every(i=>Number.isInteger(i)&&i>=0&&i<RADIO_FAIXAS.length);
+}
+function radGuardar(){
+  if(radVeiculo&&radOrdem.length)radVeiculo._radio={o:radOrdem.slice(),p:radPos};
+}
 /* As faixas vem masterizadas altas (media perto de -15 dB, picos em 0 dB) e passavam por cima do motor, do atropelo e dos golpes.
    Este ganho fixo (cerca de -26 dB; motor do ATV em -24 dBFS, musica a 100% em -43 e a 50% em -49; o alto-falante do celular corta o grave do motor e deixa os medios da musica, que o ouvido sente mais, entao o numero baixo e proposital) deixa a musica ao fundo; o ajuste MUSICA das configuracoes continua mandando de 0 ao maximo. */
 const RADIO_GANHO=.05;
@@ -130,12 +142,21 @@ function radioEntrar(){
   if(!radTem())return;
   if(radDentro){radUI();return;}   // ja esta dentro (troca de lugar): nao recomeca
   radDentro=true;
-  if(!radOrdem.length)radEmbaralhar(-1);
+  radVeiculo=(typeof P!=='undefined'&&P&&P.inVehicle)?P.inVehicle:null;
+  if(radVeiculo&&radVeiculo._radio&&radOrdemValida(radVeiculo._radio.o)){
+    radOrdem=radVeiculo._radio.o.slice();   // volta na estacao que este veiculo ja tinha
+    radPos=Math.min(radVeiculo._radio.p||0,radOrdem.length-1);
+  }else{
+    radEmbaralhar(-1);   // veiculo novo (ou estacao invalida): sorteia uma estacao so para ele
+    if(radVeiculo)radVeiculo._radio={o:radOrdem.slice(),p:radPos};
+  }
   radCarregar();
   radUI();
   if(RAD.on&&!radPausaJogo){radChiado();clearTimeout(radTimer);radTimer=setTimeout(radTocar,300);}
 }
 function radioSair(){
+  radGuardar();   // guarda a estacao no veiculo antes de sair dele
+  radVeiculo=null;
   radDentro=false;clearTimeout(radTimer);radPausar();radUI();
 }
 /* chamado todo quadro por contAtivos (js/57): roda=false quando update() nao roda (pausa, craft, morte, menu) */
