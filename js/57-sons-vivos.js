@@ -500,6 +500,11 @@ function contAtivos(roda){
   if(contMudo)return;
   contMudo=true;
   motorATVStop();motorBuggyStop();motorSledStop();motorCarStop();fogueiraStop();
+  /* chuva e ambiente (vento) so seguem o jogo dentro do update(): na pausa ficavam tocando. Ao voltar, syncRainAudio e setAmbient (js/11) religam com fade. */
+  try{
+    if(typeof rainSt!=='undefined'&&rainSt.on&&typeof setRainMode==='function')setRainMode(false,rainSt.muff);
+    if(typeof ambientGain!=='undefined'&&ambientGain&&AC){const t=AC.currentTime;ambientGain.gain.cancelScheduledValues(t);ambientGain.gain.setTargetAtTime(0,t,.15);}
+  }catch(e){}
 }
 
 /* ============ 9. SOM DA ISCA NA AGUA (gravacao) ============
