@@ -644,9 +644,15 @@ const flashGlow=(()=>{   // brilho branco-azulado por cima, com o ponto de luz a
   g.fillStyle=hs;g.fillRect(100,FL_H/2-90,200,180);
   return c;
 })();
-function flashReach(x,y,face){   // o feixe para na primeira parede
+function towerWallHit(x1,y1,x2,y2){   // o segmento cruza alguma parede da cabine do posto de vigia? So vale no alto (deck): no chao a cabine fica 52 px acima e o feixe passa por baixo dela
+  if(!window.towerInfo)return false;
+  const t=towerInfo();if(!t||!t.walls)return false;
+  for(const w of t.walls)if(segRectHit(x1,y1,x2,y2,w))return true;
+  return false;
+}
+function flashReach(x,y,face,deck){   // o feixe para na primeira parede; no alto do posto de vigia (deck) tambem para na parede da cabine
   const cf=Math.cos(face),sf=Math.sin(face);let L=26;
-  for(let d=26;d<=170;d+=12){if(!losClear(x,y-5,x+cf*d,y-5+sf*d))break;L=d;}
+  for(let d=26;d<=170;d+=12){if(!losClear(x,y-5,x+cf*d,y-5+sf*d)||(deck&&towerWallHit(x,y-5,x+cf*d,y-5+sf*d)))break;L=d;}
   return Math.min(170,L+16);
 }
 const vigC=document.createElement('canvas');
@@ -1057,11 +1063,11 @@ function drawLighting(sx,sy){
     }
     const beams=[];   // lanternas acesas (a minha e as dos aliados)
     if(P&&P.torch&&P.flashOn&&!P.dead&&!P.inVehicle&&!P.sleeping){   // dormindo a lanterna nao ilumina
-      const tl=flashReach(P.x,P.y,P.face);P._fLen=P._fLen?P._fLen+(tl-P._fLen)*.3:tl;
+      const tl=flashReach(P.x,P.y,P.face,P.tw===2);P._fLen=P._fLen?P._fLen+(tl-P._fLen)*.3:tl;
       beams.push({x:P.x,y:P.y,a:P.face,len:P._fLen});
     }
     for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.lt&&!rp.sl&&rp.alive!==false&&!rp.inVehicle&&Number.isFinite(rp.x)&&Number.isFinite(rp.face)&&(!bldAt(rp.x,rp.y)||bldAt(rp.x,rp.y)===(P&&P.inside))){   // o feixe do aliado tambem para na parede
-      const tl=Math.min(130,flashReach(rp.x,rp.y,rp.face));rp._fLen=rp._fLen?rp._fLen+(tl-rp._fLen)*.3:tl;
+      const tl=Math.min(130,flashReach(rp.x,rp.y,rp.face,rp.tw===2));rp._fLen=rp._fLen?rp._fLen+(tl-rp._fLen)*.3:tl;
       beams.push({x:rp.x,y:rp.y,a:rp.face,len:rp._fLen});}}
     for(const bm of beams){
       const [bx,by]=sp(bm.x+Math.cos(bm.a)*5,bm.y-7);

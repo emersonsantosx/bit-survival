@@ -43,6 +43,30 @@ const r=await pg.evaluate(()=>{
   for(let i=0;i<3;i++){update(.05);render();}
   o.front=lum(P.x+70,P.y-6);o.back=lum(P.x-70,P.y-6);o.side=lum(P.x+10,P.y+70);
   P.flashOn=false;render();o.frontOff=lum(P.x+70,P.y-6);o.backOff=lum(P.x-70,P.y-6);o.sideOff=lum(P.x+10,P.y+70);   // o terreno muda de mundo para mundo: compara cada ponto ligado x desligado
+  // posto de vigia: dentro da cabine o feixe nao atravessa a parede (so passa pela porta); no chao passa por baixo da cabine
+  {const t=window.towerInfo&&towerInfo();o.torre=!!t;
+   if(t){P.torch=true;P.flashOn=true;P.dead=false;P.inVehicle=null;P.sleeping=null;weather='clear';T=DAY_SECONDS*.9;
+    P.x=t.ix+50;P.y=t.iy+40;   // teleporta para dentro da cabine ANTES de subir (senao o update derruba P.tw para 0 por estar longe da torre)
+    P.tw=2;
+    for(let i=0;i<10;i++){T=DAY_SECONDS*.9;update(.05);}   // noite (dark->1) para a luz desenhar
+    // comprimento do feixe desenhado (lightBeams, para os testes); zera o suavizado para medir o alvo exato
+    const alcance=(face)=>{P.face=face;P._fLen=undefined;render();const b=(window.lightBeams&&lightBeams())||[];return b.length?b[0].len:0;};
+    o.alcNorte=alcance(-Math.PI/2);
+    o.alcLeste=alcance(0);
+    o.alcOeste=alcance(Math.PI);
+    P.x=t.ix+36;P.y=t.iy+40;   // alinhado com a porta sul
+    o.alcPorta=alcance(Math.PI/2);
+    P.tw=0;P.x=t.cx;P.y=t.foot+30;   // no chao, ao pe da torre
+    o.alcChao=alcance(-Math.PI/2);
+    // visual: de noite, de frente para a parede norte, fora da cabine fica escuro e dentro fica claro
+    P.x=t.ix+50;P.y=t.iy+40;P.tw=2;P.face=-Math.PI/2;
+    camX=P.x-W/Z/2;camY=P.y-H/Z/2;
+    for(let i=0;i<25;i++){T=DAY_SECONDS*.9;update(.05);}   // telhado abre (roofA->0) para ver dentro
+    P._fLen=undefined;   // zera o suavizado: o feixe estava comprido (chao/porta) e levaria varios quadros para encurtar
+    render();
+    o.foraParede=lum(P.x,t.iy-15);o.dentroCabine=lum(P.x,P.y-14);
+    P.flashOn=false;render();o.foraParedeOff=lum(P.x,t.iy-15);o.dentroCabineOff=lum(P.x,P.y-14);P.flashOn=true;
+   }}
   // save e carregar
   const ps=JSON.parse(JSON.stringify(P,(k,v)=>(k==='inside'||k==='inVehicle'||k==='fish'||k==='sleeping'||k[0]==='_')?undefined:v));o.saved=ps.torch===true;
   // aliado com lanterna acesa nao quebra o desenho
@@ -59,5 +83,10 @@ ok(r.on1&&r.off,'o botao liga e desliga');
 ok(r.below&&r.small,'botao pequeno, abaixo de pausa e fabricar');
 ok(r.front-r.frontOff>12&&r.front-r.frontOff>(r.back-r.backOff)+12&&r.front-r.frontOff>(r.side-r.sideOff)+12,'de noite o feixe ilumina a frente e nao as costas nem o lado (ganho '+[r.front-r.frontOff,r.back-r.backOff,r.side-r.sideOff].map(v=>Math.round(v))+')');
 ok(r.saved,'o save guarda a lanterna');ok(r.remoteOk,'lanterna do aliado e desenhada sem erro');ok(r.deadHide,'morto: o botao some');
+if(r.torre){ok(r.alcNorte<80&&r.alcLeste<80&&r.alcOeste<80,'na cabine o feixe para na parede (N/L/O: '+[r.alcNorte,r.alcLeste,r.alcOeste].join('/')+')');
+ok(r.alcPorta>100,'na cabine o feixe passa pela porta sul ('+r.alcPorta+')');
+ok(r.alcChao>120,'no chao o feixe passa por baixo da cabine ('+r.alcChao+')');
+ok((r.foraParede-r.foraParedeOff)<8&&(r.dentroCabine-r.dentroCabineOff)>12,'na cabine, de noite, fora da parede fica escuro e dentro fica claro (fora +'+Math.round(r.foraParede-r.foraParedeOff)+', dentro +'+Math.round(r.dentroCabine-r.dentroCabineOff)+')');}
+else console.log('AVISO: sem posto de vigia neste mundo, teste da cabine pulado');
 ok(errs.length===0,'sem erros '+errs[0]);
 await b.close();process.exit(bad?1:0);})();
