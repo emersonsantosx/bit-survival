@@ -489,6 +489,18 @@ function fogueiraUpdate(dt){
 }
 function fogueiraStop(){if(fog&&AC){try{fog.out.gain.setTargetAtTime(0,AC.currentTime,.05);}catch(e){}}}
 
+/* ---------- sons continuos x pausa ----------
+   Os motores e a fogueira ajustam o proprio volume dentro de update(). Quando update() nao roda (pausa, craft, tela de morte,
+   susto, menu) o ultimo volume ficava tocando. frame() chama contAtivos(false) nesses casos: cala tudo uma vez; ao voltar,
+   update() religa sozinho (os motores e a fogueira recalculam o ganho a cada quadro). */
+let contMudo=false;
+function contAtivos(roda){
+  if(roda){contMudo=false;return;}
+  if(contMudo)return;
+  contMudo=true;
+  motorATVStop();motorBuggyStop();motorSledStop();motorCarStop();fogueiraStop();
+}
+
 /* ============ 9. SOM DA ISCA NA AGUA (gravacao) ============
    O lancamento da isca era so um bipe (beep 380 Hz). O som agora e uma
    gravacao real de um plop na agua, escolhida pelo Emerson entre as

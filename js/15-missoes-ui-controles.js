@@ -987,7 +987,7 @@ function frame(ts){
   if(document.hidden){ last=ts; lastFrameTs=ts; return; }
   // Menu / telas de UI: zero update/render do mundo
   const inGame=state==='play'||state==='craft'||state==='pause'||state==='dead'||state==='susto';
-  if(!inGame || !P){ last=ts; lastFrameTs=ts; if(FPSH.el)FPSH.el.classList.add('hide'); FPSH.t0=0; return; }
+  if(!inGame || !P){ last=ts; lastFrameTs=ts; if(FPSH.el)FPSH.el.classList.add('hide'); FPSH.t0=0; if(window.contAtivos)contAtivos(false); return; }
   // Limite de FPS escolhido nas configurações (30, 60 ou máximo = taxa da tela)
   const minMs=1000/perf().targetFps;
   if(lastFrameTs && (ts-lastFrameTs)<minMs*0.9) return;
@@ -996,7 +996,8 @@ function frame(ts){
   lastFrameTs=ts;
   // E5: MP continua simulando em pause/craft/dead
   if(MP.active&&MP.reconnecting){ /* pausado até reconectar */ }
-  else if(state==='play' || (MP.active && !MP.gameOver && (state==='craft' || state==='dead' || state==='pause' || state==='susto'))) update(dt);
+  else if(state==='play' || (MP.active && !MP.gameOver && (state==='craft' || state==='dead' || state==='pause' || state==='susto'))){ if(window.contAtivos)contAtivos(true); update(dt); }
+  else if(window.contAtivos)contAtivos(false);   // pausa, craft, morte, susto: o update() nao roda, entao motor e fogueira (js/57) precisam ser calados aqui
   render();
   fpsTick(ts);
   if(state==='play'&&(!MP.active||(MP.isHost&&MP.gameStarted))&&P&&!P.dead){ saveT+=dt; if(saveT>=SAVE_EVERY){ saveT=0; saveGame(); } }
