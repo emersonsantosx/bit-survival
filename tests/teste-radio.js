@@ -79,6 +79,55 @@ function wav(freq) {
   ok(s.toca && s.btn && s.strip, 'ao entrar de novo liga sozinho');
   ok(await pg.evaluate(() => radEl.getAttribute('src').length + ':' + radPos) === posSaiu, 'volta na mesma faixa em que parou');
 
+  /* cada veiculo tem a sua propria estacao, guardada nele */
+  const dois = await pg.evaluate(() => {
+    const atvs = vehicles.filter(x => vehKind(x) === 'atv');
+    return atvs.length >= 2 ? { a: vehicles.indexOf(atvs[0]), b: vehicles.indexOf(atvs[1]) } : null;
+  });
+  ok(!!dois, 'o mapa tem dois veiculos para testar a estacao de cada um');
+  if (dois) {
+    const entrarIdx = i => pg.evaluate(idx => { const v = vehicles[idx]; P.x = v.x + 20; P.y = v.y; boardVehicle(v); }, i);
+    const estVeiculo = idx => pg.evaluate(idx => { const v = vehicles[idx]; return v._radio ? { o: v._radio.o.slice(), p: v._radio.p } : null; }, idx);
+    await entrarIdx(dois.a); await pg.waitForTimeout(900);
+    const tA = (await est()).titulo, pA = await pg.evaluate(() => radPos), oA = await pg.evaluate(() => radOrdem.slice());
+    await sair(); await pg.waitForTimeout(400);
+    const stA = await estVeiculo(dois.a);
+    ok(stA && stA.o.join() === oA.join() && stA.p === pA, 'ao sair, a estacao fica guardada no veiculo A');
+    await entrarIdx(dois.b); await pg.waitForTimeout(900);
+    const stB = await estVeiculo(dois.b);
+    ok(stB && stB.o.length === 3 && [...stB.o].sort().join() === '0,1,2', 'o veiculo B tem a sua propria estacao sorteada');
+    await pg.click('#rs-prox'); await pg.waitForTimeout(700);
+    await sair(); await pg.waitForTimeout(400);
+    const stA2 = await estVeiculo(dois.a);
+    ok(stA2 && stA2.o.join() === oA.join() && stA2.p === pA, 'mexer no radio do B nao muda a estacao guardada no A');
+    await entrarIdx(dois.a); await pg.waitForTimeout(900);
+    s = await est();
+    ok(s.titulo === tA && await pg.evaluate(() => radPos) === pA, 'ao voltar no veiculo A, continua na mesma faixa (' + tA + ')');
+    await sair(); await pg.waitForTimeout(300);
+  }
+
+  /* jogo novo: os veiculos sao outros, o sorteio e novo (nao repete a musica do jogo anterior) */
+  const novoJogo = await pg.evaluate(() => {
+    selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0;
+    const v = vehicles.find(x => vehKind(x) === 'atv') || vehicles[0];
+    const antes = v._radio ? 'tem' : 'novo';
+    P.x = v.x + 20; P.y = v.y; boardVehicle(v);
+    return { antes, depois: v._radio ? 'tem' : 'novo' };
+  });
+  await pg.waitForTimeout(900);
+  ok(novoJogo.antes === 'novo' && novoJogo.depois === 'tem', 'num jogo novo o veiculo nao traz estacao velha: sorteia uma na hora de entrar');
+  await sair(); await pg.waitForTimeout(300);
+
+  /* a estacao do veiculo nao entra no save (nao muda o formato do save) */
+  const saveOk = await pg.evaluate(() => {
+    const v = vehicles.find(x => vehKind(x) === 'atv') || vehicles[0];
+    v._radio = { o: [2, 0, 1], p: 1 };
+    const p = packObj(v);
+    return !('_radio' in p) && typeof p.id === 'number' && typeof p.x === 'number';
+  });
+  ok(saveOk, 'a estacao (_radio) fica fora do save');
+  await entrar(); await pg.waitForTimeout(900);   // volta para dentro: o proximo teste espera o radio tocando
+
   /* ultima escolha lembrada: parado fica parado ao entrar */
   await pg.click('#rs-parar'); await pg.waitForTimeout(300);
   await sair(); await pg.waitForTimeout(300); await entrar(); await pg.waitForTimeout(900); s = await est();
