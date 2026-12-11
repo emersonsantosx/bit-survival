@@ -41,8 +41,8 @@ function radEmbaralhar(evitar){
 }
 function radFaixa(){return RADIO_FAIXAS[radOrdem[radPos]]||null;}
 /* As faixas vem masterizadas altas (media perto de -15 dB, picos em 0 dB) e passavam por cima do motor, do atropelo e dos golpes.
-   Este ganho fixo (cerca de -12 dB) deixa a musica ao fundo; o ajuste MUSICA das configuracoes continua mandando de 0 ao maximo. */
-const RADIO_GANHO=.25;
+   Este ganho fixo (cerca de -20 dB; medido: motor do ATV em -24 dBFS, musica a 100% em -37 e a 50% em -43) deixa a musica ao fundo; o ajuste MUSICA das configuracoes continua mandando de 0 ao maximo. */
+const RADIO_GANHO=.10;
 function radVolume(){
   if(!radEl)return;
   const v=volFor('music')*RADIO_GANHO;
