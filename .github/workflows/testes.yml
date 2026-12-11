@@ -26,16 +26,26 @@ jobs:
         run: npm install
 
       - name: Instalar navegador do Playwright
-        # Falha de rede temporaria (apt nao resolve security.ubuntu.com) derrubava tudo: atualiza a lista e tenta de novo ate 4 vezes
+        # O navegador baixa do CDN (sem apt). As dependencias de sistema
+        # (bibliotecas e fontes) o apt nao instala no runner: os pacotes de
+        # fonte do Playwright (fonts-unifont, xfonts-cyrillic, xfonts-scalable,
+        # fonts-ipafont-gothic, fonts-wqy-zenhei, fonts-tlwg-loma-otf,
+        # fonts-freefont-ttf) nao existem nas listas do Ubuntu 24.04 e o apt
+        # falha com codigo 100 — e as 4 tentativas falham do mesmo jeito, sem
+        # os testes nem rodarem. Os testes nao precisam dessas fontes (medem
+        # audio e estado do jogo) e o runner ja traz o Chrome e as bibliotecas
+        # que o Chromium precisa para abrir. Tenta instalar as deps, mas nao
+        # trava os testes se o apt nao conseguir.
         timeout-minutes: 12
         run: |
           for i in 1 2 3 4; do
-            sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=20 || true
-            if npx playwright install --with-deps chromium; then exit 0; fi
+            if npx playwright install chromium; then break; fi
             echo "Tentativa $i falhou, esperando para tentar de novo..."
+            if [ $i -eq 4 ]; then exit 1; fi
             sleep $((i * 20))
           done
-          exit 1
+          sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=20 || true
+          npx playwright install-deps chromium || echo "Aviso: dependencias de sistema nao instaladas; seguindo com as bibliotecas do runner."
 
       - name: Rodar testes (fatia ${{ matrix.fatia }})
         env:

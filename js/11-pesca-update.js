@@ -41,7 +41,7 @@ function tryFish(){
   P.fish={x:bx,y:by,t:0,wait:fishCastWait(),ph:0};
   P.cd=.5;P.swing=.18;
   say('Isca lançada... aguarde a fisgada');
-  beep(380,.08,'sine',.04,-80);
+  somPescaPlop();
   for(let i=0;i<6;i++)parts.push({x:bx+rnd(-3,3),y:by,vx:rnd(-14,14),vy:rnd(-35,-12),t:.35,c:'#8cc8f0'});
   return true;
 }
