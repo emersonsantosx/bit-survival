@@ -1,0 +1,4 @@
+Musicas do radio dos veiculos (lo-fi).
+Coloque aqui os arquivos .ogg (ou .mp3) e liste cada um em RADIO_FAIXAS no inicio de js/58-radio.js:
+  {t:'Titulo que aparece no jogo', f:'audio/radio/nome-do-arquivo.ogg'}
+So use faixas CC0 ou com licenca que permita uso comercial e redistribuicao. Credite em CREDITOS.md quando a licenca pedir.

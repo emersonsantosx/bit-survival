@@ -1,0 +1,14 @@
+/* Radio dos veiculos (js/58-radio.js): botao ao lado de SAIR e a faixa com o titulo no alto */
+#v-radio{left:calc(50% + 63px*var(--ui,1));bottom:calc(20px*var(--ui,1));width:calc(46px*var(--ui,1));height:calc(46px*var(--ui,1))}
+#v-radio.tocando::after{content:"";position:absolute;right:calc(5px*var(--ui,1));top:calc(5px*var(--ui,1));width:calc(6px*var(--ui,1));height:calc(6px*var(--ui,1));background:#8DA568}
+#radio-strip{position:absolute;left:50%;top:calc(10px*var(--ui,1));transform:translateX(-50%);width:min(calc(400px*var(--ui,1)),46vw);
+  display:flex;align-items:center;gap:calc(8px*var(--ui,1));padding:calc(5px*var(--ui,1)) calc(8px*var(--ui,1));
+  background:#1f242c;border:2px solid #3f4652;box-shadow:0 3px 0 #0c0e12,inset 0 0 0 2px #171A20;color:#E8E0CC;
+  font-family:var(--f-hud,"Courier New",monospace);font-size:calc(9px*var(--ui,1));letter-spacing:.5px;pointer-events:auto;z-index:5}
+#radio-strip .rs-ic{flex:none;display:flex}
+#rs-titulo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#E8E0CC}
+#radio-strip.parado #rs-titulo{color:#8a8f98}
+#radio-strip .rs-b{flex:none;display:flex;align-items:center;justify-content:center;width:calc(26px*var(--ui,1));height:calc(26px*var(--ui,1));padding:0;
+  background:#171A20;border:2px solid #3f4652;box-shadow:0 2px 0 #0c0e12;color:#E8E0CC;pointer-events:auto}
+#radio-strip .rs-b:active{transform:translateY(2px);box-shadow:none}
+#radio-strip .rs-x{border-color:#C0634A}

@@ -1,0 +1,151 @@
+/* ============ RADIO DOS VEICULOS ============
+   Ao entrar em qualquer veiculo (motorista ou passageiro) o radio liga sozinho com a ultima escolha lembrada (ligado ou parado).
+   Mostra uma faixa no alto com o titulo do lo-fi, e os botoes PROXIMA, PARAR/RETOMAR e FECHAR POP-UP; o botao de radio ao lado de SAIR
+   abre e fecha essa faixa. As musicas ficam no repositorio (audio/radio/) e tocam offline, no site e no APK. Ao sair do veiculo, na pausa,
+   no craft, na tela de morte, no menu e com o app em segundo plano o radio para, e continua da mesma faixa na proxima vez.
+   Enquanto o radio toca, a musica de fundo do jogo (js/02) fica muda. Volume: ajuste MUSICA das configuracoes (e o geral).
+   As faixas vem de RADIO_FAIXAS: {t:'Titulo', f:'audio/radio/arquivo.ogg'}. Sem faixas, o radio nao aparece. */
+const RADIO_FAIXAS=[
+  // {t:'Titulo da faixa',f:'audio/radio/arquivo.ogg'},
+];
+const RADIO_KEY='minisurv_radio';
+const RAD={on:true,popup:true};   // escolhas lembradas: toca ao entrar? faixa visivel?
+try{const s=JSON.parse(localStorage.getItem(RADIO_KEY)||'null');if(s&&typeof s==='object'){RAD.on=s.on!==false;RAD.popup=s.popup!==false;}}catch(e){}
+function radSalvar(){try{localStorage.setItem(RADIO_KEY,JSON.stringify({on:RAD.on,popup:RAD.popup}));}catch(e){}}
+
+/* icones (mesma arte pixel do resto da HUD) */
+PXG.radio=['..........W..','.........W...','.WWWWWWWWWW..','.WKKKKKWAAW..','.WKWKWKWAAW..','.WKKKKKWWWW..','.WWWWWWWWWW..'];
+PXG.skipnext=['Y...Y','YY..Y','YYY.Y','YYYYY','YYY.Y','YY..Y','Y...Y'];
+PXG.radiostop=['YYYYY','YYYYY','YYYYY','YYYYY','YYYYY'];
+PXG.radioplay=['Y....','YY...','YYY..','YYYY.','YYY..','YY...','Y....'];
+PXG.note=['..AAA','..A.A','..A.A','AA.AA','AAA..'];
+
+let radEl=null,radOrdem=[],radPos=0,radDentro=false,radPausaJogo=false,radErros=0,radTimer=0,radSemSinal=false;
+const radTem=()=>RADIO_FAIXAS.length>0;
+const radEl$=id=>document.getElementById(id);
+function radTocando(){return !!(radDentro&&RAD.on&&!radPausaJogo&&!radSemSinal&&radEl&&!radEl.paused);}
+window.radioTocando=radTocando;   // musica de fundo (js/02) cala enquanto o radio toca
+
+function radEmbaralhar(evitar){
+  const o=RADIO_FAIXAS.map((_,i)=>i);
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}
+  if(o.length>1&&o[0]===evitar){const j=1+Math.floor(Math.random()*(o.length-1));[o[0],o[j]]=[o[j],o[0]];}
+  radOrdem=o;radPos=0;
+}
+function radFaixa(){return RADIO_FAIXAS[radOrdem[radPos]]||null;}
+function radVolume(){
+  if(!radEl)return;
+  const v=volFor('music');
+  radEl.volume=Math.max(0,Math.min(1,v));
+  radEl.muted=v<=0.001;
+}
+function radElemento(){
+  if(radEl)return radEl;
+  radEl=new Audio();radEl.preload='auto';
+  radEl.addEventListener('ended',()=>radProxima(false));
+  radEl.addEventListener('error',()=>{
+    if(!radEl.getAttribute('src'))return;
+    radErros++;
+    if(radErros>=RADIO_FAIXAS.length){radSemSinal=true;radUI();return;}   // nenhuma faixa abriu: "sem sinal"
+    radProxima(false,true);
+  });
+  return radEl;
+}
+/* chiado de sintonia estilo rádio: ruido varrendo frequencias (js/57 svRuido) */
+function radChiado(){
+  try{aud();if(typeof svRuido!=='function')return;
+    svRuido(0,.14,'bandpass',500,2600,.7,.07,0,.7,35);
+    svRuido(.14,.12,'bandpass',3200,900,.7,.06,0,.7,28);
+    svRuido(.26,.14,'bandpass',900,2200,.6,.05);
+  }catch(e){}
+}
+function radCarregar(){
+  const f=radFaixa();if(!f)return;
+  const el=radElemento();
+  if(el.getAttribute('src')!==f.f)el.src=f.f;
+  radVolume();
+}
+function radTocar(){
+  if(!radTem()||radSemSinal)return;
+  if(!radOrdem.length)radEmbaralhar(-1);
+  radCarregar();
+  const p=radEl.play();if(p&&p.catch)p.catch(()=>{});
+  radUI();
+}
+function radPausar(){if(radEl&&!radEl.paused)radEl.pause();}
+function radProxima(manual,semChiado){
+  if(!radTem())return;
+  if(manual)radErros=0;
+  radSemSinal=false;
+  const atual=radOrdem[radPos];
+  radPos++;
+  if(radPos>=radOrdem.length)radEmbaralhar(atual);
+  radCarregar();
+  if(!semChiado)radChiado();
+  radUI();
+  clearTimeout(radTimer);
+  if(radDentro&&RAD.on&&!radPausaJogo){
+    radTimer=setTimeout(()=>{const p=radEl.play();if(p&&p.catch)p.catch(()=>{});radUI();},semChiado?0:300);
+  }
+}
+function radParar(){   // PARAR serve tambem para RETOMAR; a escolha fica lembrada
+  if(!radTem())return;
+  RAD.on=!RAD.on;radSalvar();
+  clearTimeout(radTimer);
+  if(RAD.on){radSemSinal=false;radErros=0;radChiado();radTimer=setTimeout(radTocar,300);}
+  else radPausar();
+  radUI();
+}
+function radPopup(abrir){RAD.popup=abrir;radSalvar();radUI();}
+
+function radUI(){
+  const tem=radTem(),btn=radEl$('v-radio'),strip=radEl$('radio-strip');
+  if(btn){btn.classList.toggle('hide',!(radDentro&&tem));btn.classList.toggle('tocando',radDentro&&RAD.on&&!radPausaJogo&&!radSemSinal);}
+  if(strip){
+    strip.classList.toggle('hide',!(radDentro&&tem&&RAD.popup));
+    const t=radEl$('rs-titulo'),f=radFaixa();
+    if(t)t.textContent=radSemSinal?'SEM SINAL':(f?f.t:'');
+    strip.classList.toggle('parado',!RAD.on||radSemSinal);
+    const pb=radEl$('rs-parar');
+    if(pb){const nome=RAD.on?'radiostop':'radioplay';
+      if(pb.dataset.ic!==nome){pb.dataset.ic=nome;pb.innerHTML='<span data-px="'+nome+'" data-s="2"></span>';hydratePx(pb);}
+      const rot=RAD.on?'Parar o rádio':'Retomar o rádio';pb.setAttribute('aria-label',rot);pb.title=rot;}
+  }
+  try{if(typeof musicUpdateVol==='function')musicUpdateVol();}catch(e){}
+}
+/* chamados por showVehicleHUD / restoreWalkHUD (js/10) */
+function radioEntrar(){
+  if(!radTem())return;
+  if(radDentro){radUI();return;}   // ja esta dentro (troca de lugar): nao recomeca
+  radDentro=true;
+  if(!radOrdem.length)radEmbaralhar(-1);
+  radCarregar();
+  radUI();
+  if(RAD.on&&!radPausaJogo){radChiado();clearTimeout(radTimer);radTimer=setTimeout(radTocar,300);}
+}
+function radioSair(){
+  radDentro=false;clearTimeout(radTimer);radPausar();radUI();
+}
+/* chamado todo quadro por contAtivos (js/57): roda=false quando update() nao roda (pausa, craft, morte, menu) */
+function radioJogo(roda){
+  if(!roda){
+    if(!radPausaJogo){radPausaJogo=true;clearTimeout(radTimer);radPausar();radUI();}
+  }else if(radPausaJogo){
+    radPausaJogo=false;
+    if(radDentro&&RAD.on)radTocar();else radUI();
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){radPausar();}
+  else if(radDentro&&RAD.on&&!radPausaJogo)radTocar();
+});
+setInterval(()=>{if(radEl){radVolume();}},500);
+
+(function(){
+  const lig=(id,fn)=>{const b=radEl$(id);if(!b)return;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{aud();}catch(_){}fn();});};
+  lig('v-radio',()=>radPopup(!RAD.popup));
+  lig('rs-prox',()=>radProxima(true));
+  lig('rs-parar',()=>radParar());
+  lig('rs-fechar',()=>radPopup(false));
+  const h=radEl$('veh-hud');if(h)hydratePx(h);
+})();

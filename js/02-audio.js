@@ -537,7 +537,7 @@ function musicSchedule(){
   }
 }
 function musicUpdateVol(){
-  if(AC&&musicGain)musicGain.gain.setTargetAtTime(volFor('music')*MUSIC_BASE,AC.currentTime,.15);
+  if(AC&&musicGain)musicGain.gain.setTargetAtTime(volFor('music')*MUSIC_BASE*(window.radioTocando&&radioTocando()?0:1),AC.currentTime,.15);
 }
 function musicStart(){
   musicWanted=true;
