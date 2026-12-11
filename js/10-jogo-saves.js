@@ -686,12 +686,14 @@ function nearestCampfire(){
 function restoreWalkHUD(){
   // Always restore on-foot controls (fixes quit while driving → broken next game)
   const vh=$('veh-hud'); if(vh){vh.classList.add('hide');vh.classList.remove('pax');}
+  if(window.radioSair)radioSair();   // o radio para ao sair do veiculo (js/58)
   const show=['inv','atk','pick','run','swap','bpack'];
   for(const id of show){ const e=$(id); if(e) e.classList.remove('hide'); }
   touchGas=0; touchSteer=0;
 }
 function showVehicleHUD(){
   const vh=$('veh-hud'); if(vh){vh.classList.remove('hide');vh.classList.toggle('pax',imPassenger());}   // passageiro: so o botao de sair
+  if(window.radioEntrar)radioEntrar();   // o radio liga com a ultima escolha lembrada (js/58)
   const hide=['inv','atk','pick','run','swap','bpack'];
   for(const id of hide){ const e=$(id); if(e) e.classList.add('hide'); }
 }

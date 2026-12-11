@@ -17,7 +17,7 @@ const fonte = path.join(pacotes, '@fontsource', 'press-start-2p'), peer = path.j
 for (const f of [path.join(fonte, '400.css'), path.join(peer, 'dist', 'peerjs.min.js')]) if (!fs.existsSync(f)) falhar('Falta o arquivo ' + f);
 fs.rmSync(destino, { recursive: true, force: true });
 fs.mkdirSync(destino, { recursive: true });
-for (const nome of ['css', 'js']) fs.cpSync(path.join(raiz, nome), path.join(destino, nome), { recursive: true });
+for (const nome of ['css', 'js', 'audio']) if (fs.existsSync(path.join(raiz, nome))) fs.cpSync(path.join(raiz, nome), path.join(destino, nome), { recursive: true });   // audio/ = musicas do radio dos veiculos
 fs.copyFileSync(path.join(raiz, 'android', 'app.js'), path.join(destino, 'js', 'apk.js'));
 const copiar = (de, para) => { fs.mkdirSync(path.dirname(path.join(destino, para)), { recursive: true }); fs.copyFileSync(de, path.join(destino, para)); };
 /* fonte das telas: o CSS do pacote, apontando para as copias em css/vendor/ (a licenca vai junto) */

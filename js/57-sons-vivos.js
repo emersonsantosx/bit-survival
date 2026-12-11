@@ -495,6 +495,7 @@ function fogueiraStop(){if(fog&&AC){try{fog.out.gain.setTargetAtTime(0,AC.curren
    update() religa sozinho (os motores e a fogueira recalculam o ganho a cada quadro). */
 let contMudo=false;
 function contAtivos(roda){
+  if(window.radioJogo)radioJogo(roda);   // o radio dos veiculos (js/58) para e volta junto
   if(roda){contMudo=false;return;}
   if(contMudo)return;
   contMudo=true;
