@@ -264,6 +264,10 @@ function motorBuggyStop(){if(motorBuggy&&AC){try{motorBuggy.out.gain.setTargetAt
    velocidade. A moto de neve e a mais rapida do jogo, por isso o giro
    mais alto. So a moto de neve tem este motor; o carro continua mudo. */
 const SLED_RPM_IDLE=2800,SLED_RPM_PEAK=10000;
+/* Ganho menor que os outros motores: a moto de neve e bem aguda (filtro ate 2850 Hz + assobio do turbo) e o medio/agudo dela
+   mascarava o lo-fi do radio. Com SLED_GANHO=.5 o motor continua audivel, mas o medio dele cai para ~1,5x o nivel do radio
+   (antes ~3x), abaixo do ATV/buggy, e o lo-fi volta a aparecer. */
+const SLED_GANHO=.5;
 let motorSled=null;   // {ctx,out,osc1,osc2,osc3,lp,lfo}
 function motorSledStart(){
   if(!AC||!AOUT)return;
@@ -297,7 +301,7 @@ function motorSledUpdate(){
     const top=(vehSpec(v).top)||122;
     r=Math.min(1,Math.abs(v.spd||0)/top);
     rpm=SLED_RPM_IDLE+r*(SLED_RPM_PEAK-SLED_RPM_IDLE);
-    g=(0.03+r*0.10)*vol;
+    g=(0.03+r*0.10)*vol*SLED_GANHO;
   }
   const firing=rpm/120;
   try{
@@ -323,6 +327,10 @@ function motorSledStop(){if(motorSled&&AC){try{motorSled.out.gain.setTargetAtTim
    (0.65), que e o que da o ronco do motorzinho urbano. Com este, os quatro
    mapas tem motor. */
 const CAR_RPM_IDLE=1100,CAR_RPM_PEAK=6000;
+/* Ganho menor que os outros motores: o carro e o motor mais medio (medio 39% da energia, o maior dos quatro) e o ronco dele
+   sentava em cima do lo-fi do radio. Com CAR_GANHO=.5 o motor continua audivel, mas o medio dele cai para ~1,4x o nivel do
+   radio (antes ~2,8x), abaixo do ATV/buggy, e o lo-fi volta a aparecer. */
+const CAR_GANHO=.5;
 let motorCar=null;   // {ctx,out,osc1,osc2,lp,lfo}
 function motorCarStart(){
   if(!AC||!AOUT)return;
@@ -353,7 +361,7 @@ function motorCarUpdate(){
     const top=(vehSpec(v).top)||118;
     const r=Math.min(1,Math.abs(v.spd||0)/top);
     rpm=CAR_RPM_IDLE+r*(CAR_RPM_PEAK-CAR_RPM_IDLE);
-    g=(0.03+r*0.10)*vol;
+    g=(0.03+r*0.10)*vol*CAR_GANHO;
   }
   const firing=rpm/40;
   try{
