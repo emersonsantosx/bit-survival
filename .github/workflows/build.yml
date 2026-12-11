@@ -49,6 +49,8 @@ jobs:
           cp ../config.xml .
           # Copia o ícone para a raiz do projeto Cordova
           cp ../icon.png .
+          # Icones do app (adaptavel, monocromatico e iOS): o config.xml aponta para res/icon/...
+          cp -r ../res res
           # Android 15.x mira a API 36 (Android 16), exigencia da Play Store para apps novos e atualizacoes
           cordova platform add android@15.1.0
           # tela acesa, tela cheia com a area da camera e aviso de teclado (android/plugin-bit)

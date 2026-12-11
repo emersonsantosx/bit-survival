@@ -59,6 +59,7 @@ Versionamento Semântico: **MAJOR** quando o save antigo deixa de funcionar, **M
 | `tools/gerar-sprites-hud.py`, `tools/gerar-fonte-hud.py` | Geram `css/sprites-hud.css` e `css/fonte-hud.css` (paleta e desenho das molduras ficam no topo do gerador; rodar de novo depois de mudar) |
 | `tools/dependencias.js` | Gera `docs/dependencias.md`, o mapa de quem usa o quê entre os arquivos `js/` |
 | `config.xml`, `icon.png`, `.github/workflows/build.yml` | Geração do APK (Cordova) |
+| `res/icon/`, `tools/gerar-icones.py` | Ícones do app: Android adaptável (fundo, frente e monocromático para o ícone temático do Android 13+, em todas as densidades), iOS (quadrado sem transparência) e arquivos das lojas (`res/icon/loja/`: 512 da Play Store e 1024 da App Store). A arte de origem é `res/icon/origem/fogueira.png`; para refazer tudo: `python3 tools/gerar-icones.py` (precisa de Pillow e numpy). O `config.xml` aponta para esses arquivos e a CI copia `res/` para o projeto Cordova. A arte não leva canto arredondado nem máscara: quem recorta é o sistema. |
 | `android/`, `tools/preparar-apk.js`, `tools/assinar-apk.sh` | O que só existe no APK e a montagem da pasta do app (ver "Como gerar o APK") |
 
 Os arquivos `js/` compartilham funções globais; a ordem do número é a ordem de carregamento. Para ver as dependências: `node tools/dependencias.js`.

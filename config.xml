@@ -5,7 +5,7 @@
     <author email="emerson.alves2002@outlook.com">Emerson</author>
     <content src="index.html" />
     
-    <!-- Ícone principal do jogo -->
+    <!-- Ícone padrão do jogo (a arte da fogueira, quadrada e sem cantos; quem arredonda é o sistema). Tudo sai de tools/gerar-icones.py -->
     <icon src="icon.png" />
 
     <!-- Tela do app: deitado nos dois lados, tela cheia e fundo escuro na abertura (o resto fica em android/) -->
@@ -20,9 +20,33 @@
     <allow-intent href="https://*/*" />
     <platform name="android">
         <allow-intent href="market:*" />
+        <!-- Ícone adaptável (Android 8+): fundo e frente em camadas separadas, mais a forma monocromática do ícone temático (Android 13+).
+             src = quadrado completo para o Android 7 (sem ícone adaptável). Arquivos em res/icon/android -->
+        <icon density="ldpi" src="res/icon/android/ldpi-legacy.png" background="res/icon/android/ldpi-background.png" foreground="res/icon/android/ldpi-foreground.png" monochrome="res/icon/android/ldpi-monochrome.png" />
+        <icon density="mdpi" src="res/icon/android/mdpi-legacy.png" background="res/icon/android/mdpi-background.png" foreground="res/icon/android/mdpi-foreground.png" monochrome="res/icon/android/mdpi-monochrome.png" />
+        <icon density="hdpi" src="res/icon/android/hdpi-legacy.png" background="res/icon/android/hdpi-background.png" foreground="res/icon/android/hdpi-foreground.png" monochrome="res/icon/android/hdpi-monochrome.png" />
+        <icon density="xhdpi" src="res/icon/android/xhdpi-legacy.png" background="res/icon/android/xhdpi-background.png" foreground="res/icon/android/xhdpi-foreground.png" monochrome="res/icon/android/xhdpi-monochrome.png" />
+        <icon density="xxhdpi" src="res/icon/android/xxhdpi-legacy.png" background="res/icon/android/xxhdpi-background.png" foreground="res/icon/android/xxhdpi-foreground.png" monochrome="res/icon/android/xxhdpi-monochrome.png" />
+        <icon density="xxxhdpi" src="res/icon/android/xxxhdpi-legacy.png" background="res/icon/android/xxxhdpi-background.png" foreground="res/icon/android/xxxhdpi-foreground.png" monochrome="res/icon/android/xxxhdpi-monochrome.png" />
         <!-- Android 16 (API 36) deixa de respeitar a trava de orientacao em telas grandes (tablets e dobraveis), exceto em jogos: declara o app como jogo -->
         <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
             <application android:appCategory="game" />
         </edit-config>
+    </platform>
+    <!-- iOS: quadrado cheio, sem transparência e sem cantos (o iOS arredonda sozinho). Só vale quando houver build iOS (precisa de um Mac); no Android não faz nada -->
+    <platform name="ios">
+        <icon src="res/icon/ios/icon-20.png" width="20" height="20" />
+        <icon src="res/icon/ios/icon-29.png" width="29" height="29" />
+        <icon src="res/icon/ios/icon-40.png" width="40" height="40" />
+        <icon src="res/icon/ios/icon-58.png" width="58" height="58" />
+        <icon src="res/icon/ios/icon-60.png" width="60" height="60" />
+        <icon src="res/icon/ios/icon-76.png" width="76" height="76" />
+        <icon src="res/icon/ios/icon-80.png" width="80" height="80" />
+        <icon src="res/icon/ios/icon-87.png" width="87" height="87" />
+        <icon src="res/icon/ios/icon-120.png" width="120" height="120" />
+        <icon src="res/icon/ios/icon-152.png" width="152" height="152" />
+        <icon src="res/icon/ios/icon-167.png" width="167" height="167" />
+        <icon src="res/icon/ios/icon-180.png" width="180" height="180" />
+        <icon src="res/icon/ios/icon-1024.png" width="1024" height="1024" />
     </platform>
 </widget>

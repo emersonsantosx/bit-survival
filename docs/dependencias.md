@@ -11,7 +11,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 01-base | 59 | 47 | 12 | 0 | 0 | 47 |
 | 02-audio | 75 | 45 | 29 | 1 | 7 | 33 |
 | 03-dados | 60 | 47 | 13 | 0 | 2 | 30 |
-| 04-estado | 90 | 84 | 6 | 0 | 7 | 49 |
+| 04-estado | 90 | 84 | 6 | 0 | 7 | 50 |
 | 05-geometria | 60 | 44 | 16 | 0 | 11 | 26 |
 | 06-interiores-portas | 42 | 27 | 15 | 0 | 8 | 10 |
 | 07-loot-mapa | 68 | 34 | 34 | 0 | 13 | 15 |
@@ -64,8 +64,8 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 54-backup | 8 | 0 | 8 | 0 | 4 | 0 |
 | 55-privacidade | 0 | 0 | 0 | 0 | 1 | 0 |
 | 56-fogo | 5 | 4 | 1 | 0 | 3 | 3 |
-| 57-sons-vivos | 57 | 12 | 45 | 0 | 5 | 6 |
-| 58-radio | 31 | 3 | 28 | 0 | 3 | 2 |
+| 57-sons-vivos | 59 | 12 | 47 | 0 | 5 | 6 |
+| 58-radio | 38 | 3 | 35 | 0 | 4 | 2 |
 
 ## Matriz: quantos usos cada arquivo (linha) faz de globais de outro (coluna)
 
@@ -128,7 +128,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 55-privacidade |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |
 | 56-fogo | 19 |  |  | 2 |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
 | 57-sons-vivos |  | 199 |  | 22 | 4 |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . | 1 |
-| 58-radio |  | 5 | 7 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 | . |
+| 58-radio |  | 5 | 7 | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
 
@@ -136,7 +136,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
-| P | let | 04-estado:15 | 34 | 2357 |
+| P | let | 04-estado:15 | 35 | 2361 |
 | ctx | const | 01-base:28 | 31 | 1307 |
 | selectedMap | let | 04-estado:3 | 31 | 249 |
 | MP | let | 04-estado:20 | 29 | 723 |
@@ -223,8 +223,8 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 - **47-fantasma-mecanica** (49): GH_COOLDOWN, GH_VOLTA, GH_DEMORA, GH_OLHAR, GH_VEL, GH_CONE, GH_FALHA, GH_APAGAO, GH_MARCA, ghMarcaMem, hauntOf, ghInRoom, ghEntre, ghCurva, GH_G, ghNavBuild, ghPonto, ghCel, ghCampo, ghDescida, ghReta, ghLugar, ghBus, ghRuido, ghNota, ...
 - **54-backup** (8): BK_KEY, BK_MAX_VALOR, BK_MAX_TOTAL, backupChaves, backupMontar, backupLer, backupAplicar, backupNome
 - **56-fogo** (1): fogoLingua
-- **57-sons-vivos** (45): svTom, ZATK, svMotosserra, svGole, ATV_RPM_IDLE, ATV_RPM_PEAK, motorATV, motorATVStart, motorATVStop, BUGGY_RPM_IDLE, BUGGY_RPM_PEAK, motorBuggy, motorBuggyStart, motorBuggyStop, SLED_RPM_IDLE, SLED_RPM_PEAK, motorSled, motorSledStart, motorSledStop, CAR_RPM_IDLE, CAR_RPM_PEAK, motorCar, motorCarStart, motorCarStop, FOG_RANGE, ...
-- **58-radio** (28): RADIO_FAIXAS, RADIO_KEY, RAD, radSalvar, radEl, radOrdem, radPos, radDentro, radPausaJogo, radErros, radTimer, radSemSinal, radTem, radEl$, radTocando, radEmbaralhar, radFaixa, RADIO_GANHO, radVolume, radElemento, radChiado, radCarregar, radTocar, radPausar, radProxima, ...
+- **57-sons-vivos** (47): svTom, ZATK, svMotosserra, svGole, ATV_RPM_IDLE, ATV_RPM_PEAK, motorATV, motorATVStart, motorATVStop, BUGGY_RPM_IDLE, BUGGY_RPM_PEAK, motorBuggy, motorBuggyStart, motorBuggyStop, SLED_RPM_IDLE, SLED_RPM_PEAK, SLED_GANHO, motorSled, motorSledStart, motorSledStop, CAR_RPM_IDLE, CAR_RPM_PEAK, CAR_GANHO, motorCar, motorCarStart, ...
+- **58-radio** (35): RADIO_FAIXAS, RADIO_KEY, RAD, radSalvar, radEl, radOrdem, radPos, radDentro, radPausaJogo, radErros, radTimer, radSemSinal, radVeiculo, radPopupTimer, radPopupOculto, RAD_POPUP_TEMPO, radTem, radEl$, radTocando, radEmbaralhar, radFaixa, radOrdemValida, radGuardar, RADIO_GANHO, radVolume, ...
 
 ## Possivelmente mortas (revisar antes de apagar: podem ser chamadas por onclick no HTML ou pelos testes)
 
