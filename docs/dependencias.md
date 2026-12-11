@@ -9,18 +9,18 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | Arquivo | Globais | Usadas fora | So internas | Possivelmente mortas | Depende de (arquivos) | Usado por (arquivos) |
 |---|---:|---:|---:|---:|---:|---:|
 | 01-base | 59 | 47 | 12 | 0 | 0 | 47 |
-| 02-audio | 75 | 42 | 32 | 1 | 7 | 32 |
-| 03-dados | 60 | 47 | 13 | 0 | 2 | 29 |
+| 02-audio | 75 | 45 | 29 | 1 | 7 | 33 |
+| 03-dados | 60 | 47 | 13 | 0 | 2 | 30 |
 | 04-estado | 90 | 84 | 6 | 0 | 7 | 49 |
 | 05-geometria | 60 | 44 | 16 | 0 | 11 | 26 |
 | 06-interiores-portas | 42 | 27 | 15 | 0 | 8 | 10 |
-| 07-loot-mapa | 68 | 33 | 35 | 0 | 13 | 14 |
+| 07-loot-mapa | 68 | 34 | 34 | 0 | 13 | 15 |
 | 08-cidade-vilas-marcos | 54 | 26 | 27 | 1 | 12 | 21 |
 | 09-milharal-geracao | 73 | 41 | 32 | 0 | 14 | 12 |
-| 10-jogo-saves | 119 | 86 | 33 | 0 | 16 | 20 |
-| 11-pesca-update | 48 | 14 | 34 | 0 | 17 | 21 |
+| 10-jogo-saves | 120 | 87 | 33 | 0 | 16 | 21 |
+| 11-pesca-update | 48 | 14 | 34 | 0 | 17 | 22 |
 | 12-crafting-multiplayer | 76 | 29 | 47 | 0 | 15 | 24 |
-| 13-render-personagens | 98 | 53 | 45 | 0 | 14 | 30 |
+| 13-render-personagens | 98 | 54 | 44 | 0 | 14 | 31 |
 | 14-arquitetura-luz-ambiente | 0 | 0 | 0 | 0 | 18 | 0 |
 | 15-missoes-ui-controles | 89 | 22 | 67 | 0 | 11 | 17 |
 | 16-orientacao | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -43,7 +43,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 33-dano-visual | 0 | 0 | 0 | 0 | 5 | 0 |
 | 34-caminhos-naturais | 16 | 7 | 9 | 0 | 2 | 4 |
 | 35-veiculo-agua | 6 | 4 | 2 | 0 | 4 | 1 |
-| 36-posto-vigia | 0 | 0 | 0 | 0 | 4 | 0 |
+| 36-posto-vigia | 0 | 0 | 0 | 0 | 10 | 0 |
 | 37-interiores-lojas | 0 | 0 | 0 | 0 | 6 | 0 |
 | 38-interiores-casas | 0 | 0 | 0 | 0 | 5 | 0 |
 | 39-interiores-genericos | 0 | 0 | 0 | 0 | 2 | 0 |
@@ -65,7 +65,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 55-privacidade | 0 | 0 | 0 | 0 | 1 | 0 |
 | 56-fogo | 5 | 4 | 1 | 0 | 3 | 3 |
 | 57-sons-vivos | 57 | 12 | 45 | 0 | 5 | 6 |
-| 58-radio | 30 | 3 | 27 | 0 | 3 | 2 |
+| 58-radio | 31 | 3 | 28 | 0 | 3 | 2 |
 
 ## Matriz: quantos usos cada arquivo (linha) faz de globais de outro (coluna)
 
@@ -80,10 +80,10 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 07-loot-mapa | 135 | 3 | 30 | 139 | 3 | 9 | . | 14 | 22 | 2 | 5 | 4 | 5 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 08-cidade-vilas-marcos | 136 | 3 | 20 | 143 | 23 |  | 3 | . | 5 |  | 3 | 3 | 27 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 09-milharal-geracao | 213 | 11 | 87 | 298 | 42 |  | 1 | 43 | . | 2 | 3 | 8 | 125 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 10-jogo-saves | 87 | 50 | 61 | 734 | 19 | 3 | 12 | 9 | 10 | . | 80 | 24 | 10 |  | 18 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 | 2 |
+| 10-jogo-saves | 87 | 51 | 62 | 742 | 19 | 3 | 12 | 9 | 10 | . | 81 | 24 | 10 |  | 18 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 | 2 |
 | 11-pesca-update | 270 | 40 | 88 | 931 | 64 | 2 | 3 | 5 | 24 | 67 | . | 14 | 13 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  | 2 | 6 |  |
 | 12-crafting-multiplayer | 59 | 30 | 33 | 722 | 9 | 1 | 11 | 7 | 13 | 48 | 33 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |  |  |  |  |  |  |  |  |  |  |
-| 13-render-personagens | 256 | 25 | 24 | 211 | 10 | 21 | 2 |  |  | 2 | 7 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 1 |  |  |
+| 13-render-personagens | 256 | 25 | 24 | 215 | 10 | 21 | 2 |  |  | 2 | 7 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 1 |  |  |
 | 14-arquitetura-luz-ambiente | 700 | 13 | 28 | 334 | 17 |  | 10 | 10 | 24 | 8 | 6 | 1 | 145 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  | 1 |  |  |  |  |  |  |  |  | 2 |  |  |
 | 15-missoes-ui-controles | 185 | 62 | 21 | 260 |  |  | 17 |  |  | 68 | 10 | 24 | 6 |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |
 | 16-orientacao | 2 |  |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -106,7 +106,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 33-dano-visual | 1 |  |  | 5 |  |  |  | 1 |  |  |  | 1 | 19 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 34-caminhos-naturais |  |  | 4 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 35-veiculo-agua | 24 |  |  | 7 | 6 |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 36-posto-vigia | 40 |  |  | 49 | 5 |  |  |  | 9 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 36-posto-vigia | 44 | 3 | 2 | 76 | 5 |  | 1 |  | 9 | 3 | 2 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 37-interiores-lojas | 7 |  | 2 | 9 |  | 98 |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 38-interiores-casas | 6 |  |  | 9 |  | 20 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 39-interiores-genericos |  |  |  | 1 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -127,7 +127,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 54-backup | 5 | 2 |  | 3 |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |
 | 55-privacidade |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |
 | 56-fogo | 19 |  |  | 2 |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
-| 57-sons-vivos |  | 188 |  | 22 | 4 |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . | 1 |
+| 57-sons-vivos |  | 199 |  | 22 | 4 |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . | 1 |
 | 58-radio |  | 5 | 7 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
@@ -136,16 +136,16 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
-| P | let | 04-estado:15 | 34 | 2322 |
+| P | let | 04-estado:15 | 34 | 2357 |
 | ctx | const | 01-base:28 | 31 | 1307 |
 | selectedMap | let | 04-estado:3 | 31 | 249 |
 | MP | let | 04-estado:20 | 29 | 723 |
-| T | let | 04-estado:15 | 25 | 156 |
+| T | let | 04-estado:15 | 26 | 158 |
 | R | funcao | 13-render-personagens:2 | 23 | 1131 |
+| beep | funcao | 02-audio:45 | 23 | 143 |
 | rnd | const | 01-base:16 | 22 | 447 |
-| beep | funcao | 02-audio:45 | 22 | 139 |
-| clamp | const | 01-base:4 | 21 | 137 |
-| toast | funcao | 11-pesca-update:1390 | 21 | 103 |
+| toast | funcao | 11-pesca-update:1391 | 22 | 106 |
+| clamp | const | 01-base:4 | 21 | 139 |
 | sendEvt | funcao | 12-crafting-multiplayer:79 | 21 | 66 |
 | WW | let | 03-dados:2 | 20 | 107 |
 | WH | let | 03-dados:2 | 20 | 96 |
@@ -160,20 +160,20 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | solidPoint | funcao | 05-geometria:364 | 15 | 34 |
 | trees | let | 04-estado:11 | 14 | 61 |
 | weather | let | 04-estado:6 | 13 | 92 |
+| ITEMS | const | 03-dados:182 | 13 | 79 |
 | campfires | let | 04-estado:11 | 13 | 43 |
-| ITEMS | const | 03-dados:182 | 12 | 78 |
 | animals | let | 04-estado:11 | 12 | 45 |
 | onCityRoad | funcao | 08-cidade-vilas-marcos:9 | 12 | 24 |
-| say | funcao | 11-pesca-update:1339 | 11 | 95 |
+| say | funcao | 11-pesca-update:1340 | 11 | 95 |
+| rint | const | 01-base:17 | 11 | 77 |
 | dark | let | 04-estado:15 | 11 | 68 |
 | aud | funcao | 02-audio:13 | 11 | 62 |
 | tents | let | 04-estado:11 | 11 | 23 |
+| addItem | funcao | 04-estado:273 | 11 | 22 |
 | W | let | 01-base:49 | 10 | 96 |
-| rint | const | 01-base:17 | 10 | 75 |
 | rocks | let | 04-estado:11 | 10 | 56 |
 | rebuildSolidGrid | funcao | 05-geometria:413 | 10 | 35 |
 | atkHeld | let | 04-estado:17 | 10 | 21 |
-| addItem | funcao | 04-estado:273 | 10 | 21 |
 | $ | const | 01-base:2 | 9 | 193 |
 | Z | let | 01-base:49 | 9 | 133 |
 | H | let | 01-base:49 | 9 | 100 |
@@ -183,37 +183,37 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | lakes | let | 04-estado:11 | 9 | 34 |
 | sprintHeld | let | 04-estado:17 | 9 | 17 |
 | track | funcao | 15-missoes-ui-controles:62 | 9 | 14 |
-| AC | let | 02-audio:2 | 8 | 360 |
+| AC | let | 02-audio:2 | 8 | 362 |
 | CFG | const | 01-base:129 | 8 | 83 |
 | joy | const | 04-estado:205 | 8 | 62 |
 | volFor | funcao | 02-audio:35 | 8 | 38 |
 | wallBlocks | funcao | 05-geometria:546 | 8 | 25 |
 | vehKind | funcao | 08-cidade-vilas-marcos:450 | 8 | 23 |
-| seeIn | funcao | 13-render-personagens:1884 | 8 | 20 |
+| seeIn | funcao | 13-render-personagens:1885 | 8 | 20 |
 | pushOut | funcao | 05-geometria:448 | 8 | 15 |
 | removeInv | funcao | 04-estado:289 | 8 | 12 |
 | vehicles | let | 04-estado:11 | 7 | 54 |
 | KBM | let | 01-base:45 | 7 | 33 |
 | DAY_SECONDS | const | 03-dados:8 | 7 | 30 |
-| camX | let | 01-base:49 | 7 | 25 |
+| countInv | funcao | 04-estado:284 | 7 | 26 |
 
 (122 no total, mostrando ate 60)
 
 ## Candidatas a esconder (so usadas dentro do proprio arquivo)
 
 - **01-base** (12): makeLightSprite, mmC, dispH, UI_REF, UI_MAX, MQ_H, MQ_W, UIS, uiClasses, applyUiScale, PERF_TIERS, _cl
-- **02-audio** (32): muted, ambientSrc, ambientGain, rainNoise, ACT, _sndT, UI_SEM_TOQUE, stepNoise, ZVB, AVB, musicWanted, musicOn, musicGain, musicTimer, musicNext, musicStepN, musicVerb, MUSIC_BASE, MUSIC_STEP, MUSIC_CACHE, ksBuf, MUSIC_CHORDS, MUSIC_PATTERN, MUSIC_MELODY, musicPluck, ...
+- **02-audio** (29): muted, ambientSrc, rainNoise, ACT, _sndT, UI_SEM_TOQUE, stepNoise, ZVB, AVB, musicWanted, musicOn, musicGain, musicTimer, musicNext, musicStepN, musicVerb, MUSIC_BASE, MUSIC_STEP, MUSIC_CACHE, ksBuf, MUSIC_CHORDS, MUSIC_PATTERN, MUSIC_MELODY, musicPluck, musicSchedule, ...
 - **03-dados** (13): pxLines, pxRot, PXURL, PXCV, PXLIT, FISH_TPL, fishGrid, FISH_POOL, WX_BASE, WX_IN, WX_OUT, SEED_POOL, ZUNLOCK
 - **04-estado** (6): MP_HOST_ALL, chatLog, chatUnread, chatTime, chatAddHistory, chatShowEmpty
 - **05-geometria** (16): iceOf, ICE_VW, iceVehicles, orlaHit, _PAVE, _SANDP, orlaPatterns, TERR, SPG_C, spgSync, WG_C, WG, wallGrid, SOLID_GRID, wallBlockerAt, obbHitsCircle
 - **06-interiores-portas** (15): ROOMFURN, BLD_ROOMS, ROOM_FLOOR, INTQ, DOOR_BREAK, doorHearable, doorSound, SLEEPERS, KEEPF, organizeFurn, bldSpawnPoint, roomSpawnPoint, SEED_BONUS, bonusSpot, FLASH_BONUS
-- **07-loot-mapa** (35): LOOT_RESPAWN, PING_LIFE, pingAdd, pingBadge, pingCandidate, pingCol, myColor, wpColor, mmMark, bmDiamond, wpUpdate, WP_COL, wpDist, wpPick, bigTimer, bigPrevState, bigMapTap, drawPingsMini, RG_CELL, RG_FRAC, RG_TREE_S, RG_ROCK_S, RG_BT, RG_BR, RG_SET_T, ...
+- **07-loot-mapa** (34): PING_LIFE, pingAdd, pingBadge, pingCandidate, pingCol, myColor, wpColor, mmMark, bmDiamond, wpUpdate, WP_COL, wpDist, wpPick, bigTimer, bigPrevState, bigMapTap, drawPingsMini, RG_CELL, RG_FRAC, RG_TREE_S, RG_ROCK_S, RG_BT, RG_BR, RG_SET_T, RG_SET_R, ...
 - **08-cidade-vilas-marcos** (27): bldDims, bldDims0, bldSize, cityPickType, cityBlocks, cityFillBlock, cityFillBlockOld, cityRubble, cityPark, cityPlaza, cityHouseFence, bldSizeRural, ruralPickType, genTown, ruralCarFree, SLED_COLS, BUGGY_COLS, ATV_COLS, prints, tracks, LM_SIDE_D, LM_SIDE_S, chestLoot, lmCurse, TRACK_W, ...
 - **09-milharal-geracao** (32): CORNT, genField, YT, _stalkCache, worldFlavor, MM_K, buildMinimap, bigBase, ANIMAL_PREY, ANIMAL_HP, ANIMAL_ATK_SPD, ANIMAL_FLEE_SPD, ANIMAL_MID, BIRD_MAP, BIRD_FLOCK, birds, birdsReady, flockT, birdChirpT, birdSeq, BKEYS, BST, birdAnchors, birdOK, birdSound, ...
 - **10-jogo-saves** (33): SAVE_KEY, SAVE_PREFIX, SAVE_VER, slotKey, autoSlot, packObj, canSave, saveWorldOk, saveDayScale, iceLoad, doorsLoad, normalizeLoadout, GUEST_SKIP, guestKey, guestForget, FRUIT_FOOD, eatLock, SEED_OF, seedGain, giveSeedFor, applyUse, consumeOne, chooseWeapon, dropWeaponFromArsenal, buildWeaponWheel, ...
 - **11-pesca-update** (34): fishPop, reelHeld, rr, fishCastWait, fishPickSpecies, tryFish, fishStartReel, fishEnd, drawFishLine, autoSwitchMelee, meleeDmg, TEMP_MAP, envTemp, tempTick, BURN_R, BURN_T, BURN_DPS, burnTick, updateP, updateZ, CHAINSAW_LEN, CHAINSAW_R, chainsawHit, CAM_FAR, camSpeedZoom, ...
 - **12-crafting-multiplayer** (47): craftLock, craft, STRUCT_EVT, LOCAL_GRACE, handleEvt, loadPeerJS, makeRoomCode, joinFormSync, joinErrMsg, lastRoomSet, lastRoomForget, hostRetryTimer, hostOpenPeer, hostSignalRetry, RECONN_MAX_MS, showReconnectUI, updateReconnectUI, hideReconnectUI, mpReconnectFail, mpGuestReconnectAttempt, hostResumeGuest, guestResumed, hostBuildWorld, MAP_NOME, hostSync, ...
-- **13-render-personagens** (45): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, meleeLeft, swingAngle, _heldCv, _heldG, _heldZ, drawHeld, TWO_HAND, TURN_K, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, TREE_ALTS, treeAlt, SNOWTOP, ...
+- **13-render-personagens** (44): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, meleeLeft, swingAngle, _heldCv, _heldG, _heldZ, drawHeld, TWO_HAND, TURN_K, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, TREE_ALTS, treeAlt, SNOWTOP, ...
 - **15-missoes-ui-controles** (67): MS_GROUPS, msRng, MS, msDef, ACH, ACH_MAPS, ACHD, achSave, achCheck, achSet, achMeta, _statPx, _statPy, _statSaveT, fmtDur, renderStats, achTab, achRow, renderAch, renderHostWorlds, bindSlider, bindToggle, bindSliderResize, bindSeg, CFG_DEF, ...
 - **29-sala-multiplayer** (2): LOB_COL, lobbyLeave
 - **30-desempenho** (8): GC_SZ, GC_M, GC_MAX, GC, layerBlock, layerDraw, layerWarm, groundPaint
@@ -224,7 +224,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 - **54-backup** (8): BK_KEY, BK_MAX_VALOR, BK_MAX_TOTAL, backupChaves, backupMontar, backupLer, backupAplicar, backupNome
 - **56-fogo** (1): fogoLingua
 - **57-sons-vivos** (45): svTom, ZATK, svMotosserra, svGole, ATV_RPM_IDLE, ATV_RPM_PEAK, motorATV, motorATVStart, motorATVStop, BUGGY_RPM_IDLE, BUGGY_RPM_PEAK, motorBuggy, motorBuggyStart, motorBuggyStop, SLED_RPM_IDLE, SLED_RPM_PEAK, motorSled, motorSledStart, motorSledStop, CAR_RPM_IDLE, CAR_RPM_PEAK, motorCar, motorCarStart, motorCarStop, FOG_RANGE, ...
-- **58-radio** (27): RADIO_FAIXAS, RADIO_KEY, RAD, radSalvar, radEl, radOrdem, radPos, radDentro, radPausaJogo, radErros, radTimer, radSemSinal, radTem, radEl$, radTocando, radEmbaralhar, radFaixa, radVolume, radElemento, radChiado, radCarregar, radTocar, radPausar, radProxima, radParar, ...
+- **58-radio** (28): RADIO_FAIXAS, RADIO_KEY, RAD, radSalvar, radEl, radOrdem, radPos, radDentro, radPausaJogo, radErros, radTimer, radSemSinal, radTem, radEl$, radTocando, radEmbaralhar, radFaixa, RADIO_GANHO, radVolume, radElemento, radChiado, radCarregar, radTocar, radPausar, radProxima, ...
 
 ## Possivelmente mortas (revisar antes de apagar: podem ser chamadas por onclick no HTML ou pelos testes)
 

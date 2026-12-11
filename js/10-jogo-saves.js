@@ -83,7 +83,7 @@ function saveGame(){
       zombies:zombies.filter(z=>!z.dead).map(z=>[_q(z.x,1),_q(z.y,1),z.kind,_q(z.hp,1),_q(z.max,1),_q(z.spd,2),z.dmg,z.si,window.goreSavePack?goreSavePack(z):0]),
       vehicles:vehicles.map(packObj), animals:animals.map(packObj), fires:campfires.map(packObj), tents:tents.map(t=>({x:Math.round(t.x),y:Math.round(t.y)})),
       decals:decals.map(d=>[_q(d.x,1),_q(d.y,1),_q(d.l,1)]),
-      chests:chestList.map(c=>c.open?1:0), rl:lootStatePack(),
+      chests:chestList.map(c=>c.open?1:0), rl:lootStatePack(), twl:window.towerLootPack?towerLootPack():0,
       ice:icePack(),
       plots:plotsPack(),fr:fruitPack(),gh:ghPack(),fn:fencePack(),br:structPack(),pf:cellPack(),
       doors:doorsPack(),bx:stashPack(),wl:wellPack(),lg:logPack()
@@ -182,6 +182,7 @@ function restoreWorldState(d){
   tents=Array.isArray(d.tents)?d.tents.filter(t=>t&&Number.isFinite(t.x)&&Number.isFinite(t.y)).map(t=>({x:t.x,y:t.y})):[];
   if(Array.isArray(d.chests))d.chests.forEach((v,i)=>{if(chestList[i]&&v)chestList[i].open=true;});
   lootStateLoad(d.rl);
+  if(window.towerLootLoad)towerLootLoad(d.twl);
   iceLoad(d.ice);
   const oldRooms=window.INT_LAYOUT&&(d.il|0)<INT_LAYOUT;   // save com a arrumacao antiga dos interiores (js/38)
   plotsLoad(d.plots);fruitLoad(d.fr);ghLoad(d.gh);structLoad(oldRooms?intOldKeys(d.br):d.br);fenceLoad(d.fn);cellLoad(d.pf);
@@ -630,6 +631,7 @@ function nearestStove(){
    com um pequeno desempate pela direcao em que ele olha (o que esta de frente vence o que esta nas costas).
    A porta ganha um bonus (e fina e a pessoa encosta nela de proposito) e o alvo anterior ganha folga para o botao nao ficar trocando. */
 function pickTarget(){
+  if(P&&P.tw&&!P.dead&&!P.inVehicle){const q=window.towerTarget?towerTarget():null;P._ptKey=q?q.key:null;return q;}   // no alto do posto de vigia so a cabine (js/36)
   if(!P||P.dead||P.inVehicle||P.tw)return null;
   const c=[];
   const add=(o,px,py,key)=>{o.key=key;o.px=px;o.py=py;c.push(o);};
@@ -793,6 +795,21 @@ function updateVehicles(dt){
     }
   }
 }
+/* assa o que esta na mao em cf (fogueira, fogao ou lareira); cf.torre: fogao do posto de vigia, onde nada pode cair no chao */
+function cookDo(cf,ck){
+  const raw=P.hold;
+  if(cf.torre&&!P.inv.some(s=>s.t===ck.out)&&P.inv.length>=invCap()&&countInv(raw)>1){toast('Inventário cheio');beep(140,.06,'square',.04);return;}
+  removeInv(raw,1);
+  if(!addItem(ck.out,ck.n)){
+    for(let q=0;q<ck.n;q++)items.push({t:ck.out,x:P.x+q*3,y:P.y});
+    if(MP.active) sendEvt('itemAdded', {t:ck.out, x:P.x, y:P.y});
+  }
+  if(countInv(raw)<=0){P.hold=null;EAT=null;buildInv();}
+  track('cook');
+  toast(ck.n>1?ITEMS[ck.out].n+'! x'+ck.n:ITEMS[ck.out].n+'!');
+  cookSizzle();
+  for(let i=0;i<8;i++)parts.push({x:cf.x+rnd(-8,8),y:cf.y-6,vx:rnd(-20,20),vy:rnd(-60,-20),t:.6,c:'#ffd27a'});
+}
 function cookOf(t){
   if(isFishItem(t))return {out:'cookedfish',n:(FISH[ITEMS[t].fish]||{yield:1}).yield};
   if(t==='meat')return {out:'cookedmeat',n:1};
@@ -818,24 +835,11 @@ function pickup(){
   if(P.fish){cancelFishing(P.fish.ph===2?'Você soltou a linha':'Você recolheu a linha');return;}
   if(P.sleeping){wakeUp(false);return;}
   if(P.sitting){logStand();return;}   // sentado: o botao de interacao levanta (o analogico tambem)
-  if(P.tw)return;   // no alto do posto de vigia nada do chao esta ao alcance
+  if(P.tw){if(window.towerUse)towerUse();return;}   // no alto do posto de vigia nada do chao esta ao alcance, so a cabine (js/36)
 
   const cf=nearestCampfire()||nearestStove();
   const ck=cf&&P.hold?cookOf(P.hold):null;
-  if(ck){ // só assa o que está na mão
-    const raw=P.hold;
-    removeInv(raw,1);
-    if(!addItem(ck.out,ck.n)){
-      for(let q=0;q<ck.n;q++)items.push({t:ck.out,x:P.x+q*3,y:P.y});
-      if(MP.active) sendEvt('itemAdded', {t:ck.out, x:P.x, y:P.y});
-    }
-    if(countInv(raw)<=0){P.hold=null;EAT=null;buildInv();}
-    track('cook');
-    toast(ck.n>1?ITEMS[ck.out].n+'! x'+ck.n:ITEMS[ck.out].n+'!');
-    cookSizzle();
-    for(let i=0;i<8;i++)parts.push({x:cf.x+rnd(-8,8),y:cf.y-6,vx:rnd(-20,20),vy:rnd(-60,-20),t:.6,c:'#ffd27a'});
-    return;
-  }
+  if(ck){cookDo(cf,ck);return;}   // só assa o que está na mão
   const TG=pickTarget();   // alvo mais perto do personagem (porta, cama, baú, torneira, item ou veiculo)
   {const tap=TG&&TG.k==='tap'&&TG.tap;   // torneira da pia (cozinha e banheiro): bebe direto ou enche uma garrafa
     if(tap){

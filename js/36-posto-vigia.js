@@ -28,7 +28,7 @@ const inCab=(x,y)=>!!TW&&x>TW.ix&&x<TW.ix+CW&&y>TW.iy&&y<TW.iy+CH;
 
 /* ---------- geracao ---------- */
 function towerGen(seed){
-  TW=null;roofA=1;topA=1;
+  TW=null;roofA=1;topA=1;TWL={};
   if(selectedMap!=='forest')return;
   const rr=mkRr((seed|0)*1103515245+4271);
   let F=null;
@@ -100,6 +100,69 @@ function towerTick(dt){
 }
 /* onde os zumbis vao quando o alvo esta no alto: o pe da escada */
 function towerAim(o){return o&&o.tw&&TW?{x:TW.cx,y:TW.foot+10}:o;}
+
+/* ---------- o que se faz la em cima ----------
+   Dentro da cabine (P.tw===2): a CAMA dorme (so a noite, como as outras; la em cima os zumbis nao chegam, entao a regra de "zumbi por perto" nao vale e
+   o descanso cura como cama coberta), o FOGAO assa o que estiver na mao e a ESTANTE e a MESA DO RADIO podem ser revistadas (de novo a cada 3 dias).
+   Na passarela, fora da cabine, a camera se afasta para o jogador ver mais longe; ao entrar na cabine a visao volta ao normal. */
+const CAM_TORRE=.42;   // afastamento maximo da camera na passarela (o carro chega a .3 em js/11)
+const TW_ALCANCE=17;
+const TW_SAQUE={
+  shelf:{tab:['food','water','food','bandage','cloth','water'],q:[2,3],txt:'Você revistou a estante'},
+  desk:{tab:['ammo','ammo','bandage','cloth'],q:[1,2],med:.12,txt:'Você revistou a mesa do rádio'}
+};
+let TWL={};   // peca -> T da ultima revista (vai no save, TWL no js/10)
+const saquePronto=k=>!(k in TWL)||T>=TWL[k]+LOOT_RESPAWN;
+const rectDist=f=>{const dx=Math.max(f.x-P.x,0,P.x-f.x-f.w),dy=Math.max(f.y-P.y,0,P.y-f.y-f.h);return Math.hypot(dx,dy)-P.r;};
+function towerTarget(){
+  if(!TW||P.tw!==2||P.dead||P.inVehicle||P.sleeping)return null;
+  let best=null;
+  for(const f of TW.furn){
+    const d=rectDist(f);if(d>=TW_ALCANCE)continue;
+    const ok=f.k==='cot'||(f.k==='stove'&&P.hold&&cookOf(P.hold))||(TW_SAQUE[f.k]&&saquePronto(f.k));
+    if(!ok||(best&&d>=best.d))continue;
+    best={k:'twf',f,d:Math.max(0,d),b:0,px:clamp(P.x,f.x,f.x+f.w),py:clamp(P.y,f.y,f.y+f.h),key:'tw'+f.k};
+  }
+  return best;
+}
+function towerBed(f){
+  const sl={x:Math.round(f.x+f.w/2),y:Math.round(f.y+f.h/2),s:'t',hx:0,hy:-(f.h/2-4)};
+  const sp={ref:f,slots:[sl],slot:sl};
+  if(slotTaken(sl))sp.full=true;
+  return sp;
+}
+function towerUse(){
+  const g=towerTarget();if(!g)return;
+  const f=g.f;
+  if(f.k==='cot'){trySleep(towerBed(f));return;}
+  if(f.k==='stove'){cookDo({x:f.x+f.w/2,y:f.y+f.h/2,torre:1},cookOf(P.hold));return;}
+  const s=TW_SAQUE[f.k];if(!s)return;
+  const n=rint(s.q[0],s.q[1]),got=[];
+  for(let i=0;i<n;i++)got.push(s.tab[rint(0,s.tab.length-1)]);
+  if(s.med&&Math.random()<s.med)got.push('medkit');
+  const novos=new Set(got.filter(t=>!P.inv.some(q=>q.t===t))).size;
+  if(P.inv.length+novos>invCap()){toast('Inventário cheio');beep(140,.06,'square',.04);return;}
+  for(const t of got)addItem(t,1);
+  TWL[f.k]=T;
+  const cont={};for(const t of got)cont[t]=(cont[t]||0)+1;
+  toast(s.txt+': '+Object.keys(cont).map(t=>(cont[t]>1?cont[t]+'x ':'')+ITEMS[t].n).join(', '));
+  beep(300,.08,'triangle',.05,120);setTimeout(()=>beep(480,.1,'sine',.04,160),80);
+}
+function towerLootPack(){return Object.keys(TWL).length?TWL:0;}
+function towerLootLoad(d){TWL={};if(d&&typeof d==='object')for(const k in TW_SAQUE)if(Number.isFinite(d[k]))TWL[k]=d[k];}
+/* camera: fora da cabine, la em cima, ela se afasta */
+function towerFar(){return !!TW&&P.tw===2&&!P.dead&&!P.sleeping&&!P.inVehicle&&!inCab(P.x,P.y-1);}
+/* ao acordar na cabine: um ponto livre ao lado da cama */
+function towerFree(x,y){
+  if(!TW)return false;
+  if(x<TW.ix+8||x>TW.ix+CW-8||y<TW.iy+8||y>TW.iy+CH-8)return false;
+  for(const f of TW.furn)if(x>f.x-4&&x<f.x+f.w+4&&y>f.y-4&&y<f.y+f.h+4)return false;
+  return true;
+}
+function towerWakeCands(sl){
+  const f=sl.ref;
+  return [[f.x+f.w+7,f.y+f.h-2],[f.x+f.w+7,f.y+f.h/2],[f.x+f.w/2,f.y+f.h+8],[f.x+f.w+8,f.y+f.h+6]];
+}
 
 /* ---------- sombra: o deck e a cabine ficam no alto, entao a sombra cai deslocada na direcao do sol, ligada ao chao pelas pernas ---------- */
 function drawTowerShadow(vx0,vx1,vy0,vy1){
@@ -210,8 +273,9 @@ function drawCabShell(a){
 function drawTowerTop(vx0,vx1,vy0,vy1){
   const t=TW;if(!t||t.dx>vx1+40||t.dx+DW<vx0-40||t.dy-40>vy1||t.foot+20<vy0)return;
   const ups=[];
-  if(P.tw&&!P.inVehicle)ups.push({y:P.y,me:1});
-  for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.tw&&rp.alive!==false&&!rp.inVehicle)ups.push({y:rp.y,rp});}
+  const cot=t.furn.find(f=>f.k==='cot'),deita=o=>cot&&o&&o.x>=cot.x-2&&o.x<=cot.x+cot.w+2&&o.y>=cot.y-2&&o.y<=cot.y+cot.h+2;   // quem dorme e desenhado por cima da cama
+  if(P.tw&&!P.inVehicle)ups.push({y:P.sleeping&&deita(P)?cot.y+cot.h-2:P.y,me:1});
+  for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.tw&&rp.alive!==false&&!rp.inVehicle)ups.push({y:rp.sl&&deita(rp)?cot.y+cot.h-2:rp.y,rp});}
   ctx.save();ctx.globalAlpha=topA;
   drawDeck();railsBack();drawFloor();
   for(const w of t.walls)drawWall(w);
@@ -238,5 +302,6 @@ function towerMapMark(g,s){
 
 window.towerReset=()=>{TW=null;};window.towerGen=towerGen;window.towerArea=towerArea;window.towerPush=towerPush;window.towerHitVehicle=towerHitVehicle;window.towerTick=towerTick;window.towerAim=towerAim;
 window.drawTowerShadow=drawTowerShadow;window.drawTowerLegs=drawTowerLegs;window.drawTowerTop=drawTowerTop;window.drawTowerStairs=drawStairs;window.towerDry=towerDry;window.towerMapMark=towerMapMark;
+window.towerTarget=towerTarget;window.towerUse=towerUse;window.towerFar=towerFar;window.towerFree=towerFree;window.towerWakeCands=towerWakeCands;window.towerLootPack=towerLootPack;window.towerLootLoad=towerLootLoad;window.CAM_TORRE=CAM_TORRE;
 window.towerInfo=()=>TW;window.towerDepth=()=>TW.db+LIFT-6;window.towerSheltered=(x,y)=>!!(P&&P.tw===2&&inCab(x,y));
 })();
