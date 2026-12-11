@@ -71,6 +71,20 @@ function wav(freq) {
   await pg.click('#v-radio'); await pg.waitForTimeout(300); s = await est();
   ok(s.strip && s.salvo.popup === true, 'o botao de radio reabre a faixa');
 
+  /* a faixa some sozinha depois de 5 s (o radio continua; a escolha de mostrar continua lembrada) */
+  await pg.waitForTimeout(5500); s = await est();
+  ok(!s.strip && s.toca && s.salvo.popup === true, 'a faixa some sozinha depois de 5 s, o radio continua e a escolha de mostrar continua lembrada');
+  /* depois do sumico automatico, um toque no botao de radio reabre a faixa */
+  await pg.click('#v-radio'); await pg.waitForTimeout(300); s = await est();
+  ok(s.strip, 'depois do sumico automatico, um toque no botao de radio reabre a faixa');
+  /* mexer no radio reinicia a contagem de 5 s */
+  await pg.waitForTimeout(4000); s = await est();
+  ok(s.strip, '4 s depois de reabrir a faixa ainda esta visivel');
+  await pg.click('#rs-prox'); await pg.waitForTimeout(4000); s = await est();
+  ok(s.strip, 'PROXIMA reinicia a contagem: 4 s depois do toque a faixa ainda esta visivel');
+  await pg.waitForTimeout(2000); s = await est();
+  ok(!s.strip && s.toca, '6 s depois do toque a faixa some sozinha e o radio continua');
+
   /* sair do veiculo: para e esconde; voltar continua */
   await sair(); await pg.waitForTimeout(400); s = await est();
   ok(!s.toca && !s.btn && !s.strip, 'ao sair do veiculo o radio para e some');
