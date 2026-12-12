@@ -22,7 +22,7 @@ const file=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
     ok('cama e alvo na cabine',key()==='cot');
     ok('na escada nao ha alvo',(P.tw=1,towerTarget()===null));P.tw=2;
     T=100;dark=.2;pickup();ok('de dia nao dorme',!P.sleeping);
-    T=350;dark=1;zombies.push({x:t.cx,y:t.foot+20,dead:false,hp:5,kind:0});
+    T=325;dark=1;zombies.push({x:t.cx,y:t.foot+20,dead:false,hp:5,kind:0});   // 22h: noite inteira ate as 6h, cura cheia
     P.hp=50;pickup();
     ok('a noite dorme mesmo com zumbi la embaixo',P.sleeping&&P.sleeping.ref===cot);
     ok('deitado na cama',Math.abs(P.x-(cot.x+cot.w/2))<1&&Math.abs(P.y-(cot.y+cot.h/2))<1);
