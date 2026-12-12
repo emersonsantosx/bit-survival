@@ -775,6 +775,9 @@ function updateZ(z,dt){
      esta: ele vai ate o ULTIMO lugar onde viu (ou ouviu), procura um pouco e volta a vagar. Quem esta longe nao e puxado pelos passos. */
   let det=95;
   if(targetSprint)det=140;else if(!targetMoving)det=52;
+  // Cuspidor enxerga e mira de longe (antes só reagia a ~50-95px, então o alcance 190 nunca era usado);
+  // o minimo entra ANTES do desconto da noite, senao ele enxergava 150 a noite enquanto o comum enxerga 37
+  if(z.ranged) det=Math.max(det,150);
   if(dark>.5)det*=.72;
   if(P.flashOn&&!P.sleeping&&dark>.3&&targetIsLocal&&!targetDead){   // feixe de lanterna aceso: quem esta no cone e perto enxerga o jogador de bem mais longe (anula a vantagem da noite)
     const dd=Math.hypot(P.x-z.x,P.y-z.y),fa=Math.abs(wrap(Math.atan2(z.y-P.y,z.x-P.x)-P.face));
@@ -783,8 +786,6 @@ function updateZ(z,dt){
   if(z.kind===1)det*=1.18;
   if(z.kind===5)det*=1.12;
   if(z.crawler)det*=.7;
-  // Cuspidor enxerga e mira de longe (antes só reagia a ~50-95px, então o alcance 190 nunca era usado)
-  if(z.ranged) det=Math.max(det,150);
   if(z.screams){
     z.screamT=(z.screamT||0)-dt;
     if(z.screamT<=0&&d<300&&z.lock>0){
