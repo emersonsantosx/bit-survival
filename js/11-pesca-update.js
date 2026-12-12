@@ -676,7 +676,10 @@ function updateP(dt){
     }
     for(const z of zombies){
       if(z.dead) continue;
+      z._carHit=(z._carHit||0)-dt;   // mesma trava do atropelamento de animal: sem ela o dano era por quadro e drenava o veiculo
+      if(z._carHit>0) continue;
       if(Math.hypot(z.x-v.x,z.y-v.y)<22&&Math.abs(v.spd)>48){
+        z._carHit=0.4;
         damageZ(z, (6+Math.min(6,Math.abs(v.spd)/20))*VS.ram, Math.cos(v.face)*90, Math.sin(v.face)*90, false, null, {ca:'car',a:v.face+(v.spd<0?Math.PI:0)});   // de ré, os pedaços vão para trás
         v.hp-=3*VS.armor;
         if(v.hp<=0){ startVehicleDeath(v); return; }
