@@ -154,6 +154,16 @@ function pointInLake(x,y){
   }
   return false;
 }
+/* o lago (ou chafariz) que contem o ponto, ou null: no mar da orla pointInLake e true mas nao ha lago ali */
+function lakeAt(x,y){
+  for(const l of lakes){
+    const dx=x-l.cx, dy=(y-l.cy)/0.92, d2=dx*dx+dy*dy, lim=l.r*1.08;
+    if(d2>lim*lim) continue;
+    let a=Math.atan2(dy,dx); if(a<0) a+=6.283;
+    if(Math.sqrt(d2)<l.r*lakeWobble(l,a)) return (l.frozen&&iceSolid(l,x,y))?null:l;
+  }
+  return null;
+}
 /* ===== ORLA DA CIDADE: calcadao de ondas, praia e mar raso na borda de baixo (direita, esquerda e topo ficam com o chao cinza da cidade) =====
    Tudo e derivado das ruas ja geradas e de um gerador proprio (mkRng): nao consome o _rng, entao o resto do mundo continua igual. */
 let ORLA=null;

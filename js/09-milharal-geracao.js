@@ -911,17 +911,17 @@ function updateAnimals(dt0){
     const ar=ANIMAL_BIG[a.k]?8:(ANIMAL_MID[a.k]?6:4);
     if(a.k==='crow'||a.k==='vulture'){pushOut(a,ar);}
     else{const mdx=a.x-_ax0,mdy=a.y-_ay0;a.x=_ax0;a.y=_ay0;stepMove(a,mdx,mdy,ar);}
-    // Evita lago (não-voadores)
+    // Evita agua (não-voadores): sai na margem do lago em que esta, nao na do primeiro lago do mapa
     if(a.k!=='crow'&&a.k!=='vulture'&&pointInLake(a.x,a.y)){
-      // empurra para fora do lago
-      const L=lakes[0];
+      const L=lakeAt(a.x,a.y);
       if(L){
         const dx=a.x-L.cx, dy=a.y-L.cy, d=Math.hypot(dx,dy)||1;
         let ang=Math.atan2(dy/0.92,dx); if(ang<0) ang+=6.283;
         const rr=L.r*lakeWobble(L,ang)+12;
         a.x=L.cx+Math.cos(ang)*rr;
         a.y=L.cy+Math.sin(ang)*rr*0.92;
-      }
+      }else if(!pointInLake(_ax0,_ay0)){a.x=_ax0;a.y=_ay0;}   // mar da orla: volta para onde estava antes do passo
+      else if(ORLA)a.y=orlaShore(a.x)-12;                      // ja estava no mar: poe na areia
     }
   }
   animals=animals.filter(a=>!a.dead);
