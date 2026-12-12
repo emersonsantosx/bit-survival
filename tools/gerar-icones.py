@@ -4,7 +4,7 @@ Uso: python3 tools/gerar-icones.py   (precisa do Pillow e do numpy; so para quem
 
 Saidas (tudo ja vai commitado, a CI so copia a pasta res/):
   res/icon/android/<densidade>-foreground.png   fogueira com fundo transparente, dentro da area segura do icone adaptavel (108 dp, circulo de 66 dp)
-  res/icon/android/<densidade>-background.png   cor lisa do fundo
+  res/icon/android/<densidade>-background.png   cor lisa do fundo (a do menu principal, #171A20)
   res/icon/android/<densidade>-monochrome.png   forma da fogueira para o icone tematico do Android 13+ (so o canal alfa importa)
   res/icon/android/<densidade>-legacy.png       quadrado completo para o Android sem icone adaptavel (API 24 e 25)
   res/icon/ios/icon-<tamanho>.png               iOS: quadrado cheio, sem transparencia, sem cantos (o iOS arredonda sozinho)
@@ -18,7 +18,8 @@ from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTE = os.path.join(RAIZ, 'res/icon/origem/fogueira.png')
-BG = None   # cor do fundo, lida da propria arte
+BG = None   # cor do fundo da ARTE de origem (so serve para recortar a fogueira)
+BG_ICONE = (0x17, 0x1A, 0x20)   # cor do fundo do ICONE: o mesmo tom do menu principal do jogo (#menu em css/estilo.css, #171A20)
 
 def carregar():
     global BG
@@ -76,7 +77,7 @@ def mono(fogo):
     return Image.fromarray(out, 'RGBA')
 
 def sobre_fundo(camada, lado):
-    t = Image.new('RGBA', (lado, lado), BG + (255,))
+    t = Image.new('RGBA', (lado, lado), BG_ICONE + (255,))
     t.alpha_composite(camada)
     return t.convert('RGB')
 
@@ -88,7 +89,7 @@ def salvar(im, rel):
 def main():
     fogo = carregar()
     rm = raio_max(fogo)
-    print('fundo', '#%02x%02x%02x' % BG, 'fogueira', fogo.size, 'raio', round(rm, 1))
+    print('fundo da arte', '#%02x%02x%02x' % BG, 'fundo do icone', '#%02x%02x%02x' % BG_ICONE, 'fogueira', fogo.size, 'raio', round(rm, 1))
     monof = mono(fogo)
     # --- Android adaptavel: 108 dp, a fogueira inteira cabe num circulo de 62 dp (margem de 4 dp na area segura de 66 dp)
     dens = {'ldpi': .75, 'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
@@ -98,7 +99,7 @@ def main():
         s = esc_dp * k
         salvar(colocar(fogo, lado, s), 'res/icon/android/%s-foreground.png' % d)
         salvar(colocar(monof, lado, s), 'res/icon/android/%s-monochrome.png' % d)
-        salvar(Image.new('RGB', (lado, lado), BG), 'res/icon/android/%s-background.png' % d)
+        salvar(Image.new('RGB', (lado, lado), BG_ICONE), 'res/icon/android/%s-background.png' % d)
         # legado (sem icone adaptavel): 48 dp, a fogueira ocupa cerca de 70% da altura
         l2 = round(48 * k)
         salvar(sobre_fundo(colocar(fogo, l2, .70 * l2 / fogo.height), l2), 'res/icon/android/%s-legacy.png' % d)

@@ -33,7 +33,10 @@ function png(rel) {
 }
 const cfg = fs.readFileSync(path.join(raiz, 'config.xml'), 'utf8');
 const dens = { ldpi: .75, mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
-const BG = [0x13, 0x15, 0x1b];
+const BG = [0x17, 0x1a, 0x20];   // o mesmo tom do fundo do menu principal (#menu em css/estilo.css)
+
+/* o fundo do icone e o do menu principal do jogo */
+ok(/#menu\{background:#171A20/i.test(fs.readFileSync(path.join(raiz, 'css/estilo.css'), 'utf8')), 'o fundo do menu principal continua #171A20 (o icone usa o mesmo tom)');
 
 /* --- Android --- */
 const andr = cfg.slice(cfg.indexOf('<platform name="android">'), cfg.indexOf('</platform>', cfg.indexOf('<platform name="android">')));
@@ -53,7 +56,7 @@ for (const d in dens) {
   ok(bg.w === lado && bg.h === lado && fg.w === lado && fg.h === lado && mo.w === lado && mo.h === lado, d + ': camadas de ' + lado + 'x' + lado + ' (108 dp)');
   ok(lg.w === leg && lg.h === leg && !lg.alpha, d + ': quadrado de reserva de ' + leg + 'x' + leg + ' sem transparencia');
   let uni = true; for (let i = 0; i < bg.px.length; i += bg.bpp) if (bg.px[i] !== BG[0] || bg.px[i + 1] !== BG[1] || bg.px[i + 2] !== BG[2]) { uni = false; break; }
-  ok(uni, d + ': fundo de cor lisa #13151b, sem cantos nem mascara');
+  ok(uni, d + ': fundo de cor lisa #171A20 (a do menu principal), sem cantos nem mascara');
   for (const [nome, im] of [['frente', fg], ['monocromatico', mo]]) {
     ok(im.alpha, d + ': ' + nome + ' tem transparencia');
     let n = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, rmax = 0; const c = (lado - 1) / 2;
