@@ -19,6 +19,7 @@ const { chromium } = require('playwright');
       hora(h); zombies.length = 0;
       spawnZ(P.x + dist, P.y, kind);
       const z = zombies[zombies.length - 1];
+      z.face = Math.atan2(P.y - z.y, P.x - z.x);   // olhando para o jogador: o teste e de alcance, nao de direcao
       z.losT = 0; z.lock = 0; z.seen = false; z.alert = 0; z.lastSeen = null;
       for (let i = 0; i < 6; i++) update(0.1);
       return { seen: !!z.seen, dark: Math.round(dark * 100) / 100 };

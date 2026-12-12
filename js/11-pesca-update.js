@@ -815,7 +815,11 @@ function updateZ(z,dt){
     }
   }
   z.losT-=dt;
-  if(z.losT<=0){z.losT=.3;z.seen=d<det?losClear(z.x,z.y-5,targetX,targetY-5):false;}
+  if(z.losT<=0){z.losT=.3;
+    // VISAO com direcao: cone de ~130 graus para onde ele esta olhando; colado (26px) ele percebe de qualquer lado.
+    // Atras dele quem denuncia e o OUVIDO (makeNoise): correr, bater e atirar chamam pelo barulho, nao pelo olho.
+    const fa=Math.abs(wrap(Math.atan2(targetY-z.y,targetX-z.x)-z.face));
+    z.seen=d<det&&(d<26||fa<1.15)?losClear(z.x,z.y-5,targetX,targetY-5):false;}
   z.lock=Math.max(0,z.lock-dt);
   if(z.seen&&d<det)z.lock=Math.max(z.lock,4);
   if(z.seen)z.lastSeen={x:targetX,y:targetY};
@@ -884,6 +888,7 @@ function updateZ(z,dt){
     if(z._det>0){z._det-=dt;a+=z._ds*1.3;}      // desvio lateral quando travado
     const go=sp*(window.goreDrag?goreDrag(z):1);   // quem se arrasta avança em puxões
     z.face=a;stepMove(z,Math.cos(a)*go*dt,Math.sin(a)*go*dt,z.r);
+    if(z.ranged&&z._kite&&!targetDead)z.face=Math.atan2(targetY-z.y,targetX-z.x);   // cuspidor recua de frente para o alvo, senao perde ele de vista
   }
   pushOut(z,z.r);
   if(sp>0){

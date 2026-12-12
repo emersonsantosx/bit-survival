@@ -12,7 +12,7 @@ const r=await pg.evaluate(()=>{localStorage.clear();selectedMap='forest';pending
  // area aberta
  let bx=0,by=0,found=false;for(let i=0;i<3000&&!found;i++){bx=300+((i*53)%120)*16;by=300+((i*29)%80)*16;let free=true;for(let dx=-4;dx<=32&&free;dx++)for(let dy=-4;dy<=4&&free;dy+=2){const x=bx+dx*10,y=by+dy*10;if(bldNear(x,y,24)||pointInLake(x,y)||solidPoint(x,y,10))free=false;}if(free)found=true;}   // corredor livre de -40 a +320 px
  o.spot=found;
- const mk=(dx,dy,kind)=>{zombies.length=0;spawnZ(bx+dx,by+dy,kind===undefined?0:kind);const z=zombies[0];z.tx=z.x;z.ty=z.y;z.wt=99;return z;};
+ const mk=(dx,dy,kind)=>{zombies.length=0;spawnZ(bx+dx,by+dy,kind===undefined?0:kind);const z=zombies[0];z.tx=z.x;z.ty=z.y;z.wt=99;z.face=Math.atan2(by-z.y,bx-z.x);return z;};   // olhando para o jogador: o teste e de alcance/ouvido, nao de direcao
  const run=(z,sec,fn)=>{for(let t=0;t<sec;t+=.05){if(fn)fn(t);updateZ(z,.05);}};
  const place=(sprint,moving)=>{P.x=bx;P.y=by;P.sprint=sprint;P.moving=moving;P.hp=100;};
  // 1. correndo, zumbi a 200 px com linha de visao: nao reage (antes o alcance era 185 x 1.2 e a coleira 370)
