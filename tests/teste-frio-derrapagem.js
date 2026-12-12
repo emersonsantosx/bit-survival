@@ -48,6 +48,8 @@ const { chromium } = require('playwright');
     o.retaNeve = roda('none', 1, 1, 0, 80, 80);
     o.freioSeco = roda('none', 0, -1, 0, 100, 60);
     o.freioNeve = roda('none', 1, -1, 0, 100, 60);
+    o.banguelaSeco = roda('none', 0, 0, 0, 100, 60);   // soltar o acelerador (sem frear) por 1 s
+    o.banguelaNeve = roda('none', 1, 0, 0, 100, 60);
     o.arrancaSeco = roda('none', 0, 1, 0, 0, 60);
     o.arrancaNeve = roda('none', 1, 1, 0, 0, 60);
     o.batida = (() => { window.vehicleOverlap = vo; window.terrainFor = tf; return 1; })();
@@ -66,6 +68,9 @@ const { chromium } = require('playwright');
   ok(r.curvaNeve.lat > 8 && r.curvaNeve.desvio > 6, 'com neve a curva derrapa (deslize ' + r.curvaNeve.lat.toFixed(0) + ', desvio ' + r.curvaNeve.desvio.toFixed(1) + ' graus)');
   ok(r.retaNeve.lat < 1 && r.retaNeve.desvio < 1, 'em linha reta o carro nao desliza de lado');
   ok(r.freioNeve.spd > r.freioSeco.spd + 5, 'freia pior com neve (' + r.freioNeve.spd.toFixed(0) + ' contra ' + r.freioSeco.spd.toFixed(0) + ')');
+  ok(r.banguelaSeco.spd > r.freioSeco.spd + 5, 'soltar o acelerador freia MENOS que o freio no seco (banguela ' + r.banguelaSeco.spd.toFixed(0) + ' contra freio ' + r.freioSeco.spd.toFixed(0) + ' apos 1 s)');
+  ok(r.banguelaNeve.spd > r.freioNeve.spd, 'soltar o acelerador freia MENOS que o freio com neve (banguela ' + r.banguelaNeve.spd.toFixed(0) + ' contra freio ' + r.freioNeve.spd.toFixed(0) + ')');
+  ok(r.banguelaSeco.spd < 90, 'a banguela ainda desacelera de verdade, nao flutua para sempre (' + r.banguelaSeco.spd.toFixed(0) + ' apos 1 s)');
   ok(r.arrancaNeve.spd < r.arrancaSeco.spd, 'arranca mais devagar com neve (' + r.arrancaNeve.spd.toFixed(0) + ' contra ' + r.arrancaSeco.spd.toFixed(0) + ')');
   ok(!errs.length, 'sem erros de script ' + errs.join('|'));
   await b.close(); console.log(bad ? 'FALHOU ' + bad : 'TUDO OK'); process.exit(bad ? 1 : 0);

@@ -420,7 +420,13 @@ const { chromium } = require('playwright');
     await pg.waitForTimeout(800);
     const g = await ganhos();
     ok(g.motor < .002 && g.fogo < .002, 'em "' + est + '" motor e fogueira calam (motor ' + g.motor + ', fogueira ' + g.fogo + ')');
-    await pg.evaluate(() => { state = 'play'; });
+    await pg.evaluate(() => {
+      state = 'play';
+      // o veiculo em banguela rola para longe da fogueira (a banguela e suave desde a 1.23.1):
+      // volta para perto dela a cada ciclo, senao a fogueira sai do alcance de 180 e o teste mede distancia, nao o som
+      const v = P.inVehicle, f = campfires[campfires.length - 1];
+      if (v && f) { v.x = f.x - 40; v.y = f.y; v.spd = 80; P.x = v.x; P.y = v.y; }
+    });
     await pg.waitForTimeout(800);
     const v = await ganhos();
     ok(v.motor > .02 && v.fogo > .02, 'ao voltar de "' + est + '" os dois voltam a tocar (motor ' + v.motor + ', fogueira ' + v.fogo + ')');
