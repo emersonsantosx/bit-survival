@@ -302,15 +302,19 @@ function drawOrla(vx0,vy0,vx1,vy1){
   ctx.restore();
 }
 /* Meia-largura/altura do veículo alinhada aos eixos, considerando a rotação (carro de lado ocupa 20x36, não 36x20) */
-/* Terreno sob o carro: estrada = melhor aderência e velocidade; fora dela depende do mapa */
+/* Terreno sob o carro: estrada = melhor aderência e velocidade; fora dela depende do mapa.
+   coast = fracao da velocidade que SOBRA apos 1 s sem acelerar (banguela): perto de 1 desliza longe (neve/gelo),
+   mais baixo o terreno segura o carro (areia/agua). Tem que ser suave o bastante para a banguela NUNCA frear
+   mais que o freio (js/11: freio ~40 px/s2 no asfalto); com os valores antigos (.03-.16) tirar o dedo do
+   acelerador era o freio mais forte do jogo. */
 const TERR={
-  road:  {id:'road', spd:1,   acc:1,   steer:1,   coast:.08},
-  icy:   {id:'road', spd:.92, acc:.85, steer:.88, coast:.14},
-  lot:   {id:'lot',  spd:.84, acc:.85, steer:.95, coast:.06, dust:'#8a8a82'},
-  grass: {id:'grass',spd:.86, acc:.85, steer:.95, coast:.06, dust:'#7a6a4a'},
-  sand:  {id:'sand', spd:.75, acc:.7,  steer:.85, coast:.035,dust:'#d2b87c'},
-  snow:  {id:'snow', spd:.72, acc:.65, steer:.78, coast:.16, dust:'#eef4fa'},
-  water: {id:'water',spd:.3,  acc:.4,  steer:.7,  coast:.03, dust:'#8cc8f0'}
+  road:  {id:'road', spd:1,   acc:1,   steer:1,   coast:.78},
+  icy:   {id:'road', spd:.92, acc:.85, steer:.88, coast:.87},
+  lot:   {id:'lot',  spd:.84, acc:.85, steer:.95, coast:.77, dust:'#8a8a82'},
+  grass: {id:'grass',spd:.86, acc:.85, steer:.95, coast:.74, dust:'#7a6a4a'},
+  sand:  {id:'sand', spd:.75, acc:.7,  steer:.85, coast:.76, dust:'#d2b87c'},
+  snow:  {id:'snow', spd:.72, acc:.65, steer:.78, coast:.84, dust:'#eef4fa'},
+  water: {id:'water',spd:.3,  acc:.4,  steer:.7,  coast:.72, dust:'#8cc8f0'}
 };
 const CAR_TOP=96; // referencia antiga; cada veiculo tem a sua velocidade em VEH
 /* Cada veiculo tem personalidade propria (todos os veiculos de um mapa sao do mesmo tipo):
@@ -332,9 +336,9 @@ function vehSizes(){for(const v of vehicles){const sp=vehSpec(v);v.w=sp.w;v.h=sp
 function vehTerr(v,tr){   // terreno visto por ESTE veiculo
   const sp=vehSpec(v),key=tr===TERR.icy?'icy':tr.id,gl=(key==='snow'||key==='icy');
   const o=Object.assign({},tr,{spd:sp.terr[key]!==undefined?sp.terr[key]:tr.spd,steer:tr.steer*sp.steerK});
-  if(vehKind(v)==='sled'){o.coast=gl?.12:.02;if(gl)o.acc=tr.acc*1.25;}     // esquis: deslizam na neve, travam no chão seco
+  if(vehKind(v)==='sled'){o.coast=gl?.88:.58;if(gl)o.acc=tr.acc*1.25;}     // esquis: deslizam na neve, travam no chão seco (sem passar do freio)
   else if(vehKind(v)==='atv'&&(key==='grass'||key==='road'))o.acc=tr.acc*1.2;
-  else if(vehKind(v)==='buggy'&&key==='sand'){o.acc=tr.acc*1.12;o.coast=.05;}
+  else if(vehKind(v)==='buggy'&&key==='sand'){o.acc=tr.acc*1.12;o.coast=.84;}
   return o;
 }
 /* aderencia 0..1 (1 = o comportamento de sempre, sem derrapar). Cai no gelo, na neve, na rua com neve da cidade e um pouco na chuva; o tipo do veiculo
