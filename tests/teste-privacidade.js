@@ -43,7 +43,7 @@ const { chromium } = require('playwright');
   ok((await st(pg)).aberta, 'Esc nao pula a tela na primeira vez');
   await pg.click('#privOk');
   r = await st(pg);
-  ok(!r.aberta && r.aceita && r.chave === '2026-12-09', 'ACEITAR E JOGAR fecha e guarda o aceite no aparelho');
+  ok(!r.aberta && r.aceita && r.chave === '2026-12-12', 'ACEITAR E JOGAR fecha e guarda o aceite no aparelho');
   await pg.reload(); await pg.waitForTimeout(400);
   ok(!(await st(pg)).aberta, 'ja aceita: nao abre de novo');
   const ant = await pg.evaluate(() => { localStorage.setItem(PRIV.chave, '2020-01-01'); return PRIV.aceita(); });

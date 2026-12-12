@@ -81,6 +81,7 @@ function setChatButtonVisible(on){
   if(on) b.classList.add('show'); else b.classList.remove('show');
   document.body.classList.toggle('haschat',!!on);
   if(!on) b.classList.remove('has-new');
+  if(window.vozSala) vozSala(on);   // o botao do microfone (js/59) aparece e some junto com o chat
 }
 let chatUnread=0;
 function chatTime(t){const d=new Date(t||Date.now());return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}

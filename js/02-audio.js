@@ -76,7 +76,7 @@ function uiTap(){
   }catch(e){}
 }
 /* todo botao de menu e de tela dentro do jogo da o toque; os controles de acao (atacar, pegar, correr, volante...) ficam sem */
-const UI_SEM_TOQUE='#atk,#pick,#tools,#hoe,#run,#swap,#bflash,.veh-btn,#pickx button';
+const UI_SEM_TOQUE='#bmic,#atk,#pick,#tools,#hoe,#run,#swap,#bflash,.veh-btn,#pickx button';
 document.addEventListener('click',e=>{
   const t=e.target&&e.target.closest?e.target.closest('button,.cfg-toggle'):null;
   if(t&&!t.matches(UI_SEM_TOQUE))uiTap();
