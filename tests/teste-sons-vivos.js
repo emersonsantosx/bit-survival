@@ -91,6 +91,14 @@ const { chromium } = require('playwright');
   }
   ok(dif(ag.torneiraEncher, ag.torneira) > .03, 'encher a garrafa e beber na torneira soam diferentes');
   ok(dif(ag.torneira, ag.garrafa) > .05, 'torneira e garrafa soam diferentes');
+  /* encher a garrafa (opcao 1, glug-glug): sem o chiado agudo do fio — energia concentrada no medio (glugs 220-730 Hz), agudo limitado */
+  for (const n of ['torneiraEncher', 'lagoEncher', 'pocoEncher']) {
+    const r = ag[n], hi = 1 - r.low - r.mid;
+    ok(r.pk > .15, 'encher ' + n + ': audivel (pico ' + r.pk.toFixed(3) + ')');
+    ok(r.mid > .4, 'encher ' + n + ': energia no medio, nos glugs (mid ' + r.mid.toFixed(2) + ')');
+    ok(hi < .35, 'encher ' + n + ': sem chiado agudo (agudo ' + hi.toFixed(2) + ')');
+  }
+  ok(dif(ag.torneiraEncher, ag.lagoEncher) < .05 && dif(ag.torneiraEncher, ag.pocoEncher) < .05, 'encher: o mesmo glug-glug na torneira, no lago e no poco');
   const agMudo = await pg.evaluate(() => __render(() => somAgua('torneira', false), 0));
   ok(agMudo.pk === 0, 'agua respeita o volume de efeitos');
   const cur = {};
