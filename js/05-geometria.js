@@ -259,11 +259,15 @@ function drawOrla(vx0,vy0,vx1,vy1){
   const band=(fTop,fBot)=>{ctx.beginPath();ctx.moveTo(xa,fTop(xa));for(let x=xa+8;x<=xe;x+=8)ctx.lineTo(x,fTop(x));for(let x=xe;x>=xa;x-=8)ctx.lineTo(x,fBot(x));ctx.closePath();};
   const yb=()=>o.yb+0,sand=orlaSand,shore=orlaShore,bot=()=>WH+12;
   band(yb,sand);ctx.fillStyle=_PAVE;ctx.fill();                       // calcadao de ondas
+  const sk=window.WX?WX.snow:0;
+  if(sk>=.05)snowPaint(sk*.72,.9);                                    // neve no calcadao (como nas ruas)
   ctx.strokeStyle='#8f8a7f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(xa,sand(xa));for(let x=xa+8;x<=xe;x+=8)ctx.lineTo(x,sand(x));ctx.stroke();
   band(sand,shore);ctx.fillStyle=_SANDP;ctx.fill();                   // areia
+  if(sk>=.05){band(sand,x=>shore(x)-15+2*Math.sin(x*.21)+Math.sin(x*.07));snowPaint(sk*.78);}   // neve so na areia seca: a faixa molhada da beira fica sem neve
   band(x=>shore(x)-9,shore);ctx.fillStyle='rgba(140,105,55,.32)';ctx.fill();
   const t=T;
   band(shore,bot);ctx.fillStyle='#16688f';ctx.fill();                 // mar: fundo
+  if(sk>=.05){ctx.fillStyle='rgba(96,118,140,'+(.22*sk).toFixed(3)+')';ctx.fill();}   // o mar nao congela, so fica mais cinza e frio
   band(shore,x=>shore(x)+46+4*Math.sin(x*.03+t*.8));ctx.fillStyle='#2189b3';ctx.fill();
   band(shore,x=>shore(x)+20+3*Math.sin(x*.05+t*1.2));ctx.fillStyle='#3fb0c9';ctx.fill();
   band(shore,x=>shore(x)+8+2*Math.sin(x*.07+t*1.6));ctx.fillStyle='#86d9dc';ctx.fill();
@@ -289,6 +293,7 @@ function drawOrla(vx0,vy0,vx1,vy1){
     R(L,p.y0,2,len,'#5a4228');R(L+p.w-2,p.y0,2,len,'#5a4228');
     for(let y=p.y0+10;y<p.y1;y+=38){R(L-2,y,4,5,'#4a3622');R(L+p.w-2,y,4,5,'#4a3622');}
     R(L-2,p.y1-3,p.w+4,4,'#4a3622');
+    if(sk>=.05){ctx.beginPath();ctx.rect(L,p.y0,p.w,len);snowPaint(sk*.5,.85);}   // neve fina nas tabuas do pier
   }
   for(const w of o.rails){   // corrimao do pier (laterais e ponta)
     if(w.x>vx1||w.x+w.w<vx0)continue;

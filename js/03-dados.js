@@ -327,18 +327,20 @@ function pickWeather(rf){
   const r=rf();
   if(selectedMap==='desert') return r<.7?'none':'sand';
   if(selectedMap==='snow') return r<.45?'none':'snow';
+  if(selectedMap==='city')return r<.58?'none':(r<.685?'snow':'rain');   // cidade: tempo ruim em 42% das rodadas; a neve e rara (1 em 4), a chuva e frequente
   return r<.65?'none':'rain';
 }
 /* Proxima rodada do clima (so em jogo; o sorteio da semente continua usando pickWeather, com um sorteio so).
    Cada rodada tem a sua propria chance de tempo ruim (a base do mapa vezes um fator sorteado), a sua duracao (curta ou longa, de 60 a 300 s; tempo ruim de 110 s para cima, para dar tempo de chegar e passar)
    e a sua intensidade, entao nao ha padrao: garoa curta, chuva forte longa, dias limpos seguidos... */
-const WX_BASE={desert:.3,snow:.55,forest:.35,city:.35};
+const WX_BASE={desert:.3,snow:.55,forest:.35,city:.42};
 function weatherRoll(rf){
   const base=WX_BASE[selectedMap]||.35,f=.35+rf()*1.5,p=Math.min(.85,Math.max(.06,base*f));
   const bad=rf()<p,type=selectedMap==='desert'?'sand':selectedMap==='snow'?'snow':'rain';
+  const kind=selectedMap==='city'&&bad&&rf()<.25?'snow':type;   // cidade: neve em 1 de cada 4 tempos ruins, o resto e chuva (so aqui sorteia a mais)
   const dur=bad?110+190*Math.pow(rf(),1.4):60+240*Math.pow(rf(),1.4);
   const k=bad?.5+rf():1;
-  return {w:bad?type:'none',dur,k};
+  return {w:bad?kind:'none',dur,k};
 }
 /* O clima chega aos poucos, fica e vai passando: leva WX_IN segundos para chegar por inteiro e vai enfraquecendo nos ultimos WX_OUT segundos da
    rodada, entao ja esta no zero quando troca. wxF (arquivo 04) guarda o ponto atual e vai no save e no multiplayer. Visual, som e efeitos no jogo

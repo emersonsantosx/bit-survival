@@ -30,6 +30,52 @@ window.snowCap=function(x,yb,w,maxH){
   if(k>.8&&w>6)R(x+2,yb-h-1,w-4,1,'#f4fafc');
 };
 
+/* ---------- neve no chao da cidade ----------
+   Padroes de 64 px com manchas de neve (6 niveis de cobertura: o verde, o cimento e o asfalto aparecem por baixo e vao sumindo). WX.snow (0 a 1)
+   escolhe o nivel, entao a cidade branqueia aos poucos enquanto neva e vai derretendo depois. snowPaint preenche o caminho atual da tela. */
+const SNP=[],SN_DENS=[.16,.34,.52,.7,.86,1];
+function snowPat(i){
+  if(SNP[i])return SNP[i];
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),N=8,gr=[];
+  let s=4242+i*0;const rnd=()=>{s=(Math.imul(s,1103515245)+12345)>>>0;return s/4294967296;};
+  for(let y=0;y<N;y++){gr.push([]);for(let x=0;x<N;x++)gr[y].push(rnd());}
+  const vn=(x,y)=>{   // ruido de valor que fecha nas bordas (o padrao emenda sem costura)
+    const fx=x/32*N,fy=y/32*N,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0,sm=t=>t*t*(3-2*t);
+    const a=gr[y0%N][x0%N],b=gr[y0%N][(x0+1)%N],cc=gr[(y0+1)%N][x0%N],d=gr[(y0+1)%N][(x0+1)%N];
+    return (a+(b-a)*sm(tx))*(1-sm(ty))+(cc+(d-cc)*sm(tx))*sm(ty);
+  };
+  const dens=SN_DENS[i],M=32,cov=[];
+  for(let y=0;y<M;y++){cov.push([]);for(let x=0;x<M;x++)cov[y].push(dens>=1||vn(x,y)*.8+rnd()*.2<dens*.92);}
+  for(let y=0;y<M;y++)for(let x=0;x<M;x++){
+    if(!cov[y][x])continue;
+    const below=!cov[(y+1)%M][x];
+    g.fillStyle=below?'#c9d9e6':(rnd()<.08?'#ffffff':(rnd()<.35?'#f2f8fc':'#e6eff6'));
+    g.fillRect(x*2,y*2,2,2);
+  }
+  return SNP[i]=ctx.createPattern(c,'repeat');
+}
+window.snowPaint=function(k,a){   // preenche o caminho atual com neve no nivel k (0 a 1)
+  if(k<.05)return;
+  const i=Math.min(5,Math.floor(k*6));
+  ctx.save();ctx.globalAlpha=a==null?.94:a;ctx.fillStyle=snowPat(i);ctx.fill();ctx.restore();
+};
+window.citySnowGround=function(vx0,vy0,vx1,vy1){   // gramados, calcadas de lote e patios: tudo que fica sob as ruas e a orla
+  if(selectedMap!=='city'||WX.snow<.05)return;
+  const x=Math.max(0,vx0),y=Math.max(0,vy0),X=Math.min(WW,vx1),Y=Math.min(WH,vy1);
+  if(X<=x||Y<=y)return;
+  ctx.beginPath();ctx.rect(x,y,X-x,Y-y);snowPaint(WX.snow);
+};
+window.citySnowRoads=function(vx0,vy0,vx1,vy1){   // ruas e calcadas ficam com menos neve (o transito vai limpando)
+  if(selectedMap!=='city'||WX.snow<.05)return;
+  ctx.beginPath();let n=0;
+  for(const r of roads){
+    const x=r.x-(r.vert?8:0),y=r.y-(r.vert?0:8),w=r.w+(r.vert?16:0),h=r.h+(r.vert?0:16);
+    if(x>vx1||x+w<vx0||y>vy1||y+h<vy0)continue;
+    ctx.rect(x,y,w,h);n++;
+  }
+  if(n)snowPaint(WX.snow*.72,.9);
+};
+
 /* ---------- poças ---------- */
 const CELL=88,PCELL=new Map();
 function hash(ix,iy,n){let h=(Math.imul(ix,73856093)^Math.imul(iy,19349663)^Math.imul((window.WX_SEED|0)+n*977,83492791))>>>0;h^=h>>>13;h=Math.imul(h,1274126177)>>>0;h^=h>>>16;return (h>>>0)/4294967296;}
