@@ -36,3 +36,9 @@
 #voz-menu .voz-pessoa b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:normal}
 #voz-menu .voz-pessoa small{font-size:calc(7px*var(--ui,1));color:#8a8f98}
 #voz-menu button.voz-pessoa.mudo{border-color:#7a3b36}
+
+/* fala alta: os zumbis ouvem */
+#top .tbtns #bmic.on.alto{--sp:#d8564a;--spd:#7a2a24}
+#bmic.alto .voz-nv b{background:#e0604f}
+.voz-medidor.alto::after,.voz-medidor.falando.alto::after{background:#e0604f}
+#voz-menu .voz-aviso{font-size:calc(7px*var(--ui,1));line-height:1.4;color:#8a8f98;text-align:center}

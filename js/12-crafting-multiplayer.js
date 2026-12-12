@@ -227,6 +227,8 @@ function handleEvt(kind, data){
       damageZ(best, clamp(data.dmg,0,100), 0, 0, true, (typeof data.wp==='string'&&WEAPONS[data.wp])?data.wp:null,
         {a:Number.isFinite(data.a)?data.a:undefined, ca:(data.ca==='car'||data.ca==='boom')?data.ca:null, near:!!data.nr});
     }
+  } else if(kind==='vozRuido'){   // convidado falando alto: os zumbis do anfitriao ouvem (js/60)
+    if(MP.isHost&&window.VOZREDE)VOZREDE.ruido(data.x,data.y,data.f);
   } else if(kind==='shot'){
     if(MP.isHost&&Number.isFinite(data.x)&&Number.isFinite(data.y))scareBirds(data.x,data.y,(WEAPONS[data.weapon]&&WEAPONS[data.weapon].heavy)?700:420); // tiro do convidado espanta as aves
     // Show remote player's gunfire tracers + muzzle flash
@@ -755,7 +757,7 @@ function setupConn(conn,isHostSide){
 }
 /* O que o host repassa aos outros convidados (cada convidado so fala com o host). Eventos que so o host resolve nao sao repassados */
 const NET_RELAY=new Set(['player','chat','evt','playerDied','playerRespawned','gameOver']);
-const NET_HOST_ONLY_EVT=new Set(['zombieDmg','animalDmg']);
+const NET_HOST_ONLY_EVT=new Set(['zombieDmg','animalDmg','vozRuido']);
 function handleNetData(data,isHostSide,conn){
   MP.lastRecv=performance.now();
   if(!data||typeof data!=='object'||typeof data.type!=='string') return;
