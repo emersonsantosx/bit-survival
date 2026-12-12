@@ -1,11 +1,11 @@
-/* ============ VOZ, ETAPA 1: MICROFONE NO APARELHO (sem rede) ============
-   Plano em 3 etapas: 1) microfone, modos, botao na HUD e nivel de voz (este arquivo); 2) ligacoes entre jogadores; 3) zumbis ouvem.
+/* ============ VOZ: MICROFONE, MODOS E BOTAO ============
+   Plano em 3 etapas: 1) microfone, modos, botao na HUD e nivel de voz (este arquivo); 2) ligacoes entre jogadores (js/60-voz-rede.js); 3) zumbis ouvem.
    Tres modos: 'desligado', 'aberto' (abre sozinho quando detecta fala) e 'apertar' (fala enquanto segura o botao, ou a tecla V).
    A escolha fica so neste aparelho (localStorage 'minisurv_voz', fora do backup). A permissao so e pedida quando o jogador liga o microfone.
    O microfone so fica aberto na partida multiplayer ou na tela Configuracoes > AUDIO (teste); fora disso e com o app em segundo plano
-   a captura e encerrada. Nada e gravado nem enviado.
-   Para as proximas etapas:
-     vozFaixa()   faixa que vai para os outros jogadores (enabled = esta no ar)
+   a captura e encerrada. Nada e gravado; a voz so vai para os outros jogadores da sala, pelo js/60, enquanto esta no ar.
+   Para o js/60 e para a etapa 3:
+     vozFaixa()   faixa do microfone (enabled = esta no ar); o que viaja sai do js/60, que ouve a COPIA e abre a porta
      VOZ.aoVivo   esta mandando voz agora
      VOZ.falando  detectou fala
      VOZ.nivel    volume de 0 a 1 do que esta no ar (0 quando nao esta)
@@ -82,6 +82,7 @@ function vozMontar(s){
     vozFonte=AC.createMediaStreamSource(new MediaStream([vozCopia]));
     vozAnalise=AC.createAnalyser();vozAnalise.fftSize=1024;
     vozFonte.connect(vozAnalise);   // nao liga na saida: o jogador nao se ouve
+    if(window.VOZREDE)VOZREDE.fonte(vozFonte);   // o caminho que vai para os outros (porta fechada ate estar no ar)
     vozBuf=new Float32Array(vozAnalise.fftSize);
     vozDet=vozDetector();VOZ.erro='';
     vozEnvio.addEventListener('ended',()=>{if(vozEnvio){vozFechar();}});   // microfone desconectado: vozSync tenta de novo
@@ -96,6 +97,7 @@ function vozMontar(s){
 function vozFechar(){
   vozGeracao++;vozPedindo=false;
   clearInterval(vozTimer);vozTimer=0;
+  if(window.VOZREDE)VOZREDE.noAr(false,true);
   try{if(vozFonte)vozFonte.disconnect();}catch(e){}
   try{if(vozCopia)vozCopia.stop();}catch(e){}
   const s=vozStream;vozStream=null;vozEnvio=null;vozCopia=null;vozFonte=null;vozAnalise=null;
@@ -116,6 +118,7 @@ function vozMedir(){
 function vozNoAr(){
   VOZ.aoVivo=!!vozEnvio&&(VOZ.modo==='aberto'?VOZ.falando:(VOZ.modo==='apertar'&&VOZ.apertando));
   if(vozEnvio&&vozEnvio.enabled!==VOZ.aoVivo)vozEnvio.enabled=VOZ.aoVivo;
+  if(window.VOZREDE)VOZREDE.noAr(VOZ.aoVivo);
   VOZ.nivel=VOZ.aoVivo?VOZ.bruto:0;
   vozPintarNivel();
 }
@@ -169,6 +172,11 @@ function vozMenu(abrir){
   const m=vozEl('voz-menu'),b=vozEl('bmic');if(!m||!b)return;
   m.classList.toggle('hide',!abrir);
   if(!abrir)return;
+  if(window.VOZREDE)VOZREDE.lista();   // jogadores da sala, com silenciar
+  vozMenuPor();
+}
+function vozMenuPor(){
+  const m=vozEl('voz-menu'),b=vozEl('bmic');if(!m||!b)return;
   const h=vozEl('hud').getBoundingClientRect(),q=b.getBoundingClientRect();   // a esquerda do botao, sem sair da tela
   m.style.right=Math.max(0,h.right-q.left+6)+'px';
   m.style.top=Math.max(0,Math.min(q.top-h.top,h.height-m.offsetHeight-6))+'px';

@@ -14,7 +14,7 @@ const dir = __dirname;
 const extra = process.argv[2] ? [process.argv[2]] : [];
 const nucleos = (os.availableParallelism ? os.availableParallelism() : os.cpus().length) || 1;
 const N = Math.max(1, parseInt(process.env.TESTES_PARALELO, 10) || Math.min(4, nucleos));
-const SOZINHOS = /^teste-(desempenho|multiplayer-sala)/;   // medem tempo / dependem de ritmo
+const SOZINHOS = /^teste-(desempenho|multiplayer-sala|voz-rede)/;   // medem tempo / dependem de ritmo
 const todos = fs.readdirSync(dir).filter(f => /^teste-.*\.js$/.test(f)).sort();
 function fatiar(l, i, n) {   // maior primeiro, sempre na fatia mais vazia (equilibra o tempo); desempate pelo nome
   let pesos = {}; try { pesos = JSON.parse(fs.readFileSync(path.join(dir, 'pesos.json'), 'utf8')); } catch (e) {}

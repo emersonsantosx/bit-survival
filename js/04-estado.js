@@ -54,7 +54,7 @@ function mpSend(data,except){
   catch(e){ MP.failCount=(MP.failCount||0)+1; return false; }
 }
 /* Validação básica de pacotes / nomes (anti-lixo) */
-const NET_OK_TYPES=new Set(['worldInit','start','evt','player','snapshot','chat','gameOver','playerDied','playerRespawned','ping','pong','hello','welcome','lobby','ready','full','kick','leave']);
+const NET_OK_TYPES=new Set(['worldInit','start','evt','player','snapshot','chat','gameOver','playerDied','playerRespawned','ping','pong','hello','welcome','lobby','ready','full','kick','leave','voz']);
 const NET_OK_MAPS=new Set(['forest','desert','snow','city']);
 const NET_OK_EVT=new Set(['mission','petA','treeDmg','rockDmg','itemRemoved','itemAdded','vehicleEnter','vehicleExit','vehicleLooted','shot','spit','campfireAdded','campfireRemoved','yeti','chestOpen','tentAdded','sleepSkip','zombieDmg','animalDmg','vehicleDying','vehicleExploded','vehDmg','ping','bolt','zAtk','aAtk','curse','doorSet','plotSet','fruitSet','iceBreak','ghAdd','fenceSet','structBreak','structDmg','cellSet','wellAdd','logAdd','logDel','stashAdd','stashSet','stashDel']);
 const NET_OK_IDS=new Set(['host','guest','g1','g2','g3']);

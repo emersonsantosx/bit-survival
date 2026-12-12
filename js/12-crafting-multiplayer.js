@@ -770,6 +770,7 @@ function handleNetData(data,isHostSide,conn){
   }
   if(data.type==='hello'||data.type==='ready'||data.type==='leave') return;   // so o host recebe
   if(!isHostSide&&(data.type==='welcome'||data.type==='lobby'||data.type==='full'||data.type==='kick')){ guestRoomMsg(data); return; }
+  if(data.type==='voz'){ if(!isHostSide&&window.VOZREDE)VOZREDE.tabela(data.p); return; }   // tabela das ligacoes de voz (js/60): so o host manda
   const relay=()=>{ if(fromGuest&&NET_RELAY.has(data.type)&&!(data.type==='evt'&&NET_HOST_ONLY_EVT.has(data.kind))) mpSend(data,conn); };
   // Chat first — never blocked by heavier handlers
   if(data.type==='chat'){

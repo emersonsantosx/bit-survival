@@ -1312,10 +1312,12 @@ function drawListRemote(rp){
     ctx.fillStyle=ALLY_COL(rp);ctx.fillText(label,rp.x,rp.y-21);
     if(rp.hp!==undefined){const hp=clamp(rp.hp,0,100);R(rp.x-6,rp.y-18,12,2,'#300000');R(rp.x-6,rp.y-18,Math.max(1,12*hp/100),2,'#dd3333');}
     if(rp.bl&&window.drawBleedMark)drawBleedMark(rp);
+    if(window.VOZREDE)VOZREDE.icone(rp.id,rp.x,rp.y-28);   // quem esta falando (js/60)
   }
 }
 function drawListMe(){
   if(P.sleeping)drawSleeper(P.x,P.y,P.sleeping,myLook());else human(P.x,P.y,P.face,{...myLook(),vface:lookFace(P),sprint:P.sprint,moving:P.moving,sit:!!P.sitting,anim:P.walk,wpn:placeKit()?'kit':(P.hold?null:(P.tool||P.weapon)),hold:P.hold||null,kit:placeKit()||null,swing:P.swing,ph:punchHand(P,P.swing),flash:P.flash});drawEatBar();
+  if(window.VOZREDE)VOZREDE.icone(null,P.x,P.y-21);
 }
 function drawTowerPerson(e){if(e.me)drawListMe();else drawListRemote(e.rp);}
 window.drawTowerPerson=drawTowerPerson;
@@ -1343,10 +1345,12 @@ function render(){
       ctx.fillStyle=ALLY_COL(rp);ctx.fillText(label,rp.x,rp.y-21);
       if(rp.hp!==undefined){const hp=clamp(rp.hp,0,100);R(rp.x-6,rp.y-18,12,2,'#300000');R(rp.x-6,rp.y-18,Math.max(1,12*hp/100),2,'#dd3333');}
       if(rp.bl&&window.drawBleedMark)drawBleedMark(rp);
+      if(window.VOZREDE)VOZREDE.icone(rp.id,rp.x,rp.y-28);
     }
     for(const an of animals)if(!an.dead&&an.x>=b.x&&an.x<=b.x+b.w&&an.y>=b.y&&an.y<=b.y+b.h&&seeIn(b,an.x,an.y))drawAnimal(an);
     if(window.ghostLayer)ghostLayer(b,false);   // aparição atrás do jogador (arquivo 45)
     if(P.sleeping)drawSleeper(P.x,P.y,P.sleeping,myLook());else human(P.x,P.y,P.face,{...myLook(),vface:lookFace(P),sprint:P.sprint,moving:P.moving,sit:!!P.sitting,anim:P.walk,wpn:placeKit()?'kit':(P.hold?null:(P.tool||P.weapon)),hold:P.hold||null,kit:placeKit()||null,swing:P.swing,ph:punchHand(P,P.swing),flash:P.flash});drawEatBar();
+    if(window.VOZREDE)VOZREDE.icone(null,P.x,P.y-21);
     for(const z of zombies)if(!z.dead&&z.x>=b.x&&z.x<=b.x+b.w&&z.y>=b.y&&z.y<=b.y+b.h&&seeIn(b,z.x,z.y)){
       human(z.x,z.y,z.face,{skin:z.hit>0?'#ffd0d0':z.skin,shirt:z.shirt,zv:z.si|0,moving:z.moving,anim:z.anim,zombie:true,gz:z,lunge:z.lunge>0,s:zombieScale(z),kind:z.kind,spitter:z.ranged,wind:z.windT>0,screamer:z.screams,crawler:z.crawler,brute:z.kind===2,boss:z.kind===3,yeti:z.kind===9,bloater:z.bloater||z.kind===7});
       if(z.hp<z.max){R(z.x-6,z.y-20,12,2,'#300000');R(z.x-6,z.y-20,Math.max(1,12*z.hp/z.max),2,'#dd3333');}

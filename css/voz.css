@@ -28,3 +28,11 @@
 #cfg_mic .opts{flex-wrap:wrap;justify-content:flex-end;flex-shrink:1}
 #cfg_mic small{text-align:left;font-size:calc(10px*var(--ui,1));color:#cfc8b2}
 #cfg_mic .voz-medidor.hide{display:none}
+
+/* jogadores da sala no menu do microfone: toque silencia ou volta a ouvir (js/60) */
+#voz-gente{display:flex;flex-direction:column;gap:calc(4px*var(--ui,1))}
+#voz-gente:empty{display:none}
+#voz-menu button.voz-pessoa{height:calc(26px*var(--ui,1))}
+#voz-menu .voz-pessoa b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:normal}
+#voz-menu .voz-pessoa small{font-size:calc(7px*var(--ui,1));color:#8a8f98}
+#voz-menu button.voz-pessoa.mudo{border-color:#7a3b36}
