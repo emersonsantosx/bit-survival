@@ -676,7 +676,10 @@ function updateP(dt){
     }
     for(const z of zombies){
       if(z.dead) continue;
+      z._carHit=(z._carHit||0)-dt;   // mesma trava do atropelamento de animal: sem ela o dano era por quadro e drenava o veiculo
+      if(z._carHit>0) continue;
       if(Math.hypot(z.x-v.x,z.y-v.y)<22&&Math.abs(v.spd)>48){
+        z._carHit=0.4;
         damageZ(z, (6+Math.min(6,Math.abs(v.spd)/20))*VS.ram, Math.cos(v.face)*90, Math.sin(v.face)*90, false, null, {ca:'car',a:v.face+(v.spd<0?Math.PI:0)});   // de ré, os pedaços vão para trás
         v.hp-=3*VS.armor;
         if(v.hp<=0){ startVehicleDeath(v); return; }
@@ -772,6 +775,9 @@ function updateZ(z,dt){
      esta: ele vai ate o ULTIMO lugar onde viu (ou ouviu), procura um pouco e volta a vagar. Quem esta longe nao e puxado pelos passos. */
   let det=95;
   if(targetSprint)det=140;else if(!targetMoving)det=52;
+  // Cuspidor enxerga e mira de longe (antes só reagia a ~50-95px, então o alcance 190 nunca era usado);
+  // o minimo entra ANTES do desconto da noite, senao ele enxergava 150 a noite enquanto o comum enxerga 37
+  if(z.ranged) det=Math.max(det,150);
   if(dark>.5)det*=.72;
   if(P.flashOn&&!P.sleeping&&dark>.3&&targetIsLocal&&!targetDead){   // feixe de lanterna aceso: quem esta no cone e perto enxerga o jogador de bem mais longe (anula a vantagem da noite)
     const dd=Math.hypot(P.x-z.x,P.y-z.y),fa=Math.abs(wrap(Math.atan2(z.y-P.y,z.x-P.x)-P.face));
@@ -780,8 +786,6 @@ function updateZ(z,dt){
   if(z.kind===1)det*=1.18;
   if(z.kind===5)det*=1.12;
   if(z.crawler)det*=.7;
-  // Cuspidor enxerga e mira de longe (antes só reagia a ~50-95px, então o alcance 190 nunca era usado)
-  if(z.ranged) det=Math.max(det,150);
   if(z.screams){
     z.screamT=(z.screamT||0)-dt;
     if(z.screamT<=0&&d<300&&z.lock>0){
@@ -811,7 +815,11 @@ function updateZ(z,dt){
     }
   }
   z.losT-=dt;
-  if(z.losT<=0){z.losT=.3;z.seen=d<det?losClear(z.x,z.y-5,targetX,targetY-5):false;}
+  if(z.losT<=0){z.losT=.3;
+    // VISAO com direcao: cone de ~130 graus para onde ele esta olhando; colado (26px) ele percebe de qualquer lado.
+    // Atras dele quem denuncia e o OUVIDO (makeNoise): correr, bater e atirar chamam pelo barulho, nao pelo olho.
+    const fa=Math.abs(wrap(Math.atan2(targetY-z.y,targetX-z.x)-z.face));
+    z.seen=d<det&&(d<26||fa<1.15)?losClear(z.x,z.y-5,targetX,targetY-5):false;}
   z.lock=Math.max(0,z.lock-dt);
   if(z.seen&&d<det)z.lock=Math.max(z.lock,4);
   if(z.seen)z.lastSeen={x:targetX,y:targetY};
@@ -880,6 +888,7 @@ function updateZ(z,dt){
     if(z._det>0){z._det-=dt;a+=z._ds*1.3;}      // desvio lateral quando travado
     const go=sp*(window.goreDrag?goreDrag(z):1);   // quem se arrasta avança em puxões
     z.face=a;stepMove(z,Math.cos(a)*go*dt,Math.sin(a)*go*dt,z.r);
+    if(z.ranged&&z._kite&&!targetDead)z.face=Math.atan2(targetY-z.y,targetX-z.x);   // cuspidor recua de frente para o alvo, senao perde ele de vista
   }
   pushOut(z,z.r);
   if(sp>0){
@@ -991,21 +1000,24 @@ function update(dt){
   }
   for(const v of vapor){v.t+=dt;v.x+=v.vx*dt;v.y-=10*dt;}
   vapor=vapor.filter(v=>v.t<.9);
-  // Chuva apaga fogueiras gradualmente
-  if(weather==='rain' && wxAmt()>.5 && campfires.length && (!MP.active||MP.isHost)){ // só o anfitrião apaga fogueiras (o convidado recebe o evento)
+  // Chuva apaga fogueiras gradualmente; sem chuva (ou sob telhado) a fogueira seca de volta
+  if(campfires.length && (!MP.active||MP.isHost)){ // só o anfitrião apaga fogueiras (o convidado recebe o evento)
+    const chovendo=weather==='rain' && wxAmt()>.5;
     for(let i=campfires.length-1;i>=0;i--){
       const c=campfires[i];
-      c.wet=(c.wet||0)+dt;
-      if(c.wet>18){
-        // chance de apagar após ~18s sob chuva
-        if(Math.random()<dt*0.15){
-          for(let k=0;k<10;k++)parts.push({x:c.x,y:c.y-4,vx:rnd(-20,20),vy:rnd(-30,-5),t:.5,c:'#666'});
-          campfires.splice(i,1);
-          if(MP.active && MP.isHost) sendEvt('campfireRemoved',{x:c.x,y:c.y});
-          toast('Fogueira apagou na chuva');
-          beep(100,.2,'sine',.04);
+      if(chovendo && !shelterAt(c.x,c.y) && !bldAt(c.x,c.y)){
+        c.wet=(c.wet||0)+dt;
+        if(c.wet>18){
+          // chance de apagar após ~18s sob chuva
+          if(Math.random()<dt*0.15){
+            for(let k=0;k<10;k++)parts.push({x:c.x,y:c.y-4,vx:rnd(-20,20),vy:rnd(-30,-5),t:.5,c:'#666'});
+            campfires.splice(i,1);
+            if(MP.active && MP.isHost) sendEvt('campfireRemoved',{x:c.x,y:c.y});
+            toast('Fogueira apagou na chuva');
+            beep(100,.2,'sine',.04);
+          }
         }
-      }
+      }else if(c.wet>0)c.wet=Math.max(0,c.wet-dt*.5);   // seca aos poucos (antes nunca secava: garoa dias depois apagava)
     }
   }
   const nightMix=clamp((dark-.12)/.75,0,1);

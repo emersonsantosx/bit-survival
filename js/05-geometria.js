@@ -154,6 +154,16 @@ function pointInLake(x,y){
   }
   return false;
 }
+/* o lago (ou chafariz) que contem o ponto, ou null: no mar da orla pointInLake e true mas nao ha lago ali */
+function lakeAt(x,y){
+  for(const l of lakes){
+    const dx=x-l.cx, dy=(y-l.cy)/0.92, d2=dx*dx+dy*dy, lim=l.r*1.08;
+    if(d2>lim*lim) continue;
+    let a=Math.atan2(dy,dx); if(a<0) a+=6.283;
+    if(Math.sqrt(d2)<l.r*lakeWobble(l,a)) return (l.frozen&&iceSolid(l,x,y))?null:l;
+  }
+  return null;
+}
 /* ===== ORLA DA CIDADE: calcadao de ondas, praia e mar raso na borda de baixo (direita, esquerda e topo ficam com o chao cinza da cidade) =====
    Tudo e derivado das ruas ja geradas e de um gerador proprio (mkRng): nao consome o _rng, entao o resto do mundo continua igual. */
 let ORLA=null;
@@ -302,15 +312,19 @@ function drawOrla(vx0,vy0,vx1,vy1){
   ctx.restore();
 }
 /* Meia-largura/altura do veículo alinhada aos eixos, considerando a rotação (carro de lado ocupa 20x36, não 36x20) */
-/* Terreno sob o carro: estrada = melhor aderência e velocidade; fora dela depende do mapa */
+/* Terreno sob o carro: estrada = melhor aderência e velocidade; fora dela depende do mapa.
+   coast = fracao da velocidade que SOBRA apos 1 s sem acelerar (banguela): perto de 1 desliza longe (neve/gelo),
+   mais baixo o terreno segura o carro (areia/agua). Tem que ser suave o bastante para a banguela NUNCA frear
+   mais que o freio (js/11: freio ~40 px/s2 no asfalto); com os valores antigos (.03-.16) tirar o dedo do
+   acelerador era o freio mais forte do jogo. */
 const TERR={
-  road:  {id:'road', spd:1,   acc:1,   steer:1,   coast:.08},
-  icy:   {id:'road', spd:.92, acc:.85, steer:.88, coast:.14},
-  lot:   {id:'lot',  spd:.84, acc:.85, steer:.95, coast:.06, dust:'#8a8a82'},
-  grass: {id:'grass',spd:.86, acc:.85, steer:.95, coast:.06, dust:'#7a6a4a'},
-  sand:  {id:'sand', spd:.75, acc:.7,  steer:.85, coast:.035,dust:'#d2b87c'},
-  snow:  {id:'snow', spd:.72, acc:.65, steer:.78, coast:.16, dust:'#eef4fa'},
-  water: {id:'water',spd:.3,  acc:.4,  steer:.7,  coast:.03, dust:'#8cc8f0'}
+  road:  {id:'road', spd:1,   acc:1,   steer:1,   coast:.78},
+  icy:   {id:'road', spd:.92, acc:.85, steer:.88, coast:.87},
+  lot:   {id:'lot',  spd:.84, acc:.85, steer:.95, coast:.77, dust:'#8a8a82'},
+  grass: {id:'grass',spd:.86, acc:.85, steer:.95, coast:.74, dust:'#7a6a4a'},
+  sand:  {id:'sand', spd:.75, acc:.7,  steer:.85, coast:.76, dust:'#d2b87c'},
+  snow:  {id:'snow', spd:.72, acc:.65, steer:.78, coast:.84, dust:'#eef4fa'},
+  water: {id:'water',spd:.3,  acc:.4,  steer:.7,  coast:.72, dust:'#8cc8f0'}
 };
 const CAR_TOP=96; // referencia antiga; cada veiculo tem a sua velocidade em VEH
 /* Cada veiculo tem personalidade propria (todos os veiculos de um mapa sao do mesmo tipo):
@@ -320,10 +334,10 @@ const CAR_TOP=96; // referencia antiga; cada veiculo tem a sua velocidade em VEH
    buggy (deserto): motor forte e arrancada rapida, gaiola de tubos resistente, voa na areia
    terr = multiplicador de velocidade por tipo de chao; armor = quanto do dano de batida chega ao veiculo; ram = forca ao atropelar */
 const VEH={
-  car:  {w:28,h:15,top:118,acc:44,rev:-34,steerK:.95,hp:160,armor:.7, ram:1.3,terr:{road:1.0,icy:.9,lot:.82,grass:.62,sand:.45,snow:.5,water:.25}},
-  atv:  {w:20,h:13,top:98, acc:54,rev:-34,steerK:1.2,hp:95, armor:1,  ram:1,  terr:{road:.98,icy:.8,lot:.95,grass:1.04,sand:.85,snow:.78,water:.4}},
-  sled: {w:22,h:11,top:122,acc:50,rev:-26,steerK:.95,hp:80, armor:1.15,ram:.8,terr:{road:.48,icy:1.0,lot:.45,grass:.5,sand:.4,snow:1.05,water:.2}},
-  buggy:{w:24,h:15,top:108,acc:58,rev:-34,steerK:1.1,hp:125,armor:.85,ram:1.1,terr:{road:.95,icy:.8,lot:.9,grass:.92,sand:1.0,snow:.62,water:.35}}
+  car:  {w:28,h:15,top:118,acc:44,rev:-44,steerK:.95,hp:160,armor:.7, ram:1.3,terr:{road:1.0,icy:.9,lot:.85,grass:.68,sand:.52,snow:.56,water:.25}},
+  atv:  {w:20,h:13,top:98, acc:54,rev:-44,steerK:1.2,hp:95, armor:1,  ram:1,  terr:{road:.98,icy:.8,lot:.95,grass:1.04,sand:.85,snow:.82,water:.4}},
+  sled: {w:22,h:11,top:122,acc:50,rev:-34,steerK:.95,hp:80, armor:1.15,ram:.8,terr:{road:.56,icy:1.0,lot:.52,grass:.58,sand:.48,snow:1.05,water:.2}},
+  buggy:{w:24,h:15,top:108,acc:58,rev:-44,steerK:1.1,hp:125,armor:.85,ram:1.1,terr:{road:.95,icy:.8,lot:.9,grass:.92,sand:1.0,snow:.68,water:.35}}
 };
 function vehSpec(v){return VEH[vehKind(v)]||VEH.car;}
 /* tamanho de colisao atual (VEH.w/h). A geracao do mundo ainda cria os veiculos com as medidas antigas, para o mesmo mundo sair da mesma
@@ -332,9 +346,9 @@ function vehSizes(){for(const v of vehicles){const sp=vehSpec(v);v.w=sp.w;v.h=sp
 function vehTerr(v,tr){   // terreno visto por ESTE veiculo
   const sp=vehSpec(v),key=tr===TERR.icy?'icy':tr.id,gl=(key==='snow'||key==='icy');
   const o=Object.assign({},tr,{spd:sp.terr[key]!==undefined?sp.terr[key]:tr.spd,steer:tr.steer*sp.steerK});
-  if(vehKind(v)==='sled'){o.coast=gl?.12:.02;if(gl)o.acc=tr.acc*1.25;}     // esquis: deslizam na neve, travam no chão seco
+  if(vehKind(v)==='sled'){o.coast=gl?.88:.58;if(gl)o.acc=tr.acc*1.25;}     // esquis: deslizam na neve, travam no chão seco (sem passar do freio)
   else if(vehKind(v)==='atv'&&(key==='grass'||key==='road'))o.acc=tr.acc*1.2;
-  else if(vehKind(v)==='buggy'&&key==='sand'){o.acc=tr.acc*1.12;o.coast=.05;}
+  else if(vehKind(v)==='buggy'&&key==='sand'){o.acc=tr.acc*1.12;o.coast=.84;}
   return o;
 }
 /* aderencia 0..1 (1 = o comportamento de sempre, sem derrapar). Cai no gelo, na neve, na rua com neve da cidade e um pouco na chuva; o tipo do veiculo

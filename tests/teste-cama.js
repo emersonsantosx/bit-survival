@@ -36,12 +36,12 @@ const r=await pg.evaluate(()=>{localStorage.clear();selectedMap='forest';pending
  P.hp=40;P.food=80;P.water=80;P.bleed=0;P.sick=0;zombies.length=0;GH.on=false;
  const sp=findSleepSpot();trySleep(sp);o.sleeping=!!P.sleeping&&P.sleeping.ref===bed;
  o.sleepPos=Math.abs(P.x-((bed.x+bed.w/2)))<1&&Math.abs(P.y-((bed.y+bed.h/2)))<1;
- const hp1=P.hp;sleepSkipApply(T);o.gain=P.hp-hp1;o.woke=!P.sleeping;
+ const hp1=P.hp;sleepSkipApply(T+DAY_SECONDS*8/24);o.gain=P.hp-hp1;o.woke=!P.sleeping;
  o.wakePos=!wallBlocks((bed.x+bed.w/2),(bed.y+bed.h/2),P.x,P.y);
  // dormir sob telhado: +35 (telhado precisa de apoio: parede ja esta na borda direita)
  P.tool='roof';face(cx0,cy0,0);cellBuild();face(cx0-1,cy0,0);cellBuild();o.roofOver=roofList().length===2;o.covered=bedCovered(bed);
- P.x=(bed.x+bed.w/2);P.y=bed.y+22;P.hp=40;P.food=80;P.water=80;P.tool='mattress';
- const sp2=findSleepSpot();trySleep(sp2);const hp2=P.hp;sleepSkipApply(T);o.gainRoof=P.hp-hp2;
+ P.x=(bed.x+bed.w/2);P.y=bed.y+22;P.hp=40;P.food=80;P.water=80;P.tool='mattress';dark=1;T=DAY_SECONDS*0.55;
+ const sp2=findSleepSpot();trySleep(sp2);const hp2=P.hp;sleepSkipApply(T+DAY_SECONDS*8/24);o.gainRoof=P.hp-hp2;
  // ocupada por outro jogador
  remotePlayers.x={x:(bed.x+bed.w/2),y:(bed.y+bed.h/2),sl:{s:'t',hx:0,hy:-4},alive:true};P.x=(bed.x+bed.w/2);P.y=bed.y+22;const sp3=findSleepSpot();o.full=!!sp3&&!!sp3.full;delete remotePlayers.x;
  // canteiro nao nasce embaixo da cama

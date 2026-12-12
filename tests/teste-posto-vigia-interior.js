@@ -29,7 +29,7 @@ const file=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
     ok('dormindo nao ha alvo',towerTarget()===null);
     dark=1;P.sleeping.t=2;sleepUpdate(.1);
     ok('acordou de manha',!P.sleeping);
-    ok('curou como cama coberta (+35)',P.hp>=84);
+    ok('curou como cama coberta (base 35, proporcional as 7h dormidas)',P.hp>=75);   // 23h->6h = 7h: 35*7/8=30,6; se fosse cama descoberta seria 22*7/8=19,25
     ok('acordou em ponto livre da cabine',towerFree(P.x,P.y)&&P.tw===2);
     zombies=[];
 

@@ -1435,7 +1435,8 @@ function sleepBlock(){
   if(P.bleed)return 'Estanque o sangramento antes de dormir';
   if(P.food<15)return 'Fome demais para dormir';
   if(P.water<15)return 'Sede demais para dormir';
-  if(!P.tw)for(const z of zombies)if(!z.dead&&Math.hypot(z.x-P.x,z.y-P.y)<150)return 'Há zumbis por perto';   // no alto do posto de vigia eles nao chegam
+  // zumbi perto so bloqueia se te enxerga ou esta no mesmo predio: do outro lado da parede, com a porta fechada, da para dormir
+  if(!P.tw)for(const z of zombies)if(!z.dead&&Math.hypot(z.x-P.x,z.y-P.y)<150&&(losClear(z.x,z.y,P.x,P.y)||(P.inside&&bldAt(z.x,z.y)===P.inside)))return 'Há zumbis por perto';   // no alto do posto de vigia eles nao chegam
   if(GH.on)return 'Algo não está certo aqui...';
   return null;
 }
@@ -1509,14 +1510,15 @@ function sleepDo(){
 }
 function sleepSkipApply(nT){
   const oldDay=day;
+  const horas=Math.max(0,(nT-T)/DAY_SECONDS*24),f=clamp(horas/8,0,1);   // beneficio proporcional as horas dormidas: noite inteira (8h+) cheia, cochilinho no fim da madrugada quase nada
   if(nT>T){rgAccT+=nT-T;rgAccR+=nT-T;}   // a noite dormida também conta para a regeneração do mapa
   T=nT;
   const hr=START_HOUR+T/DAY_SECONDS*24,nd=Math.floor(hr/24)+1;
   day=nd;update._lastDay=nd;dark=darkness(hr%24);
   if(nd>oldDay)dayAdvanced(nd-oldDay);
   const roofed=!!(P.sleeping&&P.sleeping.ref&&((P.sleeping.ref.k==='mattress'&&window.bedCovered&&bedCovered(P.sleeping.ref))||(P.tw===2&&P.sleeping.ref.k==='cot')));   // cama debaixo de telhado: dorme melhor
-  P.hp=Math.min(100,P.hp+(roofed?35:22));P.food=Math.max(8,P.food-10);P.water=Math.max(8,P.water-14);
-  P.stam=100;P.exhausted=false;P.sick=0;P.temp=(P.temp||0)*.35;
+  P.hp=Math.min(100,P.hp+(roofed?35:22)*f);P.food=Math.max(8,P.food-10*f);P.water=Math.max(8,P.water-14*f);
+  P.stam=100;P.exhausted=false;P.sick=Math.max(0,(P.sick||0)*(1-f));P.temp=(P.temp||0)*(1-.65*f);
   wakeUp(true);SLP.fade=1;
   beep(520,.12,'sine',.04,80);setTimeout(()=>beep(700,.14,'sine',.04),120);
 }
