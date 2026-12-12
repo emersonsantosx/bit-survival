@@ -58,6 +58,7 @@
     if(visivel('loading'))return;
     if(visivel('privscr')){if(window.PRIV&&window.PRIV.aceita())toque('privOk');return;}   // na primeira vez so o ACEITAR fecha
     if(visivel('newsscr')){toque('newsClose');return;}
+    if(visivel('voz-menu')&&visivel('hud')){vozMenu(false);return;}
     if(chatOpen){closeChat();return;}
     if(weaponWheelOpen){closeWeaponWheel();return;}
     if(bigOpen){bigMapClose();return;}
