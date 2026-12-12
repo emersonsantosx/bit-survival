@@ -260,36 +260,38 @@ function motorBuggyStop(){if(motorBuggy&&AC){try{motorBuggy.out.gain.setTargetAt
    Mesmo padrao dos motores do ATV e do buggy (secoes 4 e 5): som continuo,
    os nos sao criados uma vez e o giro e o volume seguem a velocidade do
    veiculo a cada quadro (update() chama motorSledUpdate). Versao limpa, sem
-   chiado: o esportivo turbo (opcao 3 escolhida pelo Emerson), com o assobio
-   do turbo mais baixo como ele pediu. Marcha lenta 2800 rpm, apice
-   10000 rpm; o tom principal e a serra 2x a ignicao, o harmonico e a
-   quadrada 4x e o assobio e um seno que sobe de 1000 a 3000 Hz com a
-   velocidade. A moto de neve e a mais rapida do jogo, por isso o giro
-   mais alto. So a moto de neve tem este motor; o carro continua mudo. */
+   chiado: o esportivo turbo (opcao 3 escolhida pelo Emerson). Marcha lenta
+   2800 rpm, apice 10000 rpm; o fundamental e um seno 1x a ignicao (o grave),
+   o tom principal e a serra 2x, o harmonico e a quadrada 4x (bem mais baixa)
+   e o assobio e um seno discreto que sobe de 600 a 1200 Hz, agora pelo filtro.
+   O filtro e bem mais fechado (550->1100 Hz) para tirar o agudo enjoado que o
+   Emerson apontou (opcao B: mais grave, menos agudo). A moto de neve e a mais
+   rapida do jogo, por isso o giro mais alto. */
 const SLED_RPM_IDLE=2800,SLED_RPM_PEAK=10000;
-/* Ganho menor que os outros motores: a moto de neve e bem aguda (filtro ate 2850 Hz + assobio do turbo) e o medio/agudo dela
-   mascarava o lo-fi do radio. Com SLED_GANHO=.5 o motor continua audivel, mas o medio dele cai para ~1,5x o nivel do radio
-   (antes ~3x), abaixo do ATV/buggy, e o lo-fi volta a aparecer. */
+/* Ganho menor que os outros motores (PR #241): nao mascarar o lo-fi do radio. Com SLED_GANHO=.5 o motor continua
+   audivel, mas abaixo do ATV/buggy, e o lo-fi volta a aparecer. */
 const SLED_GANHO=.5;
-let motorSled=null;   // {ctx,out,osc1,osc2,osc3,lp,lfo}
+let motorSled=null;   // {ctx,out,osc0,osc1,osc2,osc3,lp,lfo}
 function motorSledStart(){
   if(!AC||!AOUT)return;
   try{
     const out=AC.createGain();out.gain.value=0;
-    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1140;lp.Q.value=.7;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=550;lp.Q.value=.7;
     const am=AC.createGain();am.gain.value=.80;
     const lfo=AC.createOscillator();lfo.type='sine';lfo.frequency.value=SLED_RPM_IDLE/120;
     const lg=AC.createGain();lg.gain.value=.20;lfo.connect(lg);lg.connect(am.gain);
+    const o0=AC.createOscillator();o0.type='sine';o0.frequency.value=SLED_RPM_IDLE/120;   // fundamental (o grave)
+    const g0=AC.createGain();g0.gain.value=.54;
     const o1=AC.createOscillator();o1.type='sawtooth';o1.frequency.value=2*SLED_RPM_IDLE/120;
-    const g1=AC.createGain();g1.gain.value=1;
+    const g1=AC.createGain();g1.gain.value=.77;
     const o2=AC.createOscillator();o2.type='square';o2.frequency.value=4*SLED_RPM_IDLE/120;
-    const g2=AC.createGain();g2.gain.value=.55;
-    const o3=AC.createOscillator();o3.type='sine';o3.frequency.value=1000;   // assobio do turbo (baixo, como o Emerson pediu)
-    const g3=AC.createGain();g3.gain.value=.06;
-    o1.connect(g1);g1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(am);am.connect(out);
-    o3.connect(g3);g3.connect(out);out.connect(AOUT);
-    o1.start();o2.start();o3.start();lfo.start();
-    motorSled={ctx:AC,out:out,osc1:o1,osc2:o2,osc3:o3,lp:lp,lfo:lfo};
+    const g2=AC.createGain();g2.gain.value=.23;
+    const o3=AC.createOscillator();o3.type='sine';o3.frequency.value=600;   // assobio do turbo (discreto, pelo filtro)
+    const g3=AC.createGain();g3.gain.value=.011;
+    o0.connect(g0);g0.connect(lp);o1.connect(g1);g1.connect(lp);o2.connect(g2);g2.connect(lp);o3.connect(g3);g3.connect(lp);lp.connect(am);am.connect(out);
+    out.connect(AOUT);
+    o0.start();o1.start();o2.start();o3.start();lfo.start();
+    motorSled={ctx:AC,out:out,osc0:o0,osc1:o1,osc2:o2,osc3:o3,lp:lp,lfo:lfo};
   }catch(e){}
 }
 function motorSledUpdate(){
@@ -308,11 +310,12 @@ function motorSledUpdate(){
   }
   const firing=rpm/120;
   try{
+    motorSled.osc0.frequency.setTargetAtTime(firing,t,.06);
     motorSled.osc1.frequency.setTargetAtTime(2*firing,t,.06);
     motorSled.osc2.frequency.setTargetAtTime(4*firing,t,.06);
-    motorSled.osc3.frequency.setTargetAtTime(1000+2000*r,t,.08);
+    motorSled.osc3.frequency.setTargetAtTime(600+600*r,t,.08);
     motorSled.lfo.frequency.setTargetAtTime(firing,t,.06);
-    motorSled.lp.frequency.setTargetAtTime(1140+1710*r,t,.08);
+    motorSled.lp.frequency.setTargetAtTime(550+550*r,t,.08);
     motorSled.out.gain.setTargetAtTime(g,t,.09);
   }catch(e){}
 }
@@ -325,31 +328,33 @@ function motorSledStop(){if(motorSled&&AC){try{motorSled.out.gain.setTargetAtTim
    popular 1.0 tres cilindros (opcao 1 da segunda leva, escolhida pelo
    Emerson depois de rejeitar a primeira leva por soar igual aos outros
    mapas). Marcha lenta 1100 rpm, apice 6000 rpm; a frequencia de ignicao
-   do 3 cilindros e rpm/40 (3 explosoes a cada 2 voltas), o tom principal
-   e a serra 2x a ignicao, o harmonico e a quadrada 4x e o tremulo e forte
-   (0.65), que e o que da o ronco do motorzinho urbano. Com este, os quatro
-   mapas tem motor. */
+   do 3 cilindros e rpm/40 (3 explosoes a cada 2 voltas), o fundamental e um
+   seno 1x (o grave), o tom principal e a serra 2x, o harmonico e a quadrada
+   4x (bem mais baixa) e o tremulo e forte (0.65), que e o que da o ronco do
+   motorzinho urbano. O filtro e bem mais fechado (380->850 Hz) para tirar o
+   agudo enjoado e dar corpo grave (opcao B: mais grave, menos agudo). */
 const CAR_RPM_IDLE=1100,CAR_RPM_PEAK=6000;
-/* Ganho menor que os outros motores: o carro e o motor mais medio (medio 39% da energia, o maior dos quatro) e o ronco dele
-   sentava em cima do lo-fi do radio. Com CAR_GANHO=.5 o motor continua audivel, mas o medio dele cai para ~1,4x o nivel do
-   radio (antes ~2,8x), abaixo do ATV/buggy, e o lo-fi volta a aparecer. */
+/* Ganho menor que os outros motores (PR #241): nao mascarar o lo-fi do radio. Com CAR_GANHO=.5 o motor continua
+   audivel, mas abaixo do ATV/buggy, e o lo-fi volta a aparecer. */
 const CAR_GANHO=.5;
-let motorCar=null;   // {ctx,out,osc1,osc2,lp,lfo}
+let motorCar=null;   // {ctx,out,osc0,osc1,osc2,lp,lfo}
 function motorCarStart(){
   if(!AC||!AOUT)return;
   try{
     const out=AC.createGain();out.gain.value=0;
-    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=660;lp.Q.value=.7;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;lp.Q.value=.7;
     const am=AC.createGain();am.gain.value=.675;
     const lfo=AC.createOscillator();lfo.type='sine';lfo.frequency.value=CAR_RPM_IDLE/40;
     const lg=AC.createGain();lg.gain.value=.325;lfo.connect(lg);lg.connect(am.gain);
+    const o0=AC.createOscillator();o0.type='sine';o0.frequency.value=CAR_RPM_IDLE/40;   // fundamental (o grave)
+    const g0=AC.createGain();g0.gain.value=.44;
     const o1=AC.createOscillator();o1.type='sawtooth';o1.frequency.value=2*CAR_RPM_IDLE/40;
-    const g1=AC.createGain();g1.gain.value=1;
+    const g1=AC.createGain();g1.gain.value=.68;
     const o2=AC.createOscillator();o2.type='square';o2.frequency.value=4*CAR_RPM_IDLE/40;
-    const g2=AC.createGain();g2.gain.value=.4;
-    o1.connect(g1);g1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(am);am.connect(out);out.connect(AOUT);
-    o1.start();o2.start();lfo.start();
-    motorCar={ctx:AC,out:out,osc1:o1,osc2:o2,lp:lp,lfo:lfo};
+    const g2=AC.createGain();g2.gain.value=.16;
+    o0.connect(g0);g0.connect(lp);o1.connect(g1);g1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(am);am.connect(out);out.connect(AOUT);
+    o0.start();o1.start();o2.start();lfo.start();
+    motorCar={ctx:AC,out:out,osc0:o0,osc1:o1,osc2:o2,lp:lp,lfo:lfo};
   }catch(e){}
 }
 function motorCarUpdate(){
@@ -368,10 +373,11 @@ function motorCarUpdate(){
   }
   const firing=rpm/40;
   try{
+    motorCar.osc0.frequency.setTargetAtTime(firing,t,.06);
     motorCar.osc1.frequency.setTargetAtTime(2*firing,t,.06);
     motorCar.osc2.frequency.setTargetAtTime(4*firing,t,.06);
     motorCar.lfo.frequency.setTargetAtTime(firing,t,.06);
-    motorCar.lp.frequency.setTargetAtTime(660+990*(rpm-CAR_RPM_IDLE)/(CAR_RPM_PEAK-CAR_RPM_IDLE),t,.08);
+    motorCar.lp.frequency.setTargetAtTime(380+470*(rpm-CAR_RPM_IDLE)/(CAR_RPM_PEAK-CAR_RPM_IDLE),t,.08);
     motorCar.out.gain.setTargetAtTime(g,t,.09);
   }catch(e){}
 }
