@@ -994,21 +994,24 @@ function update(dt){
   }
   for(const v of vapor){v.t+=dt;v.x+=v.vx*dt;v.y-=10*dt;}
   vapor=vapor.filter(v=>v.t<.9);
-  // Chuva apaga fogueiras gradualmente
-  if(weather==='rain' && wxAmt()>.5 && campfires.length && (!MP.active||MP.isHost)){ // só o anfitrião apaga fogueiras (o convidado recebe o evento)
+  // Chuva apaga fogueiras gradualmente; sem chuva (ou sob telhado) a fogueira seca de volta
+  if(campfires.length && (!MP.active||MP.isHost)){ // só o anfitrião apaga fogueiras (o convidado recebe o evento)
+    const chovendo=weather==='rain' && wxAmt()>.5;
     for(let i=campfires.length-1;i>=0;i--){
       const c=campfires[i];
-      c.wet=(c.wet||0)+dt;
-      if(c.wet>18){
-        // chance de apagar após ~18s sob chuva
-        if(Math.random()<dt*0.15){
-          for(let k=0;k<10;k++)parts.push({x:c.x,y:c.y-4,vx:rnd(-20,20),vy:rnd(-30,-5),t:.5,c:'#666'});
-          campfires.splice(i,1);
-          if(MP.active && MP.isHost) sendEvt('campfireRemoved',{x:c.x,y:c.y});
-          toast('Fogueira apagou na chuva');
-          beep(100,.2,'sine',.04);
+      if(chovendo && !shelterAt(c.x,c.y) && !bldAt(c.x,c.y)){
+        c.wet=(c.wet||0)+dt;
+        if(c.wet>18){
+          // chance de apagar após ~18s sob chuva
+          if(Math.random()<dt*0.15){
+            for(let k=0;k<10;k++)parts.push({x:c.x,y:c.y-4,vx:rnd(-20,20),vy:rnd(-30,-5),t:.5,c:'#666'});
+            campfires.splice(i,1);
+            if(MP.active && MP.isHost) sendEvt('campfireRemoved',{x:c.x,y:c.y});
+            toast('Fogueira apagou na chuva');
+            beep(100,.2,'sine',.04);
+          }
         }
-      }
+      }else if(c.wet>0)c.wet=Math.max(0,c.wet-dt*.5);   // seca aos poucos (antes nunca secava: garoa dias depois apagava)
     }
   }
   const nightMix=clamp((dark-.12)/.75,0,1);
