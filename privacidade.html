@@ -32,7 +32,7 @@ th{background:var(--caixa)}
 <p class="data">Bit Survival (com.bitsurvival.game) &middot; Última atualização: 12 de dezembro de 2026</p>
 
 <div class="resumo">
-<p><strong>Resumo:</strong> o Bit Survival não tem conta, anúncios, compras nem análise de uso. O desenvolvedor não recebe nenhum dado seu. O progresso fica só no seu aparelho. A internet é usada apenas no multiplayer (opcional) e para conferir se há versão nova. O microfone só é usado se você ligar, e o som não é gravado nem enviado.</p>
+<p><strong>Resumo:</strong> o Bit Survival não tem conta, anúncios, compras nem análise de uso. O desenvolvedor não recebe nenhum dado seu. O progresso fica só no seu aparelho. A internet é usada apenas no multiplayer (opcional) e para conferir se há versão nova. O microfone só é usado se você ligar; a sua voz vai direto para os outros jogadores da sala e o jogo não a grava nem guarda.</p>
 </div>
 
 <p>Esta política vale para o aplicativo Android Bit Survival e para a versão do jogo que roda no navegador, em <a href="https://emersonsantosx.github.io/bit-survival/">emersonsantosx.github.io/bit-survival</a>. O jogo é desenvolvido por Emerson, desenvolvedor independente. O contato está no final desta página.</p>
@@ -48,19 +48,19 @@ th{background:var(--caixa)}
 <p>Na tela DADOS, em Configurações, você pode exportar os seus saves para um arquivo. O aplicativo abre a janela &quot;salvar como&quot; do próprio Android e você escolhe onde guardar. O arquivo fica no lugar que você escolheu e só é lido de novo se você mesmo importá-lo. O aplicativo não pede permissão de acesso aos seus arquivos para isso.</p>
 
 <h2>3. Multiplayer (opcional)</h2>
-<p>O multiplayer só é usado se você criar uma sala ou entrar em uma. Ele funciona de jogador para jogador (conexão direta, tecnologia WebRTC), sem servidor próprio do jogo. Durante a partida, o que você faz no jogo (posição, ações, itens e mensagens de chat) é enviado para os outros jogadores da sala, junto com o seu apelido. Essas informações não são guardadas pelo desenvolvedor.</p>
+<p>O multiplayer só é usado se você criar uma sala ou entrar em uma. Ele funciona de jogador para jogador (conexão direta, tecnologia WebRTC), sem servidor próprio do jogo. Durante a partida, o que você faz no jogo (posição, ações, itens e mensagens de chat) é enviado para os outros jogadores da sala, junto com o seu apelido. Se você ligar o microfone, a sua voz também é enviada a eles. Essas informações não são guardadas pelo desenvolvedor.</p>
 <p>Para que os aparelhos se encontrem, o jogo usa serviços públicos de terceiros, que enxergam o endereço IP do seu aparelho e o código da sala, como acontece em qualquer conexão pela internet:</p>
 <div class="tabela">
 <table>
 <tr><th>Serviço</th><th>Para que serve</th></tr>
 <tr><td>Servidor público de sinalização do PeerJS</td><td>Registrar o código da sala e apresentar os aparelhos uns aos outros.</td></tr>
 <tr><td>Servidores STUN do Google e da Cloudflare</td><td>Descobrir como o seu aparelho pode ser alcançado pela internet.</td></tr>
-<tr><td>Servidor TURN público Open Relay (Metered)</td><td>Repassar a conexão quando os aparelhos não conseguem se ligar diretamente. O conteúdo do jogo passa criptografado.</td></tr>
+<tr><td>Servidor TURN público Open Relay (Metered)</td><td>Repassar a conexão quando os aparelhos não conseguem se ligar diretamente. O conteúdo do jogo e a voz passam criptografados.</td></tr>
 </table>
 </div>
 <p>Esses serviços têm as próprias políticas de privacidade, que o desenvolvedor não controla. Pela natureza da conexão direta, os outros jogadores da sala também podem ver o seu endereço IP. Jogue o multiplayer só com quem você confia, e não digite no chat nem no apelido informações pessoais. O chat não é moderado.</p>
 
-<p><strong>Microfone (opcional):</strong> o jogo só pede acesso ao microfone se você ligá-lo no multiplayer ou em Configurações, na parte de áudio. Nesta versão, o som é medido no próprio aparelho, apenas para mostrar o volume e quando você está falando. Ele não é gravado, não é guardado e não é enviado para os outros jogadores, para o desenvolvedor nem para terceiros. O microfone é desligado ao sair da partida ou quando o jogo vai para segundo plano, e você pode desligá-lo a qualquer momento.</p>
+<p><strong>Voz e microfone (opcional):</strong> o jogo só pede acesso ao microfone se você ligá-lo no multiplayer ou em Configurações, na parte de áudio. Durante a partida multiplayer, a voz é enviada direto para os outros jogadores da sala (conexão criptografada, tecnologia WebRTC) enquanto está no ar: no modo sempre aberto, quando o jogo detecta que você está falando; no modo apertar para falar, enquanto você segura o botão. Fora disso é enviado apenas silêncio. No teste das Configurações o som não sai do aparelho. O jogo não grava nem guarda a voz, e o desenvolvedor não a recebe. Lembre que os outros jogadores ouvem o que você fala e podem gravar com os próprios aparelhos. Você pode desligar o microfone ou silenciar qualquer jogador a qualquer momento, e o microfone é desligado ao sair da partida ou quando o jogo vai para segundo plano.</p>
 
 <h2>4. Verificação de versão</h2>
 <p>Ao abrir o multiplayer, o aplicativo baixa o arquivo <code>config.xml</code> publicado em emersonsantosx.github.io (GitHub Pages) para saber se existe uma versão mais nova do jogo. Essa consulta não leva nenhuma informação sua, mas o GitHub, como qualquer site, vê o endereço IP de quem faz o pedido. Nesse caso vale a política de privacidade do GitHub.</p>
@@ -90,7 +90,7 @@ th{background:var(--caixa)}
 <p>Como o desenvolvedor não coleta nem guarda dados pessoais, não há dados seus para consultar, corrigir ou excluir comigo. Os dados que existem estão no seu aparelho, e você pode apagá-los a qualquer momento desinstalando o aplicativo ou limpando os dados dele. Se quiser tirar dúvidas ou exercer qualquer direito previsto na Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018), escreva para o contato abaixo.</p>
 
 <h2>10. Mudanças nesta política</h2>
-<p>Se o jogo passar a usar algo novo (por exemplo, o envio da voz para os outros jogadores no multiplayer), esta página será atualizada antes e a data do início será trocada. A versão mais recente fica sempre neste endereço.</p>
+<p>Se o jogo passar a usar algo novo (por exemplo, anúncios, compras ou contas), esta página será atualizada antes e a data do início será trocada. A versão mais recente fica sempre neste endereço.</p>
 
 <h2>11. Contato</h2>
 <p>Emerson, desenvolvedor do Bit Survival: <a href="mailto:emerson.alves2002@outlook.com">emerson.alves2002@outlook.com</a></p>

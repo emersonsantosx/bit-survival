@@ -97,7 +97,7 @@ window.drawVehTags=function(v){
   for(const id of [v.driverId,v.passId]){
     if(!id||id===me)continue;
     const rp=remotePlayers[id];
-    if(rp&&rp.alive!==false)names.push({t:(rp.name||(rp.isHost?'HOST':'AMIGO')).toUpperCase().slice(0,10),c:ALLY_COL(rp)});
+    if(rp&&rp.alive!==false)names.push({id:id,t:(rp.name||(rp.isHost?'HOST':'AMIGO')).toUpperCase().slice(0,10),c:ALLY_COL(rp)});
   }
   if(!names.length)return;
   const barUp=!v.destroyed&&(v.showHp>0||(v.hp!==undefined&&v.hp<(v.maxHp||100))||v.dying);
@@ -105,7 +105,7 @@ window.drawVehTags=function(v){
   ctx.font='bold 7px "Courier New",monospace';ctx.textAlign='center';
   let w=0;for(const n of names)w+=ctx.measureText(n.t).width;w+=(names.length-1)*8;
   let x=v.x-w/2;
-  names.forEach((n,i)=>{const tw=ctx.measureText(n.t).width;ctx.textAlign='left';ctx.fillStyle=n.c;ctx.fillText(n.t,x,y);x+=tw+8;});
+  names.forEach((n,i)=>{const tw=ctx.measureText(n.t).width;ctx.textAlign='left';ctx.fillStyle=n.c;ctx.fillText(n.t,x,y);if(window.VOZREDE)VOZREDE.icone(n.id,x+tw/2,y-7);x+=tw+8;});
   ctx.textAlign='center';
 };
 })();
