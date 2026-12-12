@@ -1449,6 +1449,7 @@ function render(){
         for(let i=0;i<5;i++){const h=(((q.x*73856093)^(q.y*19349663)^(i*83492791))>>>0);R(q.x+6+h%Math.max(1,q.w-18),q.y+6+(h>>>8)%Math.max(1,q.h-14),6+h%5,3,'rgba(10,10,14,.35)');}
       }
     }
+    if(window.citySnowGround)citySnowGround(vx0,vy0,vx1,vy1);   // neve sobre o chao da cidade (js/26), antes dos arbustos e objetos
     for(const d of cityDecor){
       if(d.x>vx1+10||d.x<vx0-10||d.y>vy1+10||d.y<vy0-12)continue;
       if(d.t==='bush'){
@@ -1468,7 +1469,7 @@ function render(){
     const lr=l.r*1.25;
     if(l.cx+lr>vx0&&l.cx-lr<vx1&&l.cy+lr>vy0&&l.cy-lr<vy1) drawLake(l);
   }
-  if(selectedMap==='city'){ cityRoadsChunksDraw(vx0,vy0,vx1,vy1); drawOrla(vx0,vy0,vx1,vy1); }
+  if(selectedMap==='city'){ cityRoadsChunksDraw(vx0,vy0,vx1,vy1); if(window.citySnowRoads)citySnowRoads(vx0,vy0,vx1,vy1); drawOrla(vx0,vy0,vx1,vy1); }
   else if(!RM.a) for(const r of roads){   // sem mascara (nao deveria acontecer): retangulos lisos como antes
     if(r.x>vx1||r.x+r.w<vx0||r.y>vy1||r.y+r.h<vy0)continue;
     const roadCol=selectedMap==='snow'?'#98a4b0':selectedMap==='desert'?'#8c7c5c':selectedMap==='city'?'#3a3a40':'#7a6a4a';
@@ -1678,7 +1679,7 @@ function render(){
   if(weather!=='none'){
     if(weather==='sand'){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(196,150,80,'+(.2*wxAmt()).toFixed(3)+')';ctx.fillRect(0,0,W,H);ctx.restore();} // névoa de areia
     ctx.fillStyle=weather==='rain'?'rgba(140,180,220,0.65)':(weather==='sand'?'rgba(214,178,110,0.8)':'rgba(240,248,255,0.85)');
-    for(const wp of weatherParticles)if(!(window.towerDry&&towerDry(wp.x,wp.y))&&wp.x>=camX-10&&wp.x<=camX+W/Z+10&&wp.y>=camY-10&&wp.y<=camY+H/Z+10)R(wp.x,wp.y,wp.sz,weather==='rain'?wp.sz*5:wp.sz,ctx.fillStyle);
+    for(const wp of weatherParticles)if(!(window.towerDry&&towerDry(wp.x,wp.y))&&!(weather==='snow'&&ORLA&&inSea(wp.x,wp.y))&&wp.x>=camX-10&&wp.x<=camX+W/Z+10&&wp.y>=camY-10&&wp.y<=camY+H/Z+10)R(wp.x,wp.y,wp.sz,weather==='rain'?wp.sz*5:wp.sz,ctx.fillStyle);
   }
   for(const v of vapor){const a=.85*(1-v.t/.9);ctx.globalAlpha=a;const sz=3+Math.round(v.t*4);R(v.x-1,v.y-1,sz+2,sz+2,'#9fb2c6');R(v.x,v.y,sz,sz,'#f4f8fc');ctx.globalAlpha=1;}
   drawFishing();

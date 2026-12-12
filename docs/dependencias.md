@@ -64,7 +64,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 54-backup | 8 | 0 | 8 | 0 | 4 | 0 |
 | 55-privacidade | 0 | 0 | 0 | 0 | 1 | 0 |
 | 56-fogo | 5 | 4 | 1 | 0 | 3 | 3 |
-| 57-sons-vivos | 59 | 12 | 47 | 0 | 5 | 6 |
+| 57-sons-vivos | 60 | 12 | 48 | 0 | 5 | 6 |
 | 58-radio | 38 | 3 | 35 | 0 | 4 | 2 |
 
 ## Matriz: quantos usos cada arquivo (linha) faz de globais de outro (coluna)
@@ -73,9 +73,9 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 01-base | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 02-audio | 28 | . | 3 | 40 | 4 |  |  | 2 | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |
-| 03-dados | 2 |  | . | 32 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 03-dados | 2 |  | . | 34 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 04-estado | 25 | 1 | 3 | . |  |  | 1 |  |  | 3 |  | 3 |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 05-geometria | 118 | 11 | 28 | 163 | . | 6 |  | 6 | 11 |  | 4 | 1 | 11 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 05-geometria | 122 | 11 | 28 | 163 | . | 6 |  | 6 | 11 |  | 4 | 1 | 11 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 06-interiores-portas | 42 | 11 | 7 | 36 | 1 | . |  |  |  |  |  | 1 | 30 |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 07-loot-mapa | 135 | 3 | 30 | 139 | 3 | 9 | . | 14 | 22 | 2 | 5 | 4 | 5 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 08-cidade-vilas-marcos | 136 | 3 | 20 | 143 | 23 |  | 3 | . | 5 |  | 3 | 3 | 27 |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -84,7 +84,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 11-pesca-update | 270 | 40 | 88 | 931 | 64 | 2 | 3 | 5 | 24 | 67 | . | 14 | 13 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  | 2 | 6 |  |
 | 12-crafting-multiplayer | 59 | 30 | 33 | 722 | 9 | 1 | 11 | 7 | 13 | 48 | 33 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |  |  |  |  |  |  |  |  |  |  |
 | 13-render-personagens | 256 | 25 | 24 | 215 | 10 | 21 | 2 |  |  | 2 | 7 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  | 1 |  |  |
-| 14-arquitetura-luz-ambiente | 700 | 13 | 28 | 334 | 17 |  | 10 | 10 | 24 | 8 | 6 | 1 | 145 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  | 1 |  |  |  |  |  |  |  |  | 2 |  |  |
+| 14-arquitetura-luz-ambiente | 700 | 13 | 28 | 336 | 20 |  | 10 | 10 | 24 | 8 | 6 | 1 | 145 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  | 1 |  |  |  |  |  |  |  |  | 2 |  |  |
 | 15-missoes-ui-controles | 185 | 62 | 21 | 260 |  |  | 17 |  |  | 68 | 10 | 24 | 6 |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |
 | 16-orientacao | 2 |  |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 17-arte-menu |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -96,7 +96,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 23-poco | 11 | 3 | 4 | 48 | 13 |  |  | 2 |  | 1 | 6 | 2 |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
 | 24-tronco | 16 | 5 | 4 | 100 | 15 |  |  | 1 |  | 1 | 6 | 2 |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 25-icones-acoes |  |  | 21 |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 26-clima-acabamento | 23 |  | 9 | 35 | 4 |  |  | 3 |  |  |  |  | 14 |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 26-clima-acabamento | 33 |  | 11 | 38 | 4 |  |  | 3 |  |  |  |  | 14 |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 27-variedade-decoracao | 6 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 28-modo-desktop | 50 | 2 |  | 41 |  |  | 2 |  |  | 7 | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 29-sala-multiplayer | 15 | 5 |  | 38 |  |  | 1 |  |  |  |  | 10 |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -127,7 +127,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 54-backup | 5 | 2 |  | 3 |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |
 | 55-privacidade |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |
 | 56-fogo | 19 |  |  | 2 |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |
-| 57-sons-vivos |  | 199 |  | 22 | 4 |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . | 1 |
+| 57-sons-vivos |  | 203 |  | 22 | 4 |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . | 1 |
 | 58-radio |  | 5 | 7 | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 | . |
 
 (colunas = os dois primeiros digitos do nome do arquivo)
@@ -136,9 +136,9 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
-| P | let | 04-estado:15 | 35 | 2361 |
-| ctx | const | 01-base:28 | 31 | 1307 |
-| selectedMap | let | 04-estado:3 | 31 | 249 |
+| P | let | 04-estado:15 | 35 | 2362 |
+| ctx | const | 01-base:28 | 31 | 1321 |
+| selectedMap | let | 04-estado:3 | 31 | 253 |
 | MP | let | 04-estado:20 | 29 | 723 |
 | T | let | 04-estado:15 | 26 | 158 |
 | R | funcao | 13-render-personagens:2 | 23 | 1131 |
@@ -147,8 +147,8 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | toast | funcao | 11-pesca-update:1391 | 22 | 106 |
 | clamp | const | 01-base:4 | 21 | 139 |
 | sendEvt | funcao | 12-crafting-multiplayer:79 | 21 | 66 |
-| WW | let | 03-dados:2 | 20 | 107 |
-| WH | let | 03-dados:2 | 20 | 96 |
+| WW | let | 03-dados:2 | 20 | 108 |
+| WH | let | 03-dados:2 | 20 | 97 |
 | parts | let | 04-estado:11 | 19 | 74 |
 | items | let | 04-estado:11 | 19 | 73 |
 | state | let | 04-estado:2 | 18 | 129 |
@@ -156,10 +156,10 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | remotePlayers | let | 04-estado:12 | 17 | 116 |
 | pointInLake | funcao | 05-geometria:147 | 17 | 56 |
 | zombies | let | 04-estado:11 | 16 | 65 |
-| bldAt | funcao | 05-geometria:643 | 15 | 35 |
-| solidPoint | funcao | 05-geometria:364 | 15 | 34 |
+| bldAt | funcao | 05-geometria:648 | 15 | 35 |
+| solidPoint | funcao | 05-geometria:369 | 15 | 34 |
 | trees | let | 04-estado:11 | 14 | 61 |
-| weather | let | 04-estado:6 | 13 | 92 |
+| weather | let | 04-estado:6 | 13 | 93 |
 | ITEMS | const | 03-dados:182 | 13 | 79 |
 | campfires | let | 04-estado:11 | 13 | 43 |
 | animals | let | 04-estado:11 | 12 | 45 |
@@ -172,25 +172,25 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | addItem | funcao | 04-estado:273 | 11 | 22 |
 | W | let | 01-base:49 | 10 | 96 |
 | rocks | let | 04-estado:11 | 10 | 56 |
-| rebuildSolidGrid | funcao | 05-geometria:413 | 10 | 35 |
+| rebuildSolidGrid | funcao | 05-geometria:418 | 10 | 35 |
 | atkHeld | let | 04-estado:17 | 10 | 21 |
 | $ | const | 01-base:2 | 9 | 193 |
 | Z | let | 01-base:49 | 9 | 133 |
 | H | let | 01-base:49 | 9 | 100 |
 | shake | let | 04-estado:15 | 9 | 48 |
 | decorations | let | 04-estado:11 | 9 | 47 |
-| ORLA | let | 05-geometria:159 | 9 | 38 |
+| ORLA | let | 05-geometria:159 | 9 | 39 |
 | lakes | let | 04-estado:11 | 9 | 34 |
 | sprintHeld | let | 04-estado:17 | 9 | 17 |
 | track | funcao | 15-missoes-ui-controles:62 | 9 | 14 |
-| AC | let | 02-audio:2 | 8 | 362 |
+| AC | let | 02-audio:2 | 8 | 366 |
 | CFG | const | 01-base:129 | 8 | 83 |
 | joy | const | 04-estado:205 | 8 | 62 |
 | volFor | funcao | 02-audio:35 | 8 | 38 |
-| wallBlocks | funcao | 05-geometria:546 | 8 | 25 |
+| wallBlocks | funcao | 05-geometria:551 | 8 | 25 |
 | vehKind | funcao | 08-cidade-vilas-marcos:450 | 8 | 23 |
 | seeIn | funcao | 13-render-personagens:1885 | 8 | 20 |
-| pushOut | funcao | 05-geometria:448 | 8 | 15 |
+| pushOut | funcao | 05-geometria:453 | 8 | 15 |
 | removeInv | funcao | 04-estado:289 | 8 | 12 |
 | vehicles | let | 04-estado:11 | 7 | 54 |
 | KBM | let | 01-base:45 | 7 | 33 |
@@ -223,7 +223,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 - **47-fantasma-mecanica** (49): GH_COOLDOWN, GH_VOLTA, GH_DEMORA, GH_OLHAR, GH_VEL, GH_CONE, GH_FALHA, GH_APAGAO, GH_MARCA, ghMarcaMem, hauntOf, ghInRoom, ghEntre, ghCurva, GH_G, ghNavBuild, ghPonto, ghCel, ghCampo, ghDescida, ghReta, ghLugar, ghBus, ghRuido, ghNota, ...
 - **54-backup** (8): BK_KEY, BK_MAX_VALOR, BK_MAX_TOTAL, backupChaves, backupMontar, backupLer, backupAplicar, backupNome
 - **56-fogo** (1): fogoLingua
-- **57-sons-vivos** (47): svTom, ZATK, svMotosserra, svGole, ATV_RPM_IDLE, ATV_RPM_PEAK, motorATV, motorATVStart, motorATVStop, BUGGY_RPM_IDLE, BUGGY_RPM_PEAK, motorBuggy, motorBuggyStart, motorBuggyStop, SLED_RPM_IDLE, SLED_RPM_PEAK, SLED_GANHO, motorSled, motorSledStart, motorSledStop, CAR_RPM_IDLE, CAR_RPM_PEAK, CAR_GANHO, motorCar, motorCarStart, ...
+- **57-sons-vivos** (48): svTom, ZATK, svMotosserra, svGole, svEncherGarrafa, ATV_RPM_IDLE, ATV_RPM_PEAK, motorATV, motorATVStart, motorATVStop, BUGGY_RPM_IDLE, BUGGY_RPM_PEAK, motorBuggy, motorBuggyStart, motorBuggyStop, SLED_RPM_IDLE, SLED_RPM_PEAK, SLED_GANHO, motorSled, motorSledStart, motorSledStop, CAR_RPM_IDLE, CAR_RPM_PEAK, CAR_GANHO, motorCar, ...
 - **58-radio** (35): RADIO_FAIXAS, RADIO_KEY, RAD, radSalvar, radEl, radOrdem, radPos, radDentro, radPausaJogo, radErros, radTimer, radSemSinal, radVeiculo, radPopupTimer, radPopupOculto, RAD_POPUP_TEMPO, radTem, radEl$, radTocando, radEmbaralhar, radFaixa, radOrdemValida, radGuardar, RADIO_GANHO, radVolume, ...
 
 ## Possivelmente mortas (revisar antes de apagar: podem ser chamadas por onclick no HTML ou pelos testes)

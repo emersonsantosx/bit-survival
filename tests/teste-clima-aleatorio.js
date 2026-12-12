@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
     return o;
   });
   for (const m in r.mapas) {
-    const x = r.mapas[m], tipoOk = m === 'desert' ? x.tipos === 'none,sand' : m === 'snow' ? x.tipos === 'none,snow' : x.tipos === 'none,rain';
+    const x = r.mapas[m], tipoOk = m === 'desert' ? x.tipos === 'none,sand' : m === 'snow' ? x.tipos === 'none,snow' : m === 'city' ? x.tipos === 'none,rain,snow' : x.tipos === 'none,rain';   // cidade: chuva e neve
     ok(tipoOk, m + ': so os climas do mapa (' + x.tipos + ')');
     const alvo = { forest: .35, city: .35, desert: .3, snow: .55 }[m];
     ok(Math.abs(x.ruim - alvo) < .06, m + ': chance media de tempo ruim parecida com a de antes (' + (x.ruim * 100).toFixed(0) + '% contra ' + alvo * 100 + '%)');

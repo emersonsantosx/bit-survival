@@ -327,6 +327,7 @@ function pickWeather(rf){
   const r=rf();
   if(selectedMap==='desert') return r<.7?'none':'sand';
   if(selectedMap==='snow') return r<.45?'none':'snow';
+  if(selectedMap==='city'&&r>=.65)return r<.86?'snow':'rain';   // cidade: o tempo ruim e neve em cerca de 60% das vezes, chuva no resto
   return r<.65?'none':'rain';
 }
 /* Proxima rodada do clima (so em jogo; o sorteio da semente continua usando pickWeather, com um sorteio so).
@@ -336,9 +337,10 @@ const WX_BASE={desert:.3,snow:.55,forest:.35,city:.35};
 function weatherRoll(rf){
   const base=WX_BASE[selectedMap]||.35,f=.35+rf()*1.5,p=Math.min(.85,Math.max(.06,base*f));
   const bad=rf()<p,type=selectedMap==='desert'?'sand':selectedMap==='snow'?'snow':'rain';
+  const kind=selectedMap==='city'&&bad&&rf()<.6?'snow':type;   // cidade: neve em ~60% do tempo ruim (so aqui sorteia a mais)
   const dur=bad?110+190*Math.pow(rf(),1.4):60+240*Math.pow(rf(),1.4);
   const k=bad?.5+rf():1;
-  return {w:bad?type:'none',dur,k};
+  return {w:bad?kind:'none',dur,k};
 }
 /* O clima chega aos poucos, fica e vai passando: leva WX_IN segundos para chegar por inteiro e vai enfraquecendo nos ultimos WX_OUT segundos da
    rodada, entao ja esta no zero quando troca. wxF (arquivo 04) guarda o ponto atual e vai no save e no multiplayer. Visual, som e efeitos no jogo
