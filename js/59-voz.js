@@ -21,6 +21,7 @@ const VOZ_ABRE=-45;          // dB: abaixo disso nunca conta como fala
 const VOZ_FOLGA=9;           // dB acima do ruido de fundo para abrir
 const VOZ_SEGURA=400;        // ms que o microfone continua aberto depois da ultima fala (nao corta entre palavras)
 const VOZ_TOQUE=250;         // ms: no modo apertar, um toque mais curto que isto abre o menu dos modos
+const VOZ_ALTO=.75;          // nivel (0 a 1, cerca de -24 dB) a partir do qual a fala e alta: os zumbis ouvem (js/60) e a tela avisa em vermelho
 function vozDetector(){return {piso:-60,seguidas:0,resto:0,falando:false};}
 /* uma medida (em dB) no detector d; devolve se ha fala. O ruido de fundo (piso) desce rapido e sobe devagar. */
 function vozDetectar(d,db,dt){
@@ -157,15 +158,15 @@ function vozUI(){
   }
   document.querySelectorAll('[data-voz]').forEach(e=>e.classList.toggle('sel',e.dataset.voz===VOZ.modo));
   const st=vozEl('voz-status');
-  if(st)st.textContent=VOZ.erro||(vozPedindo?'Pedindo permissão...':(VOZ.modo==='desligado'?'A voz é usada no multiplayer':(VOZ.modo==='apertar'?'Segure o botão do microfone para falar':'Abre sozinho quando você fala')));
+  if(st)st.textContent=VOZ.erro||(vozPedindo?'Pedindo permissão...':(VOZ.modo==='desligado'?'A voz é usada no multiplayer':(VOZ.modo==='apertar'?'Segure o botão do microfone para falar':'Abre sozinho quando você fala'))+'. Fala alta (vermelho) atrai zumbis');
   const md=vozEl('voz-teste');if(md)md.classList.toggle('hide',!vozStream);
   vozPintarNivel();
 }
 function vozPintarNivel(){
   const b=vozEl('bmic');
-  if(b){b.classList.toggle('on',VOZ.aoVivo);b.style.setProperty('--nivel',VOZ.nivel.toFixed(2));}
+  if(b){b.classList.toggle('on',VOZ.aoVivo);b.classList.toggle('alto',VOZ.nivel>=VOZ_ALTO);b.style.setProperty('--nivel',VOZ.nivel.toFixed(2));}
   /* menu e configuracoes mostram o que o microfone ouve mesmo sem estar no ar (para testar) */
-  document.querySelectorAll('.voz-medidor').forEach(m=>{m.style.setProperty('--nivel',VOZ.bruto.toFixed(2));m.classList.toggle('falando',VOZ.falando);});
+  document.querySelectorAll('.voz-medidor').forEach(m=>{m.style.setProperty('--nivel',VOZ.bruto.toFixed(2));m.classList.toggle('falando',VOZ.falando);m.classList.toggle('alto',VOZ.bruto>=VOZ_ALTO);});
 }
 const vozMenuAberto=()=>{const m=vozEl('voz-menu');return !!m&&!m.classList.contains('hide');};
 function vozMenu(abrir){

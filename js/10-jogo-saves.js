@@ -986,15 +986,16 @@ function scareAnimals(x,y,r){ // tiro e explosão: caça e animais mansos dispar
     a.flee=2.8;a.fsp=62;a.face=Math.atan2(a.y-y,a.x-x)+rnd(-.5,.5);
   }
 }
-function makeNoise(x,y,r){
+function makeNoise(x,y,r,o){   // o.voz: fala alta (js/60): parede abafa mais e a atracao dura menos
+  const voz=!!(o&&o.voz);
   try{scareBirds(x,y,r);scareAnimals(x,y,r);}catch(e){}
   for(const z of zombies){
     if(z.dead)continue;
     const d=Math.hypot(z.x-x,z.y-y);
     if(d<r){
-      if(r<=150&&d>r*.6&&!losClear(z.x,z.y-5,x,y-5))continue;   // barulho baixo (passos, golpes) longe e com algo no meio nao chega
+      if((voz||r<=150)&&d>r*(voz?.5:.6)&&!losClear(z.x,z.y-5,x,y-5))continue;   // barulho baixo (passos, golpes) longe e com algo no meio nao chega
       const fuzz=12+d*.3;   // quanto mais longe, mais impreciso o lugar onde ele acha que foi
-      z.alert=Math.max(z.alert||0,7);z.tx=x+rnd(-fuzz,fuzz);z.ty=y+rnd(-fuzz,fuzz);z.heardAt=T||0;
+      z.alert=Math.max(z.alert||0,voz?5:7);z.tx=x+rnd(-fuzz,fuzz);z.ty=y+rnd(-fuzz,fuzz);z.heardAt=T||0;
       if(d<r*.48){for(const other of zombies){if(other===z||other.dead)continue;if(Math.hypot(other.x-z.x,other.y-z.y)<95){other.alert=Math.max(other.alert||0,4);other.tx=x+rnd(-24,24);other.ty=y+rnd(-24,24);}}}
     }
   }

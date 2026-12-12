@@ -157,6 +157,19 @@ function preparar() {
   ok(await ate(H, () => VOZREDE.estado().g1.falando), 'religou o microfone: volta a ouvir na mesma chamada');
   ok(await H.evaluate(() => __chamadas.length) === 2, 'trocar de modo nao refaz a chamada');
 
+  /* ---- zumbis ouvem o convidado que fala alto ---- */
+  await A.evaluate(() => __vol(0)); await espera(1200);
+  await H.evaluate(() => { clearInterval(__limpa); zombies.length = 0; spawnZ(P.x + 60, P.y + 120, 0); window.__z = zombies[0]; zombies.length = 1; __z.alert = 0;
+    window.__ouvidos = 0; const f = VOZREDE.ruido; const m = window.makeNoise; window.makeNoise = (x, y, r, o) => { if (o && o.voz) { __ouvidos++; window.__r = [x, y, r]; } m(x, y, r, o); }; });
+  await A.evaluate(() => __vol(.04)); await espera(1500);
+  ok(await H.evaluate(() => __ouvidos === 0), 'conversa baixa nao faz barulho para os zumbis');
+  await A.evaluate(() => __vol(.5));
+  ok(await ate(H, () => __ouvidos > 0), 'gritando: o barulho chega ao host');
+  const r = await H.evaluate(() => __r), pa = await A.evaluate(() => [P.x, P.y]);
+  ok(Math.hypot(r[0] - pa[0], r[1] - pa[1]) < 3 && r[2] > 200, 'no lugar de quem gritou, com alcance de grito (' + r[2].toFixed(0) + ')');
+  await H.evaluate(() => { window.__limpa = setInterval(() => { zombies.length = 0; animals.length = 0; }, 100); });
+  await A.evaluate(() => __vol(.3));
+
   /* ---- distancia, lado e parede ---- */
   const chega = async (dx, cond) => { await por(A, dx); return ate(H, cond); };
   ok(await chega(360, () => { const l = VOZREDE.estado().g1; return l.alvo.ganho > .2 && l.alvo.ganho < .5 && l.ganho < .55 && l.ganho > .2; }), 'a 360 px: volume bem menor (' + (await est(H)).g1.ganho.toFixed(2) + ')');

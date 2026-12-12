@@ -1,4 +1,4 @@
-/* ============ VOZ, ETAPA 2: OUVIR OS OUTROS (ligacoes, proximidade, parede, quem fala, silenciar) ============
+/* ============ VOZ, ETAPAS 2 E 3: OUVIR OS OUTROS (ligacoes, proximidade, parede, quem fala, silenciar) E ZUMBIS QUE OUVEM ============
    O microfone e o botao estao no js/59-voz.js. Aqui fica a rede e o som que chega.
    Ligacoes: cada par de jogadores tem UMA chamada PeerJS (peer.call), direta entre os dois (no maximo 6 com 4 jogadores).
      O host manda a cada 2 s a tabela {vaga: id do PeerJS} (mensagem 'voz'); quem tem a vaga MAIOR liga para quem tem a menor.
@@ -7,7 +7,8 @@
    O que sai: microfone -> atraso curto -> porta (aberta so quando a voz esta no ar) -> faixa que a chamada transmite.
      A faixa e sempre a mesma (silencio com a porta fechada), entao ligar e desligar o microfone nao refaz a chamada.
      O atraso deixa a porta abrir antes do comeco da palavra chegar nela (no modo SEMPRE ABERTO a deteccao leva ~100 ms).
-   O que chega: volume pela distancia no mapa, som do lado em que a pessoa esta, parede ou porta fechada abafa. Morto nao e ouvido pelos vivos. */
+   O que chega: volume pela distancia no mapa, som do lado em que a pessoa esta, parede ou porta fechada abafa. Morto nao e ouvido pelos vivos.
+   Zumbis: quem fala alto (VOZ_ALTO, js/59) faz barulho onde esta. Quem manda nos zumbis e o host: o convidado so avisa ('vozRuido'). */
 (function(){
 const PERTO=120,LONGE=600;           // px do mundo: volume cheio ate PERTO, mudo a partir de LONGE
 const PAREDE_HZ=900,PAREDE_GANHO=.45,ABERTO_HZ=18000;
@@ -179,12 +180,34 @@ function aplicar(){
   }
 }
 
+/* ---- zumbis ouvem a fala alta ---- */
+const RUIDO_MIN=90,RUIDO_MAX=220;   // px: alcance ao falar alto ate gritar (passos correndo 70, tiro 420)
+const NIVEL_GRITO=.95;              // nivel que ja conta como grito
+const ALTO_MIN=300,RUIDO_CADA=600;  // ms de fala alta para contar (um estalo nao chama) e intervalo entre avisos
+let altoMs=0,altoPico=0,ruidoT=0;
+/* roda no host: barulho de voz no lugar de quem falou; forca de 0 (falando alto) a 1 (gritando) */
+function ruido(x,y,f){
+  if(!isFiniteNum(x)||!isFiniteNum(y)||!isFiniteNum(f))return;
+  makeNoise(x,y,RUIDO_MIN+(RUIDO_MAX-RUIDO_MIN)*clamp(f,0,1),{voz:true});
+}
+function falarAlto(now){
+  if(P&&!P.dead&&!MP.gameOver&&!document.hidden&&VOZ.aoVivo&&VOZ.nivel>=VOZ_ALTO){altoMs=Math.min(ALTO_MIN,altoMs+PASSO);altoPico=Math.max(altoPico,VOZ.nivel);}
+  else{altoMs=Math.max(0,altoMs-PASSO);if(!altoMs)altoPico=0;return;}
+  if(altoMs<ALTO_MIN||now-ruidoT<RUIDO_CADA)return;
+  ruidoT=now;
+  const q=window.towerAim?towerAim(P):P;   // no alto do posto de vigia: vao ao pe da escada
+  const f=clamp((altoPico-VOZ_ALTO)/(NIVEL_GRITO-VOZ_ALTO),0,1);
+  altoPico=VOZ.nivel;
+  if(MP.isHost)ruido(q.x,q.y,f);
+  else sendEvt('vozRuido',{x:Math.round(q.x),y:Math.round(q.y),f:+f.toFixed(2)});
+}
+
 /* ---- quem esta falando, em cima do personagem (chamado pelo desenho do mundo) ---- */
 const falando=id=>{const l=links[id];return !!l&&l.falando&&l.alvo.ganho>.01&&!mudos.has(id);};
 function icone(id,x,y){
   const eu=id===null||id===myNetId();
   if(!vozNaSala()||(eu?!VOZ.aoVivo:!falando(id)))return;
-  const cor=ALLY_COLS[eu?myNetId():id]||'#e8e0cc';
+  const cor=eu&&VOZ.nivel>=VOZ_ALTO?'#ff5040':(ALLY_COLS[eu?myNetId():id]||'#e8e0cc');
   const x0=Math.round(x)-5,y0=Math.round(y),t=performance.now()/90;
   R(x0-1,y0-7,13,8,'rgba(12,14,18,.75)');
   for(let i=0;i<5;i++){
@@ -240,6 +263,7 @@ function passo(){
   for(const id in tabela)if(!desde[id]||(links[id]&&links[id].ok))desde[id]=now;
   cuidarLigacoes(now);
   aplicar();
+  falarAlto(now);
   if(vozMenuAberto()&&lista())vozMenuPor();
 }
 
@@ -251,7 +275,7 @@ if(box)box.addEventListener('click',e=>{
 });
 setInterval(passo,PASSO);
 
-window.VOZREDE={fonte:fonte,noAr:noAr,tabela:tabelaRecebida,icone:icone,lista:lista,silenciar:silenciar,alcance:alcance,ouvir:ouvir,
+window.VOZREDE={ruido:ruido,fonte:fonte,noAr:noAr,tabela:tabelaRecebida,icone:icone,lista:lista,silenciar:silenciar,alcance:alcance,ouvir:ouvir,
   /* para os testes: estado de cada ligacao */
   estado:()=>{const o={};for(const id in links){const l=links[id];o[id]={ok:l.ok,som:!!l.stream,falando:falando(id),mudo:mudos.has(id),ganho:l.ganho?l.ganho.gain.value:0,hz:l.filtro?l.filtro.frequency.value:0,lado:l.pan?l.pan.pan.value:0,alvo:l.alvo};}return o;},
   porta:()=>porta?porta.gain.value:0,tabelaAtual:()=>Object.assign({},tabela)};
