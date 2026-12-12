@@ -22,14 +22,14 @@ const file=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
     ok('cama e alvo na cabine',key()==='cot');
     ok('na escada nao ha alvo',(P.tw=1,towerTarget()===null));P.tw=2;
     T=100;dark=.2;pickup();ok('de dia nao dorme',!P.sleeping);
-    T=325;dark=1;zombies.push({x:t.cx,y:t.foot+20,dead:false,hp:5,kind:0});   // 22h: noite inteira ate as 6h, cura cheia
+    T=350;dark=1;zombies.push({x:t.cx,y:t.foot+20,dead:false,hp:5,kind:0});
     P.hp=50;pickup();
     ok('a noite dorme mesmo com zumbi la embaixo',P.sleeping&&P.sleeping.ref===cot);
     ok('deitado na cama',Math.abs(P.x-(cot.x+cot.w/2))<1&&Math.abs(P.y-(cot.y+cot.h/2))<1);
     ok('dormindo nao ha alvo',towerTarget()===null);
     dark=1;P.sleeping.t=2;sleepUpdate(.1);
     ok('acordou de manha',!P.sleeping);
-    ok('curou como cama coberta (+35)',P.hp>=84);
+    ok('curou como cama coberta (base 35, proporcional as 7h dormidas)',P.hp>=75);   // 23h->6h = 7h: 35*7/8=30,6; se fosse cama descoberta seria 22*7/8=19,25
     ok('acordou em ponto livre da cabine',towerFree(P.x,P.y)&&P.tw===2);
     zombies=[];
 
