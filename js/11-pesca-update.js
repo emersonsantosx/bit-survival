@@ -404,11 +404,15 @@ function darkness(h){
    neve = frio constante (pior à noite) · deserto = calor de dia / frio à noite · floresta e cidade = amenos
    (só chuva + noite incomodam). Prédios e carros isolam, fogueira esquenta, sombra e água refrescam. */
 const TEMP_MAP={ snow:{base:-42,amp:16}, desert:{base:12,amp:44}, forest:{base:-4,amp:12}, city:{base:0,amp:10} };
+/* frio de verdade: sempre no mapa da neve; na cidade so enquanto neva ou ha neve no chao (WX.snow, js/26). Liga o mesmo comportamento do mapa da neve:
+   agua gelada, roupa molhada que demora a secar e corpo que gasta mais comida */
+function coldWx(){return selectedMap==='snow'||(selectedMap==='city'&&WX.snow>=.25);}
 function envTemp(){
   const m=TEMP_MAP[selectedMap]||TEMP_MAP.forest;
   const hod=(START_HOUR+T/DAY_SECONDS*24)%24;
   let tg=m.base+m.amp*Math.sin((hod-8)/24*6.2832);       // máximo ~14h, mínimo ~2h
-  if(weather==='rain') tg-=14*wxAmt(); else if(weather==='snow') tg-=8*wxAmt()+blizzK*14; else if(weather==='sand') tg+=8*wxAmt();
+  if(weather==='rain') tg-=14*wxAmt(); else if(weather==='snow'&&selectedMap!=='city') tg-=8*wxAmt()+blizzK*14; else if(weather==='sand') tg+=8*wxAmt();
+  if(selectedMap==='city') tg-=Math.max(weather==='snow'?24*wxAmt():0,10*WX.snow);   // cidade: nevando e frio de verdade (a noite passa de -30); depois que para, a neve no chao ainda esfria
   if(P.inVehicle&&vehKind(P.inVehicle)==='car') tg*=0.6;      // cabine do carro fechado (veiculos abertos nao isolam)
   else if(bldAt(P.x,P.y)) tg*=0.3;                           // abrigo isola do clima
   else if(shelterAt(P.x,P.y)===2) tg*=0.3;                   // casa construida e fechada (telhado + paredes + porta fechada) isola como um predio
@@ -417,7 +421,7 @@ function envTemp(){
   else {
     if(tg>10){ for(const n of querySolidNear(P.x,P.y,28)){ if(n.kind==='tree'){ tg-=22; break; } } } // sombra
   }
-  { const w=P.wet||0; if(w>0) tg-=w*(selectedMap==='snow'?42:(tg>0?40:18)); } // molhado: esfria aos poucos (mais na neve)
+  { const w=P.wet||0; if(w>0) tg-=w*(coldWx()?42:(tg>0?40:18)); } // molhado: esfria aos poucos (mais na neve)
   for(const c of campfires){                                  // fogueira: esquenta no frio
     const d=Math.hypot(c.x-P.x,c.y-P.y);
     if(d<95){
@@ -441,15 +445,15 @@ function envTemp(){
 function tempTick(dt){
   if(!Number.isFinite(P.temp)) P.temp=0;
   { // água do lago/oásis: ficar dentro vai molhando e esfriando aos poucos; fora, seca devagar
-    const inW=!P.inVehicle&&pointInLake(P.x,P.y), snow=selectedMap==='snow';
+    const inW=!P.inVehicle&&pointInLake(P.x,P.y), snow=coldWx();
     const sheltered=!!((P.inVehicle&&vehKind(P.inVehicle)==='car')||bldAt(P.x,P.y)||shelterAt(P.x,P.y)>0||nearTent(P.x,P.y,34));
-    const rainWet=!inW&&weather==='rain'&&wxAmt()>.25&&!sheltered;                       // chuva molha quem esta ao relento
+    const rainWet=!inW&&(weather==='rain'||(weather==='snow'&&selectedMap==='city'))&&wxAmt()>.25&&!sheltered;   // chuva (e a neve da cidade, que derrete na roupa) molha quem esta ao relento
     let nearFire=!!hearthNear(P.x,P.y,70);for(const c of campfires){if(Math.hypot(c.x-P.x,c.y-P.y)<70){nearFire=true;break;}}
     const dry=(snow?55:30)/(nearFire?3:1);                                   // perto da fogueira seca bem mais rapido
-    P.wet=clamp((P.wet||0)+(inW?dt/(snow?16:26):(rainWet?dt/(snow?60:90):-dt/dry)),0,1);
+    P.wet=clamp((P.wet||0)+(inW?dt/(snow?16:26):(rainWet?dt/(weather==='snow'?220:(snow?60:90)):-dt/dry)),0,1);
     P._inW=inW;
   }
-  P.temp+=(envTemp()-P.temp)*Math.min(1,dt/((P._inW&&selectedMap==='snow')?14:40));
+  P.temp+=(envTemp()-P.temp)*Math.min(1,dt/((P._inW&&coldWx())?14:40));
   const T=P.temp;
   let fm=1,wm=1,spd=1,sr=1,sd=1,dmg=0,code=0;
   if(T<-28){ code=-1; fm=1.25; sr=.7; spd=.95; }
@@ -457,7 +461,7 @@ function tempTick(dt){
   if(T>28){ code=1; wm=1.5; sr=.75; sd=1.2; }
   if(T>55){ code=2; wm=2.0; spd=.92; dmg=.6+.9*clamp((T-55)/25,0,1); }
   if(selectedMap==='desert') wm*=1.2;      // ar seco: mais sede
-  if(selectedMap==='snow') fm*=1.15;       // corpo queima mais calorias
+  if(coldWx()) fm*=1.15;       // corpo queima mais calorias
   P._fm=fm;P._wm=wm;P._tspd=spd;P._tsr=sr;P._tsd=sd;P._tdmg=dmg;
   if(Math.abs(code)>Math.abs(P._tc||0)){
     if(code===-1) toast('Você está com frio: abrigue-se ou chegue perto de uma fogueira');
@@ -543,11 +547,11 @@ function updateP(dt){
       return;
     }
     const VS=vehSpec(v),wf=(weather==='rain'||weather==='sand')?wxMix(.92):1; // chuva/areia pioram um pouco
-    const tr=vehTerr(v,terrainFor(v.x,v.y));
+    const tr0=terrainFor(v.x,v.y),tr=vehTerr(v,tr0),gp=vehGrip(v,tr0);   // gp: aderencia (1 = sem derrapar)
     if(KBM)kbVehicle();
     const maxSpd=VS.top*tr.spd*wf, maxRev=VS.rev*tr.spd*wf;
-    if(touchGas>0)v.spd=Math.min(maxSpd,v.spd+VS.acc*tr.acc*dt);
-    else if(touchGas<0)v.spd=Math.max(maxRev,v.spd-40*tr.acc*dt);
+    if(touchGas>0)v.spd=Math.min(maxSpd,v.spd+VS.acc*tr.acc*(.55+.45*gp)*dt);   // pouca aderencia: a roda patina e arranca devagar
+    else if(touchGas<0)v.spd=Math.max(maxRev,v.spd-40*tr.acc*(.35+.65*gp)*dt);   // e freia pior (frenagem longa no gelo)
     else v.spd*=Math.pow(tr.coast,dt);
     // Entrou em terreno pior em alta velocidade: o terreno freia o carro aos poucos
     if(v.spd>maxSpd) v.spd=Math.max(maxSpd,v.spd-120*dt);
@@ -567,15 +571,26 @@ function updateP(dt){
     // Volante com suavização: o botão não vira o carro de uma vez (um toque curto virava uns 12 graus e dificultava andar reto); chega ao máximo em ~0,2 s e volta ao centro em ~0,1 s
     {const al=touchSteer!==0?5:10,st=v._st||0;v._st=Math.abs(touchSteer-st)<=al*dt?touchSteer:st+Math.sign(touchSteer-st)*al*dt;}
     const steerR=(Math.abs(v._st)>.001&&Math.abs(v.spd)>4)?v._st*2.2*tr.steer*wf*(v.spd>0?1:-1):0;
-    const dist=v.spd*dt,nSub=Math.max(1,Math.ceil(Math.abs(dist)/2));
+    // Derrapagem: sem aderencia o carro nao vira a direcao em que anda de uma vez. Ao virar, uma parte da velocidade vira deslize lateral (v._lat, px/s,
+    // positivo = para a direita do carro) que o pneu vai cortando (mais rapido com aderencia alta). Com aderencia 1 nada disso acontece.
+    {const sc=clamp((1-gp)*1.4,0,1);
+      if(sc>0||Math.abs(v._lat||0)>.5){v._lat=((v._lat||0)-v.spd*steerR*dt*sc)*Math.exp(-(2.5+11.5*gp*gp)*dt);v._lat=clamp(v._lat,-48,48);}
+      else v._lat=0;
+      if(Math.abs(v._lat)>14&&Math.abs(v.spd)>20){   // deslizando: levanta neve/poeira dos pneus
+        v._skT=(v._skT||0)-dt;
+        if(v._skT<=0){v._skT=.05;parts.push({x:v.x-Math.cos(v.face)*12+rnd(-3,3),y:v.y-Math.sin(v.face)*12+rnd(-3,3),vx:rnd(-22,22),vy:rnd(-30,-6),t:.4,c:(tr.dust&&gp>=.8)?tr.dust:'#eef4fa'});}
+      }
+      if(gp<.7&&Math.abs(v.spd)>25&&T>(P._slipMsg||0)){P._slipMsg=T+90;toast('Pista escorregadia: freie e vire com cuidado');}
+    }
+    const dist=v.spd*dt,latd=(v._lat||0)*dt,nSub=Math.max(1,Math.ceil((Math.abs(dist)+Math.abs(latd))/2));
     let blocked=false,scraped=false;
     for(let i=0;i<nSub;i++){
-      const sx0=v.x,sy0=v.y,sf0=v.face,df=steerR*dt/nSub,st=dist/nSub;
-      v.face=sf0+df;v.x=sx0+Math.cos(v.face)*st;v.y=sy0+Math.sin(v.face)*st;
+      const sx0=v.x,sy0=v.y,sf0=v.face,df=steerR*dt/nSub,st=dist/nSub,lt=latd/nSub;
+      v.face=sf0+df;v.x=sx0+Math.cos(v.face)*st-Math.sin(v.face)*lt;v.y=sy0+Math.sin(v.face)*st+Math.cos(v.face)*lt;
       if(okNow())continue;
-      if(df!==0){v.face=sf0;v.x=sx0+Math.cos(sf0)*st;v.y=sy0+Math.sin(sf0)*st;if(okNow())continue;} // girar contra a parede trava: tenta sem girar
+      if(df!==0){v.face=sf0;v.x=sx0+Math.cos(sf0)*st-Math.sin(sf0)*lt;v.y=sy0+Math.sin(sf0)*st+Math.cos(sf0)*lt;if(okNow())continue;} // girar contra a parede trava: tenta sem girar
       // raspando: desliza ao longo da superfície (só se o movimento naquele eixo for relevante)
-      const mx=Math.cos(sf0)*st,my=Math.sin(sf0)*st,tot=Math.abs(st)||1;
+      const mx=Math.cos(sf0)*st-Math.sin(sf0)*lt,my=Math.sin(sf0)*st+Math.cos(sf0)*lt,tot=Math.hypot(st,lt)||1;
       const tries=Math.abs(mx)>=Math.abs(my)?[[mx,0,mx],[0,my,my]]:[[0,my,my],[mx,0,mx]];
       let ok=false;
       for(const [tx,ty,cmp] of tries){
@@ -587,10 +602,12 @@ function updateP(dt){
       v.x=sx0;v.y=sy0;v.face=sf0;blocked=true;break;
     }
     if(scraped&&!blocked){
+      v._lat=(v._lat||0)*Math.pow(.05,dt);
       v.spd*=Math.pow(.4,dt);    // atrito ao raspar
       if(Math.abs(v.spd)>25&&Math.random()<dt*14)parts.push({x:v.x+Math.cos(v.face)*14,y:v.y+rnd(-8,8),vx:rnd(-30,30),vy:rnd(-40,-10),t:.25,c:'#ffd070'});
     }
     if(blocked){
+      v._lat=0;
       if(Math.abs(prevSpd)>10&&oldOverlap===0){
         let impact=Math.abs(prevSpd);
         const other=vehicleOtherAt(v,prevSpd>=0?1:-1);
