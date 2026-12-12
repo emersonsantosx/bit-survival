@@ -6,7 +6,7 @@
    atualizar a pagina E trocar VERSAO_TEXTO, para a tela pedir o aceite de novo.
    Navegador controlado por automacao (testes) nao abre sozinho, para a tela nao cobrir o menu; o teste desta tela liga com __privacidadeAuto. */
 (function(){
-const CHAVE='minisurv_privacidade', VERSAO_TEXTO='2026-12-09';
+const CHAVE='minisurv_privacidade', VERSAO_TEXTO='2026-12-12';
 const el=id=>document.getElementById(id);
 function aceita(){try{return localStorage.getItem(CHAVE)===VERSAO_TEXTO;}catch(e){return false;}}
 function marcar(){try{localStorage.setItem(CHAVE,VERSAO_TEXTO);}catch(e){}}

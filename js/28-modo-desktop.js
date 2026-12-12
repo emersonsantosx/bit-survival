@@ -114,7 +114,7 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{releaseAll();if(KBM&&state==='play'&&!MP.active){try{pause();}catch(e){}}});   // alt-tab: pausa e solta as teclas
 /* ---- dicas de teclas ao lado dos botoes ---- */
 function tagKeys(){
-  const t={bpause:'Esc',bcraft:'C',bpack:'I',bflash:'F',pick:'E',tools:'X',hoe:'B',bchat:'T'};
+  const t={bpause:'Esc',bcraft:'C',bpack:'I',bflash:'F',pick:'E',tools:'X',hoe:'B',bchat:'T',bmic:'V'};
   for(const id in t){const e=$(id);if(e)e.dataset.key=t[id];}
 }
 /* ---- tela de controles ---- */
@@ -122,7 +122,7 @@ const ROWS=[
   ['Andar','W A S D  ou  setas'],['Correr','Shift'],['Mirar','Mouse'],['Atacar, atirar, pescar','Clique esquerdo  ou  Espaço'],
   ['Pegar, interagir, veículo','Clique direito  ou  E'],['Trocar de arma','Q  ou  roda do mouse'],['Roda de armas','Tab'],
   ['Usar item da mochila','1 a 6'],['Mochila','I'],['Fabricar','C'],['Lanterna','F'],['Descartar último item','R'],
-  ['Ferramenta de construção / arar','X  /  B'],['Mapa grande','M'],['Chat (multiplayer)','T'],['Dirigir','W S acelera e freia, A D vira, E sai'],
+  ['Ferramenta de construção / arar','X  /  B'],['Mapa grande','M'],['Chat (multiplayer)','T'],['Falar (microfone, multiplayer)','Segurar V'],['Dirigir','W S acelera e freia, A D vira, E sai'],
   ['Pausa','Esc'],['Esta tela','H  ou  F1'],['Tela cheia','F11']
 ];
 function buildKeys(){

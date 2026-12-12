@@ -13,6 +13,10 @@
         <config-file target="AndroidManifest.xml" parent="/manifest">
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
             <uses-permission android:name="android.permission.VIBRATE" />
+            <!-- microfone da voz no multiplayer: o Android so pergunta ao jogador quando ele liga o microfone (o proprio Cordova faz o pedido) -->
+            <uses-permission android:name="android.permission.RECORD_AUDIO" />
+            <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+            <uses-feature android:name="android.hardware.microphone" android:required="false" />
         </config-file>
         <source-file src="src/android/BitApp.java" target-dir="src/com/bitsurvival/app" />
     </platform>
