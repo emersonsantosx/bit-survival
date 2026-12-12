@@ -9,19 +9,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Baixar codigo do repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Configurar Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Configurar Node.js
         # o cordova-android 15 pede Node 20.17 ou mais novo (ou 22.9 ou mais novo)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
+          package-manager-cache: false
 
       - name: Instalar Cordova
         # versoes fixas: uma atualizacao do Cordova nao muda o app sem aviso
@@ -66,7 +67,7 @@ jobs:
 
       - name: Guardar os downloads do Gradle
         # depois da primeira compilacao que der certo, as seguintes quase nao baixam nada
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.gradle/caches
@@ -132,7 +133,7 @@ jobs:
           cp "$APK" "bit-survival-v$VERSAO.apk"
 
       - name: Salvar APK gerado
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           # "-chave-temporaria" no nome = os segredos da chave nao estao cadastrados e este APK nao atualiza os proximos
           name: bit-survival-v${{ env.VERSAO }}${{ steps.assinatura.outputs.sufixo }}
@@ -170,7 +171,7 @@ jobs:
 
       - name: Salvar AAB assinado
         if: steps.assinatura-aab.outputs.assinado == 'sim'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: bit-survival-v${{ env.VERSAO }}-aab
           path: bit-survival-v${{ env.VERSAO }}.aab
