@@ -1435,7 +1435,8 @@ function sleepBlock(){
   if(P.bleed)return 'Estanque o sangramento antes de dormir';
   if(P.food<15)return 'Fome demais para dormir';
   if(P.water<15)return 'Sede demais para dormir';
-  if(!P.tw)for(const z of zombies)if(!z.dead&&Math.hypot(z.x-P.x,z.y-P.y)<150)return 'Há zumbis por perto';   // no alto do posto de vigia eles nao chegam
+  // zumbi perto so bloqueia se te enxerga ou esta no mesmo predio: do outro lado da parede, com a porta fechada, da para dormir
+  if(!P.tw)for(const z of zombies)if(!z.dead&&Math.hypot(z.x-P.x,z.y-P.y)<150&&(losClear(z.x,z.y,P.x,P.y)||(P.inside&&bldAt(z.x,z.y)===P.inside)))return 'Há zumbis por perto';   // no alto do posto de vigia eles nao chegam
   if(GH.on)return 'Algo não está certo aqui...';
   return null;
 }
