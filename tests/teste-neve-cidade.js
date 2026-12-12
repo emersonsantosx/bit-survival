@@ -13,11 +13,11 @@ const { chromium } = require('playwright');
   const sorteio = await pg.evaluate(() => {
     let n = 0, neve = 0, chuva = 0, s = 12345; const rf = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return s / 4294967296; };
     for (let i = 0; i < 400; i++) { const r = weatherRoll(rf); if (r.w === 'snow') neve++; else if (r.w === 'rain') chuva++; n++; }
-    const a = pickWeather(() => .7), b2 = pickWeather(() => .95), c = pickWeather(() => .3);
+    const a = pickWeather(() => .62), b2 = pickWeather(() => .95), c = pickWeather(() => .3);
     selectedMap = 'forest'; let fn = 0; for (let i = 0; i < 400; i++) if (weatherRoll(rf).w === 'snow') fn++; const f = pickWeather(() => .7); selectedMap = 'city';
     return { neve, chuva, a, b2, c, fn, f };
   });
-  ok(sorteio.neve > 10 && sorteio.chuva > 10, 'cidade sorteia neve (' + sorteio.neve + ') e chuva (' + sorteio.chuva + ')');
+  ok(sorteio.neve > 10 && sorteio.chuva > sorteio.neve * 2, 'cidade: a neve e rara (' + sorteio.neve + ') e a chuva e bem mais frequente (' + sorteio.chuva + ')');
   ok(sorteio.a === 'snow' && sorteio.b2 === 'rain' && sorteio.c === 'none', 'pickWeather da cidade: neve, chuva ou limpo');
   ok(sorteio.fn === 0 && sorteio.f === 'rain', 'a floresta continua so com chuva');
   const lum = async (k, dy) => pg.evaluate(([k, dy]) => {

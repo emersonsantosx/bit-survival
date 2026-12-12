@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   for (const m in r.mapas) {
     const x = r.mapas[m], tipoOk = m === 'desert' ? x.tipos === 'none,sand' : m === 'snow' ? x.tipos === 'none,snow' : m === 'city' ? x.tipos === 'none,rain,snow' : x.tipos === 'none,rain';   // cidade: chuva e neve
     ok(tipoOk, m + ': so os climas do mapa (' + x.tipos + ')');
-    const alvo = { forest: .35, city: .35, desert: .3, snow: .55 }[m];
+    const alvo = { forest: .35, city: .42, desert: .3, snow: .55 }[m];
     ok(Math.abs(x.ruim - alvo) < .06, m + ': chance media de tempo ruim parecida com a de antes (' + (x.ruim * 100).toFixed(0) + '% contra ' + alvo * 100 + '%)');
     ok(x.dmin >= 40 && x.dmax <= 300 && x.desvio > 40 && x.durs > 150, m + ': duracoes bem espalhadas (' + x.dmin.toFixed(0) + ' a ' + x.dmax.toFixed(0) + ' s, desvio ' + x.desvio.toFixed(0) + ', ' + x.durs + ' valores)');
     ok(x.kmin >= .5 && x.kmax <= 1.5 && x.kmax - x.kmin > .9 && x.kClaro, m + ': intensidade de ' + x.kmin.toFixed(2) + ' a ' + x.kmax.toFixed(2) + ' so no tempo ruim');
