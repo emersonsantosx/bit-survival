@@ -429,6 +429,7 @@ function genWorld(seed) {
       ac++;
     }
   }
+  faunaCountOrig();   // populacao original dos bichos que podem morrer: base do teto de reposicao
   genField(seed);
   genLandmark(seed);
   if(selectedMap==='city')genOrla();
@@ -539,6 +540,30 @@ const PET={dog:1,cat:1,fox:1,afox:1,squirrel:1,raccoon:1,pigeon:1,lizard:1,rabbi
 const ANIMAL_PREY={deer:1,hare:1,reindeer:1,skunk:1,rat:1,scorpion:1,snake:1,vulture:1,crow:1};
 const ANIMAL_MEAT={deer:1,boar:1,hare:1,reindeer:1};   // so estes rendem carne; o resto morre sem deixar nada
 const ANIMAL_DEFENSIVE={snake:1,scorpion:1};   // nao perseguem: so picam quem chega perto demais
+/* Reposicao lenta da fauna: bicho que pode morrer volta aos poucos, teto de 70% da populacao original por especie,
+   nascendo fora da vista, ~1 a cada 2 dias de jogo. Bicho de carinho e invulneravel, nao precisa. */
+let faunaOrig={},faunaRespT=0;
+function faunaCountOrig(){ faunaOrig={}; for(const a of animals) if(!PET[a.k]) faunaOrig[a.k]=(faunaOrig[a.k]||0)+1; faunaRespT=0; }
+function faunaRespawnTick(dt){
+  faunaRespT+=dt;
+  if(faunaRespT<2*DAY_SECONDS) return;
+  faunaRespT=0;
+  const counts={}; for(const a of animals) if(!a.dead) counts[a.k]=(counts[a.k]||0)+1;
+  const faltam=Object.keys(faunaOrig).filter(k=>(counts[k]||0)<Math.ceil(faunaOrig[k]*.7));
+  if(!faltam.length) return;
+  const k=faltam[Math.floor(Math.random()*faltam.length)];
+  for(let i=0;i<40;i++){
+    const x=rnd(60,WW-60),y=rnd(60,WH-60);
+    if(solidPoint(x,y,12)||pointInLake(x,y)) continue;
+    if(P&&Math.hypot(x-P.x,y-P.y)<700) continue;   // fora da vista
+    let perto=false;
+    if(MP.active) for(const id in remotePlayers){ const rp=remotePlayers[id]; if(rp&&Number.isFinite(rp.x)&&Math.hypot(x-rp.x,y-rp.y)<700){ perto=true; break; } }
+    if(perto) continue;
+    const aHp=ANIMAL_HP[k]||4;
+    animals.push({x,y,k,face:rnd(0,6.28),spd:0,hp:aHp,max:aHp,flee:0,wt:rnd(0,3),tx:x,ty:y,dead:false});
+    return;
+  }
+}
 /* numeros de cada bicho (quem nao esta na tabela usa o valor depois do ||) */
 const ANIMAL_HP={boar:12,wolf:12,jackal:10,deer:8,camel:8,reindeer:8,fox:6,afox:6,snake:6,raccoon:6,skunk:5,cat:5};   // 4
 const ANIMAL_DMG={boar:12,wolf:10,jackal:8,scorpion:8,snake:7};                                                         // 6
@@ -834,9 +859,10 @@ function drawBirdsAir(vx0,vx1,vy0,vy1){
 }
 let _animTick=0;
 function updateAnimals(dt0){
-  if(!animals||!animals.length) return;
   // No multiplayer só o host simula; guest recebe posições no snapshot
   if(MP.active && !MP.isHost) return;
+  faunaRespawnTick(dt0);   // mesmo sem nenhum bicho vivo, a fauna se repoe
+  if(!animals||!animals.length) return;
   /* Bicho longe de TODOS os jogadores (bem alem do que a tela mostra) nao precisa de colisao a cada quadro: anda de 4 em 4 quadros com o
      tempo acumulado (mesmo caminho, passos mais longos). Quem esta perto ou na tela segue quadro a quadro. Eram ~190 bichos com colisao por quadro. */
   const farD=Math.max(520,Math.hypot(W,H)/(2*Math.max(.5,Z))+200),farD2=farD*farD;
