@@ -339,7 +339,7 @@ function attack(){
         const dx=z.x-P.x,dy=z.y-P.y,d=Math.hypot(dx,dy);
         if(d>bd || d<8) continue;
         const ang=Math.abs(wrap(Math.atan2(dy,dx)-P.face));
-        if(ang<0.55&&!wallBlocks(P.x,P.y-5,z.x,z.y-5)){bd=d;best=z;}
+        if(ang<0.55&&castRay(P.x,P.y-5,Math.atan2(z.y-5-(P.y-5),z.x-P.x),d).z===z){bd=d;best=z;}   // assistencia nao curva atras de arvore, carro nem parede
       }
       if(best){
         const fx=Math.cos(P.face),fy=Math.sin(P.face);
@@ -353,7 +353,7 @@ function attack(){
           const dx=an.x-P.x,dy=an.y-P.y,d=Math.hypot(dx,dy);
           if(d>ad || d<6) continue;
           const ang=Math.abs(wrap(Math.atan2(dy,dx)-P.face));
-          if(ang<0.5&&!wallBlocks(P.x,P.y-5,an.x,an.y-5)){ad=d;bestA=an;}
+          if(ang<0.5&&castRay(P.x,P.y-5,Math.atan2(an.y-3-(P.y-5),an.x-P.x),d).animal===an){ad=d;bestA=an;}
         }
         if(bestA){ damageAnimal(bestA,w.dmg); hits++; }
       }
