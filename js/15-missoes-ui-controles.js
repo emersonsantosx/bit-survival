@@ -79,7 +79,8 @@ function msRewardOptions(ev,k){
   for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;}
   return idx.slice(0,3).map(ci=>{const pool=cats[ci];return pool[Math.floor(Math.random()*pool.length)];});
 }
-function msRewardQueue(ev,k){MS_REWARD_Q.push({ev:ev,k:k});msRewardTry();}
+function msRewardQueue(ev,k){if(navigator.webdriver&&!window.__recompensaAuto)return;   // testes automatizados: nao abre a escolha (mesmo padrao de js/43 e js/55)
+  MS_REWARD_Q.push({ev:ev,k:k});msRewardTry();}
 function msRewardTry(){
   if(!MS_REWARD_Q.length)return;
   if(state!=='play'||!P||P.dead){setTimeout(msRewardTry,600);return;}   // espera sair de menu/craft/morte

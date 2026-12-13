@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   pg.on('pageerror', e => errs.push(e.message)); await pg.goto('file://' + file); await pg.waitForTimeout(300);
   const r = await pg.evaluate(() => {
     localStorage.clear(); window.requestAnimationFrame = () => 0; selectedMap = 'forest'; pendingSlot = 1; showScreen(null); newGame(); state = 'play';
-    const o = {};
+    window.__recompensaAuto = true; const o = {};
     const d = msDef(0, 0);
     track(d.ev, d.target);
     const el = document.getElementById('rewardscr');
