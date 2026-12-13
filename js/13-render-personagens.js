@@ -1416,12 +1416,12 @@ function findSleepSpot(){
   if(b&&b.furn)for(const f of b.furn){
     if(!SLEEP_BED[f.k])continue;
     const dx=Math.max(f.x-P.x,0,P.x-f.x-f.w),dy=Math.max(f.y-P.y,0,P.y-f.y-f.h),d=Math.hypot(dx,dy);
-    if(d<22&&d<bd){bd=d;best={ref:f,slots:bedSlots(f)};}
+    if(d<22&&d<bd&&!wallBlocks(P.x,P.y,clamp(P.x,f.x,f.x+f.w),clamp(P.y,f.y,f.y+f.h))){bd=d;best={ref:f,slots:bedSlots(f)};}   // sem atravessar parede para deitar
   }
   for(const t of tents){const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<40&&d<bd){bd=d;best={ref:t,slots:tentSlots(t),tent:true};}}
   if(!b&&window.bedList)for(const f of bedList()){   // cama montada pelo jogador
     const dx=Math.max(f.x-P.x,0,P.x-f.x-f.w),dy=Math.max(f.y-P.y,0,P.y-f.y-f.h),d=Math.hypot(dx,dy);
-    if(d<22&&d<bd){bd=d;best={ref:f,slots:bedSlots(f)};}
+    if(d<22&&d<bd&&!wallBlocks(P.x,P.y,clamp(P.x,f.x,f.x+f.w),clamp(P.y,f.y,f.y+f.h))){bd=d;best={ref:f,slots:bedSlots(f)};}
   }
   if(!best)return null;
   const free=best.slots.filter(sl=>!slotTaken(sl));
