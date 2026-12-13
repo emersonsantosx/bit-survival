@@ -53,7 +53,7 @@ function msAdd(i,k,n){
     achChime(true);
     achStat('missionDone',1);
     try{if(window.PROG)PROG.missao(d.ev);}catch(e){}   // XP silencioso na habilidade do tipo
-    msRewardQueue(d.ev,k);   // recompensa com escolha: 3 cartas, o jogador pega 1
+    msRewardQueue(d.ev,k,d.text);   // recompensa com escolha: 3 cartas, o jogador pega 1
     if(MP.active&&MP.connected)achStat('mpMission',1);
     setTimeout(()=>{if(MS&&MS.slots[i].k===k){MS.slots[i]={k:k+1,prog:0,done:false};msRender();}},3500);
   }
@@ -79,8 +79,28 @@ function msRewardOptions(ev,k){
   for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;}
   return idx.slice(0,3).map(ci=>{const pool=cats[ci];return pool[Math.floor(Math.random()*pool.length)];});
 }
-function msRewardQueue(ev,k){if(navigator.webdriver&&!window.__recompensaAuto)return;   // testes automatizados: nao abre a escolha (mesmo padrao de js/43 e js/55)
-  MS_REWARD_Q.push({ev:ev,k:k});msRewardTry();}
+const MS_REWARD_LOCK=500;   // ms
+const MS_REWARD_CAT={food:['PROVISÕES','#7fa7c4'],water:['PROVISÕES','#7fa7c4'],cookedmeat:['PROVISÕES','#7fa7c4'],bandage:['CURA','#d9785c'],medkit:['CURA','#d9785c'],
+  ammo:['MUNIÇÃO','#8DA568'],arrows:['MUNIÇÃO','#8DA568'],wood:['MATERIAIS','#b49a78'],stone:['MATERIAIS','#b49a78'],cloth:['MATERIAIS','#b49a78']};
+/* o que cada carta mostra: tipo (cor), icone, quantidade, nome e uma linha util (quanto ja tem; no XP, nivel e quanto a barra anda) */
+function msRewardCard(o){
+  if(o.xp){
+    const c={tipo:'EXPERIÊNCIA',cor:'#C79A54',icone:'trophy',qtd:'+'+o.n+' XP',nome:MS_SKILL_N[o.xp],info:''};
+    try{const xp=PROG.estado()[o.xp],a=PROG.nivelDe(xp),d=PROG.nivelDe(xp+o.n);
+      if(a.max)c.info='NÍVEL MÁXIMO';
+      else{const sobe=d.n>a.n,antes=Math.round(a.frac*100),ganho=Math.max(1,Math.round((sobe?1:d.frac)*100)-antes);
+        c.info=(sobe?'SOBE DE NÍVEL':'NÍVEL '+a.n)+' <span class="rw-bar"><i style="width:'+antes+'%"></i><i style="width:'+ganho+'%"></i></span>';}
+    }catch(e){}
+    return c;
+  }
+  const cat=MS_REWARD_CAT[o.t]||['ITEM','#a9a493'],contador=o.t==='ammo'||o.t==='arrows';
+  const c={tipo:cat[0],cor:cat[1],icone:ITEMS[o.t].e,qtd:o.n,nome:o.t==='ammo'?'Balas':ITEMS[o.t].n,info:''};
+  if(!contador&&P.inv.length>=invCap()&&!P.inv.some(s=>s.t===o.t)){c.info='CAI NO CHÃO';c.aviso=true;}
+  else c.info='VOCÊ TEM '+(contador?(P[o.t]||0):countInv(o.t));
+  return c;
+}
+function msRewardQueue(ev,k,text){if(navigator.webdriver&&!window.__recompensaAuto)return;   // testes automatizados: nao abre a escolha (mesmo padrao de js/43 e js/55)
+  MS_REWARD_Q.push({ev:ev,k:k,text:text});msRewardTry();}
 function msRewardTry(){
   if(!MS_REWARD_Q.length)return;
   if(state!=='play'||!P||P.dead){setTimeout(msRewardTry,600);return;}   // espera sair de menu/craft/morte
@@ -89,11 +109,13 @@ function msRewardTry(){
   const el=document.getElementById('rewardscr'),list=document.getElementById('rewardlist');
   if(!el||!list)return;
   list.innerHTML='';
+  const ms=document.getElementById('rewardms');if(ms)ms.textContent=r.text||'';
+  const pronto=performance.now()+MS_REWARD_LOCK;   // toque de quem estava atacando quando a tela abriu nao escolhe sem querer
   opts.forEach(o=>{
     const b=document.createElement('button');b.className='reward-card';
-    if(o.xp)b.innerHTML=pxIcon('trophy',3)+'<b>+'+o.n+' XP</b><span>'+MS_SKILL_N[o.xp]+'</span>';
-    else b.innerHTML=pxIcon(ITEMS[o.t].e,3)+'<b>'+(o.n>1?o.n+'× ':'')+ITEMS[o.t].n+'</b><span>recompensa</span>';
-    b.onclick=()=>msRewardPick(o);
+    const c=msRewardCard(o);b.style.setProperty('--k',c.cor);
+    b.innerHTML='<div class="rw-head">'+c.tipo+'</div><div class="rw-icon">'+pxIcon(c.icone,4)+'</div><div class="rw-qty">'+c.qtd+'</div><div class="rw-name">'+c.nome+'</div><div class="rw-info'+(c.aviso?' warn':'')+'">'+c.info+'</div>';
+    b.onclick=()=>{if(performance.now()>=pronto)msRewardPick(o);};
     list.appendChild(b);
   });
   state='reward';el.classList.remove('hide');
