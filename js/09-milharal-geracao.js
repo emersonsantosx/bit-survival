@@ -534,9 +534,11 @@ function zombieScale(z){
   return 1;
 }
 // Agressivos perseguem; caças fogem — zumbis ignoram animais
-const ANIMAL_AGGRO={wolf:1,boar:1,scorpion:1,rat:1,jackal:1,snake:1};
-const PET={dog:1,cat:1,fox:1,afox:1,squirrel:1,skunk:1,raccoon:1,pigeon:1,lizard:1};   // coelho e lebre seguem como caca   // bichos de estimacao: nao atacam, nao fogem, nao levam dano nem tiro; param quando o jogador chega perto e aceitam carinho (botao PEGAR)
-const ANIMAL_PREY={deer:1,rabbit:1,camel:1,crow:1,vulture:1,hare:1,reindeer:1,fox:1,afox:1,squirrel:1,skunk:1,lizard:1,cat:1,pigeon:1,raccoon:1};
+const ANIMAL_AGGRO={wolf:1,boar:1,jackal:1};
+const PET={dog:1,cat:1,fox:1,afox:1,squirrel:1,raccoon:1,pigeon:1,lizard:1,rabbit:1,camel:1};   // bichos de estimacao: nao atacam, nao fogem, nao levam dano nem tiro; param quando o jogador chega perto e aceitam carinho (botao PEGAR)
+const ANIMAL_PREY={deer:1,hare:1,reindeer:1,skunk:1,rat:1,scorpion:1,snake:1,vulture:1,crow:1};
+const ANIMAL_MEAT={deer:1,boar:1,hare:1,reindeer:1};   // so estes rendem carne; o resto morre sem deixar nada
+const ANIMAL_DEFENSIVE={snake:1,scorpion:1};   // nao perseguem: so picam quem chega perto demais
 /* numeros de cada bicho (quem nao esta na tabela usa o valor depois do ||) */
 const ANIMAL_HP={boar:12,wolf:12,jackal:10,deer:8,camel:8,reindeer:8,fox:6,afox:6,snake:6,raccoon:6,skunk:5,cat:5};   // 4
 const ANIMAL_DMG={boar:12,wolf:10,jackal:8,scorpion:8,snake:7};                                                         // 6
@@ -887,6 +889,14 @@ function updateAnimals(dt0){
       // Se passou do alcance máximo, desiste
       if(tDist>200){ a.wt=0.5; }
     } else if(prey && target && tDist<110){
+      // Cobra e escorpiao nao perseguem, mas picam quem chega perto demais (mesmo sem estar olhando)
+      if(ANIMAL_DEFENSIVE[a.k]&&tDist<24&&a.atkCD<=0&&!target._remote&&!(target===P&&P.inVehicle)&&!wallBlocks(a.x,a.y,target.x,target.y)){
+        a.atkCD=1.2;
+        a.face=Math.atan2(target.y-a.y,target.x-a.x);
+        animalHurt(ANIMAL_DMG[a.k]||6, 0.15);
+        a.lunge=0.12;
+        animalVoice(a,'attack');
+      }
       // Foge, mas só até ~180 de distância — depois para (dá pra caçar)
       if(tDist<175){
         const dx=a.x-target.x, dy=a.y-target.y, d=Math.hypot(dx,dy)||1;
@@ -949,11 +959,11 @@ function damageAnimal(a,dmg,net){
     a.dead=true;
     if(!net)track('killAnimal');
     for(let i=0;i<8;i++)parts.push({x:a.x,y:a.y,vx:rnd(-35,35),vy:rnd(-45,10),t:.45,c:'#a03030',g:1});
-    if(!MP.active || MP.isHost){
+    if(ANIMAL_MEAT[a.k]&&(!MP.active || MP.isHost)){
       items.push({t:'meat',x:a.x,y:a.y});
       if(MP.active) sendEvt('itemAdded',{t:'meat',x:a.x,y:a.y});
     }
-    say('Caçou: Carne crua');
+    if(ANIMAL_MEAT[a.k])say('Caçou: Carne crua');
   }
 }
 function drawAnimal(a){
