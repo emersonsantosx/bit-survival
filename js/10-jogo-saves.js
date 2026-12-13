@@ -81,7 +81,7 @@ function saveGame(){
       tn:grownPack(trees), rn:grownPack(rocks),
       items:items.map(i=>{const e=packObj(i);const t=e.t,x=e.x,y=e.y;delete e.t;delete e.x;delete e.y;const a=[t,_q(x,1),_q(y,1)];if(Object.keys(e).length)a.push(e);return a;}),
       zombies:zombies.filter(z=>!z.dead).map(z=>[_q(z.x,1),_q(z.y,1),z.kind,_q(z.hp,1),_q(z.max,1),_q(z.spd,2),z.dmg,z.si,window.goreSavePack?goreSavePack(z):0]),
-      vehicles:vehicles.map(packObj), animals:animals.map(packObj), fires:campfires.map(packObj), tents:tents.map(t=>({x:Math.round(t.x),y:Math.round(t.y)})),
+      vehicles:vehicles.map(packObj), animals:animals.map(packObj), fo:faunaOrig, fires:campfires.map(packObj), tents:tents.map(t=>({x:Math.round(t.x),y:Math.round(t.y)})),
       decals:decals.map(d=>[_q(d.x,1),_q(d.y,1),_q(d.l,1)]),
       chests:chestList.map(c=>c.open?1:0), rl:lootStatePack(), twl:window.towerLootPack?towerLootPack():0,
       ice:icePack(),
@@ -178,6 +178,7 @@ function restoreWorldState(d){
   items=d.items.map(a=>(Array.isArray(a)&&a[0]==='sword')?['katana'].concat(a.slice(1)):a).filter(a=>Array.isArray(a)&&typeof a[0]==='string'&&ITEMS[a[0]]&&Number.isFinite(a[1])&&Number.isFinite(a[2])).map(a=>Object.assign({t:a[0],x:a[1],y:a[2]},a[3]||{}));
   vehicles=d.vehicles.filter(v=>v&&Number.isFinite(v.x)&&Number.isFinite(v.y)).map(v=>{v.driverId=null;v.spd=0;const sp=VEH[vehKind(v)];if(sp){v.w=sp.w;v.h=sp.h;}if(sp&&v.maxHp!==sp.hp){const f=Number.isFinite(v.hp)&&v.maxHp>0?v.hp/v.maxHp:1;v.maxHp=sp.hp;v.hp=Math.max(1,Math.round(sp.hp*f));}return v;});   // migra a vida para a nova tabela de veiculos
   animals=d.animals.filter(a=>a&&Number.isFinite(a.x)&&Number.isFinite(a.y));
+  faunaOrig=(d.fo&&typeof d.fo==='object')?d.fo:{}; if(!Object.keys(faunaOrig).length) faunaCountOrig(); faunaRespT=0;   // save antigo sem fo: teto a partir dos sobreviventes
   campfires=d.fires.filter(c=>c&&Number.isFinite(c.x)&&Number.isFinite(c.y));
   tents=Array.isArray(d.tents)?d.tents.filter(t=>t&&Number.isFinite(t.x)&&Number.isFinite(t.y)).map(t=>({x:t.x,y:t.y})):[];
   if(Array.isArray(d.chests))d.chests.forEach((v,i)=>{if(chestList[i]&&v)chestList[i].open=true;});
