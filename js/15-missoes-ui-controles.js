@@ -85,8 +85,9 @@ const MS_REWARD_CAT={food:['PROVISÕES','#7fa7c4'],water:['PROVISÕES','#7fa7c4'
 /* o que cada carta mostra: tipo (cor), icone, quantidade, nome e uma linha util (quanto ja tem; no XP, nivel e quanto a barra anda) */
 function msRewardCard(o){
   if(o.xp){
-    const c={tipo:'EXPERIÊNCIA',cor:'#C79A54',icone:'trophy',qtd:'+'+o.n+' XP',nome:MS_SKILL_N[o.xp],info:''};
-    try{const xp=PROG.estado()[o.xp],a=PROG.nivelDe(xp),d=PROG.nivelDe(xp+o.n);
+    const c={tipo:'EXPERIÊNCIA',cor:'#C79A54',icone:'',qtd:'+'+o.n+' XP',nome:MS_SKILL_N[o.xp],info:''};
+    try{c.icone=PROG.TAB.skills.find(s=>s.id===o.xp).ic;   // o mesmo icone da tela HABILIDADES
+      const xp=PROG.estado()[o.xp],a=PROG.nivelDe(xp),d=PROG.nivelDe(xp+o.n);
       if(a.max)c.info='NÍVEL MÁXIMO';
       else{const sobe=d.n>a.n,antes=Math.round(a.frac*100),ganho=Math.max(1,Math.round((sobe?1:d.frac)*100)-antes);
         c.info=(sobe?'SOBE DE NÍVEL':'NÍVEL '+a.n)+' <span class="rw-bar"><i style="width:'+antes+'%"></i><i style="width:'+ganho+'%"></i></span>';}
@@ -99,6 +100,8 @@ function msRewardCard(o){
   else c.info='VOCÊ TEM '+(contador?(P[o.t]||0):countInv(o.t));
   return c;
 }
+/* icone na escala 4, ou menor quando o desenho e grande demais para o quadro (o alvo do Combate) */
+function msRewardIcon(n){const d=pxData(n);return d?pxIcon(n,Math.min(4,Math.floor(Math.min(56/d.w,48/d.h)*2)/2)):'';}
 function msRewardQueue(ev,k,text){if(navigator.webdriver&&!window.__recompensaAuto)return;   // testes automatizados: nao abre a escolha (mesmo padrao de js/43 e js/55)
   MS_REWARD_Q.push({ev:ev,k:k,text:text});msRewardTry();}
 function msRewardTry(){
@@ -114,7 +117,7 @@ function msRewardTry(){
   opts.forEach(o=>{
     const b=document.createElement('button');b.className='reward-card';
     const c=msRewardCard(o);b.style.setProperty('--k',c.cor);
-    b.innerHTML='<div class="rw-head">'+c.tipo+'</div><div class="rw-icon">'+pxIcon(c.icone,4)+'</div><div class="rw-qty">'+c.qtd+'</div><div class="rw-name">'+c.nome+'</div><div class="rw-info'+(c.aviso?' warn':'')+'">'+c.info+'</div>';
+    b.innerHTML='<div class="rw-head">'+c.tipo+'</div><div class="rw-icon">'+msRewardIcon(c.icone)+'</div><div class="rw-qty">'+c.qtd+'</div><div class="rw-name">'+c.nome+'</div><div class="rw-info'+(c.aviso?' warn':'')+'">'+c.info+'</div>';
     b.onclick=()=>{if(performance.now()>=pronto)msRewardPick(o);};
     list.appendChild(b);
   });

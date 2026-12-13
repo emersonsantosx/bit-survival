@@ -37,6 +37,7 @@ const { chromium } = require('playwright');
     // opcoes: 3 categorias distintas, quantidades positivas
     const opts = msRewardOptions('kill', 3);
     o.opcoes = opts.length === 3 && opts.every(x => x.n > 0);
+    o.icones = PROG.TAB.skills.every(s => msRewardCard({ xp: s.id, n: 20 }).icone === s.ic);
     return o;
   });
   ok(r.abriu && r.tresCartas, 'concluir missao abre escolha com 3 cartas e pausa');
@@ -46,6 +47,7 @@ const { chromium } = require('playwright');
   ok(r.morto, 'morto nao recebe recompensa');
   ok(r.missao, 'o topo diz qual missao foi concluida');
   ok(r.trava, 'toque logo que a tela abre nao escolhe');
+  ok(r.icones, 'carta de XP usa o icone da habilidade');
   ok(r.opcoes, 'opcoes validas no tier alto');
   ok(!errs.length, 'sem erros ' + errs.join(' | '));
   await b.close(); console.log(bad ? 'FALHOU ' + bad : 'TUDO OK'); process.exit(bad ? 1 : 0);
