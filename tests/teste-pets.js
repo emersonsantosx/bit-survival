@@ -31,9 +31,9 @@ const { chromium } = require('playwright');
     try { for (let i = 0; i < 20; i++) { T += .1; drawAnimal(d); } o.desenho = 'ok'; } catch (e) { o.desenho = e.message; }
     try { drawPlayer && drawPlayer(); o.player = 'ok'; } catch (e) { o.player = e.message; }
     // bichos fofos tambem viram estimacao; coelho e lebre continuam sendo caca
-    o.fofos = ['squirrel', 'skunk', 'raccoon', 'pigeon', 'lizard'].every(k => PET[k]);
-    o.caca = !PET.rabbit && !PET.hare && !PET.deer && !PET.boar;
-    const co = mk('rabbit'); damageAnimal(co, 99); o.coelhoMorre = co.dead || co.hp < 5;
+    o.fofos = ['squirrel', 'raccoon', 'pigeon', 'lizard', 'rabbit', 'camel'].every(k => PET[k]) && !PET.skunk;
+    o.caca = !PET.hare && !PET.deer && !PET.boar;
+    const co = mk('rabbit'); damageAnimal(co, 99); o.coelhoMorre = !co.dead && co.hp === 5;
     // alimentar: segurando carne, o carinho consome 1 e vira coracao grande
     pets.forEach(a => { a.x = P.x + 400; }); const g = pets[1]; g.x = P.x + 30; g.y = P.y; P._petCD = 0; P.inv = [{ t: 'cookedmeat', n: 2 }]; P.hold = 'cookedmeat';
     window.TG = { k: 'pet', a: g, d: 0, b: -1 }; pickup();
@@ -60,8 +60,8 @@ const { chromium } = require('playwright');
   ok(r.petT && r.petN === 1 && r.petTA, 'carinho conta, anima o jogador e o bicho');
   ok(r.desenho === 'ok', 'coracao desenha sem erro (' + r.desenho + ')');
   ok(r.icone === 'heart', 'icone do botao e o coracao');
-  ok(r.fofos && r.caca, 'esquilo, gamba, guaxinim, pombo e lagarto viram estimacao; coelho, lebre, veado e javali seguem como caca');
-  ok(r.coelhoMorre, 'coelho ainda pode ser caçado');
+  ok(r.fofos && r.caca, 'esquilo, guaxinim, pombo, lagarto, coelho e camelo sao estimacao; gamba nao; lebre, veado e javali seguem como caca');
+  ok(r.coelhoMorre, 'coelho nao morre mais: virou estimacao');
   ok(r.restou === 1 && r.alim, 'segurando carne: alimenta, gasta 1 e fica mais tempo');
   ok(r.desenhoGrande === 'ok', 'coracao grande desenha sem erro (' + r.desenhoGrande + ')');
   ok(r.iconeAlim === 'cookedmeat', 'icone do botao e o da comida (' + r.iconeAlim + ')');
