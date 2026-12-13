@@ -900,7 +900,7 @@ function updateAnimals(dt0){
     if(pet&&target&&!(target===P&&P.inVehicle)&&tDist<(a.petT>0?90:50)&&!wallBlocks(a.x,a.y,target.x,target.y)){
       /* bicho de estimacao: para e olha para quem chegou perto, esperando carinho */
       a.face=Math.atan2(target.y-a.y,target.x-a.x);if(a.wt<1)a.wt=1;
-    } else if(aggressive && target && tDist<160){
+    } else if(aggressive && target && tDist<160 && !wallBlocks(a.x,a.y,target.x,target.y)){   // nao persegue atraves de parede
       // Persegue até ~22px e para (não cola no player). Se o alvo está dirigindo, o alcance conta a partir da lataria
       let reach=tDist;
       if(target===P&&P.inVehicle){const v=vehHalf(P.inVehicle);const ex=Math.max(0,Math.abs(a.x-v.x)-v._hx),ey=Math.max(0,Math.abs(a.y-v.y)-v._hy);reach=Math.hypot(ex,ey)+10;}
