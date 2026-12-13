@@ -215,7 +215,7 @@ function attack(){
     for(const z of zombies){
       if(z.dead) continue;
       const d=Math.hypot(z.x-P.x,z.y-P.y);
-      if(d<zDist&&!wallBlocks(P.x,P.y,z.x,z.y)){zDist=d;zNear=z;}
+      if(d<zDist&&!wallBlocks(P.x,P.y,z.x,z.y)&&Math.abs(wrap(Math.atan2(z.y-P.y,z.x-P.x)-P.face))<=1.35){zDist=d;zNear=z;}   // so mira automatica no que esta a frente, nao gira 180
     }
     if(zNear && zDist <= (w.range||18)+ (zNear.r||5) + 4){
       P.face=Math.atan2(zNear.y-P.y,zNear.x-P.x);
@@ -235,7 +235,7 @@ function attack(){
     }
     // Caça animais corpo a corpo
     let aNear=null,aDist=(w.range||18)+8;
-    for(const a of animals){ if(a.dead||PET[a.k])continue; const d=Math.hypot(a.x-P.x,a.y-P.y); if(d<aDist&&!wallBlocks(P.x,P.y,a.x,a.y)){aDist=d;aNear=a;} }
+    for(const a of animals){ if(a.dead||PET[a.k])continue; const d=Math.hypot(a.x-P.x,a.y-P.y); if(d<aDist&&!wallBlocks(P.x,P.y,a.x,a.y)&&Math.abs(wrap(Math.atan2(a.y-P.y,a.x-P.x)-P.face))<=1.35){aDist=d;aNear=a;} }
     if(aNear && aDist<=(w.range||18)+6){
       P.face=Math.atan2(aNear.y-P.y,aNear.x-P.x);
       P.cd=w.cd;P.swing=.18;
@@ -249,7 +249,7 @@ function attack(){
     let hitTree=null,td=w.range+8;
     for(const t of trees){
       const d=Math.hypot(t.x-P.x,t.y-P.y);
-      if(d<td){td=d;hitTree=t;}
+      if(d<td&&!wallBlocks(P.x,P.y,t.x,t.y)&&Math.abs(wrap(Math.atan2(t.y-P.y,t.x-P.x)-P.face))<=1.35){td=d;hitTree=t;}   // nao corta arvore atras de parede nem de costas
     }
     const stT=structTarget(w);
     const rockNear=stT&&stT.plant&&w.mines&&rocks.some(r=>Math.hypot(r.x-P.x,r.y-P.y)<34);   // arbusto nao rouba o golpe da pedra nem da arvore
@@ -286,7 +286,7 @@ function attack(){
   }
   if(w.mines){
     let hitRock=null,td=34;
-    for(const r of rocks){const d=Math.hypot(r.x-P.x,r.y-P.y);if(d<td){td=d;hitRock=r;}}
+    for(const r of rocks){const d=Math.hypot(r.x-P.x,r.y-P.y);if(d<td&&!wallBlocks(P.x,P.y,r.x,r.y)&&Math.abs(wrap(Math.atan2(r.y-P.y,r.x-P.x)-P.face))<=1.35){td=d;hitRock=r;}}
     if(hitRock){
       P.cd=w.cd;P.swing=.18;hitRock.hp-=1;hitRock._hit=T;shake=3;chopStone();
       {const pc=(ROCK_PAL[selectedMap]||ROCK_PAL.forest);for(let i=0;i<9;i++)parts.push({x:hitRock.x+rnd(-5,5),y:hitRock.y-4,vx:rnd(-60,60),vy:rnd(-65,-5),t:.45,c:pc[i%4]});}   // lascas da cor da pedra do mapa
@@ -375,7 +375,7 @@ function attack(){
     if(w.bow?(P.arrows||0)<=0:P.ammo<=0)autoSwitchMelee();
   } else if(w.melee){
     let tgt=null,bd=w.range+8;
-    for(const z of zombies){if(z.dead)continue;const d=Math.hypot(z.x-P.x,z.y-P.y);if(d<bd&&!wallBlocks(P.x,P.y,z.x,z.y)){bd=d;tgt=z;}}
+    for(const z of zombies){if(z.dead)continue;const d=Math.hypot(z.x-P.x,z.y-P.y);if(d<bd&&!wallBlocks(P.x,P.y,z.x,z.y)&&Math.abs(wrap(Math.atan2(z.y-P.y,z.x-P.x)-P.face))<=1.35){bd=d;tgt=z;}}
     if(tgt)P.face=Math.atan2(tgt.y-P.y,tgt.x-P.x);
     P.cd=w.cd;P.swing=.18;
     const fx=Math.cos(P.face),fy=Math.sin(P.face);
