@@ -220,7 +220,7 @@ def montar():
         t, w = trim(BASE[b])
         a = ACENTOS[ac]
         # acento centralizado na letra: usa a largura da letra base (5 colunas) alinhada ao centro
-        full = [r.ljust(5, '.') for r in BASE[b]]
+        full = [('.' + r + '.' if w < 5 else r).ljust(5, '.') for r in BASE[b]]   # letra estreita (I) no meio: o corte abaixo tira so as colunas vazias
         mat = [a[0], a[1], '.....'] + full
         if w < 5:   # letra estreita (I): o acento tambem e cortado
             mat = [r[1:4] for r in mat]
