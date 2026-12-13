@@ -101,7 +101,13 @@ function msRewardTry(){
 function msRewardPick(o){
   const el=document.getElementById('rewardscr');if(el)el.classList.add('hide');
   if(state==='reward')state='play';
+  if(!P||P.dead){MS_REWARD_Q.length=0;return;}   // morreu com as cartas abertas: sem recompensa
   if(o.xp){try{if(window.PROG)PROG.xp(o.xp,o.n);}catch(e){}toast('+'+o.n+' XP de '+MS_SKILL_N[o.xp]);}
+  else if(o.t==='ammo'||o.t==='arrows'){   // municao e flecha sao contador, nunca item de inventario (igual pegar do chao)
+    if(o.t==='ammo')P.ammo=(P.ammo||0)+o.n;else P.arrows=(P.arrows||0)+o.n;
+    try{updateWeaponHud();}catch(e){}
+    toast('Ganhou: +'+o.n+' '+(o.t==='ammo'?'munição':'flechas'));
+  }
   else{
     let ok=false;try{ok=addItem(o.t,o.n);}catch(e){}
     if(!ok){for(let i=0;i<o.n;i++){const x=P.x+((i%2)?10:-10),y=P.y+14;items.push({t:o.t,x:x,y:y});if(MP.active&&MP.connected)sendEvt('itemAdded',{t:o.t,x:x,y:y});}}
@@ -1053,8 +1059,8 @@ function frame(ts){
   else if(window.contAtivos)contAtivos(false);   // pausa, craft, morte, susto: o update() nao roda, entao motor e fogueira (js/57) precisam ser calados aqui
   render();
   fpsTick(ts);
-  if(state==='play'&&(!MP.active||(MP.isHost&&MP.gameStarted))&&P&&!P.dead){ saveT+=dt; if(saveT>=SAVE_EVERY){ saveT=0; saveGame(); } }
-  else if(state==='play'&&MP.active&&!MP.isHost&&MP.gameStarted&&P&&!P.dead){ saveT+=dt; if(saveT>=SAVE_EVERY){ saveT=0; guestSave(); } }   // convidado: guarda o que conquistou, por mundo
+  if((state==='play'||state==='reward')&&(!MP.active||(MP.isHost&&MP.gameStarted))&&P&&!P.dead){ saveT+=dt; if(saveT>=SAVE_EVERY){ saveT=0; saveGame(); } }
+  else if((state==='play'||state==='reward')&&MP.active&&!MP.isHost&&MP.gameStarted&&P&&!P.dead){ saveT+=dt; if(saveT>=SAVE_EVERY){ saveT=0; guestSave(); } }   // convidado: guarda o que conquistou, por mundo
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){

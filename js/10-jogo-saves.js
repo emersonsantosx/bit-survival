@@ -66,7 +66,7 @@ function packObj(o){
   return r;
 }
 function canSave(){
-  return !!(P && worldSeed && curSlot>0 && (!MP.active||(MP.isHost&&MP.gameStarted)) && !P.dead && (state==='play'||state==='pause'||state==='craft'));
+  return !!(P && worldSeed && curSlot>0 && (!MP.active||(MP.isHost&&MP.gameStarted)) && !P.dead && (state==='play'||state==='pause'||state==='craft'||state==='reward'));
 }
 function saveGame(){
   if(!canSave()) return false;
@@ -218,7 +218,7 @@ function normalizeLoadout(){
 const GUEST_SKIP={x:1,y:1,r:1,face:1,moving:1,sprint:1,exhausted:1,cd:1,swing:1,flash:1,dead:1,inside:1,inVehicle:1,hold:1,walk:1,sleeping:1,fish:1};
 function guestKey(){return 'minisurv_guest_'+selectedMap+'_'+worldSeed;}
 function guestSave(){
-  if(!(P&&worldSeed&&MP.active&&!MP.isHost&&MP.gameStarted&&!P.dead&&(state==='play'||state==='pause'||state==='craft')))return false;
+  if(!(P&&worldSeed&&MP.active&&!MP.isHost&&MP.gameStarted&&!P.dead&&(state==='play'||state==='pause'||state==='craft'||state==='reward')))return false;
   try{
     const ps=JSON.parse(JSON.stringify(P,(k,v)=>(GUEST_SKIP[k]||k[0]==='_')?undefined:v));
     localStorage.setItem(guestKey(),JSON.stringify({v:SAVE_VER,at:Date.now(),P:ps}));
@@ -1069,6 +1069,7 @@ function die(){
   if(!P || P.dead) return;
   if(window.ghScaring&&ghScaring()) return;   // durante o susto do fantasma a morte espera ele terminar (arquivo 46)
   closeWeaponWheel();closeChat();
+  try{const _rw=document.getElementById('rewardscr');if(_rw)_rw.classList.add('hide');if(typeof MS_REWARD_Q!=='undefined')MS_REWARD_Q.length=0;}catch(e){}   // morreu: fecha a escolha de recompensa
   vibra([60,45,110]);
   statBump('deaths');
   P.sleeping=null;P.sitting=null;SLP.fade=0;P.hp=0;P.dead=true;P.fish=null;atkHeld=false;sprintHeld=false;touchGas=0;touchSteer=0;

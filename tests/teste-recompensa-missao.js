@@ -20,6 +20,16 @@ const { chromium } = require('playwright');
     document.querySelector('#rewardlist .reward-card').click();
     o.fechou = el.classList.contains('hide') && state === 'play';
     o.ganhou = JSON.stringify(P.inv) !== invAntes || JSON.stringify(P.prog || {}) !== xpAntes;
+    // municao/flecha: contador direto, nunca inventario nem chao
+    P.ammo = 5; P.arrows = 2; const invN = P.inv.length, chaoN = items.length;
+    msRewardPick({ t: 'ammo', n: 16 }); msRewardPick({ t: 'arrows', n: 9 });
+    o.municao = P.ammo === 21 && P.arrows === 11 && P.inv.length === invN && items.length === chaoN;
+    // salvar com as cartas abertas
+    state = 'reward'; o.salva = canSave() === true; state = 'play';
+    // morto nao recebe
+    P.dead = true; const ammoAntes = P.ammo;
+    msRewardPick({ t: 'ammo', n: 16 });
+    o.morto = P.ammo === ammoAntes; P.dead = false;
     // opcoes: 3 categorias distintas, quantidades positivas
     const opts = msRewardOptions('kill', 3);
     o.opcoes = opts.length === 3 && opts.every(x => x.n > 0);
@@ -27,6 +37,9 @@ const { chromium } = require('playwright');
   });
   ok(r.abriu && r.tresCartas, 'concluir missao abre escolha com 3 cartas e pausa');
   ok(r.fechou && r.ganhou, 'escolher entrega a recompensa e volta ao jogo');
+  ok(r.municao, 'municao e flecha vao pro contador, nao pro inventario nem chao');
+  ok(r.salva, 'salva com as cartas abertas');
+  ok(r.morto, 'morto nao recebe recompensa');
   ok(r.opcoes, 'opcoes validas no tier alto');
   ok(!errs.length, 'sem erros ' + errs.join(' | '));
   await b.close(); console.log(bad ? 'FALHOU ' + bad : 'TUDO OK'); process.exit(bad ? 1 : 0);
