@@ -781,7 +781,7 @@ function updateZ(z,dt){
   if(dark>.5)det*=.72;
   if(P.flashOn&&!P.sleeping&&dark>.3&&targetIsLocal&&!targetDead){   // feixe de lanterna aceso: quem esta no cone e perto enxerga o jogador de bem mais longe (anula a vantagem da noite)
     const dd=Math.hypot(P.x-z.x,P.y-z.y),fa=Math.abs(wrap(Math.atan2(z.y-P.y,z.x-P.x)-P.face));
-    if(fa<.55&&dd<170)det*=1.45/(dark>.5?.72:1);
+    if(fa<.32&&dd<170)det*=1.45/(dark>.5?.72:1);   // cone igual ao feixe desenhado (~18 graus, js/14 flashShape)
   }
   if(z.kind===1)det*=1.18;
   if(z.kind===5)det*=1.12;
