@@ -1511,7 +1511,7 @@ function sleepDo(){
 function sleepSkipApply(nT){
   const oldDay=day;
   const horas=Math.max(0,(nT-T)/DAY_SECONDS*24),f=clamp(horas/8,0,1);   // beneficio proporcional as horas dormidas: noite inteira (8h+) cheia, cochilinho no fim da madrugada quase nada
-  if(nT>T){rgAccT+=nT-T;rgAccR+=nT-T;}   // a noite dormida também conta para a regeneração do mapa
+  if(nT>T){rgAccT+=nT-T;rgAccR+=nT-T;faunaRespT+=nT-T;}   // a noite dormida também conta para a regeneração do mapa e para a reposição da fauna
   T=nT;
   const hr=START_HOUR+T/DAY_SECONDS*24,nd=Math.floor(hr/24)+1;
   day=nd;update._lastDay=nd;dark=darkness(hr%24);

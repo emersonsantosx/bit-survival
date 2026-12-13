@@ -546,8 +546,12 @@ let faunaOrig={},faunaRespT=0;
 function faunaCountOrig(){ faunaOrig={}; for(const a of animals) if(!PET[a.k]) faunaOrig[a.k]=(faunaOrig[a.k]||0)+1; faunaRespT=0; }
 function faunaRespawnTick(dt){
   faunaRespT+=dt;
-  if(faunaRespT<2*DAY_SECONDS) return;
-  faunaRespT=0;
+  while(faunaRespT>=2*DAY_SECONDS){   // tempo acumulado (sono, sessoes curtas) rende mais de uma reposicao, sem perder o resto
+    faunaRespT-=2*DAY_SECONDS;
+    faunaRespawnOne();
+  }
+}
+function faunaRespawnOne(){
   const counts={}; for(const a of animals) if(!a.dead) counts[a.k]=(counts[a.k]||0)+1;
   const faltam=Object.keys(faunaOrig).filter(k=>(counts[k]||0)<Math.ceil(faunaOrig[k]*.7));
   if(!faltam.length) return;

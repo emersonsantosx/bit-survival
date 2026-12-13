@@ -34,6 +34,18 @@ const { chromium } = require('playwright');
     // save guarda a populacao original; save antigo sem fo nao quebra
     saveGame(); const d = JSON.parse(localStorage.getItem(slotKey(curSlot)));
     o.saveFo = d.fo && d.fo.deer === o.orig.deer;
+    // contador sobrevive a sessao curta: salva, zera na memoria, carrega e volta
+    faunaRespT = 900; saveGame();
+    faunaRespT = 0; continueGame(curSlot);
+    o.contadorVolta = faunaRespT === 900;
+    // tempo dormido conta para a reposicao
+    faunaRespT = 0; P.sleeping = null; sleepSkipApply(T + DAY_SECONDS / 2);
+    o.sonoConta = faunaRespT >= DAY_SECONDS / 2 - 1;
+    // tempo acumulado rende mais de uma reposicao e guarda o resto
+    animals = animals.filter(a => a.k !== 'deer' && a.k !== 'boar' && a.k !== 'skunk');
+    const nAntes = animals.length;
+    faunaRespT = 2 * DAY_SECONDS * 3 + 100; updateAnimals(0.01);
+    o.acumulado = animals.length === nAntes + 3 && Math.abs(faunaRespT - 100) < 1;
     return o;
   });
   ok(r.semPet, 'populacao original so dos que podem morrer (' + JSON.stringify(r.orig) + ')');
@@ -41,6 +53,9 @@ const { chromium } = require('playwright');
   ok(r.semPressa, 'antes de 2 dias de jogo nao nasce nada');
   ok(r.teto, 'para no teto de 70% por especie (' + JSON.stringify(r.contas) + ')');
   ok(r.saveFo, 'save guarda a populacao original');
+  ok(r.contadorVolta, 'contador da reposicao sobrevive ao carregamento (sessao curta nao zera)');
+  ok(r.sonoConta, 'tempo dormido conta para a reposicao');
+  ok(r.acumulado, 'tempo acumulado repoe varios de uma vez e guarda o resto');
   ok(!errs.length, 'sem erros ' + errs.join(' | '));
   await b.close(); console.log(bad ? 'FALHOU ' + bad : 'TUDO OK'); process.exit(bad ? 1 : 0);
 })();
