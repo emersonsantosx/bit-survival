@@ -26,7 +26,7 @@ function msDef(i,k){
 }
 function missionsInit(){
   const seed=(MP.active&&Number.isFinite(MP.seed))?(MP.seed|0):((Math.random()*2147483647)|0);
-  MS={seed:seed,slots:[{k:0,prog:0,done:false},{k:0,prog:0,done:false},{k:0,prog:0,done:false}]};
+  MS={seed:seed,slots:[{k:0,prog:0,done:false},{k:0,prog:0,done:false},{k:0,prog:0,done:false}]};MS_REWARD_Q.length=0;const _rw=document.getElementById('rewardscr');if(_rw)_rw.classList.add('hide');
   achSet('maxDay',day||1);
   msRender();
 }
@@ -53,11 +53,63 @@ function msAdd(i,k,n){
     achChime(true);
     achStat('missionDone',1);
     try{if(window.PROG)PROG.missao(d.ev);}catch(e){}   // XP silencioso na habilidade do tipo
+    msRewardQueue(d.ev,k);   // recompensa com escolha: 3 cartas, o jogador pega 1
     if(MP.active&&MP.connected)achStat('mpMission',1);
     setTimeout(()=>{if(MS&&MS.slots[i].k===k){MS.slots[i]={k:k+1,prog:0,done:false};msRender();}},3500);
   }
   msRender(i);
 }
+
+/* ---- Recompensa de missao com escolha: ao concluir, 3 cartas de tipos diferentes, pega 1.
+   Solo pausa (state 'reward' fora do update); no multiplayer o mundo continua e cada jogador escolhe a sua. ---- */
+const MS_REWARD_Q=[];
+const MS_REWARD_SKILL={kill:'combate',killAnimal:'combate',fish:'coleta',craft:'oficio',campfire:'oficio',cook:'oficio',use_bandage:'oficio',dayAdv:'exploracao'};
+const MS_SKILL_N={combate:'Combate',coleta:'Coleta',oficio:'Ofício',exploracao:'Exploração'};
+function msRewardOptions(ev,k){
+  const tier=Math.min(k,3);
+  const cats=[
+    [{t:'food',n:1+tier},{t:'water',n:1+tier},{t:'cookedmeat',n:1+Math.floor(tier/2)}],
+    tier>=2?[{t:'bandage',n:1+tier},{t:'medkit',n:1}]:[{t:'bandage',n:1+tier}],
+    [{t:'ammo',n:4+4*tier},{t:'arrows',n:3+3*tier}],
+    [{t:'wood',n:4+3*tier},{t:'stone',n:4+3*tier},{t:'cloth',n:3+2*tier}],
+    [{xp:MS_REWARD_SKILL[ev]||'coleta',n:10+10*tier}]
+  ];
+  // 3 categorias distintas sorteadas, 1 opcao de cada
+  const idx=[0,1,2,3,4];
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;}
+  return idx.slice(0,3).map(ci=>{const pool=cats[ci];return pool[Math.floor(Math.random()*pool.length)];});
+}
+function msRewardQueue(ev,k){MS_REWARD_Q.push({ev:ev,k:k});msRewardTry();}
+function msRewardTry(){
+  if(!MS_REWARD_Q.length)return;
+  if(state!=='play'||!P||P.dead){setTimeout(msRewardTry,600);return;}   // espera sair de menu/craft/morte
+  const r=MS_REWARD_Q.shift();
+  const opts=msRewardOptions(r.ev,r.k);
+  const el=document.getElementById('rewardscr'),list=document.getElementById('rewardlist');
+  if(!el||!list)return;
+  list.innerHTML='';
+  opts.forEach(o=>{
+    const b=document.createElement('button');b.className='reward-card';
+    if(o.xp)b.innerHTML=pxIcon('trophy',3)+'<b>+'+o.n+' XP</b><span>'+MS_SKILL_N[o.xp]+'</span>';
+    else b.innerHTML=pxIcon(ITEMS[o.t].e,3)+'<b>'+(o.n>1?o.n+'× ':'')+ITEMS[o.t].n+'</b><span>recompensa</span>';
+    b.onclick=()=>msRewardPick(o);
+    list.appendChild(b);
+  });
+  state='reward';el.classList.remove('hide');
+}
+function msRewardPick(o){
+  const el=document.getElementById('rewardscr');if(el)el.classList.add('hide');
+  if(state==='reward')state='play';
+  if(o.xp){try{if(window.PROG)PROG.xp(o.xp,o.n);}catch(e){}toast('+'+o.n+' XP de '+MS_SKILL_N[o.xp]);}
+  else{
+    let ok=false;try{ok=addItem(o.t,o.n);}catch(e){}
+    if(!ok){for(let i=0;i<o.n;i++){const x=P.x+((i%2)?10:-10),y=P.y+14;items.push({t:o.t,x:x,y:y});if(MP.active&&MP.connected)sendEvt('itemAdded',{t:o.t,x:x,y:y});}}
+    toast('Ganhou: '+(o.n>1?o.n+'× ':'')+ITEMS[o.t].n+(ok?'':' (caiu no chão)'));
+  }
+  beep(660,.12,'triangle',.06,220);
+  msRewardTry();   // outra missao concluiu enquanto escolhia: abre a proxima
+}
+
 /* registra um acontecimento: soma nas missoes ativas (e avisa o parceiro) e nas estatisticas das conquistas */
 function track(ev,n){
   n=n||1;
@@ -996,7 +1048,7 @@ function frame(ts){
   lastFrameTs=ts;
   // E5: MP continua simulando em pause/craft/dead
   if(MP.active&&MP.reconnecting){ /* pausado até reconectar */ }
-  else if(state==='play' || (MP.active && !MP.gameOver && (state==='craft' || state==='dead' || state==='pause' || state==='susto'))){ if(window.contAtivos)contAtivos(true); update(dt); }
+  else if(state==='play' || (MP.active && !MP.gameOver && (state==='craft' || state==='dead' || state==='pause' || state==='susto' || state==='reward'))){ if(window.contAtivos)contAtivos(true); update(dt); }
   else if(window.contAtivos)contAtivos(false);   // pausa, craft, morte, susto: o update() nao roda, entao motor e fogueira (js/57) precisam ser calados aqui
   render();
   fpsTick(ts);
