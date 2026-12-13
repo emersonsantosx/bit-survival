@@ -1247,13 +1247,17 @@ function update(dt){
   }
   flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt*12);
   if(P&&P._grace>0)P._grace-=dt;
-  // Guest: dano de animais agressivos por proximidade (host simula AI)
+  // Guest: dano de animais agressivos e da picada defensiva (cobra/escorpiao) por proximidade (host simula AI)
   if(MP.active && !MP.isHost && P && !P.dead){
     for(const a of animals){
-      if(a.dead||!ANIMAL_AGGRO[a.k]) continue;
+      if(a.dead||(!ANIMAL_AGGRO[a.k]&&!ANIMAL_DEFENSIVE[a.k])) continue;
       a._hitCD=(a._hitCD||0)-dt;
-      let near=Math.hypot(a.x-P.x,a.y-P.y)<30;
-      if(P.inVehicle){const v=vehHalf(P.inVehicle);near=Math.hypot(Math.max(0,Math.abs(a.x-v.x)-v._hx),Math.max(0,Math.abs(a.y-v.y)-v._hy))<14;} // dirigindo: alcance medido até a lataria
+      let near;
+      if(ANIMAL_DEFENSIVE[a.k]) near=!P.inVehicle&&Math.hypot(a.x-P.x,a.y-P.y)<24;   // picada: so colado e a pe, igual ao dono da sala
+      else{
+        near=Math.hypot(a.x-P.x,a.y-P.y)<30;
+        if(P.inVehicle){const v=vehHalf(P.inVehicle);near=Math.hypot(Math.max(0,Math.abs(a.x-v.x)-v._hx),Math.max(0,Math.abs(a.y-v.y)-v._hy))<14;} // dirigindo: alcance medido até a lataria
+      }
       if(near && a._hitCD<=0 && !wallBlocks(a.x,a.y,P.x,P.y)){
         a._hitCD=1.1;a.lunge=.12;sendEvt('aAtk',{x:Math.round(a.x),y:Math.round(a.y),k:a.k});
         animalHurt(ANIMAL_DMG[a.k]||6,0.15);
