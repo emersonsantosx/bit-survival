@@ -570,7 +570,7 @@ function updateP(dt){
     const okNow=()=>{const c=vehicleOverlap(v);return oldOverlap>0?c<=oldOverlap:c===0;};
     // Volante com suavização: o botão não vira o carro de uma vez (um toque curto virava uns 12 graus e dificultava andar reto); chega ao máximo em ~0,2 s e volta ao centro em ~0,1 s
     {const al=touchSteer!==0?5:10,st=v._st||0;v._st=Math.abs(touchSteer-st)<=al*dt?touchSteer:st+Math.sign(touchSteer-st)*al*dt;}
-    const steerR=(Math.abs(v._st)>.001&&Math.abs(v.spd)>4)?v._st*2.2*tr.steer*wf*(v.spd>0?1:-1):0;
+    const steerR=(Math.abs(v._st)>.001&&Math.abs(v.spd)>4)?v._st*2.2*tr.steer*wf*clamp(Math.abs(v.spd)/40,0,1)*(v.spd>0?1:-1):0;   // quase parado quase nao vira: a direcao acompanha a velocidade
     // Derrapagem: sem aderencia o carro nao vira a direcao em que anda de uma vez. Ao virar, uma parte da velocidade vira deslize lateral (v._lat, px/s,
     // positivo = para a direita do carro) que o pneu vai cortando (mais rapido com aderencia alta). Com aderencia 1 nada disso acontece.
     {const sc=clamp((1-gp)*1.4,0,1);

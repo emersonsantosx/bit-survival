@@ -353,7 +353,8 @@ function vehTerr(v,tr){   // terreno visto por ESTE veiculo
 }
 /* aderencia 0..1 (1 = o comportamento de sempre, sem derrapar). Cai no gelo, na neve, na rua com neve da cidade e um pouco na chuva; o tipo do veiculo
    ajusta (quadriciclo agarra mais, buggy e moto de neve menos). Usada em updateP (js/11) para a derrapagem lateral */
-const GRIP_T={road:1,lot:.96,grass:.94,sand:.82,snow:.6,icy:.35,water:1},GRIP_V={car:1,atv:1.06,buggy:.96,sled:.9};
+/* na agua derrapa como barco, nao como asfalto */
+const GRIP_T={road:1,lot:.96,grass:.94,sand:.82,snow:.6,icy:.35,water:.55},GRIP_V={car:1,atv:1.06,buggy:.96,sled:.9};
 function vehGrip(v,tr){
   const key=tr===TERR.icy?'icy':tr.id;let g=GRIP_T[key]!==undefined?GRIP_T[key]:1;
   if(selectedMap!=='snow'&&WX.snow>0){   // neve acumulada na cidade
