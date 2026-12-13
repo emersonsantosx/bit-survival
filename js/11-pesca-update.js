@@ -790,7 +790,7 @@ function updateZ(z,dt){
     z.screamT=(z.screamT||0)-dt;
     if(z.screamT<=0&&d<300&&z.lock>0){
       z.screamT=rnd(6,12);
-      for(const other of zombies)if(other!==z&&!other.dead&&Math.hypot(other.x-z.x,other.y-z.y)<300){other.alert=8;other.tx=targetX;other.ty=targetY;}
+      for(const other of zombies)if(other!==z&&!other.dead&&Math.hypot(other.x-z.x,other.y-z.y)<300&&!wallBlocks(z.x,z.y,other.x,other.y)){other.alert=8;other.tx=targetX;other.ty=targetY;}   // grito nao atravessa parede
       for(let i=0;i<12;i++)parts.push({x:z.x,y:z.y-14,vx:rnd(-40,40),vy:rnd(-60,-20),t:.6,c:'#fff0f0'});
     }
   }

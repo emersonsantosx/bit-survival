@@ -781,7 +781,7 @@ function updateVehicles(dt){
         if(MP.active) sendEvt('vehicleExit', {id:v.id,who:myNetId()});
         toast('Você explodiu com o carro!');
         die();
-      } else if(P && !P.dead && Math.hypot(P.x-v.x,P.y-v.y)<70){
+      } else if(P && !P.dead && Math.hypot(P.x-v.x,P.y-v.y)<70 && !wallBlocks(v.x,v.y,P.x,P.y)){   // parede segura a explosao
         // quanto mais perto da explosão, mais dano (de ~50 colado no carro até ~5 na borda)
         const dd=Math.hypot(P.x-v.x,P.y-v.y);
         hurt(Math.round(5+45*Math.pow(1-dd/70,1.3)),0.3);
@@ -790,7 +790,7 @@ function updateVehicles(dt){
       for(const z of zombies){
         if(z.dead) continue;
         const d=Math.hypot(z.x-v.x,z.y-v.y);
-        if(d<70) damageZ(z, 15, (z.x-v.x)*4, (z.y-v.y)*4, false, null, {ca:'boom'});
+        if(d<70 && !wallBlocks(v.x,v.y,z.x,z.y)) damageZ(z, 15, (z.x-v.x)*4, (z.y-v.y)*4, false, null, {ca:'boom'});
       }
       if(MP.active) sendEvt('vehicleExploded', {id:v.id, x:Math.round(v.x), y:Math.round(v.y)});
     }
@@ -1202,7 +1202,7 @@ function damageZ(z,dmg,kx,ky,fromNet,wn,info){   // info: {ca:'car'|'boom', a: d
     // Inchado: explosão tóxica ao morrer
     if(z.bloater || z.kind===7){
       for(let i=0;i<16;i++)parts.push({x:z.x,y:z.y-4,vx:rnd(-90,90),vy:rnd(-90,30),t:rnd(.4,.8),c:'#60c040'});
-      if(P && !P.dead && Math.hypot(P.x-z.x,P.y-z.y)<55){
+      if(P && !P.dead && Math.hypot(P.x-z.x,P.y-z.y)<55 && !wallBlocks(z.x,z.y,P.x,P.y)){   // nuvem toxica nao atravessa parede
         zombieHurt(12,.2);
         toast('Nuvem tóxica!');
       }
