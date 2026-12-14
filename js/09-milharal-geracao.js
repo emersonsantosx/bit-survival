@@ -989,7 +989,7 @@ function updateAnimals(dt0){
 function petAnimal(a,fed){
   if(!a||a.dead||!PET[a.k])return;
   a.petN=((a.petN|0)+1)%100;a.petT=fed?7:2.6;a._ht=T;a._hb=fed?1:0;   // alimentado: fica mais tempo e o coracao e maior
-  try{animalVoice(a,'idle');}catch(e){}
+  try{if(typeof petVoice!=='function'||!petVoice(a))animalVoice(a,'idle');}catch(e){}
 }
 function damageAnimal(a,dmg,net){
   if(!a||a.dead||PET[a.k]) return;   // cachorro, gato e raposa nao levam dano de arma, tiro nem atropelamento
