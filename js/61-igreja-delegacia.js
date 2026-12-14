@@ -290,10 +290,15 @@ function barsAlong(R,x,y,w,h){
     R(x,y+1,w,h-1,'#3a3e46');
     for(let i=x+1;i<x+w;i+=4){R(i,y-BAR_H+2,1,BAR_H+h-3,'#c2cad2');R(i+1,y-BAR_H+2,1,BAR_H+h-3,'#565c66');}
     R(x,y-BAR_H+1,w,1,'#e0e6ec');R(x,y-BAR_H+2,w,1,'#6a727c');
-  }else{
+  }else{   // divisoria de lado: barras separadas, cada uma com topo claro, face e pe no trilho (antes viravam um cano liso)
     R(x,y,w,h,'#3a3e46');
-    for(let j=y+1;j<y+h;j+=5){R(x+1,j-BAR_H,2,BAR_H+1,'#9aa2ac');R(x+1,j-BAR_H,1,1,'#e0e6ec');}
-    R(x+1,y-BAR_H,1,h,'#c2cad2');
+    const n=Math.max(2,Math.round(h/15)+1);
+    for(let i=0;i<n;i++){
+      const j=Math.round(y+2+i*(h-4)/(n-1));
+      R(x,j,w,2,'#2c3038');                                                                   // pe
+      R(x+w,j,5,2,'rgba(0,0,0,.24)');                                                         // sombra no chao (luz a noroeste)
+      R(x+1,j-BAR_H,2,BAR_H+1,'#c2cad2');R(x+3,j-BAR_H+1,1,BAR_H,'#565c66');R(x+1,j-BAR_H,2,1,'#f4f8fc');
+    }
   }
 }
 function civicBars(c,b){
