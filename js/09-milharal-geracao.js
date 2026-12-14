@@ -430,6 +430,7 @@ function genWorld(seed) {
       ac++;
     }
   }
+  bearSpawn(seed);
   faunaCountOrig();   // populacao original dos bichos que podem morrer: base do teto de reposicao
   genField(seed);
   genLandmark(seed);
@@ -540,7 +541,19 @@ function zombieScale(z){
   return 1;
 }
 // Agressivos perseguem; caças fogem — zumbis ignoram animais
-const ANIMAL_AGGRO={wolf:1,boar:1,jackal:1};
+const ANIMAL_AGGRO={wolf:1,boar:1,jackal:1,bear:1,pbear:1};
+/* ursos: pardo na floresta, polar na neve. Gerador proprio (nao consome o _rng: o resto do mundo nasce igual) e longe de onde o jogador comeca */
+const BEAR_MAP={forest:'bear',snow:'pbear'};
+function bearSpawn(seed){
+  const k=BEAR_MAP[selectedMap];if(!k)return;
+  const lr=mkRng((((seed>>>0)*7+3)%99991)/99991),n=Math.round(1.2*WAREA*FL.fauna),ref=plane||{x:WW/2,y:WH/2};
+  for(let i=0,g=0;i<n&&g<600*WAREA;g++){
+    const x=60+lr()*(WW-120),y=60+lr()*(WH-120);
+    if(Math.hypot(x-ref.x,y-ref.y)<600||solidPoint(x,y,16)||pointInLake(x,y))continue;
+    animals.push({x,y,k,face:lr()*6.28,spd:0,hp:ANIMAL_HP[k],max:ANIMAL_HP[k],flee:0,wt:lr()*3,tx:x,ty:y,dead:false});
+    i++;
+  }
+}
 const PET={dog:1,cat:1,fox:1,afox:1,squirrel:1,raccoon:1,pigeon:1,lizard:1,rabbit:1,camel:1};   // bichos de estimacao: nao atacam, nao fogem, nao levam dano nem tiro; param quando o jogador chega perto e aceitam carinho (botao PEGAR)
 const ANIMAL_PREY={deer:1,hare:1,reindeer:1,skunk:1,rat:1,scorpion:1,snake:1,vulture:1,crow:1};
 const ANIMAL_MEAT={deer:1,boar:1,hare:1,reindeer:1};   // so estes rendem carne; o resto morre sem deixar nada
@@ -574,11 +587,12 @@ function faunaRespawnOne(){
   }
 }
 /* numeros de cada bicho (quem nao esta na tabela usa o valor depois do ||) */
-const ANIMAL_HP={boar:12,wolf:12,jackal:10,deer:8,camel:8,reindeer:8,fox:6,afox:6,snake:6,raccoon:6,skunk:5,cat:5};   // 4
-const ANIMAL_DMG={boar:12,wolf:10,jackal:8,scorpion:8,snake:7};                                                         // 6
-const ANIMAL_ATK_SPD={wolf:48,dog:48,boar:38,scorpion:42,jackal:46,snake:40};                                           // 36
+const ANIMAL_HP={bear:28,pbear:32,boar:12,wolf:12,jackal:10,deer:8,camel:8,reindeer:8,fox:6,afox:6,snake:6,raccoon:6,skunk:5,cat:5};   // 4
+const ANIMAL_DMG={bear:18,pbear:20,boar:12,wolf:10,jackal:8,scorpion:8,snake:7};                                                         // 6
+const ANIMAL_ATK_SPD={bear:34,pbear:36,wolf:48,dog:48,boar:38,scorpion:42,jackal:46,snake:40};                                           // 36
 const ANIMAL_FLEE_SPD={rabbit:68,crow:68,hare:68,squirrel:70,deer:52,reindeer:52,fox:58,afox:58,cat:56,pigeon:60,lizard:60};   // 40
-const ANIMAL_BIG={deer:1,camel:1,boar:1,reindeer:1},ANIMAL_MID={wolf:1,dog:1,jackal:1,fox:1,afox:1,raccoon:1};            // tamanho: grande (raio 8, tiro 14) e medio (raio 6)
+const ANIMAL_ATK_CD={bear:1.5,pbear:1.5};                                                                                  // 1,1 (segundos entre golpes)
+const ANIMAL_BIG={bear:1,pbear:1,deer:1,camel:1,boar:1,reindeer:1},ANIMAL_MID={wolf:1,dog:1,jackal:1,fox:1,afox:1,raccoon:1};            // tamanho: grande (raio 8, tiro 14) e medio (raio 6)
 
 /* ===== PÁSSAROS: cada mapa tem as suas espécies. Andam no chão, voam quando sentem alguém chegando e cruzam o céu em bandos ===== */
 const BIRD_SP={
@@ -916,7 +930,7 @@ function updateAnimals(dt0){
         a.face=Math.atan2(dy,dx);
       } else if(a.atkCD<=0 && !target._remote && !wallBlocks(a.x,a.y,target.x,target.y)){
         // Ataca só o player local (guest aplica via proximidade no host... host ataca local; remote toma se perto no client deles)
-        a.atkCD=1.1;
+        a.atkCD=ANIMAL_ATK_CD[a.k]||1.1;
         animalHurt(ANIMAL_DMG[a.k]||6, 0.15);
         a.lunge=0.12;
         animalVoice(a,'attack');

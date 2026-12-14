@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
     o.kinds = kinds.length;
     return o;
   });
-  const esperado = { forest: 'boar,deer,fox,rabbit,skunk,squirrel', snow: 'afox,hare,reindeer,wolf', desert: 'camel,jackal,lizard,scorpion,snake,vulture', city: 'cat,dog,pigeon,raccoon,rat' };
+  const esperado = { forest: 'bear,boar,deer,fox,rabbit,skunk,squirrel', snow: 'afox,hare,pbear,reindeer,wolf', desert: 'camel,jackal,lizard,scorpion,snake,vulture', city: 'cat,dog,pigeon,raccoon,rat' };
   for (const m in esperado) { const got = r.maps[m], ex = esperado[m].split(','); ok(got.length >= 3 && got.every(k => ex.includes(k)), m + ': so bichos do proprio mapa (' + got.join(',') + ')'); }
   const todos = Object.values(r.maps).flat(); ok(Object.values(r.maps).every((l, i, A) => A.every((q, j) => i === j || !l.some(k => q.includes(k)))), 'nenhum bicho aparece em dois mapas');
   ok(!r.semDesenho.length && !r.agressivoSemDesenho.length, 'todo bicho que nasce (e todo agressivo) tem desenho 3/4 ' + r.semDesenho + r.agressivoSemDesenho);
