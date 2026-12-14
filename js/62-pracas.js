@@ -45,7 +45,7 @@ function plazaBuild(b,blocks){
   }else if(kind==='diag'){
     disc(34);
     line(x0,y0,x1,y1,9);line(x1,y0,x0,y1,9);
-    deco('statue',cx,cy+6);
+    deco('santo',cx,cy+10,{v:cityPlazas.filter(q=>q.kind==='diag').length%4,big:1});   // imagem religiosa, revezando
     sight.push([cx-58,cy-30,cx+58,cy+130]);
     for(const sx of [-1,1])for(const t of [.3,.7]){
       const px=cx+sx*(t-.5)*b.bw,py=cy+(t-.5)*b.bh,up=t<.5;          // um em cada braco do X, olhando para o caminho
@@ -149,6 +149,7 @@ function plazaSolid(d,put){
   else if(d.type==='slide')for(const k of [-9,0,10])put(d.x+k,d.y-3,'decor',d);
   else if(d.type==='seesaw')for(const k of [-12,0,12])put(d.x+k,d.y-3,'decor',d);
   else if(d.type==='carousel')ring(d.x,d.y-7,8,6,.8);
+  else if(d.type==='santo')for(const k of [-8,0,8])put(d.x+k,d.y-5,'decor',d);
   else return false;
   return true;
 }
@@ -190,12 +191,63 @@ const DRAW={
     for(let n=0;n<4;n++){const a=n*1.5708-a0+.78,px=Math.round(x+Math.cos(a)*9),py=Math.round(cy+Math.sin(a)*5);R(px,py-8,1,8,'#eef2f6');seg(x,cy-10,px,py-8,'#8a929a');}
     R(x-1,cy-12,2,12,'#5a626a');el(x,cy-12,2,2,'#e8b830');
   },
+  santo(x,y,d){
+    const v=(d&&d.v|0)%4,sp=santos[v]||(santos[v]=santoSprite(v));
+    const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(sp,x-18,y-56);ctx.imageSmoothingEnabled=sm;
+  },
   gazebo(x,y){
     if(!gz)gz=gazeboSprite();
     const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(gz,x-36,y-70);ctx.imageSmoothingEnabled=sm;
   }
 };
 let gz=null;
+/* imagens das pracas em 3/4: pedestal de pedra em dois degraus (topo e frente) e a figura em cima. 0 Jesus, 1 crucifixo, 2 Nossa Senhora, 3 anjo */
+const santos=[];
+function santoSprite(v){
+  const W=36,H=58,mk=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;return cv;};
+  const fig=mk(),c=fig.getContext('2d'),q=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+  const skin='#e8b890',hair='#6a4022',gold='#f0c848',goldL='#ffe890',white='#f4f0e6',shade1='#c8c2b4';
+  const halo=(cy)=>{for(let j=-5;j<=5;j++){const k=Math.round(Math.sqrt(30-j*j));q(18-k,cy+j,2,1,gold);q(16+k,cy+j,2,1,gold);}q(16,cy-6,4,1,goldL);};
+  const robe=(top,bot,a,b,col,dk)=>{for(let y=top;y<bot;y++){const hw=Math.round(a+(b-a)*(y-top)/(bot-top));q(18-hw,y,hw*2,1,col);q(18+hw-2,y,2,1,dk);}};
+  const arm=(ax,ay,bx,by,col)=>{const n=Math.max(Math.abs(bx-ax),Math.abs(by-ay));for(let i=0;i<=n;i++)q(Math.round(ax+(bx-ax)*i/n)-1,Math.round(ay+(by-ay)*i/n)-1,3,3,col);};
+  const head=(y,beard)=>{q(15,y,6,6,skin);q(16,y+2,1,1,'#3a2414');q(19,y+2,1,1,'#3a2414');q(15,y-1,6,2,hair);q(14,y,1,7,hair);q(21,y,1,7,hair);if(beard){q(15,y+4,6,2,hair);q(16,y+6,4,1,hair);q(17,y+4,2,1,'#c08060');}};
+  if(v===0){          // Jesus acolhendo, com o manto e o coracao
+    halo(13);robe(18,39,4,7,white,shade1);
+    for(let y=18;y<37;y++){const k=Math.round((y-18)*.3);q(20-k,y,4,1,'#b83a34');}
+    arm(13,21,7,28,white);arm(23,21,29,28,white);q(5,29,3,3,skin);q(28,29,3,3,skin);
+    head(12,true);q(17,23,3,3,'#e04030');q(18,21,1,2,gold);q(14,27,1,11,shade1);
+  }else if(v===1){    // crucifixo
+    const wd='#7a5030',wt='#a87848',wk='#4a2e18';
+    q(16,3,5,36,wd);q(21,3,2,36,wk);q(16,2,7,1,wt);
+    q(4,14,28,4,wd);q(4,13,28,1,wt);q(4,18,28,1,wk);
+    q(14,5,9,4,white);q(15,6,1,2,'#3a2414');q(17,6,1,2,'#3a2414');q(19,6,1,2,'#3a2414');q(21,6,1,2,'#3a2414');   // INRI
+    q(6,15,9,2,skin);q(22,15,8,2,skin);q(14,16,2,3,skin);q(21,16,2,3,skin);
+    q(16,18,5,8,skin);q(16,22,1,3,'#c89870');q(15,26,7,4,white);q(19,29,2,3,white);q(16,30,2,8,skin);q(19,30,2,8,skin);q(17,37,3,2,skin);
+    q(15,11,6,6,hair);q(16,12,4,5,skin);q(16,16,4,2,hair);q(17,14,1,1,'#3a2414');q(19,14,1,1,'#3a2414');q(15,10,6,1,'#5a6a28');   // cabeca e coroa de espinhos
+    q(9,15,1,2,'#a02820');q(27,15,1,2,'#a02820');
+  }else if(v===2){    // Nossa Senhora
+    halo(13);const blue='#2a5ab8',blueD='#1e4088';
+    robe(12,39,5,9,blue,blueD);q(14,11,8,2,blue);robe(20,39,3,5,white,shade1);
+    head(13,false);q(14,12,8,2,white);q(13,13,2,8,blue);q(21,13,2,8,blue);
+    q(14,9,8,2,gold);q(14,7,1,2,gold);q(17,6,2,3,goldL);q(21,7,1,2,gold);
+    q(14,23,3,2,blue);q(19,23,3,2,blue);q(16,22,4,4,skin);q(17,22,1,4,'#c89870');q(17,27,2,8,gold);
+  }else{              // anjo de asas abertas
+    const w1='#eef2f6',w2='#b8c0cc';
+    for(const s of [-1,1])for(let i=0;i<12;i++){const x=s<0?13-i:22+i,top=17-Math.round(i*.8),len=17-i;q(x,top,1,len,i%3===2?w2:w1);q(x,top,1,1,'#ffffff');q(x,top+len,1,2,w2);}
+    halo(11);robe(19,39,4,7,white,shade1);head(13,false);q(14,13,8,3,'#c89838');q(15,12,6,1,'#e0b850');q(14,16,1,4,'#c89838');q(21,16,1,4,'#c89838');
+    q(14,23,3,2,white);q(19,23,3,2,white);q(16,22,4,3,skin);q(15,27,6,1,gold);
+  }
+  /* contorno escuro na figura, para destacar da grama e do piso */
+  const out=mk(),o=out.getContext('2d'),p=(x,y,w,h,col)=>{o.fillStyle=col;o.fillRect(x,y,w,h);};
+  const stone='#b8b4a8',top='#dcd8cc',side='#8e8a80';
+  p(3,45,30,5,top);p(3,50,30,7,stone);p(29,50,4,7,side);p(3,56,30,1,'#6a665e');p(3,45,30,1,'#eeeae0');          // degrau de baixo
+  p(8,34,20,6,top);p(8,40,20,9,stone);p(24,40,4,9,side);p(8,34,20,1,'#eeeae0');p(8,48,20,1,'#6a665e');         // pedestal
+  p(17,41,2,7,'#e0b840');p(15,43,6,2,'#e0b840');                                                               // cruz na frente
+  p(12,36,12,3,'rgba(0,0,0,.18)');                                                                             // sombra dos pes
+  const src=c.getImageData(0,0,W,H).data,on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&src[(y*W+x)*4+3]>120;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!on(x,y)&&(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)))p(x,y,1,1,'#2a2018');
+  o.drawImage(fig,0,0);return out;
+}
 function gazeboSprite(){
   const cv=document.createElement('canvas');cv.width=72;cv.height=74;
   const c=cv.getContext('2d'),q=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
@@ -218,11 +270,11 @@ function gazeboSprite(){
   q(35,0,2,6,'#e0b840');q(33,2,6,2,'#e0b840');
   return cv;
 }
-if(typeof DECO_CAIXA!=='undefined')Object.assign(DECO_CAIXA,{swing:[-19,-4,38,4,13],slide:[-12,-4,26,4,12],seesaw:[-16,-3,32,4,8],carousel:[-12,-7,24,8,7],gazebo:[-28,-18,56,20,12]});
+if(typeof DECO_CAIXA!=='undefined')Object.assign(DECO_CAIXA,{swing:[-19,-4,38,4,13],slide:[-12,-4,26,4,12],seesaw:[-16,-3,32,4,8],carousel:[-12,-7,24,8,7],gazebo:[-28,-18,56,20,12],santo:[-13,-7,26,7,18]});
 function plazaDeco(d){   // chamado por drawDecoration0 (js/13)
   const fn=DRAW[d.type];
   if(!fn)return false;
-  decoShadow(d);fn(Math.round(d.x),Math.round(d.y));return true;
+  decoShadow(d);fn(Math.round(d.x),Math.round(d.y),d);return true;
 }
 Object.assign(window,{plazaReset,plazaBuild,plazaFountains,plazaDraw,plazaMap,plazaSolid,plazaDeco});
 })();
