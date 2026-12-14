@@ -826,7 +826,7 @@ function petDo(a){
   const fed=!!(P.hold&&PET_FOOD(P.hold)&&countInv(P.hold)>0);
   if(fed){consumeOne(P.hold);P.petT=1.6;}
   else if(!P._petHint&&P.inv.some(s=>PET_FOOD(s.t))){P._petHint=1;say('Segure carne ou peixe na mão para alimentar');}
-  if(MP.active&&!MP.isHost){a._ht=T;a._hb=fed?1:0;try{animalVoice(a,'idle');}catch(e){}sendEvt('petA',{x:Math.round(a.x),y:Math.round(a.y),k:a.k,f:fed?1:0});}
+  if(MP.active&&!MP.isHost){a._ht=T;a._hb=fed?1:0;try{if(typeof petVoice!=='function'||!petVoice(a))animalVoice(a,'idle');}catch(e){}sendEvt('petA',{x:Math.round(a.x),y:Math.round(a.y),k:a.k,f:fed?1:0});}
   else petAnimal(a,fed);
 }
 function pickup(){
