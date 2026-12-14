@@ -452,6 +452,7 @@ const AVB={
   camel:{idle:{f0:100,f1:70,dur:.8,type:'sawtooth',lp:450,am:.4,amHz:8,nf:400,nt:'lowpass',nv:.25,v:.05,far:260},
         hurt:{f0:100,f1:65,dur:.7,type:'sawtooth',lp:450,am:.4,amHz:8,nf:400,nt:'lowpass',nv:.3,v:.07}}
 };
+AVB.bear=AVB.pbear=AVB.boar;   // ursos usam a voz do javali por enquanto
 function animalVoice(a,act){
   const tbl=AVB[a.k];if(!tbl)return;
   let b=tbl[act];
