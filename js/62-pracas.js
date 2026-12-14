@@ -87,7 +87,7 @@ function plazaFountains(){
 /* ---------- piso ---------- */
 const cache=new Map();
 const rgb=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));
-const C={stone:rgb('#b4afa2'),joint:rgb('#9a958a'),lit:rgb('#cbc7bb'),dk:rgb('#86827a'),disc:rgb('#c2b8a4'),sand:rgb('#d9c48c'),sand2:rgb('#c8b078'),curb:rgb('#8a6440'),curbL:rgb('#b08a5c')};
+const C={stone:rgb('#b4afa2'),joint:rgb('#9a958a'),lit:rgb('#cbc7bb'),dk:rgb('#86827a'),disc:rgb('#c2b8a4'),sand:rgb('#d9c48c'),sand2:rgb('#c8b078'),curb:rgb('#8a6440'),curbL:rgb('#b08a5c'),curbD:rgb('#5a3e28')};
 function paving(p){
   const w=p.w,h=p.h,m=new Uint8Array(w*h);                     // 0 grama, 1 pedra, 2 areia, 3 largo redondo
   for(const q of p.shapes){
@@ -106,7 +106,8 @@ function paving(p){
     let col;
     if(v===2){
       const near=(dx,dy)=>at(x+dx,y+dy)===0;
-      if(near(-3,0)||near(3,0)||near(0,-3)||near(0,3))col=near(-1,0)||near(0,-1)?C.curbL:C.curb;
+      if(near(-3,0)||near(3,0)||near(0,-3)||near(0,3))col=near(0,1)?C.curbD:near(-1,0)||near(0,-1)?C.curbL:C.curb;
+      else if(near(0,-5))col=C.curbD;                                            // face sul da mureta de cima (3/4)
       else col=((x*73856093)^(y*19349663))>>>0&7?C.sand:C.sand2;
     }else{
       const wy=p.y+y,wx=p.x+x,row=Math.floor(wy/6);
@@ -162,17 +163,25 @@ const DRAW={
     for(const s of [-1,1]){const sx=x+s*8,sw=Math.round(Math.sin(T*1.3+x+s*2)*1.4);
       seg(sx-4,y-28,sx-4+sw,y-10,'#8a929a');seg(sx+3,y-28,sx+3+sw,y-10,'#8a929a');R(sx-5+sw,y-10,10,3,'#e8b830');R(sx-5+sw,y-10,10,1,'#ffe070');}
   },
-  slide(x,y){
-    seg(x-14,y-1,x-11,y-21,'#8a929a',2);seg(x-7,y-1,x-6,y-21,'#8a929a',2);for(let j=4;j<20;j+=4)R(x-13+(j>>3),y-j,8,1,'#c8ced4');
-    R(x-12,y-23,10,4,'#e8b830');R(x-12,y-23,10,1,'#ffe070');R(x-12,y-30,2,8,'#c83a2a');R(x-4,y-30,2,8,'#c83a2a');R(x-12,y-30,10,2,'#c83a2a');
-    for(let i=0;i<=18;i++){const px=x-3+i,py=Math.round(y-21+i*.95);R(px,py,1,5,'#c83a2a');R(px,py+1,1,3,'#c8d0d8');R(px,py+1,1,1,'#eef2f6');}
-    R(x+15,y-4,4,2,'#c83a2a');R(x+2,y-10,2,9,'#6a727a');
+  slide(x,y){   // 3/4: plataforma com topo, pista com largura (beirais e fundo de metal) e lateral aparente
+    R(x-4,y-20,2,13,'#5a626a');R(x-14,y-20,2,13,'#5a626a');                                  // pes de tras
+    R(x-12,y-33,2,10,'#8a2a22');R(x-4,y-33,2,10,'#8a2a22');R(x-12,y-33,10,2,'#8a2a22');      // corrimao de tras
+    R(x-14,y-24,12,8,'#e8b830');R(x-14,y-24,12,1,'#ffe070');R(x-14,y-16,12,2,'#a87a18');     // plataforma: topo e frente
+    for(let i=0;i<=19;i++){const px=x-2+i,py=Math.round(y-24+i*.95);                          // pista: beiral de tras, fundo, beiral da frente e lateral
+      R(px,py,1,2,'#8a2a22');R(px,py+2,1,4,'#c8d0d8');R(px,py+3,1,1,'#eef2f6');R(px,py+6,1,1,'#e05040');R(px,py+7,1,2,'#8a2a22');}
+    R(x+17,y-6,3,4,'#c8d0d8');R(x+17,y-6,3,1,'#eef2f6');R(x+17,y-2,3,2,'#8a2a22');           // ponta plana
+    R(x+5,y-10,2,9,'#6a727a');
+    for(const k of [-14,-7])R(x+k,y-15,2,15,'#9aa2ac');                                      // escada na frente
+    for(let j=3;j<14;j+=4){R(x-12,y-j,5,1,'#e0e6ec');R(x-12,y-j+1,5,1,'#5a626a');}
+    R(x-13,y-30,2,9,'#c83a2a');R(x-3,y-30,2,9,'#c83a2a');R(x-13,y-30,2,1,'#f06a50');R(x-3,y-30,2,1,'#f06a50');
   },
-  seesaw(x,y){
-    for(let j=0;j<6;j++)R(x-j,y-7+j,j*2+1,1,j<2?'#8a929a':'#5a626a');
-    const k=Math.sin(T*.9+x)*.5+.5;
-    for(let i=-16;i<=16;i++){const py=Math.round(y-8+i*(k-.5)*.34);R(x+i,py,1,3,'#2a8a5a');R(x+i,py,1,1,'#58c08a');}
-    for(const s of [-1,1]){const py=Math.round(y-8+s*13*(k-.5)*.34);R(x+s*13,py-5,1,5,'#3a3e44');R(x+s*13-2,py-5,5,1,'#3a3e44');R(x+s*15-1,py-1,3,2,'#e8b830');}
+  seesaw(x,y){   // 3/4: tabua com topo e frente, apoio em cavalete, assentos e alcas
+    R(x-3,y-10,7,4,'#8a929a');R(x-3,y-10,7,1,'#c8ced4');R(x-3,y-6,7,5,'#4a525a');R(x-5,y-2,11,2,'#3a3e44');
+    const k=Math.sin(T*.9+x)*.5+.5, at=i=>Math.round(y-12+i*(k-.5)*.34);
+    for(let i=-17;i<=17;i++){const py=at(i);R(x+i,py,1,4,'#3aa06a');R(x+i,py,1,1,'#72d0a0');R(x+i,py+4,1,2,'#1e6440');}
+    for(const s of [-1,1]){const py=at(s*15),px=x+s*14;
+      R(px-3,py-1,7,5,'#e8b830');R(px-3,py-1,7,1,'#ffe070');R(px-3,py+4,7,2,'#a87a18');     // assento
+      const hx=x+s*9,hy=at(s*9)+1;R(hx,hy-6,1,7,'#3a3e44');R(hx-2,hy-7,5,2,'#5a626a');R(hx-2,hy-7,5,1,'#9aa2ac');}
   },
   carousel(x,y){
     const cy=y-7;el(x,cy+3,13,7,'#3a3e44');el(x,cy,13,7,'#c8ced4');
