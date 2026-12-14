@@ -63,7 +63,9 @@ const ARCH={
     garage:{shape:['shed','flat','gableH'],tex:['metal','gravel'],roof:['#6a7480','#5a606a','#7a4a40'],mat:['metal','concrete','brick'],wall:['#7a8490','#a09a90','#a8553a','#8a9098'],win:['highslit','plain'],porch:['none'],ext:[['vent',.8],['ac',.3]]},
     clinic:{shape:['flat'],tex:['gravel'],roof:['#c8d0d8','#b8c4cc'],mat:['stucco'],wall:['#e8ecee','#dfe6ea','#d8e4e8'],win:['plain'],porch:['ramp'],door:['#3a6aa0'],ext:[['cross',1],['ac',.7],['helipad',.15],['vent',.4]]},
     gas:{shape:['flat'],tex:['gravel'],roof:['#c8a030','#a03030','#d0d0d0'],mat:['stucco','concrete'],wall:['#e8e0c8','#d8d8d8'],win:['glass'],porch:['canopy'],ext:[['stripe',1],['sign',.6],['vent',.5]]},
-    mil:{shape:['flat'],tex:['concrete'],roof:['#56683f','#4e5e3a'],mat:['concrete'],wall:['#6a7258','#5e6850'],win:['slit'],porch:['sandbag'],ext:[['camo',1],['antenna',1],['dish',.5],['vent',.5]]}
+    mil:{shape:['flat'],tex:['concrete'],roof:['#56683f','#4e5e3a'],mat:['concrete'],wall:['#6a7258','#5e6850'],win:['slit'],porch:['sandbag'],ext:[['camo',1],['antenna',1],['dish',.5],['vent',.5]]},
+    church:{shape:['gableV'],tex:['slate','shingle'],roof:['#6a3a34','#4a4e60','#7a4636'],mat:['stucco'],wall:['#e4dcc8','#d8ccb0','#cfc6b8'],win:['plain'],porch:['steps'],ext:[]},
+    police:{shape:['flat'],tex:['gravel'],roof:['#3a4a66','#42526e'],mat:['concrete'],wall:['#c8ccd2','#b0b8c4','#9aa8b8'],win:['plain'],porch:['steps'],ext:[['antenna',1],['ac',.8],['vent',.5]]}
   }
 };
 function bldLook(b){
@@ -453,6 +455,7 @@ function bldFacadeBuild(b,night){
   }
   q(0,0,w,1,'rgba(0,0,0,.5)');q(0,1,w,1,'rgba(0,0,0,.32)');q(0,2,w,1,'rgba(0,0,0,.14)');   // sombra do beiral
   q(0,fh-1,w,1,'rgba(0,0,0,.35)');
+  if((tp==='church'||tp==='police')&&window.civicFacade)civicFacade(b,q,night);   // fachada propria (js/61)
   b._fcd=cv;b._fcN=night;
 }
 function drawFacade(b){
@@ -880,7 +883,7 @@ function drawIceFx(){
 const SIGN_COL=[['#ff4fa0','255,79,160'],['#3ad8ff','58,216,255'],['#ffb43a','255,180,58'],['#5aff8a','90,255,138'],['#ff5a4a','255,90,74']];
 const SIGN_SP=SIGN_COL.map(c=>mkSprite(64,[[0,'rgba('+c[1]+',.75)'],[.45,'rgba('+c[1]+',.28)'],[1,'rgba('+c[1]+',0)']]));
 let _sgB=null,citySigns=[];
-const SIGN_WORDS={shop:['BAR','LOJA','24H','CAFE','PIZZA','FARMA'],gas:['POSTO'],garage:['AUTO'],apartment:['HOTEL'],office:['BANCO'],clinic:['SAUDE']};
+const SIGN_WORDS={shop:['BAR','LOJA','24H','CAFE','PIZZA','FARMA'],gas:['POSTO'],garage:['AUTO'],apartment:['HOTEL'],office:['BANCO'],clinic:['SAUDE'],police:['POLICIA']};
 function signWord(b){   // palavra do letreiro (ou null); o interior das lojas (arquivo 37) usa a mesma
   const w=SIGN_WORDS[b.type];if(!w||b.w<34)return null;
   if((b.type==='shop'||b.type==='office'||b.type==='apartment')&&bHash(b,90)<.25)return null;
@@ -1435,11 +1438,13 @@ function render(){
       ctx.restore();
     }
     for(const q of cityPaths){   // caminhos de pedra do portao ate a porta
+      if(q.s)continue;   // formatos das pracas novas: pintados pelo js/62
       if(q.x>vx1||q.x+q.w<vx0||q.y>vy1||q.y+q.h<vy0)continue;
       R(q.x,q.y,q.w,q.h,'#b4afa2');
       for(let yy=q.y+4;yy<q.y+q.h;yy+=5)R(q.x,yy,q.w,1,'#9a958a');
       R(q.x,q.y,1,q.h,'#c8c4b8');R(q.x+q.w-1,q.y,1,q.h,'#8c887e');
     }
+    if(window.plazaDraw)plazaDraw(vx0,vy0,vx1,vy1);
     for(const q of cityPaint){   // piso pintado: vagas das lojas e patio das industrias (js/52)
       if(q.x>vx1||q.x+q.w<vx0||q.y>vy1||q.y+q.h<vy0)continue;
       if(q.k==='bay'){
@@ -1513,6 +1518,8 @@ function render(){
     bldShadow(b);
     const style=b.style||0;
     const flBase=
+      b.type==='church'?'#c8b890':
+      b.type==='police'?'#3a5a9a':
       b.type==='mil'?'#5a6250':
       b.type==='shop'||b.type==='gas'?'#a09a90':
       b.type==='warehouse'?'#5a5a62':
@@ -1585,7 +1592,7 @@ function render(){
   for(const b of blds)if(vis(b))drawFacade(b);   // fachada sul: material da parede, janelas e porta de cada prédio
   const list=[];
   for(const t of trees)if(t.x>vx0-36&&t.x<vx1+36&&t.y>vy0&&t.y<vy1+80)list.push({y:t.y,k:0,o:t});
-  for(const d of decorations)if(d.x>vx0&&d.x<vx1&&d.y>vy0&&d.y<vy1+24)list.push({y:d.y,k:6,o:d});
+  for(const d of decorations){const m=d.big?44:0;if(d.x>vx0-m&&d.x<vx1+m&&d.y>vy0-m&&d.y<vy1+24+m)list.push({y:d.y,k:6,o:d});}
   for(const r of rocks)if(r.x>vx0&&r.x<vx1&&r.y>vy0&&r.y<vy1+24)list.push({y:r.y,k:3,o:r});
   for(const c of campfires)if(c.x>vx0&&c.x<vx1&&c.y>vy0&&c.y<vy1)list.push({y:c.y,k:4,o:c});
   for(const p of plotsInView(vx0,vx1,vy0,vy1))if(p.c)list.push({y:p.cy*16+15,k:13,o:p});
@@ -1624,7 +1631,7 @@ function render(){
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
     if(e.k===0){drawTree(e.o);fruitOver(e.o);}
-    else if(e.k===20){drawRoof(e.o);bldTopFx(e.o);treesOverRoof(e.o,list);}
+    else if(e.k===20){drawRoof(e.o);bldTopFx(e.o);if(window.civicRoofTop)civicRoofTop(e.o);treesOverRoof(e.o,list);}
     else if(e.k===3)drawRock(e.o);
     else if(e.k===25){
       const v=e.o;drawVehicleBody(v);

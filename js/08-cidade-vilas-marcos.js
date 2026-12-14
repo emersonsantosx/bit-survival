@@ -4,7 +4,16 @@
    e as portas (sempre no lado sul) abrem para um vão livre. */
 /* gramados da cidade (pracas, parques e lotes vazios): desenhados com grama e os unicos lugares onde da para arar. Guardados sem sortear nada. */
 let cityGardens=[],cityYards=[],cityPaths=[],cityDecor=[],cityPaint=[];   // cityPaint: pintura do piso (vagas das lojas, patio das industrias; js/52, desenho 4)   // cityYards: terrenos cercados das casas (carros e itens nao nascem em cima)
-function onCityPath(x,y){for(const g of cityPaths)if(x>g.x-1&&x<g.x+g.w+1&&y>g.y-1&&y<g.y+g.h+1)return true;return false;}
+/* caminho: retangulo, ou (pracas, js/62) disco, anel e faixa em diagonal; x,y,w,h sempre e a caixa em volta. pd = folga */
+function cityPathHit(g,x,y,pd){
+  if(x<=g.x-pd||x>=g.x+g.w+pd||y<=g.y-pd||y>=g.y+g.h+pd)return false;
+  if(!g.s||g.s==='rect'||g.s==='sand')return true;
+  if(g.s==='disc')return Math.hypot(x-g.cx,y-g.cy)<g.r+pd;
+  if(g.s==='ring')return Math.abs(Math.hypot(x-g.cx,y-g.cy)-g.r)<g.hw+pd;
+  const dx=g.x2-g.x1,dy=g.y2-g.y1,t=Math.max(0,Math.min(1,((x-g.x1)*dx+(y-g.y1)*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(x-g.x1-dx*t,y-g.y1-dy*t)<g.hw+pd;
+}
+function onCityPath(x,y){for(const g of cityPaths)if(cityPathHit(g,x,y,1))return true;return false;}
 function inCityGarden(x,y){for(const g of cityGardens)if(x>g.x&&x<g.x+g.w&&y>g.y&&y<g.y+g.h)return true;return false;}
 function onCityRoad(x,y,m){
   for(const r of roads){ if(x>r.x-m&&x<r.x+r.w+m&&y>r.y-m&&y<r.y+r.h+m) return true; }
@@ -45,8 +54,9 @@ function cityPickType(zone){
    1 = quarteiroes antigos (cityFillBlockOld); 2 = lotes (fachadas alinhadas, predios centralizados, sobra atras);
    3 = lotes + arvores de calçada e de lote, adereços por faixa, lotes vazios com mato e gramado na frente das casas (js/52).
    4 = desenho 3 + vagas pintadas e carros abandonados na frente das lojas, patio de servico (piso, barreiras, caixotes) nas industrias.
+   5 = desenho 4 + igrejas e delegacias (js/61) e pracas variadas (js/62): redonda com fonte, diagonais, coreto e parquinho.
    Mudar o desenho de novo = aumentar CITY_LAYOUT e conferir o save antigo. */
-const CITY_LAYOUT=4;
+const CITY_LAYOUT=5;
 let cityLayout=CITY_LAYOUT, cityBlocks=[];
 window.CITY_LAYOUT=CITY_LAYOUT;
 window.cityLayoutSet=n=>{cityLayout=n>=1&&n<=CITY_LAYOUT?n|0:CITY_LAYOUT;};
@@ -54,16 +64,26 @@ window.cityLayoutGet=()=>cityLayout;
 window.cityLayoutOfSave=cl=>{cl=cl|0;return cl>=1&&cl<=CITY_LAYOUT?cl:1;};   // save sem a marca = desenho 1
 window.cityLegacySet=v=>{cityLayout=v?1:CITY_LAYOUT;};   // atalhos antigos (testes)
 window.cityLegacyGet=()=>cityLayout===1;
-function cityFillBlock(bx,by,bw,bh,zone){
+/* recuos do quarteirao por zona: residencial deixa o gramado da frente (cabe o quintal cercado); comercio e industria colam na calcada */
+function cityMargins(zone){
+  const res=zone==='res';
+  return {side:res?40:14, top:res?26:14, front:res?72:(cityLayout>=4&&zone==='com'?46:28)};
+}
+function cityLotRoom(b){const m=cityMargins(b.zone);return {avail:b.bw-2*m.side,rem:b.bh-m.top-m.front};}   // largura e altura livres para um predio
+function cityFillBlock(bx,by,bw,bh,zone,civic){
   if(cityLayout===1)return cityFillBlockOld(bx,by,bw,bh,zone);
   const res=zone==='res';
   const GAPX=res?70:34, LANE=res?60:40;                       // vao minimo entre predios da fileira e entre fileiras
-  const sideM=res?40:14, topM=res?26:14, frontM=res?72:(cityLayout>=4&&zone==='com'?46:28);    // residencial deixa o gramado da frente (cabe o quintal cercado); comercio e industria colam na calcada
+  const {side:sideM,top:topM,front:frontM}=cityMargins(zone);
   const x0=bx+sideM, x1=bx+bw-sideM, yTop=by+topM, yBot=by+bh-frontM, avail=x1-x0;
   /* 1. fileiras de baixo para cima (as portas ficam no lado sul, entao a fileira de baixo e a da rua) */
   const rows=[]; let rem=yBot-yTop;
   while(rows.length<3&&rem>=96){
     const items=[]; let used=0;
+    if(civic&&!rows.length){   // igreja ou delegacia do quarteirao: sempre na fileira da rua (js/61)
+      const s=CIVIC_SIZE[civic];
+      items.push({type:civic,w:Math.min(s.w,avail),h:Math.min(s.h,rem),vago:false,fixo:true}); used=items[0].w;
+    }
     for(let g=0;g<8;g++){
       const type=cityPickType(zone), sz=bldSize(type);
       let w=sz[0]; const h=Math.min(sz[1],rem);
@@ -73,6 +93,7 @@ function cityFillBlock(bx,by,bw,bh,zone){
       items.push({type,w,h,vago:_rng()<(res?.08:.1)}); used+=w+(items.length>1?GAPX:0);
     }
     if(!items.length)break;
+    if(civic&&!rows.length&&items.length>1&&((bx*7+by*13)>>>0)%2)items.push(items.shift());   // nem sempre na ponta oeste
     const depth=Math.max(...items.map(q=>q.h));
     rows.push({items,depth,used}); rem-=depth+LANE;
   }
@@ -90,7 +111,7 @@ function cityFillBlock(bx,by,bw,bh,zone){
   /* 3. a sobra de cima vira fundo do lote: a fileira de tras cresce um pouco ate perto da calcada de tras (comercio quase cola; casa guarda o fundo do quintal) */
   const top=rows[rows.length-1];
   const keep=res?56:zone==='ind'?24:10, cap=res?.3:.4;
-  for(const q of top.items){ const room=(q.yb-q.h)-yTop-keep; if(room>0)q.h=Math.round(q.h+Math.min(room,q.h*cap)); }
+  for(const q of top.items){ if(q.fixo)continue; const room=(q.yb-q.h)-yTop-keep; if(room>0)q.h=Math.round(q.h+Math.min(room,q.h*cap)); }
   const lots=[];   // so para os desenhos 3 em diante (js/52): onde ficou cada lote e o que tem nele
   for(const r of rows)for(const q of r.items){
     const lot={x:q.x,y:Math.round(q.yb-q.h),w:q.w,h:q.h,front:q.yb,type:q.type,vago:!!q.vago,b:null};
@@ -175,7 +196,7 @@ function cityPlaza(b,fountain){
   for(const a of [trees,rocks])for(let i=a.length-1;i>=0;i--){const o=a[i];if(o.x>b.bx&&o.x<b.bx+b.bw&&o.y>b.by&&o.y<b.by+b.bh&&hit(o))a.splice(i,1);}
 }
 function genCity(){
-  const M=170, xs=[], ys=[]; cityBlocks=[];
+  const M=170, xs=[], ys=[]; cityBlocks=[]; if(window.plazaReset)plazaReset();
   for(const arr of [xs,ys]){ let p=M+rint(0,30); while(p<WW-M){ arr.push(p); p+=rint(330,400); } }   // vãos maiores: os quarteirões mantêm o tamanho com as ruas mais largas
   const rw=i=>(i%3===1?92:68);                 // a cada 3 ruas, uma avenida mais larga
   const ya=ys[0]-80, yb=ys[ys.length-1]+80, xa=xs[0]-80, xb=xs[xs.length-1]+80;
@@ -207,15 +228,17 @@ function genCity(){
     else if(d<.75){ const q=_rng(); b.zone=q<.4?'com':q<.8?'res':'ind'; }
     else b.zone=_rng()<.55?'res':'ind';
   }
+  if(cityLayout>=5&&window.civicPlan)civicPlan(blocks,crash);   // quais quarteiroes tem igreja ou delegacia (js/61)
+  const praca=cityLayout>=5&&window.plazaBuild;                  // pracas variadas (js/62); antes: so a cruz
   cityGardens=[];
   for(const b of blocks)if(b.zone==='crash'||b.zone==='park'||b.zone==='empty')cityGardens.push({x:b.bx+8,y:b.by+8,w:b.bw-16,h:b.bh-16});
   for(const b of blocks){
-    if(b.zone==='crash'){cityPark(b.bx,b.by,b.bw,b.bh,b.cx,b.cy,95);cityPlaza(b,true);}
-    else if(b.zone==='park'){cityPark(b.bx,b.by,b.bw,b.bh);cityPlaza(b,false);}
+    if(b.zone==='crash'){cityPark(b.bx,b.by,b.bw,b.bh,b.cx,b.cy,95);if(praca)plazaBuild(b,blocks);else cityPlaza(b,true);}
+    else if(b.zone==='park'){cityPark(b.bx,b.by,b.bw,b.bh);if(praca)plazaBuild(b,blocks);else cityPlaza(b,false);}
     else if(b.zone==='empty') cityRubble(b,rint(5,8));                       // lote vazio com entulho
     else {
       const n0=blds.length;
-      b.lots=cityFillBlock(b.bx,b.by,b.bw,b.bh,b.zone)||[]; if(b.zone==='ind') cityRubble(b,rint(1,3));
+      b.lots=cityFillBlock(b.bx,b.by,b.bw,b.bh,b.zone,b.civic)||[]; if(b.zone==='ind') cityRubble(b,rint(1,3));
       for(const h of blds.slice(n0)){
         const fenced=cityHouseFence(h,b);
         if(cityLayout>=3&&!fenced&&b.zone==='res'&&h.type==='house'&&window.cityFrontLawn)cityFrontLawn(h,b);   // casa sem cerca ganha gramado e caminho na frente (js/52)

@@ -1125,6 +1125,7 @@ function update(dt){
     spawnTimer-=dt;
     if(spawnTimer<=0){
       spawnTimer=dd.interval;
+      if(zombies.length>=dd.cap&&window.policeHorde)policeHorde(P.x,P.y,dd.cap);
       if(zombies.length<dd.cap){
         let sx=P.x, sy=P.y;
         if(MP.active && MP.isHost){
@@ -1133,6 +1134,7 @@ function update(dt){
           const pickP=pts[Math.floor(Math.random()*pts.length)];
           sx=pickP.x; sy=pickP.y;
         }
+        if(window.policeHorde)policeHorde(sx,sy,dd.cap);   // perto de delegacia, zumbis a mais (js/61)
         const toSpawn=Math.min(dd.batch, dd.cap-zombies.length);
         let spawned=0;
         for(let n=0;n<toSpawn;n++){

@@ -9,7 +9,7 @@
 const SOLID=['crate','trash','hydrant','sign','bench','lamp','dumpster','mailbox','barrier'];
 const hsh=(x,y,k)=>(((Math.round(x)*73856093)^(Math.round(y)*19349663)^(k*83492791))>>>0)%1000/1000;
 const dist2rect=(x,y,q)=>Math.hypot(Math.max(q.x-x,0,x-(q.x+q.w)),Math.max(q.y-y,0,y-(q.y+q.h)));
-const onPath=(x,y,pd)=>cityPaths.some(q=>x>q.x-pd&&x<q.x+q.w+pd&&y>q.y-pd&&y<q.y+q.h+pd);
+const onPath=(x,y,pd)=>cityPaths.some(q=>cityPathHit(q,x,y,pd));
 const inYard=(x,y,pd)=>cityYards.some(q=>x>q.x-pd&&x<q.x+q.w+pd&&y>q.y-pd&&y<q.y+q.h+pd);
 const deco=(x,y,type)=>decorations.push({x:Math.round(x),y:Math.round(y),type,solid:SOLID.includes(type),seed:_rng()});
 const nearDeco=(x,y,r)=>decorations.some(d=>Math.abs(d.x-x)<r&&Math.abs(d.y-y)<r&&Math.hypot(d.x-x,d.y-y)<r);
@@ -135,6 +135,7 @@ function frontage(b){
   for(const L of b.lots||[]){
     if(!L.b)continue;
     const q=L.b,dc=q.doorX+q.door/2,front=q.y+q.h,y0=front+8,y1=Math.min(edge-6,front+40);
+    if(q.type==='church')continue;   // igreja: adro livre, sem vagas nem patio
     if(q.type==='house')continue;   // casa (tem gramado e cerca na frente) nunca ganha vaga nem patio, mesmo num quarteirao comercial ou industrial
     if(q.type==='gas'&&b.zone!=='com')continue;   // posto no meio da zona industrial tambem nao ganha patio de galpao
     if(b.zone==='com'&&y1-y0>=BAY_D){
@@ -150,7 +151,7 @@ function frontage(b){
         while(j+1<n&&!busy(j+1))j++;
         if(j-i+1>=2)cityPaint.push({k:'bay',x:bx0+i*BAY_W,y:y0,w:(j-i+1)*BAY_W,h:BAY_D,step:BAY_W});
       }
-    }else if((b.zone==='ind'||b.zone==='mil')&&q.w>=70){
+    }else if((b.zone==='ind'||b.zone==='mil')&&q.w>=70&&q.type!=='police'){
       /* patio: piso demarcado em volta do galpao (laterais e frente), com barreiras na entrada, caixotes empilhados e cones. A frente da porta fica livre */
       const px0=Math.max(b.bx+8,q.x-34),px1=Math.min(b.bx+b.bw-8,q.x+q.w+34);let py0=Math.max(b.by+8,q.y-16);const py1=Math.min(edge-8,front+26);
       for(const o of yards)if(px0<o.x+o.w&&px1>o.x)py0=Math.max(py0,o.y+o.h);   // patio de tras termina onde o da frente comeca

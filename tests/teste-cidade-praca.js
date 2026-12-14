@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   const pg = await (await b.newContext({ viewport: { width: 640, height: 360 } })).newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(e.message)); await pg.goto('file://' + file); await pg.waitForTimeout(300);
   const r = await pg.evaluate(() => {
-    window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null); newGame(); state = 'play'; zombies.length = 0; animals.length = 0; weather = 'none';
+    window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null); newGame(); cityLayoutSet(4); genWorld(worldSeed); state = 'play'; zombies.length = 0; animals.length = 0; weather = 'none';   // desenho 4: praca em cruz (o 5 esta em teste-cidade-igrejas-pracas)
     const o = {}; const f = lakes.find(l => l.fountain); o.temFonte = !!f;
     // jogador vindo de varios lados tenta entrar na fonte
     let minD = 1e9, entrou = false; const lados = 16;

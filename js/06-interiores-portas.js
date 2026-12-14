@@ -8,6 +8,8 @@ function cityRoofColor(type){
   if(type==='garage') return '#4a4a40';
   if(type==='clinic') return '#d0d8e0';
   if(type==='gas') return '#6a5a30';
+  if(type==='church') return '#6a3a34';
+  if(type==='police') return '#3a4a66';
   return pick(['#4a4a52','#555560','#3e4248','#5a5860']);
 }
 /* ============ INTERIORES (cômodos, passagens e móveis) ============
@@ -163,7 +165,7 @@ function setDoor(d,st,remote){
 function zBreakDoor(z,d,dt){
   if(MP.active&&!MP.isHost)return;
   const T=DOOR_BREAK[z.kind]||7;
-  d.hp-=dt/T;
+  d.hp-=dt/(T*(d.tough||1));   // porta de grade aguenta mais (js/61)
   z._bang=(z._bang||0)-dt;
   if(z._bang<=0){z._bang=.5+Math.random()*.25;z.lunge=.12;doorSound(d,'hit');d.shake=.12;
     for(let i=0;i<2;i++)parts.push({x:d.r.x+rnd(0,d.r.w),y:d.r.y+rnd(0,d.r.h),vx:rnd(-20,20),vy:rnd(-30,-5),t:.35,c:'#8a6a44'});}
@@ -194,6 +196,7 @@ function drawDoors(b){
     const r=d.r,cx=r.x+r.w/2,cy=r.y+r.h/2;
     {const o=d.v?[IWT/2+3,0]:[0,IWT/2+3];if(!seeIn(b,cx-o[0],cy-o[1])&&!seeIn(b,cx+o[0],cy+o[1]))continue;}
     const sh=d.shake>0?Math.round((Math.random()-.5)*2):0;if(d.shake>0)d.shake-=.016;
+    if(d.bars&&window.civicDoor){civicDoor(d);continue;}
     if(d.open===0){
       R(r.x+(d.v?0:sh),r.y+(d.v?sh:0),r.w,r.h,'#8a6a44');
       if(d.v){R(r.x+1,r.y,1,r.h,'#a88458');R(r.x+r.w-2,r.y,1,r.h,'#5e4426');R(r.x+r.w-2,r.y+r.h/2-1,1,2,'#c9a54a');}
@@ -519,7 +522,7 @@ function seedBonus(b){
   for(let i=0;i<n;i++){const q=bonusSpot(b,lr);items.push({t:rollSeed(lr()),x:Math.round(q.x),y:Math.round(q.y),h:true});}
 }
 /* lanterna: quase toda base militar guarda uma (as vezes duas); nas demais casas e raro, mas existe nos 4 mapas */
-const FLASH_BONUS={mil:.8,garage:.12,warehouse:.12,gas:.1,shop:.07,house:.05,cabin:.05,barn:.05,apartment:.04,office:.05,clinic:.04};
+const FLASH_BONUS={police:.6,church:.1,mil:.8,garage:.12,warehouse:.12,gas:.1,shop:.07,house:.05,cabin:.05,barn:.05,apartment:.04,office:.05,clinic:.04};
 function flashBonus(b){
   const ch=FLASH_BONUS[b.type];if(!ch)return;
   const lr=mkRng(((Math.round(b.x)*53+Math.round(b.y)*17+(b.h|0)*11+7)%99991)/99991);

@@ -946,6 +946,7 @@ function decoShadow(d){
 function drawDecoration0(d){
   const x=d.x,y=d.y;
   if(d.type==='wreck'||d.type==='billboard'){drawAmbProp(d);return;}
+  if(window.plazaDeco&&plazaDeco(d))return;   // coreto e brinquedos das pracas (js/62)
   decoShadow(d);
   switch(d.type){
     case'ruinwall':   // muro, pilar e os outros enfeites pequenos em caixa: visao 3/4 (topo e frente, js/51)
@@ -1862,12 +1863,14 @@ function drawBldStatic(b){
   /* moveis em 3/4 (js/51): depois das paredes, porque os altos sobem na frente da parede de tras; do fundo para a frente */
   FURN34.prepare(b);
   for(const f of b.furn.slice().sort((p,q)=>(p.y+p.h)-(q.y+q.h)))furnDraw(c,f,b.x,b.y);
+  if(window.civicBars&&b.type==='police')civicBars(c,b);   // grades das celas, por cima dos moveis (js/61)
   b._fc=cv;
 }
 /* o jogador só enxerga o cômodo em que está (no multiplayer, também o cômodo do parceiro que estiver no mesmo prédio) */
 function roomsAt(b,x,y,out){
   let hit=false;
-  for(const r of b.rooms)if(x>=r.x-3&&x<=r.x+r.w+3&&y>=r.y-3&&y<=r.y+r.h+3){if(!out.includes(r))out.push(r);hit=true;}
+  for(const r of b.rooms)if(x>=r.x-3&&x<=r.x+r.w+3&&y>=r.y-3&&y<=r.y+r.h+3){if(!out.includes(r))out.push(r);hit=true;
+    if(r.grp)for(const q of b.rooms)if(q.grp===r.grp&&!out.includes(q))out.push(q);}   // comodo em L (nave da igreja): as duas partes aparecem juntas
   if(!hit){ // na porta de entrada ou em cima de uma parede: o cômodo mais próximo
     let best=null,bd=1e9;
     for(const r of b.rooms){const dx=Math.max(r.x-x,0,x-r.x-r.w),dy=Math.max(r.y-y,0,y-r.y-r.h),d=Math.hypot(dx,dy);if(d<bd){bd=d;best=r;}}

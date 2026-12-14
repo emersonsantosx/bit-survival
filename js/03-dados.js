@@ -318,7 +318,9 @@ const LOOT={
   garage:{ammo:22,food:5,water:12,bandage:8,pistol:4,bat:3,axe:3,arrows:4,backpack:1,flashlight:2.2},
   clinic:{medkit:28,bandage:30,food:5,water:14,ammo:3,flashlight:1},
   gas:{food:9,water:28,ammo:12,bandage:10,bat:3,medkit:3,flashlight:2},
-  warehouse:{food:7,water:14,ammo:14,bandage:8,axe:6,bat:4,stone:10,medkit:3,arrows:5,backpack:2,flashlight:2.4}
+  warehouse:{food:7,water:14,ammo:14,bandage:8,axe:6,bat:4,stone:10,medkit:3,arrows:5,backpack:2,flashlight:2.4},
+  church:{water:30,food:22,bandage:20,medkit:2,seed:6,backpack:1,flashlight:3},
+  police:{ammo:40,pistol:12,shotgun:6,smg:3,bandage:9,medkit:5,water:8,food:4,backpack:2,flashlight:5}
 };
 /* Mapas com lago (Floresta e Neve): só neles existe vara de pesca */
 function mapHasLake(){return selectedMap==='forest'||selectedMap==='snow'||selectedMap==='desert'||selectedMap==='city';} // desert = oásis
