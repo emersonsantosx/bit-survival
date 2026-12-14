@@ -303,6 +303,7 @@ function genWorld(seed) {
     const clr=(a,m)=>{for(let i=a.length-1;i>=0;i--)if(Math.hypot(a[i].x-fx,a[i].y-fy)<m)a.splice(i,1);};
     clr(trees,58);clr(rocks,58);clr(decorations,60);clr(items,60);
   }
+  if(selectedMap==='city'&&window.plazaFountains)plazaFountains();   // fontes das outras pracas redondas (js/62)
   let vId = 0;
   const carCols=['#7a3030','#30507a','#505050','#6a6a30','#8a7030','#4a6a8a','#2a5a3a','#6a3a5a','#3a3a3a','#8a5a20'];
   if(selectedMap==='city'){ vId=genCityVehicles(vId,carCols); } else { vId=genRuralVehicles(vId,carCols); }
@@ -441,6 +442,7 @@ function genWorld(seed) {
   }
   if(window.shopsTheme)shopsTheme();   // lojas da cidade com interior do ramo (arquivo 37); gerador proprio, nao mexe no _rng
   if(window.homesTheme)homesTheme();   // casas, cabanas, celeiros, galpoes e bases com moveis por comodo (arquivo 38); gerador proprio
+  if(window.civicTheme)civicTheme();   // igrejas e delegacias (arquivo 61); gerador proprio
   rebuildSolidGrid();
   try{gardensGen();}catch(e){console.warn('[hortas]',e);}
   try{wellsGen();}catch(e){console.warn('[pocos]',e);}
@@ -491,7 +493,8 @@ function paintMapBase(g,s){
   if(M==='city'&&cityGardens.length){g.fillStyle='#4f9a3c';for(const q of cityGardens)g.fillRect(Math.floor(q.x*s),Math.floor(q.y*s),Math.max(1,Math.ceil(q.w*s)),Math.max(1,Math.ceil(q.h*s)));}   // gramados
   if(M==='city'&&cityYards.length){   // quintais das casas: gramado mais claro, caminho e cerquinha branca (a casa e desenhada por cima)
     g.fillStyle='#78c254';for(const q of cityYards)g.fillRect(Math.floor((q.x+6)*s),Math.floor((q.y+6)*s),Math.max(2,Math.ceil((q.w-12)*s)),Math.max(2,Math.ceil((q.h-12)*s)));
-    g.fillStyle='#d8d2c0';for(const q of cityPaths)g.fillRect(Math.floor(q.x*s),Math.floor(q.y*s),Math.max(1,Math.ceil(q.w*s)),Math.max(1,Math.ceil(q.h*s)));
+    g.fillStyle='#d8d2c0';for(const q of cityPaths)if(!q.s)g.fillRect(Math.floor(q.x*s),Math.floor(q.y*s),Math.max(1,Math.ceil(q.w*s)),Math.max(1,Math.ceil(q.h*s)));
+    if(window.plazaMap)plazaMap(g,s);
     g.strokeStyle='#f4f4ee';g.lineWidth=1;for(const q of cityYards)g.strokeRect(Math.floor((q.x+6)*s)+.5,Math.floor((q.y+6)*s)+.5,Math.max(2,Math.ceil((q.w-12)*s))-1,Math.max(2,Math.ceil((q.h-12)*s))-1);
   }
   g.fillStyle=C.road;
@@ -509,6 +512,8 @@ function paintMapBase(g,s){
   }
   for(const b of blds){
     g.fillStyle=
+      b.type==='church'?'#e8c860':
+      b.type==='police'?'#2a6ae8':
       b.type==='mil'?'#7f9a3a':
       b.type==='shop'||b.type==='gas'?'#ec6a6a':
       b.type==='warehouse'?'#8a9aaa':
@@ -1084,6 +1089,7 @@ function populate(){
       spawnZ(x,y);break;
     }
   }
+  if(window.civicZombies)civicZombies();   // delegacias: zumbis a mais dentro e em volta (js/61)
   let c=0,g=0;
   const openCap=Math.round(40*cityBonus*ini*WAREA);
   while(c<openCap&&g<600*WAREA){
