@@ -30,6 +30,7 @@ function plazaBuild(b,blocks){
   const flowers=(x,y,n)=>{for(let i=0;i<n;i++){const a=i*2.4,r=3+i*1.7;cityDecor.push({x:Math.round(x+Math.cos(a)*r),y:Math.round(y+Math.sin(a)*r*.7),t:'flower',c:Math.floor(hsh(x|0,y|0,30)*4)});}keep.push([x,y,14]);};
   const bush=(x,y)=>{cityDecor.push({x:Math.round(x),y:Math.round(y),t:'bush',c:Math.floor(hsh(x|0,y|0,31)*3)});keep.push([x,y,12]);};
   const hw=b.bw/2,hh=b.bh/2;
+  const est=(dx,dy,n)=>{if(cityLayout>=6&&window.ESTATUA_N){const h=hsh(cx,cy,60+n);deco('estatua',cx+dx,cy+dy,{v:Math.floor(h*ESTATUA_N)});}};   // estatuas pequenas nos cantos (desenho 6, js/66)
 
   if(kind==='round'){
     const R=Math.round(Math.max(76,Math.min(92,Math.min(hw,hh)*.66)));
@@ -70,6 +71,9 @@ function plazaBuild(b,blocks){
     for(const dy of [-26,30]){bench(sx0-15,cy+dy,'e');bench(sx0+w+15,cy+dy,'w');}
     for(const sx of [-1,1])for(const sy of [-1,1]){bush(cx+sx*(w/2+18),cy+sy*(h/2+16));flowers(cx+sx*(w/2+4),cy+sy*(h/2+24),5);}
   }
+  if(kind==='round'){est(-(hw-34),-(hh-36),0);est(hw-34,hh-36,1);}                    // cantos opostos
+  else if(kind==='gazebo')est(hsh(cx,cy,70)<.5?-(hw-30):hw-30,-(hh-34),2);
+  else if(kind==='play')est(hsh(cx,cy,71)<.5?-(hw-30):hw-30,hh-34,3);
   /* arvores e pedras sorteadas pelo parque que cairiam em cima de caminho, banco, brinquedo ou canteiro saem (sem sortear) */
   const hit=o=>pl.shapes.some(q=>cityPathHit(q,o.x,o.y,10))||keep.some(k=>Math.hypot(o.x-k[0],(o.y-k[1])*1.2)<k[2]+6);
   for(const a of [trees,rocks])for(let i=a.length-1;i>=0;i--){const o=a[i];if(o.x>x0&&o.x<x1&&o.y>y0&&o.y<y1&&hit(o))a.splice(i,1);}
@@ -150,6 +154,7 @@ function plazaSolid(d,put){
   else if(d.type==='seesaw')for(const k of [-12,0,12])put(d.x+k,d.y-3,'decor',d);
   else if(d.type==='carousel')ring(d.x,d.y-7,8,6,.8);
   else if(d.type==='santo')for(const k of [-8,0,8])put(d.x+k,d.y-5,'decor',d);
+  else if(d.type==='estatua')for(const k of [-5,5])put(d.x+k,d.y-4,'decor',d);
   else return false;
   return true;
 }
@@ -195,6 +200,9 @@ const DRAW={
     const v=(d&&d.v|0)%4,sp=santos[v]||(santos[v]=santoSprite(v));
     const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(sp,x-18,y-56);ctx.imageSmoothingEnabled=sm;
   },
+  estatua(x,y,d){
+    const sp=estatuaSprite(d&&d.v|0),sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(sp,x-14,y-46);ctx.imageSmoothingEnabled=sm;
+  },
   gazebo(x,y){
     if(!gz)gz=gazeboSprite();
     const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(gz,x-36,y-70);ctx.imageSmoothingEnabled=sm;
@@ -239,13 +247,14 @@ function santoSprite(v){
   }
   /* contorno escuro na figura, para destacar da grama e do piso */
   const out=mk(),o=out.getContext('2d'),p=(x,y,w,h,col)=>{o.fillStyle=col;o.fillRect(x,y,w,h);};
-  const stone='#b8b4a8',top='#dcd8cc',side='#8e8a80';
-  p(3,45,30,5,top);p(3,50,30,7,stone);p(29,50,4,7,side);p(3,56,30,1,'#6a665e');p(3,45,30,1,'#eeeae0');          // degrau de baixo
-  p(8,34,20,6,top);p(8,40,20,9,stone);p(24,40,4,9,side);p(8,34,20,1,'#eeeae0');p(8,48,20,1,'#6a665e');         // pedestal
-  p(17,41,2,7,'#e0b840');p(15,43,6,2,'#e0b840');                                                               // cruz na frente
+  const B=window.estatuaBase?estatuaBase(v):{top:'#dcd8cc',front:'#b8b4a8',side:'#8e8a80',line:'#6a665e',hi:'#eeeae0'},stone=B.front,top=B.top,side=B.side;
+  p(3,45,30,5,top);p(3,50,30,7,stone);p(29,50,4,7,side);p(3,56,30,1,B.line);p(3,45,30,1,B.hi);          // degrau de baixo
+  p(8,34,20,6,top);p(8,40,20,9,stone);p(24,40,4,9,side);p(8,34,20,1,B.hi);p(8,48,20,1,B.line);         // pedestal
+  p(13,41,10,5,B.line);p(14,42,8,1,B.hi);p(14,44,5,1,B.side);                                                  // placa com inscricao
   p(12,36,12,3,'rgba(0,0,0,.18)');                                                                             // sombra dos pes
-  const src=c.getImageData(0,0,W,H).data,on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&src[(y*W+x)*4+3]>120;
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!on(x,y)&&(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)))p(x,y,1,1,'#2a2018');
+  if(window.estatuaMaterial)estatuaMaterial(fig,SANTO_MAT[v],v*11+3);   // material de estatua de verdade: pedra-sabao, bronze, marmore (js/66)
+  const src=c.getImageData(0,0,W,H).data,on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&src[(y*W+x)*4+3]>120,ol=window.ESTATUA_MATS?ESTATUA_MATS[SANTO_MAT[v]].r[0]:'#2a2018';
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!on(x,y)&&(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)))p(x,y,1,1,ol);
   o.drawImage(fig,0,0);return out;
 }
 function gazeboSprite(){
@@ -270,11 +279,11 @@ function gazeboSprite(){
   q(35,0,2,6,'#e0b840');q(33,2,6,2,'#e0b840');
   return cv;
 }
-if(typeof DECO_CAIXA!=='undefined')Object.assign(DECO_CAIXA,{swing:[-19,-4,38,4,13],slide:[-12,-4,26,4,12],seesaw:[-16,-3,32,4,8],carousel:[-12,-7,24,8,7],gazebo:[-28,-18,56,20,12],santo:[-13,-7,26,7,18]});
+if(typeof DECO_CAIXA!=='undefined')Object.assign(DECO_CAIXA,{swing:[-19,-4,38,4,13],slide:[-12,-4,26,4,12],seesaw:[-16,-3,32,4,8],carousel:[-12,-7,24,8,7],gazebo:[-28,-18,56,20,12],santo:[-13,-7,26,7,18],estatua:[-9,-6,18,6,14]});
 function plazaDeco(d){   // chamado por drawDecoration0 (js/13)
   const fn=DRAW[d.type];
   if(!fn)return false;
   decoShadow(d);fn(Math.round(d.x),Math.round(d.y),d);return true;
 }
-Object.assign(window,{plazaReset,plazaBuild,plazaFountains,plazaDraw,plazaMap,plazaSolid,plazaDeco});
+Object.assign(window,{plazaReset,plazaBuild,plazaFountains,plazaDraw,plazaMap,plazaSolid,plazaDeco,santoSprite});
 })();
