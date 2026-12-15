@@ -59,22 +59,7 @@ window.snowPaint=function(k,a){   // preenche o caminho atual com neve no nivel 
   const i=Math.min(5,Math.floor(k*6));
   ctx.save();ctx.globalAlpha=a==null?.94:a;ctx.fillStyle=snowPat(i);ctx.fill();ctx.restore();
 };
-window.citySnowGround=function(vx0,vy0,vx1,vy1){   // gramados, calcadas de lote e patios: tudo que fica sob as ruas e a orla
-  if(selectedMap!=='city'||WX.snow<.05)return;
-  const x=Math.max(0,vx0),y=Math.max(0,vy0),X=Math.min(WW,vx1),Y=Math.min(WH,vy1);
-  if(X<=x||Y<=y)return;
-  ctx.beginPath();ctx.rect(x,y,X-x,Y-y);snowPaint(WX.snow);
-};
-window.citySnowRoads=function(vx0,vy0,vx1,vy1){   // ruas e calcadas ficam com menos neve (o transito vai limpando)
-  if(selectedMap!=='city'||WX.snow<.05)return;
-  ctx.beginPath();let n=0;
-  for(const r of roads){
-    const x=r.x-(r.vert?8:0),y=r.y-(r.vert?0:8),w=r.w+(r.vert?16:0),h=r.h+(r.vert?0:16);
-    if(x>vx1||x+w<vx0||y>vy1||y+h<vy0)continue;
-    ctx.rect(x,y,w,h);n++;
-  }
-  if(n)snowPaint(WX.snow*.72,.9);
-};
+/* gramados, lotes, ruas e calcadas: js/64-neve-cidade-fases.js (snowPaint continua no calcadao, na areia e no pier) */
 
 /* ---------- poças ---------- */
 const CELL=88,PCELL=new Map();
