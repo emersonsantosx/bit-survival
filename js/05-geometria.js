@@ -519,6 +519,7 @@ function pushOut(e,r){
   for(let i=0;i<blds.length;i++){      // portas fechadas e móveis (só do prédio onde a pessoa está)
     const b=blds[i];
     if(e.x<b.x-10||e.x>b.x+b.w+10||e.y<b.y-10||e.y>b.y+b.h+10)continue;
+    if(b.type==='church'&&e.kind!==undefined&&e.lock!==undefined&&window.igrejaExpulsa)igrejaExpulsa(e,r,b);   // refugio: zumbi nao entra na igreja (js/61)
     if(b.doors&&!e.inVehicle)for(let k=0;k<b.doors.length;k++){
       const d=b.doors[k];if(d.open)continue;
       pushRect(e,r,d.r);
