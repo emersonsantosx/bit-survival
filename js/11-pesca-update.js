@@ -829,6 +829,9 @@ function updateZ(z,dt){
   if(z.kind===9&&!targetDead&&d<560){ // Yeti: caçador implacável, não perde o alvo por ruído, escuridão ou linha de visão
     z.seen=true;z.lock=Math.max(z.lock,4);z.lastSeen={x:targetX,y:targetY};z.alert=0;
   }
+  if(window.luaSangue&&luaSangue.ativa()&&!targetDead&&d<luaSangue.sentido){ // lua de sangue (js/65): todo zumbi perto sabe onde o jogador esta, sem precisar ver ou ouvir
+    z.seen=true;z.lock=Math.max(z.lock,4);z.lastSeen={x:targetX,y:targetY};z.alert=0;
+  }
   let mode='wander';
   const live=z.seen||z.kind===9||(z.hurtT>0&&d<500);   // sabe onde o jogador esta AGORA: viu, e o Yeti, ou acabou de levar um golpe ou tiro dele
   if(z.lock>0&&(live||z.lastSeen))mode='chase';
@@ -879,6 +882,7 @@ function updateZ(z,dt){
     if(!z._wtriv){tx=z._wx;ty=z._wy;}
   }
   if(dark>.58 && sp>0) sp*=1+Math.min(.22,(dark-.58)*.55);
+  if(sp>0&&window.luaSangue)sp*=luaSangue.vel();   // lua de sangue: mais rapidos (js/65)
   // Perseguindo alguem de carro: nenhum zumbi passa de 70% da velocidade maxima do carro no terreno em que ele esta
   if(sp>0&&targetInCar&&mode!=='wander'){const cap=carTopAt(targetX,targetY)*0.7;if(sp>cap)sp=cap;}
   if(window.goreSpeed)sp=goreSpeed(z,sp);   // sem pernas: se arrasta bem mais devagar (arquivo 40)
@@ -899,6 +903,8 @@ function updateZ(z,dt){
       z._sx=z.x;z._sy=z.y;z._sk=0;
     }
   }
+  // lua de sangue: derruba a cerca, portao, parede ou porta do jogador que o barra (js/19, js/65). Depois da checagem de "travado": ele fica pressionando a peca em vez de desviar dela
+  if(sp>0&&mode!=='wander'&&window.luaSangue&&luaSangue.ativa())luaSangue.quebra(z,dt,Math.atan2(ty-z.y,tx-z.x));
   // a fogueira nao afasta mais nenhum monstro: eles chegam perto dela como em qualquer outro lugar (a luz so mostra onde eles estao)
   // Melee hit: only damages the local player (remote damage is handled by their own client via proximity + snapshot)
   if(!z.ranged&&targetIsLocal&&P.inVehicle&&!P.dead&&z.cd<=0){
@@ -951,6 +957,7 @@ function update(dt){
   const hr=START_HOUR+T/DAY_SECONDS*24;
   dark=darkness(hr%24);
   day=Math.floor(hr/24)+1;
+  if(window.luaSangue)luaSangue.tick(dt);   // lua de sangue a cada 7 dias: fase, avisos, ondas e recompensa (js/65)
   syncRainAudio(dt);
   wxUpdate(dt);   // poças e neve acumulada (arquivo 26)
   ambLife(dt);ambFx(dt);
@@ -1123,7 +1130,7 @@ function update(dt){
     // Horda cresce com o dia (single e multi — só host spawna no MP)
     const dd=dayDiff();
     spawnTimer-=dt;
-    if(spawnTimer<=0){
+    if(spawnTimer<=0&&!(window.luaSangue&&luaSangue.ativa())){   // na lua de sangue quem faz nascer e a horda (js/65)
       spawnTimer=dd.interval;
       if(zombies.length>=dd.cap&&window.policeHorde)policeHorde(P.x,P.y,dd.cap);
       if(zombies.length<dd.cap){
@@ -1159,8 +1166,8 @@ function update(dt){
     }
     // Anúncio de horda ao virar o dia
     if(typeof update._lastDay==='number' && day>update._lastDay){
-      // burst de spawn ao amanhecer do novo dia
-      if(zombies.length<dd.cap){
+      // burst de spawn ao amanhecer do novo dia (na lua de sangue quem faz nascer e a horda, js/65)
+      if(zombies.length<dd.cap&&!(window.luaSangue&&luaSangue.ativa())){
         const burst=Math.min(3+Math.floor(day/2), dd.cap-zombies.length, 8);
         for(let n=0;n<burst;n++){
           const a=rnd(0,6.283),dist=rnd(360,620);

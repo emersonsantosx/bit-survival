@@ -1,0 +1,20 @@
+/* ============ LUA DE SANGUE (js/65-lua-de-sangue.js) ============
+   Relogio vermelho durante o dia da lua (classe lua-dia no body; lua-noite durante a horda) e o aviso grande no alto da tela. */
+body.lua-dia #top #clk{color:#ff5a48;text-shadow:0 calc(1*var(--hu,1px)) 0 #3a0508}
+body.lua-noite #top #clk{animation:luaPulsa 1.6s steps(4) infinite}
+@keyframes luaPulsa{0%,100%{color:#ff5a48}50%{color:#ff2a1c}}
+
+#lua-aviso{
+  position:absolute;left:50%;top:calc(34px*var(--ui,1));transform:translate(-50%,-8px);z-index:4;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:calc(3*var(--su,2px));box-sizing:border-box;width:max-content;
+  max-width:max(calc(190px*var(--ui,1)),min(70%,calc(100% - 2*200px*var(--ui,1))));
+  padding:calc(4*var(--su,2px)) calc(8*var(--su,2px)) calc(4*var(--su,2px));
+  background:#2a0a0c;border:var(--hu,2px) solid #c8201a;box-shadow:0 0 0 var(--hu,2px) var(--h-ink,#140808),0 calc(2*var(--hu,2px)) 0 var(--h-ink,#140808);
+  font:calc(10*var(--su,2px))/calc(12*var(--su,2px)) var(--f-hud,"Courier New",monospace);color:var(--h-cream,#f2e8d0);text-align:center;
+  visibility:hidden;opacity:0;
+}
+#lua-aviso b{font-weight:normal;color:#ff5a48;letter-spacing:0}
+#lua-aviso span{color:var(--h-cream,#f2e8d0)}
+#lua-aviso span:empty{display:none}
+#lua-aviso.show{visibility:visible;opacity:1;transform:translate(-50%,0);animation:luaEntra .4s steps(5) both}
+@keyframes luaEntra{from{opacity:0;transform:translate(-50%,-120%)}to{opacity:1;transform:translate(-50%,0)}}

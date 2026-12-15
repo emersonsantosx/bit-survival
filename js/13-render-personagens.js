@@ -1432,6 +1432,7 @@ function findSleepSpot(){
   return best;
 }
 function sleepBlock(){
+  if(window.luaSangue&&luaSangue.sono())return 'A lua de sangue não deixa você dormir';   // das 18h as 06h da noite da lua (js/65)
   if(dark<.5)return 'Você só consegue dormir à noite';
   if(P.bleed)return 'Estanque o sangramento antes de dormir';
   if(P.food<15)return 'Fome demais para dormir';

@@ -2,7 +2,7 @@
    Peca = pedaco de 16 px na borda entre casas da grade: {x,y,d,g,o}. d='h' (horizontal, na linha y, coluna x) ou 'v' (vertical, na linha x, fileira y).
    g=0 cerca, g=1 portao, g=2 parede de madeira (alta, bloqueia tiro, visao e golpe), g=3 porta de madeira (o=1 aberta). Portao e porta abrem e fecham com o botao de interagir.
     Ferramenta Cerca poe cerca (1 madeira rende 2 pecas); ferramenta Portao poe portao (1 madeira) ou troca uma cerca por ele.
-   Quem anda bate na peca com qualquer arma para desmontar (machado e mais rapido) e recupera a madeira. Zumbi nao quebra nada.
+   Quem anda bate na peca com qualquer arma para desmontar (machado e mais rapido) e recupera a madeira. Zumbi nao quebra nada, SO NA LUA DE SANGUE (js/65).
    Tambem da para quebrar alguns objetos do mapa (bancos, caixotes, toras, placas...), menos predios, carros e coisas fundamentais.
    Este arquivo roda dentro de uma funcao propria: so os nomes da lista no fim ficam visiveis para o resto do jogo. */
 (function(){
@@ -93,6 +93,44 @@ function fenceHit(e,r){
   const cx=Math.floor(e.x/CELL),cy=Math.floor(e.y/CELL);
   for(let i=cx-1;i<=cx+1;i++)for(let j=cy;j<=cy+1;j++){const f=fmap.get('h'+i+','+j);if(f&&!(isOpenable(f)&&f.o))pushRect(e,r,solidRect(f));}
   for(let i=cx;i<=cx+1;i++)for(let j=cy-1;j<=cy+1;j++){const f=fmap.get('v'+i+','+j);if(f&&!(isOpenable(f)&&f.o))pushRect(e,r,solidRect(f));}
+}
+
+/* ---- lua de sangue (js/65): so nessa noite o zumbi derruba a peca do jogador que o barra. So o anfitriao ou o solo chama.
+   A peca da cidade (f.s) nunca cai. rate = golpes por segundo; a peca tem HP_F golpes de vida e quebra como se o jogador a tivesse
+   desmontado, sem devolver madeira. O dano e a queda seguem pelos mesmos avisos de rede do jogador (structDmg e structBreak). ---- */
+function fenceZombieHit(z,dt,rate,ang){   // ang: direcao em que ele quer ir (o corpo pode estar desviando de lado; a peca que importa e a que esta nessa direcao)
+  if(!fences.length||!(dt>0))return false;
+  const a0=Number.isFinite(ang)?ang:(z.face||0),cx=Math.floor(z.x/CELL),cy=Math.floor(z.y/CELL),hx=Math.cos(a0),hy=Math.sin(a0);
+  let best=null,bd=1e9;
+  const test=f=>{
+    if(!f||f.s||(isOpenable(f)&&f.o))return;
+    const r=solidRect(f),px=clamp(z.x,r.x,r.x+r.w),py=clamp(z.y,r.y,r.y+r.h),dx=px-z.x,dy=py-z.y,dd=Math.hypot(dx,dy);
+    if(dd>z.r+4)return;
+    if(dd>.01&&(dx*hx+dy*hy)/dd<.25)return;   // so a peca que esta na frente dele, nao a que ele esta so roçando
+    if(dd<bd){bd=dd;best=f;}
+  };
+  for(let i=cx-1;i<=cx+1;i++)for(let j=cy;j<=cy+1;j++)test(fmap.get('h'+i+','+j));
+  for(let i=cx;i<=cx+1;i++)for(let j=cy-1;j<=cy+1;j++)test(fmap.get('v'+i+','+j));
+  if(!best)return false;
+  const f=best,key=fk(f),mx=f.d==='h'?f.x*CELL+CELL/2:f.x*CELL,my=f.d==='h'?f.y*CELL:f.y*CELL+CELL/2;
+  if(f.hp===undefined)f.hp=HP_F[f.g|0];
+  f.hp-=rate*dt;f._hit=T;
+  z._bang=(z._bang||0)-dt;
+  if(z._bang<=0){
+    z._bang=.55+Math.random()*.25;z.lunge=.12;
+    for(let i=0;i<3;i++)parts.push({x:mx+rnd(-6,6),y:my-3,vx:rnd(-24,24),vy:rnd(-34,-6),t:.35,c:'#9a6a3a'});
+    const dp=Math.hypot(P.x-mx,P.y-my);
+    if(dp<300)beep(58+Math.random()*14,.16,'sine',.1*(1-dp/300),-18,'amb');   // pancada grave e abafada, mais fraca com a distancia
+  }
+  if(f.hp>0){
+    if(!f._sd||T-f._sd>.6){f._sd=T;structDmgSend(key,f.hp);}   // avisa os outros jogadores quanta vida sobrou (no maximo ~2x por segundo)
+    return true;
+  }
+  removeKey(key);
+  if(MP.active)sendEvt('structBreak',{k:key});
+  for(let i=0;i<10;i++)parts.push({x:mx,y:my-4,vx:rnd(-50,50),vy:rnd(-60,-10),t:.55,c:i%2?'#9a6a3a':'#5a3c20'});
+  beep(44,.4,'sine',.1,-12,'amb');
+  return true;
 }
 
 /* ---- quebrar: bater com qualquer arma desmonta cerca, portao e alguns objetos; recupera madeira ---- */
@@ -572,5 +610,6 @@ function fenceApplySnapshot(a,mode){   // mode 2: tambem tira as pecas que o anf
 
 window.drawFenceShadows=drawFenceShadows;window.drawFence0=drawFence0;window.fenceSnow=fenceSnow;window.cellWalled=cellWalled;window.cellWallDirs=cellWallDirs;window.playerWallBlocks=playerWallBlocks;window.wallsHitVehicle=wallsHitVehicle;window.structTarget=structTarget;window.structHit=structHit;window.structRemote=structRemote;window.structPack=structPack;window.structLoad=structLoad;window.fenceCityClear=fenceCityClear;window.fenceCityAdd=fenceCityAdd;window.fenceGateCands=fenceGateCands;window.fenceToggle=fenceToggle;window.fenceHit=fenceHit;window.fenceBuild=fenceBuild;window.fenceIntent=fenceIntent;window.fencesInView=fencesInView;window.fenceDepth=fenceDepth;window.drawFence=drawFence;window.drawFenceGhost=drawFenceGhost;
 window.fencePack=fencePack;window.fenceLoad=fenceLoad;window.fenceRemote=fenceRemote;window.fenceApplySnapshot=fenceApplySnapshot;window.fenceList=()=>fences;
+window.fenceZombieHit=fenceZombieHit;   // lua de sangue (js/65)
 window.HP_F=HP_F;window.BREAK=BREAK;window.CITY_BUSH=CITY_BUSH;window.fbOf=fbOf;window.WH_=WH_;window.fenceAt=fenceAt;   // usados pelo dano visual (arquivo 33)
 })();

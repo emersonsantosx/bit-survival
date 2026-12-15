@@ -1196,6 +1196,7 @@ function damageZ(z,dmg,kx,ky,fromNet,wn,info){   // info: {ca:'car'|'boom', a: d
     try{zombieVoice(z,'death');}catch(e){}
     if(z.kind===9&&!fromNet)toast('Você derrubou o Yeti!');
     if(!fromNet){track('kill');if(z.kind===3)achStat('boss',1);if(window.PROG)PROG.kill(z);}
+    if(window.luaSangue&&z.kind===3)luaSangue.chefeMorreu(z);   // o Chefe da Lua solta suprimentos (js/65; so o anfitriao ou o solo)
     addFloater(z.x, z.y-20, 'KILL', '#ff4040');
     // Manchas: no maximo 24 no mapa; ao passar disso a mais antiga some (como as marcas de tiro nos jogos de FPS)
     decals.push({x:z.x,y:z.y,l:DECAL_LIFE});if(decals.length>24)decals.shift();
