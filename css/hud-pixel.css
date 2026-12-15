@@ -109,6 +109,21 @@ body.kbm #inv .slot[data-key]::after{left:calc(1*var(--tu));top:calc(1*var(--tu)
 }
 #toast:not(.show){opacity:0}
 
+/* ---------- D2. conquista desbloqueada: mesmo lugar do aviso, mas com trofeu, borda dourada e entrada de cima ---------- */
+#achv{
+  position:absolute;left:50%;top:calc(6px*var(--ui,1));transform:translate(-50%,-8px);z-index:3;pointer-events:none;
+  display:flex;align-items:center;gap:calc(5*var(--su));box-sizing:border-box;width:max-content;max-width:max(calc(190px*var(--ui,1)),min(60%,calc(100% - 2*200px*var(--ui,1))));
+  padding:calc(3*var(--su)) calc(7*var(--su)) calc(3*var(--su)) calc(5*var(--su));
+  background:#2a2418;border:var(--hu) solid var(--h-gold);box-shadow:0 0 0 var(--hu) var(--h-ink),0 calc(2*var(--hu)) 0 var(--h-ink);
+  font:calc(10*var(--su))/calc(10*var(--su)) var(--f-hud);color:var(--h-cream);text-align:left;
+  visibility:hidden;opacity:0;
+}
+#achv.show{visibility:visible;opacity:1;transform:translate(-50%,0);animation:achEntra .35s steps(5) both}
+#achv .pxi{flex:none;image-rendering:pixelated}
+#achv .tx{display:flex;flex-direction:column;gap:calc(2*var(--su))}
+#achv b{font-weight:normal;color:#ffd84a}
+@keyframes achEntra{from{opacity:0;transform:translate(-50%,-120%)}to{opacity:1;transform:translate(-50%,0)}}
+
 /* ---------- E. etiqueta da arma / ferramenta (acima do botao de ataque e do de construcao) ---------- */
 #wpn,#twn{
   padding:calc(2*var(--su)) calc(3*var(--su)) calc(3*var(--su));
@@ -194,5 +209,5 @@ body.kbm [data-key]::after{border-radius:0;border:var(--tu) solid var(--h-ink);b
 .chat-bubble.me .cn{color:var(--h-gold)}              /* o seu nome em ambar */
 .chat-bubble.sys{color:#a9a493;font-style:normal}     /* avisos do sistema em cinza */
 #bmwrap{position:relative;line-height:0}
-#chat-msgs{transform:translateY(var(--tdn,0px));transition:transform .2s ease-out}   /* desce quando o aviso (#toast) aparece e sobe quando ele some; --tdn vem de toast() em js/11 */
+#chat-msgs{transform:translateY(calc(var(--tdn,0px) + var(--achh,0px)));transition:transform .2s ease-out}   /* desce quando o aviso (#toast) aparece e sobe quando ele some; --tdn vem de toast() em js/11 */
 .chat-bubble{pointer-events:auto;cursor:pointer}   /* o balao recebe o toque (abre o chat); #chat-msgs continua deixando passar o toque nos espacos vazios */
