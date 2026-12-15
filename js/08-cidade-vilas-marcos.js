@@ -55,8 +55,9 @@ function cityPickType(zone){
    3 = lotes + arvores de calçada e de lote, adereços por faixa, lotes vazios com mato e gramado na frente das casas (js/52).
    4 = desenho 3 + vagas pintadas e carros abandonados na frente das lojas, patio de servico (piso, barreiras, caixotes) nas industrias.
    5 = desenho 4 + igrejas e delegacias (js/61) e pracas variadas (js/62): redonda com fonte, diagonais, coreto e parquinho.
+   6 = desenho 5 + estatuas pequenas nos cantos das pracas (js/66): bustos, gatos e pecas danificadas.
    Mudar o desenho de novo = aumentar CITY_LAYOUT e conferir o save antigo. */
-const CITY_LAYOUT=5;
+const CITY_LAYOUT=6;
 let cityLayout=CITY_LAYOUT, cityBlocks=[];
 window.CITY_LAYOUT=CITY_LAYOUT;
 window.cityLayoutSet=n=>{cityLayout=n>=1&&n<=CITY_LAYOUT?n|0:CITY_LAYOUT;};
