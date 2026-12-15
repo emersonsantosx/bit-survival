@@ -13,7 +13,7 @@ function sndThrottle(key,ms){const t=performance.now();if(t-(_sndT[key]||-1e9)<m
 function aud(){
   try{
     if(!AC){
-      AC=new (window.AudioContext||window.webkitAudioContext)();
+      AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});   // buffer maior: nao arranha quando outro app disputa o processador (janelinha do Samsung)
       /* limitador geral: vários sons ao mesmo tempo somavam acima do máximo e estalavam (clipping) */
       const lim=AC.createDynamicsCompressor();
       lim.threshold.value=-14;lim.knee.value=10;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.18;
@@ -191,6 +191,7 @@ function gunTone(t0,dur,type,f0,f1,v){
 }
 function gunshot(kind,far){
   if(!AC||!nbuf)return;
+  if(sndBusy(52)&&!sndThrottle('gunshotCheio',90))return;   // rajada com a horda morrendo: limita o empilhamento que glitchava
   let vol=volFor('sfx');if(vol<=0)return;
   if(far)vol*=.55;
   if(kind===true)kind='rifle';else if(!kind)kind='pistol';
@@ -289,7 +290,7 @@ function chopStone(){
 }
 function hitConfirm(){
   // Feedback de acerto — clique metálico curto
-  if(sndBusy(70)||!sndThrottle('hitConfirm',70))return;
+  if(sndBusy(44)||!sndThrottle('hitConfirm',70))return;
   beep(880,.04,'square',.04, -200);
   beep(420,.06,'triangle',.035);
 }
@@ -299,7 +300,7 @@ function cookSizzle(){
   beep(200,.15,'sawtooth',.02);
 }
 function hitFlesh(){
-  if(!AC||!nbuf||sndBusy(70)||!sndThrottle('hitFlesh',45))return;
+  if(!AC||!nbuf||sndBusy(44)||!sndThrottle('hitFlesh',45))return;
   const vol=volFor('sfx');if(vol<=0)return;
   try{
     const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();
@@ -314,7 +315,7 @@ function hitFlesh(){
    voice(): sintetizador simples (tom + vibrato + tremolo + ruido filtrado) com volume e posicao (esq/dir) */
 const VOICE_BOOST=4; // celular quase nao reproduz graves: vozes mais fortes + harmonicos
 function voice(o){
-  if(!AC||!nbuf||sndBusy(56))return;
+  if(!AC||!nbuf||sndBusy(36))return;
   const vol=volFor('sfx')*(o.gain==null?1:o.gain)*VOICE_BOOST;if(vol<=0.002)return;
   const reps=o.rep||1;
   for(let k=0;k<reps;k++){
@@ -386,7 +387,8 @@ function creatureGain(x,y,range){
   return {gain:g,pan:Math.max(-.9,Math.min(.9,(x-P.x)/180))};
 }
 function zombieVoice(z,act){
-  if(act!=='idle'&&!sndThrottle('zv_'+act,act==='attack'?70:90))return;   // varios zumbis levando tiro no mesmo instante: uma voz so
+  if(act!=='idle'&&!sndThrottle('zv_'+act,act==='attack'?70:90))return;
+  if((act==='hurt'||act==='death')&&sndBusy(40))return;   // muita morte ao mesmo tempo: as vozes esperam   // varios zumbis levando tiro no mesmo instante: uma voz so
   const sp=creatureGain(z.x,z.y,380);if(!sp||sp.gain<.05)return;
   if(act==='attack'&&typeof zumbiAtaqueSom==='function'){zumbiAtaqueSom(z,sp);return;}   // som proprio de cada tipo (js/57-sons-vivos.js)
   const b=ZVB[z.kind|0]||ZVB[0],o=Object.assign({},b,{gain:sp.gain,pan:sp.pan});
@@ -524,7 +526,8 @@ function musicPluck(t,freq,vel,dur){
   src.connect(lp);lp.connect(g);g.connect(musicGain);src.start(t);
 }
 function musicSchedule(){
-  if(!musicOn||!AC||!musicGain)return;
+  if(!musicOn||!AC||!musicGain||AC.state!=='running')return;
+  if(musicNext<AC.currentTime)musicNext=AC.currentTime+.2;   // voltou de segundo plano: descarta o atraso em vez de embolar as notas
   while(musicNext<AC.currentTime+1.5){
     const bar=Math.floor(musicStepN/8),step=musicStepN%8,ch=MUSIC_CHORDS[bar%4];
     const idx=MUSIC_PATTERN[step];
@@ -546,11 +549,11 @@ function musicStart(){
   try{
     musicGain=AC.createGain();musicGain.gain.value=0;
     if(!musicVerb){
-      const len=Math.floor(AC.sampleRate*2.2),ir=AC.createBuffer(2,len,AC.sampleRate);
-      for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+      const len=Math.floor(AC.sampleRate*1.2),ir=AC.createBuffer(1,len,AC.sampleRate);   // reverb mais leve: convolucao longa e estereo pesava no celular
+      {const d=ir.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
       musicVerb=AC.createConvolver();musicVerb.buffer=ir;
     }
-    const wet=AC.createGain();wet.gain.value=.55;
+    const wet=AC.createGain();wet.gain.value=.4;
     musicGain.connect(AOUT);musicGain.connect(musicVerb);musicVerb.connect(wet);wet.connect(AOUT);
     musicOn=true;musicNext=AC.currentTime+.4;musicStepN=0;
     musicGain.gain.setTargetAtTime(volFor('music')*MUSIC_BASE,AC.currentTime,1.2);
@@ -570,7 +573,7 @@ function musicStop(){
 document.addEventListener('pointerdown',()=>{aud();if(musicWanted&&!musicOn&&!document.hidden)musicStart();},true);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){const w=musicWanted;musicStop();musicWanted=w;}
-  else if(musicWanted){aud();musicStart();}
+  else if(musicWanted){aud();if(AC&&AC.state==='suspended')AC.resume().then(()=>{if(musicWanted&&!document.hidden)musicStart();}).catch(()=>{});else musicStart();}
 });
 function heartbeat(){
   if(!AC)return;
