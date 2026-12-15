@@ -77,7 +77,7 @@ function zumbiAtaqueSom(z,sp){
 
 /* motosserra: motor grave que acelera com a serra pulsando por cima; diferente das outras vozes, que decaem logo, este som se sustenta ~0,55 s */
 function svMotosserra(sp){
-  if(!AC||!nbuf||sndBusy(56))return;
+  if(!AC||!nbuf||sndBusy(36))return;
   const vol=volFor('sfx')*sp.gain;if(vol<=0.002)return;
   try{
     const t0=AC.currentTime,dur=.55,out=AC.createGain();
