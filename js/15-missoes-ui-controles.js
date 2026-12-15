@@ -211,12 +211,26 @@ function achChime(small){
     f.forEach((hz,i)=>setTimeout(()=>beep(hz,.22,'sine',.07),i*110));
   }catch(e){}
 }
+/* aviso proprio de conquista (trofeu e moldura dourada), separado do #toast: varias seguidas entram na fila e um aviso comum que chegue junto desce para baixo dele */
+const achFila=[];let achT=0;
+function achAviso(nome){achFila.push(nome);if(!achT)achProximo();}
+function achProximo(){
+  const el=$('achv'),raiz=document.documentElement;if(!el)return;
+  const nome=achFila.shift();
+  if(nome===undefined){achT=0;el.classList.remove('show');raiz.style.setProperty('--achh','0px');return;}
+  el.innerHTML=pxIcon('trophy',3)+'<span class="tx"><b>Conquista desbloqueada</b><span class="nm"></span></span>';
+  el.querySelector('.nm').textContent=nome;
+  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');   // reinicia a entrada para cada conquista
+  raiz.style.setProperty('--achh',((el.offsetHeight||36)+6*(window.UIS||1))+'px');
+  achChime(false);
+  achT=setTimeout(achProximo,3600);
+}
 function achCheck(stat){
   for(const a of ACH){
     if(a[3]!==stat||ACHD.u[a[0]])continue;
     if((ACHD.s[stat]||0)>=a[4]){
       ACHD.u[a[0]]=1;achSave();
-      setTimeout(()=>{toast('Conquista: '+a[1]);achChime(false);},400);
+      setTimeout(()=>achAviso(a[1]),400);
       if(a[5]&&!achCheck._m){achCheck._m=1;try{achMeta();}finally{achCheck._m=0;}}
     }
   }
