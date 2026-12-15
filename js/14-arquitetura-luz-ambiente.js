@@ -1023,6 +1023,7 @@ function drawLighting(sx,sy){
   ctx.setTransform(1,0,0,1,0,0);
   drawScreenFx();
   drawGrade();
+  if(window.luaSangue)luaSangue.ceu(ctx,W,H);   // lua de sangue: ceu avermelhado e vinheta (js/65)
   const sp=(x,y)=>[(x-camX)*Z+sx,(y-camY)*Z+sy];
   const headlit=[];
   if(dark>.02){
@@ -1030,7 +1031,7 @@ function drawLighting(sx,sy){
     lctx.setTransform(1,0,0,1,0,0);lctx.imageSmoothingEnabled=true;
     lctx.globalCompositeOperation='source-over';
     lctx.clearRect(0,0,lightC.width,lightC.height);
-    lctx.fillStyle='rgba('+(NIGHTC[selectedMap]||NIGHTC.forest)+','+Math.min(.95,.86*dark*[.78,1,1.1][CFG.night]).toFixed(3)+')';
+    lctx.fillStyle='rgba('+(window.luaSangue?luaSangue.nightC(NIGHTC[selectedMap]||NIGHTC.forest):(NIGHTC[selectedMap]||NIGHTC.forest))+','+Math.min(.95,.86*dark*[.78,1,1.1][CFG.night]).toFixed(3)+')';
     lctx.fillRect(0,0,lightC.width,lightC.height);
     lctx.globalCompositeOperation='destination-out';
     const punch=(cx,cy,r,al)=>{if(al!==undefined)lctx.globalAlpha=al;lctx.drawImage(lightSprite,(cx-r)/LS,(cy-r)/LS,2*r/LS,2*r/LS);if(al!==undefined)lctx.globalAlpha=1;};
@@ -1140,15 +1141,17 @@ function drawLighting(sx,sy){
     ctx.globalAlpha=1;
     // olhos de zumbi brilhando no escuro
     if(dark>.45&&tier<2){
-      ctx.fillStyle='#ff3a1e';
+      const luaOn=!!(window.luaSangue&&luaSangue.ativa());   // lua de sangue: olhos mais vermelhos, vivos e largos
+      ctx.fillStyle=luaOn?'#ff1408':'#ff3a1e';
       for(const z of zombies){
         if(z.dead||z.crawler||z.x<camX-10||z.x>camX+W/Z+10||z.y<camY-10||z.y>camY+H/Z+10)continue;   // quem rasteja não tem olho brilhando
         const [zx,zy]=sp(z.x,z.y),sc=(typeof zombieScale==='function'?zombieScale(z):1);
         if(Math.sin(z.face||0)<-.5)continue; // de costas
         const zbd=bldAt(z.x,z.y);if(zbd&&P.inside!==zbd&&zbd.roofA>.2)continue; // dentro de uma casa com o teto fechado: os olhos não aparecem através da parede
-        ctx.globalAlpha=Math.min(1,(dark-.4)*2)*(z.kind===9?1:.8);
+        ctx.globalAlpha=Math.min(1,(dark-.4)*2)*(z.kind===9||luaOn?1:.8);
         const low=window.goreEyeShift&&goreEyeShift(z),ex=zx+(low?low[0]*Z*sc:0),ey=zy-(12-(low?low[1]:0))*Z*sc;   // sem pernas: olhos mais baixos
-        ctx.fillRect(ex-2.5*Z*sc,ey,1.6*Z,1.3*Z);ctx.fillRect(ex+1*Z*sc,ey,1.6*Z,1.3*Z);
+        const ew=(luaOn?2.1:1.6)*Z,eh=(luaOn?1.7:1.3)*Z;
+        ctx.fillRect(ex-2.5*Z*sc,ey,ew,eh);ctx.fillRect(ex+1*Z*sc,ey,ew,eh);
       }
       ctx.globalAlpha=1;
     }
