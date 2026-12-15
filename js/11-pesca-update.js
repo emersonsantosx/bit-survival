@@ -832,6 +832,7 @@ function updateZ(z,dt){
   if(window.luaSangue&&luaSangue.ativa()&&!targetDead&&d<luaSangue.sentido){ // lua de sangue (js/65): todo zumbi perto sabe onde o jogador esta, sem precisar ver ou ouvir
     z.seen=true;z.lock=Math.max(z.lock,4);z.lastSeen={x:targetX,y:targetY};z.alert=0;
   }
+  if(!targetDead&&window.igrejaRefugio){const ch=igrejaRefugio(targetX,targetY);if(ch)igrejaAfasta(z,ch,dt);}   // refugio da igreja (js/61): quem esta dentro some do radar
   let mode='wander';
   const live=z.seen||z.kind===9||(z.hurtT>0&&d<500);   // sabe onde o jogador esta AGORA: viu, e o Yeti, ou acabou de levar um golpe ou tiro dele
   if(z.lock>0&&(live||z.lastSeen))mode='chase';
@@ -869,6 +870,7 @@ function updateZ(z,dt){
     }
     tx=z.tx;ty=z.ty;sp=14;
     if(Math.hypot(tx-z.x,ty-z.y)<6)sp=0;
+    if(z._leaveT>0){z._leaveT-=dt;tx=z._lx;ty=z._ly;sp=Math.hypot(tx-z.x,ty-z.y)<8?0:z.spd*.8;}   // indo embora da igreja
   }
   if(z.windT>0) sp=0; // parado enquanto prepara o cuspe
   // Rota: pela porta e contornando prédios (recalcula a cada ~0,2s)

@@ -396,5 +396,23 @@ function civicRoofTop(b){
   }
   ctx.globalAlpha=a;
 }
-Object.assign(window,{civicPlan,civicTheme,civicZombies,policeHorde,civicBars,civicDoor,civicFacade,civicRoofTop,civicSide,CIVIC_N,CIVIC_SIZE});
+/* ============ REFUGIO DA IGREJA ============
+   Zumbi nao entra na igreja (empurrado para fora na colisao, js/05) e quem esta la dentro some do radar dele: ele esquece o alvo e se afasta. */
+function igrejaDe(x,y,m){for(const b of blds)if(b.type==='church'&&x>=b.x-m&&x<=b.x+b.w+m&&y>=b.y-m&&y<=b.y+b.h+m)return b;return null;}
+function igrejaRefugio(x,y){return igrejaDe(x,y,0);}
+function igrejaExpulsa(e,r,b){
+  if(e.x<b.x-r||e.x>b.x+b.w+r||e.y<b.y-r||e.y>b.y+b.h+r)return;
+  const l=e.x-(b.x-r),rr=(b.x+b.w+r)-e.x,t=e.y-(b.y-r),bo=(b.y+b.h+r)-e.y,m=Math.min(l,rr,t,bo);
+  if(m===l)e.x=b.x-r-.5;else if(m===rr)e.x=b.x+b.w+r+.5;else if(m===t)e.y=b.y-r-.5;else e.y=b.y+b.h+r+.5;
+}
+/* chamado em updateZ quando o alvo esta dentro de uma igreja: esquece o jogador e foge para longe do predio */
+function igrejaAfasta(z,b,dt){
+  z.seen=false;z.lock=0;z.lastSeen=null;z.searchT=0;z.alert=0;z.hurtT=0;
+  const cx=b.x+b.w/2,cy=b.y+b.h/2,d=Math.hypot(z.x-cx,z.y-cy);
+  if(d<Math.max(b.w,b.h)+160){
+    if(!(z._leaveT>0)){const a=Math.atan2(z.y-cy,z.x-cx)+(Math.random()-.5)*.8;z._lx=clamp(z.x+Math.cos(a)*220,20,WW-20);z._ly=clamp(z.y+Math.sin(a)*220,20,WH-20);}
+    z._leaveT=4;
+  }
+}
+Object.assign(window,{igrejaDe,igrejaRefugio,igrejaExpulsa,igrejaAfasta,civicPlan,civicTheme,civicZombies,policeHorde,civicBars,civicDoor,civicFacade,civicRoofTop,civicSide,CIVIC_N,CIVIC_SIZE});
 })();
