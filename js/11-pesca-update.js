@@ -923,7 +923,7 @@ function updateZ(z,dt){
     const v=P.inVehicle;vehHalf(v);
     const ex=Math.max(0,Math.abs(z.x-v.x)-v._hx),ey=Math.max(0,Math.abs(z.y-v.y)-v._hy);
     if(Math.hypot(ex,ey)<z.r+3){
-      riderHit(v,z.dmg*0.2);if(vehKind(v)!=='car')hurt(z.dmg*0.5,z.kind===3?.65:.25);   // veiculo aberto expoe o motorista
+      riderHit(v,z.dmg*0.2);if(vehKind(v)!=='car')hurt(z.dmg*0.5,0);   // dano sim, sangramento dentro do veiculo nao   // veiculo aberto expoe o motorista
       z.cd=z.berserk||z.kind===8?0.75:1.1;z.lunge=.15;
     }
   } else if(!z.ranged&&targetIsLocal&&!P.tw&&(d<z.r*(z.kind===9?1.45:1)+P.r+(z.kind===9?12:6)||chainsawHit(z,P.x,P.y,P.r))&&z.cd<=0&&!P.dead&&!wallBlocks(z.x,z.y,P.x,P.y)){
