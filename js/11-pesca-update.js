@@ -681,10 +681,11 @@ function updateP(dt){
       if(Math.hypot(z.x-v.x,z.y-v.y)<22&&Math.abs(v.spd)>48){
         z._carHit=0.4;
         damageZ(z, (6+Math.min(6,Math.abs(v.spd)/20))*VS.ram, Math.cos(v.face)*90, Math.sin(v.face)*90, false, null, {ca:'car',a:v.face+(v.spd<0?Math.PI:0)});   // de ré, os pedaços vão para trás
-        v.hp-=3*VS.armor;
+        v.hp-=(1.2+Math.abs(v.spd)/50)*VS.armor;   // atropelar custa: quanto mais rapido, mais a lataria paga
         if(v.hp<=0){ startVehicleDeath(v); return; }
       }
     }
+    if(pointInLake(v.x,v.y)){v.spd*=Math.pow(.25,dt);v.hp-=1.2*dt;if(v.hp<=0){startVehicleDeath(v);return;}}   // lago nao e estrada: afoga o motor e perde embalo
     iceTick(dt);   // dirigindo tambem pesa no gelo do lago (o veiculo rachava so vazio; ver js/05)
     return;
   }
@@ -918,7 +919,7 @@ function updateZ(z,dt){
     const v=P.inVehicle;vehHalf(v);
     const ex=Math.max(0,Math.abs(z.x-v.x)-v._hx),ey=Math.max(0,Math.abs(z.y-v.y)-v._hy);
     if(Math.hypot(ex,ey)<z.r+3){
-      riderHit(v,z.dmg*0.2);
+      riderHit(v,z.dmg*0.2);if(vehKind(v)!=='car')hurt(z.dmg*0.5,z.kind===3?.65:.25);   // veiculo aberto expoe o motorista
       z.cd=z.berserk||z.kind===8?0.75:1.1;z.lunge=.15;
     }
   } else if(!z.ranged&&targetIsLocal&&!P.tw&&(d<z.r*(z.kind===9?1.45:1)+P.r+(z.kind===9?12:6)||chainsawHit(z,P.x,P.y,P.r))&&z.cd<=0&&!P.dead&&!wallBlocks(z.x,z.y,P.x,P.y)){
