@@ -82,7 +82,7 @@ const { chromium } = require('playwright');
   ok(S.coreto === S.pracas.gazebo && S.brinquedos === S.pracas.play, 'coreto e parquinho completos');
   ok(S.arvCaminho === 0, 'nenhuma arvore em cima de caminho de praca (' + S.arvCaminho + ')');
   ok(r.igual, 'mesma semente gera o mesmo mundo');
-  ok(S.marca === 6 && r.recarrega, 'mundo novo salva o desenho atual (6) e recarrega igual');
+  ok(S.marca === 7 && r.recarrega, 'mundo novo salva o desenho atual (7) e recarrega igual');
   ok(errs.length === 0, 'sem erros de JS (' + errs.join('|') + ')');
   await b.close(); console.log(bad ? '\n' + bad + ' falha(s)' : '\nTodos os testes passaram'); process.exit(bad ? 1 : 0);
 })();

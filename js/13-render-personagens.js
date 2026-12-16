@@ -1254,6 +1254,7 @@ function drawCityRoads(vx0,vy0,vx1,vy1,pen){
     for(let k=3;k<q.w-3;k+=6){ pen(q.x+k,q.y-11,3,8,'#cfcfcf'); pen(q.x+k,q.y+q.h+3,3,8,'#cfcfcf'); }
     for(let k=3;k<q.h-3;k+=6){ pen(q.x-11,q.y+k,8,3,'#cfcfcf'); pen(q.x+q.w+3,q.y+k,8,3,'#cfcfcf'); }
   }
+  if(cityLayout>=7&&window.cityRuaGasto)cityRuaGasto(vr,vi,pen,vx0,vy0,vx1,vy1);   // desgaste, mato e lixo da rua (js/68), junto do cache do piso
 }
 /* os veiculos sao desenhados em visao 3/4 pelo js/49-veiculo-34.js; aqui fica so quem esta no volante */
 function vehDriverLook(v){

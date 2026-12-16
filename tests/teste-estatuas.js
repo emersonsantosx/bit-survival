@@ -52,7 +52,7 @@ const { chromium } = require('playwright');
   ok(r.mundos.every(m => m.solido === m.n), 'cada estatua e solida (o jogador nao atravessa)');
   ok(r.mundos.every(m => m.vs >= 4), 'ha variedade (pelo menos 4 tipos por cidade: ' + r.mundos.map(m => m.vs).join(', ') + ')');
   ok(r.det, 'o sorteio e o mesmo ao gerar de novo (anfitriao e convidado iguais)');
-  ok(r.layout === 6 && !r.erro, 'desenho 6 e o atual e tudo desenha sem erro ' + r.erro);
+  ok(r.layout >= 6 && !r.erro, 'desenho 6 ou mais novo e o atual e tudo desenha sem erro ' + r.erro);
   ok(errs.length === 0, 'sem erros de JS (' + errs.join(' | ') + ')');
   await b.close(); console.log(bad ? '\n' + bad + ' falha(s)' : '\nTodos os testes passaram'); process.exit(bad ? 1 : 0);
 })();
