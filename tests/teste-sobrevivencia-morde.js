@@ -1,4 +1,4 @@
-/* Sobrevivencia morde: regeneracao pela metade e nadar cansa (afoga sem stamina).
+/* Sobrevivencia morde: regeneracao pela metade e nadar no fundo cansa (afoga sem stamina).
    Uso: node tests/teste-sobrevivencia-morde.js. Sai com codigo 1 se algo falhar. */
 const path=require('path');const fs=require('fs');
 const file=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
@@ -18,6 +18,6 @@ const r=await pg.evaluate(()=>{
   return out;});
 ok(r.curou>2&&r.curou<5,'regeneracao pela metade (10s curou '+r.curou.toFixed(1)+')');
 const src=fs.readFileSync(path.join(__dirname,'..','js/11-pesca-update.js'),'utf8');
-ok(/inWater&&P\.moving/.test(src)&&/afogando/.test(src),'nadar drena stamina e afoga sem folego');
+ok(/waterDeep/.test(src)&&/afogando/.test(src),'nadar no fundo drena stamina e afoga sem folego (ver teste-agua-fundo.js)');
 ok(!errs.length,'sem erros ('+errs.join('; ')+')');
 await b.close();console.log(bad?bad+' FALHAS':'TODOS OK');process.exit(bad?1:0);})();

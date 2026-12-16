@@ -358,7 +358,7 @@ window.drawVehicleGround=function(v){
 /* o corpo: entra na ordem de profundidade junto com arvores, casas e personagens (js/14) */
 window.drawVehicleBody=function(v){
   const wat=v._wst,sunk=wat?Math.min(1,wat.depth*3):0;
-  const bob=wat&&!v.destroyed?Math.round(Math.sin(T*3.2+v.x*.05)*.7*sunk):0;   // boia de leve
+  const dk=wat?wat.dk:0,bob=wat&&!v.destroyed?Math.round(Math.sin(T*3.2+v.x*.05)*(.7+.9*dk)*sunk+dk*2):0;   // boia de leve; no fundo balanca mais e afunda ate 2 px
   const spr=spriteOf(v),x=Math.round(v.x)-OX,y=Math.round(v.y+bob)+3-OY;
   const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
   ctx.drawImage(spr,x,y);

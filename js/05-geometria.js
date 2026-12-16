@@ -128,6 +128,24 @@ function lakeDepth(x,y){
   }
   return 0;
 }
+/* fundura para o JOGO (lakeDepth acima e so o desenho): 0 no raso (ate RASO_PX da margem do lago ou da areia), sobe ate 1 no fundo.
+   Lago: o fundo total fica a ~3/4 do caminho para o centro. Mar da orla: sobe em direcao ao limite do mapa (ate ~90 px da areia). Chafariz e gelo firme: 0. */
+const RASO_PX=26;
+function waterDeep(x,y){
+  if(ORLA&&y>ORLA.top&&inSea(x,y)){
+    const sh=orlaShore(x),mx=Math.max(RASO_PX+20,WH-sh);
+    return clamp((y-sh-RASO_PX)/clamp((mx-RASO_PX)*.85,20,90),0,1);
+  }
+  for(const l of lakes){
+    if(l.fountain)continue;
+    const dx=x-l.cx,dy=(y-l.cy)/0.92,d2=dx*dx+dy*dy,lim=l.r*1.08;
+    if(d2>lim*lim)continue;
+    let a=Math.atan2(dy,dx);if(a<0)a+=6.283;
+    const edge=l.r*lakeWobble(l,a),d=Math.sqrt(d2);
+    if(d<edge){if(l.frozen&&iceSolid(l,x,y))return 0;return clamp((edge-d-RASO_PX)/Math.max(24,(edge-RASO_PX)*.75),0,1);}
+  }
+  return 0;
+}
 /* superfície da água em volta de quem está afundado: elipse azul translúcida que esconde o corte do corpo, com marolas */
 function waterSurface(x,y,depth,k){
   const t=T*3,rx=(6+depth*3)*k,ry=(2.6+depth*.8)*k,X=Math.round(x),Y=Math.round(y);

@@ -450,7 +450,7 @@ function tempTick(dt){
     const rainWet=!inW&&(weather==='rain'||(weather==='snow'&&selectedMap==='city'))&&wxAmt()>.25&&!sheltered;   // chuva (e a neve da cidade, que derrete na roupa) molha quem esta ao relento
     let nearFire=!!hearthNear(P.x,P.y,70);for(const c of campfires){if(Math.hypot(c.x-P.x,c.y-P.y)<70){nearFire=true;break;}}
     const dry=(snow?55:30)/(nearFire?3:1);                                   // perto da fogueira seca bem mais rapido
-    P.wet=clamp((P.wet||0)+(inW?dt/(snow?16:26):(rainWet?dt/(weather==='snow'?220:(snow?60:90)):-dt/dry)),0,1);
+    P.wet=clamp((P.wet||0)+(inW?dt*(1+.8*waterDeep(P.x,P.y))/(snow?16:26):(rainWet?dt/(weather==='snow'?220:(snow?60:90)):-dt/dry)),0,1);
     P._inW=inW;
   }
   P.temp+=(envTemp()-P.temp)*Math.min(1,dt/((P._inW&&coldWx())?14:40));
@@ -685,7 +685,11 @@ function updateP(dt){
         if(v.hp<=0){ startVehicleDeath(v); return; }
       }
     }
-    if(pointInLake(v.x,v.y)){v.spd*=Math.pow(.25,dt);v.hp-=1.2*dt;if(v.hp<=0){startVehicleDeath(v);return;}}   // lago nao e estrada: afoga o motor e perde embalo
+    if(pointInLake(v.x,v.y)){   // agua: no raso (margem do lago, areia da praia) o veiculo so perde embalo; quanto mais fundo, mais o motor afoga (dano por segundo cresce com a fundura)
+      const vk=waterDeep(v.x,v.y);
+      v.spd*=Math.pow(.6-.45*vk,dt);
+      if(vk>.12){v.hp-=(v.maxHp||100)*(.003+.026*vk)*dt;if(v.hp<=0){startVehicleDeath(v);return;}}   // % da vida por segundo: atravessar o lago grande custa ~1/3 da vida, parar no fundo mata em ~35 s
+    }
     iceTick(dt);   // dirigindo tambem pesa no gelo do lago (o veiculo rachava so vazio; ver js/05)
     return;
   }
@@ -696,10 +700,10 @@ function updateP(dt){
   if(len>1){mx/=len;my/=len;len=1;}
   if(P.fish&&P.fish.ph>=1){mx=0;my=0;len=0;}                     // fisgou: o jogador fica parado na vara
   P.moving=len>.12;
-  const inWater=pointInLake(P.x,P.y);
+  const inWater=pointInLake(P.x,P.y),dk=inWater?waterDeep(P.x,P.y):0;   // dk: 0 no raso (tranquilo) a 1 no fundo (centro do lago, mar longe da areia)
   const wantSprint=sprintHeld&&P.moving&&P.stam>0&&!P.exhausted&&!inWater;
   P.sprint=!!wantSprint;
-  let sp=P.sprint?78:(inWater?24:46);
+  let sp=P.sprint?78:(inWater?36-14*dk:46);   // raso: anda dentro dagua quase normal; fundo: bracadas lentas
   if(!inWater&&onSand(P.x,P.y))sp*=.9;                          // areia fofa: um pouco mais devagar
   if(FIELD&&inCorn(P.x,P.y))sp*=.88; // abrir caminho entre os pés de milho
   if(P.hp<30)sp*=.85;
@@ -718,9 +722,16 @@ function updateP(dt){
     if(stepT<=0){stepT=P.sprint?0.28:0.42;footstep(inWater||(selectedMap==='city'&&ORLA&&inSea(P.x,P.y)),stepSurf(),P.sprint);}
   }
   if(KBM){const ka=kbAim();if(ka!==null)P.face=ka;}   // computador: o personagem sempre olha para o mouse (anda de lado, de costas...)
-  if(inWater&&P.moving){   // nadar cansa: stamina drena; zerou, comeca a afogar
-    P.stam-=9*dt;
-    if(P.stam<=0){P.stam=0;P.exhausted=true;P.hp-=2.5*dt;if(Math.random()<dt*2)toast('Você está se afogando!');if(P.hp<=0)die();}
+  /* nadar: no raso (ate ~26 px da margem) nada pesa. Quanto mais fundo, mais o folego drena (parado no fundo tambem, para se manter boiando) e menos ele volta;
+     sem folego no fundo, afoga (dano por segundo cresce com a fundura). Voltar para o raso recupera tudo */
+  const dd=clamp((dk-.12)/.88,0,1),rfAgua=clamp(1-dk/.3,0,1);
+  if(dd>0){
+    P.stam-=(P.moving?14:7)*Math.pow(dd,1.2)*dt;
+    if(P.stam<=0){
+      P.stam=0;P.exhausted=true;P.hp-=(1+3*dk)*dt;
+      if(Math.random()<dt*2)toast('Você está se afogando!');
+      if(P.hp<=0)die();
+    }else if(P.stam<30&&dk>.4&&!((P._deepW||0)>T)){P._deepW=T+6;toast('Água funda: volte para o raso');}
   }
   if(P.sprint){
     const stamDrain=17*wxMix(weather==='rain'?1.35:weather==='snow'?1.2:weather==='sand'?1.15:1)*(P._tsd||1);
@@ -729,7 +740,7 @@ function updateP(dt){
     if(noiseT<=0){makeNoise(P.x,P.y,70);noiseT=.6;}
   }else{
     // Recupera mais rápido parado (30/s) do que andando (20/s)
-    const stamRegen=(inWater&&P.moving?0:P.moving?20:30)   // nadando nao recupera folego*(weather==='snow'?wxMix(0.8):1)*(P._tsr||1)*(P._sreg||1);
+    const stamRegen=(P.moving?20:30)*(weather==='snow'?wxMix(0.8):1)*(P._tsr||1)*(P._sreg||1)*rfAgua;   // no fundo da agua o folego nao volta
     P.stam=Math.min(P._scap||100,P.stam+stamRegen*dt);
     if(P.exhausted&&P.stam>Math.min(20,(P._scap||100)-8))P.exhausted=false;
   }
