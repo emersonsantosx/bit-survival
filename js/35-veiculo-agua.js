@@ -23,7 +23,7 @@ function vehWaterState(v){
     vehWaterStep(v,w,dt,L,W,c,s,max>.02&&!v.destroyed);
   }
   if(max<=.02&&!w.wake.length&&!w.drops.length)return null;
-  return {w,L,W,c,s,max,depth:sum/9};
+  return {w,L,W,c,s,max,depth:sum/9,dk:waterDeep(v.x,v.y)};   // dk: fundura do jogo (js/05), o desenho acompanha: quanto mais fundo, mais o veiculo afunda
 }
 /* rastro e respingos */
 function vehWaterStep(v,w,dt,L,W,c,s,wet){
@@ -93,10 +93,11 @@ function vehWaterSprite(v,st,spr,x0,y0){
     let dp=deep.get(key);
     if(dp===undefined){dp=lakeDepth(v.x+dx,v.y+gy);deep.set(key,dp);}
     if(dp<=.02)continue;
-    const line=1.5+Math.min(1,dp*1.4)*3.5+Math.sin(T*4+x*.45+y*.3)*.45;
+    const line=1.5+Math.min(1,dp*1.4)*3.5+st.dk*2.4+Math.sin(T*4+x*.45+y*.3)*.45;   // no fundo a agua sobe mais pela lataria
     if(z>=line)continue;
     wet[i]=1;
-    d[i*4]=rgb[0];d[i*4+1]=rgb[1];d[i*4+2]=rgb[2];d[i*4+3]=Math.round(255*Math.min(.88,.5+.2*dp+(line-z)*.05));
+    const esc=1-.3*st.dk;   // agua mais escura no fundo
+    d[i*4]=Math.round(rgb[0]*esc);d[i*4+1]=Math.round(rgb[1]*esc);d[i*4+2]=Math.round(rgb[2]*esc);d[i*4+3]=Math.round(255*Math.min(.92,.5+.2*dp+.14*st.dk+(line-z)*.05));
   }
   for(let i=SW;i<SW*SH;i++){   // espuma: pixel molhado com um pixel seco do veiculo logo acima
     if(!wet[i]||wet[i-SW]||!px[(i-SW)*4+3])continue;

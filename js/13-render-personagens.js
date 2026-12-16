@@ -461,13 +461,14 @@ window.lookFace=lookFace;
 function human(x,y,face,o){
   humanDraw(x,y,face,o);
   let d=lakeDepth(x,y);
+  if(d>=1)d+=waterDeep(x,y)*.25;   // alem da margem a agua continua subindo: no fundo so sobra a cabeca
   if(d>=.04){if(o.crawler||(o.gz&&o.gz.nl))d*=.4;const k=o.s||1;waterSurface(x,y+(3-3*d)*k,d,k);}
 }
 function humanDraw(x,y,face,o){
   const fx=Math.cos(face),fy=Math.sin(face);
   ctx.save();
   ctx.translate(Math.round(x),Math.round(y));
-  let depth=lakeDepth(x,y);if(depth<.04)depth=0;
+  let depth=lakeDepth(x,y);if(depth<.04)depth=0;else if(depth>=1)depth+=waterDeep(x,y)*.25;   // fundo: sobe mais um pouco (mesma conta de human)
   const legless=!!(o.gz&&o.gz.nl);                             // zumbi sem pernas, se arrastando (arquivo 40)
   if(depth&&(o.crawler||legless))depth*=.4;                    // quem rasteja fica mais por cima
   let scaleM=o.s||1,offsetY=0;

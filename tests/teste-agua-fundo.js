@@ -43,6 +43,12 @@ const { chromium } = require('playwright');
       const dirige = (x, y, seg) => { v.x = x; v.y = y; v.spd = 0; v.hp = 160; v.maxHp = 160; v.dying = false; v.destroyed = false; v.driverId = null; v.passId = null; P.inVehicle = v; P.dead = false; P.hp = 100; let ate = seg;
         for (let i = 0; i < seg * 10; i++) { v.x = x; v.y = y; P.x = x; P.y = y; updateP(0.1); if (v.dying || v.destroyed) { ate = (i + 1) / 10; break; } } const r = { hp: v.hp, morreu: !!(v.dying || v.destroyed), ate }; P.inVehicle = null; return r; };
       o.vRaso = dirige(achou[0], achou[1], 20); o.vFundo = dirige(l.cx, l.cy, 40);
+      // atravessar o lago inteiro com o acelerador: consegue, e custa por volta de 1/3 da vida (parar no meio mata, ver acima)
+      const mh = VEH[vehKind(v)].hp; v.x = l.cx - l.r * 1.2; v.y = l.cy; v.face = 0; v.spd = 0; v.hp = v.maxHp = mh; v.dying = false; v.destroyed = false; v.driverId = null; v.passId = null; P.inVehicle = v; P.dead = false; P.hp = 100; P.x = v.x; P.y = v.y;
+      let tc = 0, cruzou = false; touchGas = 1; joy.active = true; joy.x = 1; joy.y = 0;
+      for (let i = 0; i < 900; i++) { updateP(0.1); tc += 0.1; if (v.dying || v.destroyed) break; if (v.x > l.cx + l.r * 1.1) { cruzou = true; break; } }
+      touchGas = 0; joy.active = false; joy.x = 0; P.inVehicle = null;
+      o.vCruza = { cruzou, t: tc, perdeu: (mh - v.hp) / mh };
     }
     // em terra: recuperacao usa os multiplicadores (nutricao _sreg)
     const terra = (sreg, clima) => { base(); P.x = 300; P.y = 300; P.stam = 20; weather = clima || 'none'; for (let i = 0; i < 10; i++) { P._tsr = 1; P._sreg = sreg; updateP(0.1); } weather = 'none'; return P.stam - 20; };
@@ -62,6 +68,7 @@ const { chromium } = require('playwright');
   ok(r.meioDeep > 0.2 && r.meioDeep < .95 && r.meio.stam > r.centro10.stam, 'no meio do caminho drena menos que no centro (' + r.meio.stam.toFixed(1) + ' x ' + r.centro10.stam.toFixed(1) + ')');
   ok(r.vRaso.hp > 159 && !r.vRaso.morreu, 'veiculo no raso do lago: sem dano (' + r.vRaso.hp.toFixed(1) + ')');
   ok(r.vFundo.morreu && r.vFundo.ate > 10 && r.vFundo.ate < 38, 'veiculo no fundo do lago: o motor afoga em alguns segundos (' + r.vFundo.ate.toFixed(1) + ' s)');
+  ok(r.vCruza.cruzou && r.vCruza.perdeu > .1 && r.vCruza.perdeu < .5, 'atravessar o lago todo de veiculo: consegue e perde ' + Math.round(r.vCruza.perdeu * 100) + '% da vida em ' + r.vCruza.t.toFixed(0) + ' s');
   ok(r.volta > 60, 'de volta ao raso o folego se recupera (' + r.volta.toFixed(1) + ')');
   ok(r.regenCheio > 0 && Math.abs(r.regenFraco / r.regenCheio - .5) < .08, 'em terra a recuperacao segue a nutricao (' + r.regenFraco.toFixed(1) + ' x ' + r.regenCheio.toFixed(1) + ')');
   ok(r.regenNeve < r.regenCheio, 'neve atrasa a recuperacao (' + r.regenNeve.toFixed(1) + ' < ' + r.regenCheio.toFixed(1) + ')');

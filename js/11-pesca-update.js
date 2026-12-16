@@ -688,7 +688,7 @@ function updateP(dt){
     if(pointInLake(v.x,v.y)){   // agua: no raso (margem do lago, areia da praia) o veiculo so perde embalo; quanto mais fundo, mais o motor afoga (dano por segundo cresce com a fundura)
       const vk=waterDeep(v.x,v.y);
       v.spd*=Math.pow(.6-.45*vk,dt);
-      if(vk>.12){v.hp-=(.6+5*vk)*dt;if(v.hp<=0){startVehicleDeath(v);return;}}
+      if(vk>.12){v.hp-=(v.maxHp||100)*(.003+.026*vk)*dt;if(v.hp<=0){startVehicleDeath(v);return;}}   // % da vida por segundo: atravessar o lago grande custa ~1/3 da vida, parar no fundo mata em ~35 s
     }
     iceTick(dt);   // dirigindo tambem pesa no gelo do lago (o veiculo rachava so vazio; ver js/05)
     return;
