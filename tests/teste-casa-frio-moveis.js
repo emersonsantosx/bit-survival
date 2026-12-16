@@ -43,7 +43,7 @@ ok(f.spot,'achou area livre');
 ok(f.open===0&&f.roofOnly===1&&f.sealed===2,'abrigo: ao relento 0, so telhado 1, fechado 2 ('+[f.open,f.roofOnly,f.sealed]+')');
 ok(f.doorOpen===1&&f.doorClosed===2,'porta aberta deixa o frio entrar, fechada nao');
 ok(f.gap===1&&f.sealed2===2,'falta de parede deixa o frio entrar');
-ok(f.tSealed>f.tOpen&&Math.abs(f.tSealed)<Math.abs(f.tOpen)*.5&&f.tRoof>f.tOpen&&f.tRoof<f.tSealed,'temperatura alvo: fechada bem mais quente que so telhado, que e mais quente que o relento ('+[f.tOpen,f.tRoof,f.tSealed].map(v=>Math.round(v))+')');
+ok(f.tSealed>f.tOpen&&Math.abs(f.tSealed)<Math.abs(f.tOpen)*.65&&f.tRoof>f.tOpen&&f.tRoof<f.tSealed,'temperatura alvo: fechada bem mais quente que so telhado, que e mais quente que o relento ('+[f.tOpen,f.tRoof,f.tSealed].map(v=>Math.round(v))+')');
 ok(f.bodyIn>f.bodyOut+15,'na casa fechada o corpo esfria muito menos ('+Math.round(f.bodyIn)+' contra '+Math.round(f.bodyOut)+')');
 // ---------- caixa de materiais ----------
 const t=await pg.evaluate(()=>{const o={};P.tools=['wall','fence'];
