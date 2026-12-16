@@ -414,10 +414,10 @@ function envTemp(){
   if(weather==='rain') tg-=14*wxAmt(); else if(weather==='snow'&&selectedMap!=='city') tg-=8*wxAmt()+blizzK*14; else if(weather==='sand') tg+=8*wxAmt();
   if(selectedMap==='city') tg-=Math.max(weather==='snow'?24*wxAmt():0,10*WX.snow);   // cidade: nevando e frio de verdade (a noite passa de -30); depois que para, a neve no chao ainda esfria
   if(P.inVehicle&&vehKind(P.inVehicle)==='car') tg*=0.6;      // cabine do carro fechado (veiculos abertos nao isolam)
-  else if(bldAt(P.x,P.y)) tg*=0.3;                           // abrigo isola do clima
-  else if(shelterAt(P.x,P.y)===2) tg*=0.3;                   // casa construida e fechada (telhado + paredes + porta fechada) isola como um predio
-  else if(shelterAt(P.x,P.y)===1) tg*=0.75;                  // so telhado: corta vento e chuva, mas nao segura o calor
-  else if(nearTent(P.x,P.y,34)) tg*=0.55;                    // barraca protege um pouco
+  else if(bldAt(P.x,P.y)) tg*=0.55;                          // abrigo desacelera o frio, nao anula: sem fogueira dentro, a noite gelada ainda morde
+  else if(shelterAt(P.x,P.y)===2) tg*=0.55;                  // casa construida e fechada isola como um predio (mas nao substitui fogo)
+  else if(shelterAt(P.x,P.y)===1) tg*=0.85;                  // so telhado: corta vento e chuva, mas nao segura o calor
+  else if(nearTent(P.x,P.y,34)) tg*=0.7;                     // barraca protege um pouco
   else {
     if(tg>10){ for(const n of querySolidNear(P.x,P.y,28)){ if(n.kind==='tree'){ tg-=22; break; } } } // sombra
   }
@@ -513,7 +513,7 @@ function survivalTick(dt){
   if(sick)P.hp-=.25*dt;
   // regeneração: só com o corpo bem nutrido, sem ferida aberta, sem enjoo e sem temperatura extrema; parado cura mais rápido e gasta comida e água
   if(!P.bleed&&!sick&&!(P._tdmg>0)&&!(P.burn>0)&&P.hp<100){
-    const q=clamp((nut-25)/40,0,1),rate=(rest?.75:.4)*q;
+    const q=clamp((nut-25)/40,0,1),rate=(rest?.38:.2)*q;   // regeneracao pela metade: bandagem e comida voltam a valer
     if(rate>0){P.hp=Math.min(100,P.hp+rate*dt);P.food=Math.max(0,P.food-rate*.1*dt);P.water=Math.max(0,P.water-rate*.08*dt);}
   }
   // avisos de que o corpo está falhando (uma vez por vez)
@@ -681,10 +681,11 @@ function updateP(dt){
       if(Math.hypot(z.x-v.x,z.y-v.y)<22&&Math.abs(v.spd)>48){
         z._carHit=0.4;
         damageZ(z, (6+Math.min(6,Math.abs(v.spd)/20))*VS.ram, Math.cos(v.face)*90, Math.sin(v.face)*90, false, null, {ca:'car',a:v.face+(v.spd<0?Math.PI:0)});   // de ré, os pedaços vão para trás
-        v.hp-=3*VS.armor;
+        v.hp-=(1.2+Math.abs(v.spd)/50)*VS.armor;   // atropelar custa: quanto mais rapido, mais a lataria paga
         if(v.hp<=0){ startVehicleDeath(v); return; }
       }
     }
+    if(pointInLake(v.x,v.y)){v.spd*=Math.pow(.25,dt);v.hp-=1.2*dt;if(v.hp<=0){startVehicleDeath(v);return;}}   // lago nao e estrada: afoga o motor e perde embalo
     iceTick(dt);   // dirigindo tambem pesa no gelo do lago (o veiculo rachava so vazio; ver js/05)
     return;
   }
@@ -717,6 +718,10 @@ function updateP(dt){
     if(stepT<=0){stepT=P.sprint?0.28:0.42;footstep(inWater||(selectedMap==='city'&&ORLA&&inSea(P.x,P.y)),stepSurf(),P.sprint);}
   }
   if(KBM){const ka=kbAim();if(ka!==null)P.face=ka;}   // computador: o personagem sempre olha para o mouse (anda de lado, de costas...)
+  if(inWater&&P.moving){   // nadar cansa: stamina drena; zerou, comeca a afogar
+    P.stam-=9*dt;
+    if(P.stam<=0){P.stam=0;P.exhausted=true;P.hp-=2.5*dt;if(Math.random()<dt*2)toast('Você está se afogando!');if(P.hp<=0)die();}
+  }
   if(P.sprint){
     const stamDrain=17*wxMix(weather==='rain'?1.35:weather==='snow'?1.2:weather==='sand'?1.15:1)*(P._tsd||1);
     P.stam-=stamDrain*dt*(window.PROG?PROG.stamMul():1);if(P.stam<=0){P.stam=0;P.exhausted=true;}   // Exploracao: gasta menos folego por nivel
@@ -724,7 +729,7 @@ function updateP(dt){
     if(noiseT<=0){makeNoise(P.x,P.y,70);noiseT=.6;}
   }else{
     // Recupera mais rápido parado (30/s) do que andando (20/s)
-    const stamRegen=(P.moving?20:30)*(weather==='snow'?wxMix(0.8):1)*(P._tsr||1)*(P._sreg||1);
+    const stamRegen=(inWater&&P.moving?0:P.moving?20:30)   // nadando nao recupera folego*(weather==='snow'?wxMix(0.8):1)*(P._tsr||1)*(P._sreg||1);
     P.stam=Math.min(P._scap||100,P.stam+stamRegen*dt);
     if(P.exhausted&&P.stam>Math.min(20,(P._scap||100)-8))P.exhausted=false;
   }
@@ -908,6 +913,9 @@ function updateZ(z,dt){
   }
   // lua de sangue: derruba a cerca, portao, parede ou porta do jogador que o barra (js/19, js/65). Depois da checagem de "travado": ele fica pressionando a peca em vez de desviar dela
   if(sp>0&&mode!=='wander'&&window.luaSangue&&luaSangue.ativa())luaSangue.quebra(z,dt,Math.atan2(ty-z.y,tx-z.x));
+  else if(sp>0&&mode!=='wander'&&(z.kind===2||z.kind===3||z.kind===8||z.kind===9)&&window.fenceZombieHit){   // forte (Acougueiro/Chefe/berserker/Yeti) derruba a peca que o barra, mais devagar que na lua de sangue
+    if(fenceZombieHit(z,dt,z.kind===3?.9:z.kind===9?.7:.55,Math.atan2(ty-z.y,tx-z.x)))z._det=0;
+  }
   // a fogueira nao afasta mais nenhum monstro: eles chegam perto dela como em qualquer outro lugar (a luz so mostra onde eles estao)
   // Melee hit: only damages the local player (remote damage is handled by their own client via proximity + snapshot)
   if(!z.ranged&&targetIsLocal&&P.inVehicle&&!P.dead&&z.cd<=0){
@@ -915,7 +923,7 @@ function updateZ(z,dt){
     const v=P.inVehicle;vehHalf(v);
     const ex=Math.max(0,Math.abs(z.x-v.x)-v._hx),ey=Math.max(0,Math.abs(z.y-v.y)-v._hy);
     if(Math.hypot(ex,ey)<z.r+3){
-      riderHit(v,z.dmg*0.2);
+      riderHit(v,z.dmg*0.2);if(vehKind(v)!=='car')hurt(z.dmg*0.5,0);   // dano sim, sangramento dentro do veiculo nao   // veiculo aberto expoe o motorista
       z.cd=z.berserk||z.kind===8?0.75:1.1;z.lunge=.15;
     }
   } else if(!z.ranged&&targetIsLocal&&!P.tw&&(d<z.r*(z.kind===9?1.45:1)+P.r+(z.kind===9?12:6)||chainsawHit(z,P.x,P.y,P.r))&&z.cd<=0&&!P.dead&&!wallBlocks(z.x,z.y,P.x,P.y)){
