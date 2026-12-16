@@ -908,6 +908,9 @@ function updateZ(z,dt){
   }
   // lua de sangue: derruba a cerca, portao, parede ou porta do jogador que o barra (js/19, js/65). Depois da checagem de "travado": ele fica pressionando a peca em vez de desviar dela
   if(sp>0&&mode!=='wander'&&window.luaSangue&&luaSangue.ativa())luaSangue.quebra(z,dt,Math.atan2(ty-z.y,tx-z.x));
+  else if(sp>0&&mode!=='wander'&&(z.kind===2||z.kind===3||z.kind===8||z.kind===9)&&window.fenceZombieHit){   // forte (Acougueiro/Chefe/berserker/Yeti) derruba a peca que o barra, mais devagar que na lua de sangue
+    if(fenceZombieHit(z,dt,z.kind===3?.9:z.kind===9?.7:.55,Math.atan2(ty-z.y,tx-z.x)))z._det=0;
+  }
   // a fogueira nao afasta mais nenhum monstro: eles chegam perto dela como em qualquer outro lugar (a luz so mostra onde eles estao)
   // Melee hit: only damages the local player (remote damage is handled by their own client via proximity + snapshot)
   if(!z.ranged&&targetIsLocal&&P.inVehicle&&!P.dead&&z.cd<=0){
