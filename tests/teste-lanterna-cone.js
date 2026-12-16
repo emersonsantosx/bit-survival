@@ -27,9 +27,26 @@ const { chromium } = require('playwright');
     zDentro.face = Math.PI; zDentro.lock = 0; zDentro.seen = false; zDentro.losT = 0;
     updateZ(zDentro, 0.05);
     o.dentroDoFeixe = !!zDentro.seen;
+    // paridade MP: lanterna do CONVIDADO (rp.lt) atrai igual a do anfitriao
+    P.x = 3000; P.y = 3000; P.flashOn = false;   // anfitriao longe e sem lanterna
+    MP.active = true; MP.isHost = true;
+    remotePlayers.g1 = { x: 1000, y: 1000, face: 0, lt: 1, alive: true, moving: false, sprint: false };
+    zombies.length = 0;
+    const zConv = spawnZ(1070, 1000, 0);
+    zConv.face = Math.PI; zConv.lock = 0; zConv.seen = false; zConv.losT = 0;
+    updateZ(zConv, 0.05);
+    o.convidadoDentro = !!zConv.seen;
+    remotePlayers.g1.lt = 0;   // convidado apaga a lanterna: volta a nao detectar a 70px de noite
+    zombies.length = 0;
+    const zConv2 = spawnZ(1070, 1000, 0);
+    zConv2.face = Math.PI; zConv2.lock = 0; zConv2.seen = false; zConv2.losT = 0;
+    updateZ(zConv2, 0.05);
+    o.convidadoApagada = !zConv2.seen;
+    MP.active = false; delete remotePlayers.g1;
     return o;
   });
   ok(r.foraDoFeixe && r.dentroDoFeixe, 'fora do feixe nao alerta; dentro do feixe alerta');
+  ok(r.convidadoDentro && r.convidadoApagada, 'lanterna do convidado atrai igual; apagada, nao');
   ok(!errs.length, 'sem erros ' + errs.join(' | '));
   await b.close(); console.log(bad ? 'FALHOU ' + bad : 'TUDO OK'); process.exit(bad ? 1 : 0);
 })();

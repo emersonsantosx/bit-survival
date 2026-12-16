@@ -753,6 +753,7 @@ function updateZ(z,dt){
   // Choose nearest living player (local or remote) so both players aggro zombies
   const _me=window.towerAim?towerAim(P):P;   // alvo no alto do posto de vigia: o zumbi vai ao pe da escada
   let targetX=_me.x, targetY=_me.y, targetSprint=P.sprint&&P.moving, targetMoving=P.moving, targetDead=!!P.dead, targetIsLocal=true, targetInCar=!!P.inVehicle;
+  let targetFlash=!!(P.flashOn&&!P.sleeping), targetFace=P.face;   // paridade MP: lanterna do alvo, seja anfitriao ou convidado
   let bestD=P.dead?1e9:Math.hypot(_me.x-z.x,_me.y-z.y);
   if(MP.active && MP.isHost){
     for(const id in remotePlayers){
@@ -763,7 +764,7 @@ function updateZ(z,dt){
       if(dd<bestD){
         bestD=dd; targetX=ra.x; targetY=ra.y;
         targetSprint=!!(rp.sprint&&rp.moving); targetMoving=!!rp.moving;
-        targetDead=false; targetIsLocal=false; targetInCar=!!rp.inVehicle;
+        targetDead=false; targetIsLocal=false; targetInCar=!!rp.inVehicle; targetFlash=!!rp.lt; targetFace=rp.face||0;
       }
     }
   }
@@ -779,8 +780,8 @@ function updateZ(z,dt){
   // o minimo entra ANTES do desconto da noite, senao ele enxergava 150 a noite enquanto o comum enxerga 37
   if(z.ranged) det=Math.max(det,150);
   if(dark>.5)det*=.72;
-  if(P.flashOn&&!P.sleeping&&dark>.3&&targetIsLocal&&!targetDead){   // feixe de lanterna aceso: quem esta no cone e perto enxerga o jogador de bem mais longe (anula a vantagem da noite)
-    const dd=Math.hypot(P.x-z.x,P.y-z.y),fa=Math.abs(wrap(Math.atan2(z.y-P.y,z.x-P.x)-P.face));
+  if(targetFlash&&dark>.3&&!targetDead){   // feixe de lanterna aceso: quem esta no cone e perto enxerga o jogador de bem mais longe (anula a vantagem da noite)
+    const dd=Math.hypot(targetX-z.x,targetY-z.y),fa=Math.abs(wrap(Math.atan2(z.y-targetY,z.x-targetX)-targetFace));
     if(fa<.32&&dd<170)det*=1.45/(dark>.5?.72:1);   // cone igual ao feixe desenhado (~18 graus, js/14 flashShape)
   }
   if(z.kind===1)det*=1.18;
