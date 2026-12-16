@@ -306,7 +306,7 @@ function genWorld(seed) {
   if(selectedMap==='city'&&window.plazaFountains)plazaFountains();   // fontes das outras pracas redondas (js/62)
   let vId = 0;
   const carCols=['#7a3030','#30507a','#505050','#6a6a30','#8a7030','#4a6a8a','#2a5a3a','#6a3a5a','#3a3a3a','#8a5a20'];
-  if(selectedMap==='city'){ vId=genCityVehicles(vId,carCols); } else { vId=genRuralVehicles(vId,carCols); }
+  if(selectedMap==='city'){ vId=genCityVehicles(vId,carCols); if(window.cityRuaGen)vId=cityRuaGen(vId,carCols); } else { vId=genRuralVehicles(vId,carCols); }
   let planeX=rnd(500,WW-500),planeY=rnd(500,WH-500),validPlane=false,pTries=0;
   if(selectedMap==='city'&&cityCrash){ // destroços do avião ao lado da fonte (centro fica livre pra fonte)
     let best=null;

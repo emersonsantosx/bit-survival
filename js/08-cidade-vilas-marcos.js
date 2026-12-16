@@ -56,8 +56,9 @@ function cityPickType(zone){
    4 = desenho 3 + vagas pintadas e carros abandonados na frente das lojas, patio de servico (piso, barreiras, caixotes) nas industrias.
    5 = desenho 4 + igrejas e delegacias (js/61) e pracas variadas (js/62): redonda com fonte, diagonais, coreto e parquinho.
    6 = desenho 5 + estatuas pequenas nos cantos das pracas (js/66): bustos, gatos e pecas danificadas.
+   7 = desenho 6 + rua de cidade abandonada (js/68): asfalto gasto, mato, lixo, filas de carros parados e acidentes.
    Mudar o desenho de novo = aumentar CITY_LAYOUT e conferir o save antigo. */
-const CITY_LAYOUT=6;
+const CITY_LAYOUT=7;
 let cityLayout=CITY_LAYOUT, cityBlocks=[];
 window.CITY_LAYOUT=CITY_LAYOUT;
 window.cityLayoutSet=n=>{cityLayout=n>=1&&n<=CITY_LAYOUT?n|0:CITY_LAYOUT;};
