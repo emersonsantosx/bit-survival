@@ -44,6 +44,7 @@ function fenceIntent(){
   if(f){
     if(f.s)return {e,act:'FIXED',bad:'Essa cerca é da cidade: bata nela para desmontar'};
     if((tool==='gate'&&f.g===0)||(tool==='door'&&f.g===2))return {e,act:'REPLACE',cost,bad:countInv('wood')<cost?'Falta madeira':null};
+    if(f.hp!==undefined&&f.hp<HP_F[f.g|0])return {e,act:'REPAIR',cost:1,bad:countInv('wood')<1?'Falta madeira para reparar':null};   // peca danificada: 1 madeira restaura
     return {e,act:'FIXED',bad:'Já tem '+(f.g===1?'um ':'uma ')+NAMES[f.g].toLowerCase()+' aqui (bata para desmontar)'};
   }
   const bad=fences.filter(q=>!q.s).length>=FENCE_MAX?'Construções demais':lack?'Falta madeira':edgeBad(e);
@@ -59,6 +60,10 @@ function fenceBuild(quiet){
   const it=fenceIntent(),e=it.e;
   if(it.bad){if(!quiet){toast(it.bad);beep(130,.08,'square',.04);}return;}
   const m=mid(e);
+  if(it.act==='REPAIR'){
+    removeInv('wood',1);const f=fenceAt(e.x,e.y,e.d);f.hp=HP_F[f.g|0];structDmgSend(fk(f),f.hp);
+    beep(300,.07,'triangle',.05,80);toast(NAMES[f.g]+' reparada');return;
+  }
   if(it.act==='REPLACE'){
     removeInv('wood',it.cost);const f=fenceAt(e.x,e.y,e.d);tallSet=null;if(isTall(f))tallN--;f.g=GT[P.tool];if(isTall(f))tallN++;f.o=0;f.hp=undefined;send(f,f.g);
     beep(260,.07,'triangle',.05,60);return;
