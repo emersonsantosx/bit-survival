@@ -681,7 +681,7 @@ function updateP(dt){
       if(Math.hypot(z.x-v.x,z.y-v.y)<22&&Math.abs(v.spd)>48){
         z._carHit=0.4;
         damageZ(z, (6+Math.min(6,Math.abs(v.spd)/20))*VS.ram, Math.cos(v.face)*90, Math.sin(v.face)*90, false, null, {ca:'car',a:v.face+(v.spd<0?Math.PI:0)});   // de ré, os pedaços vão para trás
-        v.hp-=(2+Math.abs(v.spd)/25)*VS.armor;   // atropelar custa: quanto mais rapido, mais a lataria paga
+        v.hp-=(1.2+Math.abs(v.spd)/50)*VS.armor;   // atropelar custa: quanto mais rapido, mais a lataria paga
         if(v.hp<=0){ startVehicleDeath(v); return; }
       }
     }

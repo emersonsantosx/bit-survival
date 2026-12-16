@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
   });
   ok(r.abertoExpoe, 'veiculo aberto: motorista leva metade do dano, lataria tambem sofre');
   const src11 = fs.readFileSync(path.join(__dirname, '..', 'js/11-pesca-update.js'), 'utf8');
-  ok(/v\.hp-=\(2\+Math\.abs\(v\.spd\)\/25\)/.test(src11), 'atropelar custa proporcional a velocidade');
+  ok(/v\.hp-=\(1\.2\+Math\.abs\(v\.spd\)\/50\)/.test(src11), 'atropelar custa proporcional a velocidade');
   ok(/pointInLake\(v\.x,v\.y\)/.test(src11), 'lago afoga o motor e tira o embalo');
   ok(errs.length === 0, 'sem erros de pagina (' + errs.join('; ') + ')');
   await b.close();
