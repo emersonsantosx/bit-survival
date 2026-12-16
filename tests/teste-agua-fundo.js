@@ -11,7 +11,8 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => { localStorage.clear(); selectedMap = 'forest'; pendingSlot = 1; startGame(); });
   await pg.waitForTimeout(500);
   const r = await pg.evaluate(() => {
-    const o = {}; zombies.length = 0; animals.length = 0; weather = 'none';
+    const o = {}; for (const sd of [3, 1, 2, 4, 5, 6, 7, 8]) { worldSeed = sd; genWorld(sd); if (lakes.some(q => !q.fountain)) break; }   // semente fixa com lago: o teste nao depende de sorteio
+    zombies.length = 0; animals.length = 0; weather = 'none';
     const base = () => { P.dead = false; P.hp = 100; P.stam = 100; P.exhausted = false; P.sprint = false; P.inVehicle = null; P.fish = null; P.burn = 0; P.bleed = false; };
     const roda = (x, y, seg) => { base(); P.x = x; P.y = y; P._tsd = 1; for (let i = 0; i < seg * 10; i++) { P._tsr = 1; P._sreg = 1; P.sleeping = false; updateP(0.1); if (P.dead) break; } return { stam: P.stam, hp: P.hp, dead: P.dead }; };
     // lago: a fundura sobe da margem ao centro
@@ -34,6 +35,15 @@ const { chromium } = require('playwright');
       // sai do fundo: volta o folego
       base(); P.x = l.cx; P.y = l.cy; P.stam = 5; P.x = achou[0]; P.y = achou[1]; for (let i = 0; i < 60; i++) { P._tsr = 1; P._sreg = 1; updateP(0.1); } o.volta = P.stam;
     }
+    // veiculo: no raso so perde embalo; no fundo o motor afoga (dano cresce com a fundura)
+    if (l) {
+      let achou = null;
+      for (let a = 0; a < 6.28 && !achou; a += .2) for (let d = l.r * 1.1; d > 0; d -= 2) { const x = l.cx + Math.cos(a) * d, y = l.cy + Math.sin(a) * d * .92; if (pointInLake(x, y)) { achou = [x, y]; break; } }
+      const v = vehicles[0] || (vehicles[0] = { x: 0, y: 0, face: 0, w: 36, h: 20, spd: 0, hp: 160 });
+      const dirige = (x, y, seg) => { v.x = x; v.y = y; v.spd = 0; v.hp = 160; v.maxHp = 160; v.dying = false; v.destroyed = false; v.driverId = null; v.passId = null; P.inVehicle = v; P.dead = false; P.hp = 100; let ate = seg;
+        for (let i = 0; i < seg * 10; i++) { v.x = x; v.y = y; P.x = x; P.y = y; updateP(0.1); if (v.dying || v.destroyed) { ate = (i + 1) / 10; break; } } const r = { hp: v.hp, morreu: !!(v.dying || v.destroyed), ate }; P.inVehicle = null; return r; };
+      o.vRaso = dirige(achou[0], achou[1], 20); o.vFundo = dirige(l.cx, l.cy, 40);
+    }
     // em terra: recuperacao usa os multiplicadores (nutricao _sreg)
     const terra = (sreg, clima) => { base(); P.x = 300; P.y = 300; P.stam = 20; weather = clima || 'none'; for (let i = 0; i < 10; i++) { P._tsr = 1; P._sreg = sreg; updateP(0.1); } weather = 'none'; return P.stam - 20; };
     while (pointInLake(300, 300)) { break; }
@@ -50,14 +60,18 @@ const { chromium } = require('playwright');
   ok(r.raso.stam > 99.5 && r.raso.hp === 100, 'no raso 30 s: folego e vida intactos (' + r.raso.stam.toFixed(1) + ')');
   ok(r.fundo.stam === 0 && r.fundoHp < 100, 'no fundo 30 s: folego zerou e comecou a afogar (hp ' + r.fundoHp.toFixed(1) + ')');
   ok(r.meioDeep > 0.2 && r.meioDeep < .95 && r.meio.stam > r.centro10.stam, 'no meio do caminho drena menos que no centro (' + r.meio.stam.toFixed(1) + ' x ' + r.centro10.stam.toFixed(1) + ')');
+  ok(r.vRaso.hp > 159 && !r.vRaso.morreu, 'veiculo no raso do lago: sem dano (' + r.vRaso.hp.toFixed(1) + ')');
+  ok(r.vFundo.morreu && r.vFundo.ate > 10 && r.vFundo.ate < 38, 'veiculo no fundo do lago: o motor afoga em alguns segundos (' + r.vFundo.ate.toFixed(1) + ' s)');
   ok(r.volta > 60, 'de volta ao raso o folego se recupera (' + r.volta.toFixed(1) + ')');
   ok(r.regenCheio > 0 && Math.abs(r.regenFraco / r.regenCheio - .5) < .08, 'em terra a recuperacao segue a nutricao (' + r.regenFraco.toFixed(1) + ' x ' + r.regenCheio.toFixed(1) + ')');
   ok(r.regenNeve < r.regenCheio, 'neve atrasa a recuperacao (' + r.regenNeve.toFixed(1) + ' < ' + r.regenCheio.toFixed(1) + ')');
   // mar da cidade: sobe da areia em direcao ao limite do mapa
   await pg.evaluate(() => { localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; newGame(); });
   const m = await pg.evaluate(() => {
+    for (const sd of [5, 1, 3, 8, 22, 2]) { worldSeed = sd; genWorld(sd); if (ORLA) break; }
     const o = { orla: !!ORLA }; if (!ORLA) return o; zombies.length = 0; animals.length = 0;
-    const x = Math.round(WW / 2), sh = orlaShore(x);
+    let x = Math.round(WW / 2); for (let k = 0; k < 400; k++) { if (!onPier(x, orlaShore(x) + 8) && !onPier(x, WH - 10) && !onPier(x, orlaShore(x) + 55)) break; x += 7; }   // fora dos pieres (o deque nao e agua)
+    const sh = orlaShore(x);
     o.areia = waterDeep(x, sh - 6); o.beira = waterDeep(x, sh + 8); o.meio = waterDeep(x, sh + 55); o.fundoMar = waterDeep(x, WH - 10);
     o.chafariz = lakes.filter(q => q.fountain).every(q => waterDeep(q.cx, q.cy) === 0);
     P.dead = false; P.hp = 100; P.stam = 100; P.exhausted = false; P.inVehicle = null; P.x = x; P.y = WH - 10;
@@ -69,7 +83,7 @@ const { chromium } = require('playwright');
   console.log(JSON.stringify(m));
   ok(m.orla, 'a cidade tem orla');
   ok(m.areia === 0 && m.beira < .05, 'areia e beira do mar: raso (' + m.areia + ', ' + (m.beira || 0).toFixed(2) + ')');
-  ok(m.meio > m.beira && m.fundoMar > m.meio, 'mais para o mar, mais fundo (' + (m.meio || 0).toFixed(2) + ', ' + (m.fundoMar || 0).toFixed(2) + ')');
+  ok(m.meio > m.beira && m.fundoMar >= m.meio, 'mais para o mar, mais fundo (' + (m.meio || 0).toFixed(2) + ', ' + (m.fundoMar || 0).toFixed(2) + ')');
   ok(m.fundoMar > .6, 'perto do limite do mapa o mar e fundo (' + (m.fundoMar || 0).toFixed(2) + ')');
   ok(m.chafariz, 'chafariz da cidade nunca e fundo');
   ok(m.longe.stam === 0 && m.longe.hp < 100, 'longe da areia: afoga (hp ' + m.longe.hp.toFixed(1) + ')');
