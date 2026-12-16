@@ -1,5 +1,4 @@
-/* ============ NOTAS DE ATUALIZACAO (tela NOVIDADES) ============
-   A VERSAO DO JOGO e a primeira entrada de NOTAS. Versionamento Semantico:
+/* ============ NOTAS DE ATUALIZACAO (tela NOVIDADES) =====   A VERSAO DO JOGO e a primeira entrada de NOTAS. Versionamento Semantico:
      MAJOR (2.0.0) = save antigo deixa de funcionar (o multiplayer ja exige a mesma versao, ver js/44-versao.js)
      MINOR (1.3.0) = conteudo ou funcao nova
      PATCH (1.2.1) = correcao ou ajuste
@@ -8,6 +7,9 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+  {v:'1.37.0',data:'16/12/2026',titulo:'Novidades',novo:[
+    'Novidades no jogo.'
+  ]},
 {v:'1.36.5',data:'16/12/2026',titulo:'Ajustes e melhorias',melhor:[
   'Ajustes e melhorias no jogo.'
 ]},

@@ -831,18 +831,42 @@ function ambFx(dt){
   if(!_blzOn&&blizzK>.6){_blzOn=true;toast('Nevasca! Visão curta e frio intenso');}
   else if(_blzOn&&blizzK<.2)_blzOn=false;
 }
-/* ---- neblina (floresta) ---- */
+/* ---- postes com defeito (cidade): uns piscam em rajadas, uns estao apagados; sorteio fixo pela posicao ---- */
+function lampK(l){
+  if(l._fk===undefined)l._fk=fracHash(l.x*.37+l.y*.91+(worldSeed%997)*.011);
+  const h=l._fk;
+  if(selectedMap!=='city'||h>.3)return 1;
+  if(h<.07)return 0;
+  const bad=Math.sin(T*.35+h*60)>.35;   // so pisca em janelas: o resto do tempo acende normal
+  if(!bad)return 1;
+  const v=fracHash(Math.floor(T*11+h*300)+h*100);
+  return v>.5?1:(v>.2?.35:.05);
+}
+/* ---- neblina (floresta e cidade) ---- */
 const fogSp=mkSprite(128,[[0,'rgba(240,246,244,.85)'],[.5,'rgba(240,246,244,.4)'],[1,'rgba(240,246,244,0)']]);
-function fogAmount(){if(selectedMap!=='forest')return 0;return clamp(1-Math.abs(SUN.h-5.8)/2.7,0,1)*wxMix(.5);}
+/* cidade: alguns dias amanhecem com neblina (sorteio fixo por mundo e dia, igual para todos no multiplayer); mais forte de madrugada, fraca ao anoitecer, mais densa com chuva */
+function cityFogK(){
+  const hh=START_HOUR+T/DAY_SECONDS*24,d=Math.floor(hh/24),h=hh%24;
+  const dh=fracHash((worldSeed%997)*.13+d*3.7+.5);
+  if(dh>.5)return 0;
+  const env=Math.max(clamp(1-Math.abs(h-6)/3.4,0,1),.5*clamp(1-Math.abs(h-21.5)/2.6,0,1),.4*clamp(1-Math.abs(h-1)/2.5,0,1));
+  return clamp(env*(.55+dh)*(1+.5*wxAmt()),0,1);
+}
+function fogAmount(){if(selectedMap==='city')return cityFogK();if(selectedMap!=='forest')return 0;return clamp(1-Math.abs(SUN.h-5.8)/2.7,0,1)*wxMix(.5);}
 function drawFog(vx0,vx1,vy0,vy1){
-  if(selectedMap!=='forest'||perfTotal()>=2||(P&&P.inside))return;
-  const fa=fogAmount(),CS=240,gx0=Math.floor(vx0/CS)-1,gx1=Math.ceil(vx1/CS),gy0=Math.floor(vy0/CS)-1,gy1=Math.ceil(vy1/CS);
+  const city=selectedMap==='city';
+  if((selectedMap!=='forest'&&!city)||perfTotal()>=2||(P&&P.inside))return;
+  const fa=fogAmount(),CS=city?200:240,gx0=Math.floor(vx0/CS)-1,gx1=Math.ceil(vx1/CS),gy0=Math.floor(vy0/CS)-1,gy1=Math.ceil(vy1/CS);
   if(fa>.02){
     for(let gx=gx0;gx<=gx1;gx++)for(let gy=gy0;gy<=gy1;gy++){
       const h=fracHash(gx*91.7+gy*37.3);if(h<.35)continue;
       const sz=230+h*150,cx=gx*CS+fracHash(gx+gy*3.1)*CS+Math.sin(T*.07+h*9)*26,cy=gy*CS+fracHash(gy+gx*2.3)*CS;
       ctx.globalAlpha=Math.min(.7,fa*2.3*(.5+h*.5));ctx.drawImage(fogSp,cx-sz/2,cy-sz*.32,sz,sz*.64);
     }
+  }
+  if(city){   // veu fino em toda a tela: some a ponta da visao sem custo de iluminacao
+    if(fa>.03){ctx.globalAlpha=Math.min(.22,fa*.2);ctx.fillStyle='#dfe6e6';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
+    return;
   }
   const la=.3+fa*.5;
   for(const l of lakes){
@@ -1014,7 +1038,7 @@ function puddleGlow(sp,beams,headlit){
       if(f>0)put(c.spr,f*1.25,.85);
     }
     for(const cf of campfires){const ax=p.x-cf.x,ay=p.y-cf.y;if(ax>92||ax<-92||ay>92||ay<-92)continue;const dd=Math.hypot(ax,ay);if(dd<92)put(fireSprite,(1-dd/92)*1.2,.7);}
-    for(const l of lampList){const ax=p.x-l.x,ay=p.y-l.y;if(ax>72||ax<-72||ay>72||ay<-72)continue;const dd=Math.hypot(ax,ay);if(dd<72)put(lampSprite,(1-dd/72)*1.1,.65);}   // na cidade sao centenas de postes: descarta os longe antes da raiz
+    for(const l of lampList){const ax=p.x-l.x,ay=p.y-l.y;if(ax>72||ax<-72||ay>72||ay<-72)continue;const dd=Math.hypot(ax,ay);if(dd<72)put(lampSprite,(1-dd/72)*1.1*lampK(l),.65);}   // na cidade sao centenas de postes: descarta os longe antes da raiz
   }
   ctx.globalAlpha=1;
 }
@@ -1044,7 +1068,8 @@ function drawLighting(sx,sy){
     for(const l of lampList){
       const [lx,ly]=sp(l.x,l.y-8),lr=74*Z;
       if(lx<-lr||ly<-lr||lx>W+lr||ly>H+lr)continue;
-      punch(lx,ly,lr);
+      const lk=lampK(l);if(lk<.02)continue;
+      punch(lx,ly,lr,lk<1?lk:undefined);
     }
     if(selectedMap==='city')for(const sg of citySignsList()){   // letreiros: iluminam a calçada em frente
       if(sg.b.roofA<.3)continue;
@@ -1103,7 +1128,8 @@ function drawLighting(sx,sy){
     for(const l of lampList){
       const [lx,ly]=sp(l.x,l.y-8),lr=64*Z;
       if(lx<-lr||ly<-lr||lx>W+lr||ly>H+lr)continue;
-      ctx.drawImage(lampSprite,lx-lr,ly-lr,2*lr,2*lr);
+      const lk=lampK(l);if(lk<.02)continue;
+      ctx.globalAlpha=Math.min(1,dark*1.1)*GL*lk;ctx.drawImage(lampSprite,lx-lr,ly-lr,2*lr,2*lr);
     }
     if(selectedMap==='city')for(const sg of citySignsList()){   // brilho colorido dos letreiros
       if(sg.b.roofA<.3)continue;
@@ -1734,7 +1760,7 @@ function render(){
 }
 
 // constantes e variaveis (expostas depois de criadas)
-window.fracHash=fracHash;
+window.fracHash=fracHash;window.lampK=lampK;window.cityFogK=cityFogK;window.fogAmount=fogAmount;window.drawFog=drawFog;
 window.SUN=SUN;
 window.lightBeams=()=>drawLighting._beams||[];   // lanternas acesas desenhadas no ultimo quadro (para os testes)
 Object.defineProperty(window,'blizzK',{get:()=>blizzK,set:v=>{blizzK=v;},configurable:true});   // variavel que muda: os outros arquivos sempre leem o valor atual
