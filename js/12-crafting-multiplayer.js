@@ -227,6 +227,8 @@ function handleEvt(kind, data){
       damageZ(best, clamp(data.dmg,0,100), 0, 0, true, (typeof data.wp==='string'&&WEAPONS[data.wp])?data.wp:null,
         {a:Number.isFinite(data.a)?data.a:undefined, ca:(data.ca==='car'||data.ca==='boom')?data.ca:null, near:!!data.nr});
     }
+  } else if(kind==='noise'){   // barulho do convidado (tiro/golpe/passo/motor): os zumbis do anfitriao ouvem igual
+    if(MP.isHost&&Number.isFinite(data.x)&&Number.isFinite(data.y)&&Number.isFinite(data.r))makeNoise(data.x,data.y,clamp(data.r,30,700),{net:true});
   } else if(kind==='vozRuido'){   // convidado falando alto: os zumbis do anfitriao ouvem (js/60)
     if(MP.isHost&&window.VOZREDE)VOZREDE.ruido(data.x,data.y,data.f);
   } else if(kind==='shot'){

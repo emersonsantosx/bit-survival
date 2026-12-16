@@ -989,6 +989,14 @@ function scareAnimals(x,y,r){ // tiro e explosão: caça e animais mansos dispar
 }
 function makeNoise(x,y,r,o){   // o.voz: fala alta (js/60): parede abafa mais e a atracao dura menos
   const voz=!!(o&&o.voz);
+  /* paridade MP: quem manda nos zumbis e o anfitriao, entao o barulho do convidado
+     (tiro, golpe, passo correndo, motor) avisa o anfitriao pelo evento 'noise',
+     igual a voz alta ja fazia. Throttle por faixa de raio pra rajada nao inundar. */
+  if(typeof MP!=='undefined'&&MP.active&&!MP.isHost&&!(o&&o.net)&&typeof sendEvt==='function'){
+    const faixa=r>300?'alto':r>100?'medio':'baixo',agora=performance.now();
+    makeNoise._t=makeNoise._t||{};
+    if(agora-(makeNoise._t[faixa]||0)>=(faixa==='alto'?250:400)){makeNoise._t[faixa]=agora;sendEvt('noise',{x:Math.round(x),y:Math.round(y),r:Math.round(r)});}
+  }
   try{scareBirds(x,y,r);scareAnimals(x,y,r);}catch(e){}
   for(const z of zombies){
     if(z.dead)continue;
