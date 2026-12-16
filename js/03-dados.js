@@ -275,11 +275,11 @@ const WEAPONS={
   hoe:{n:'Enxada',dmg:2,range:22,cd:.55,kb:35,melee:true,chopRate:.3,wood:[1,1],arc:1.2},
   katana:{n:'Katana',dmg:8,range:30,cd:.38,kb:80,melee:true,chopRate:1.2,wood:[3,4],arc:1.6,combo:true},
   spear:{n:'Lança',dmg:4.5,range:40,cd:.7,kb:30,melee:true,chopRate:0.85,wood:[3,3],pierce:true,arc:.3},
-  bow:{n:'Arco',dmg:8,range:175,cd:.85,kb:70,firearm:true,bow:true,spread:.04,pierce:true},
-  pistol:{n:'Pistola',dmg:4,range:190,cd:.4,kb:60,firearm:true,fireRate:1},
-  smg:{n:'SMG',dmg:2.5,range:130,cd:.11,kb:40,firearm:true,auto:true,spread:.06},
-  shotgun:{n:'Shotgun',dmg:6,range:110,cd:.85,kb:180,firearm:true,pellets:5,spread:.35},
-  rifle:{n:'Rifle',dmg:15,range:290,cd:1.2,kb:260,firearm:true,spread:.01,heavy:true},
+  bow:{n:'Arco',dmg:8,range:175,cd:.85,kb:70,firearm:true,bow:true,spread:.04,pierce:true,noise:70},
+  pistol:{n:'Pistola',dmg:4,range:190,cd:.4,kb:60,firearm:true,fireRate:1,noise:300},
+  smg:{n:'SMG',dmg:2.5,range:130,cd:.11,kb:40,firearm:true,auto:true,spread:.06,noise:320},
+  shotgun:{n:'Shotgun',dmg:6,range:110,cd:.85,kb:180,firearm:true,pellets:5,spread:.35,noise:380},
+  rifle:{n:'Rifle',dmg:15,range:290,cd:1.2,kb:260,firearm:true,spread:.01,heavy:true,noise:550},
   fishingrod:{n:'Vara de Pesca',dmg:.5,range:20,cd:.5,kb:15,melee:true,chopRate:.2,rod:true}
 };
 const RECIPES=[
