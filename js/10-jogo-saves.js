@@ -1012,7 +1012,7 @@ function makeNoise(x,y,r,o){   // o.voz: fala alta (js/60): parede abafa mais e 
 }
 function hurt(n,bleedChance){
   if(P.dead)return;
-  if(P.inVehicle)return; // dentro de um veículo o jogador nunca leva dano: só o veículo sofre
+  if(P.inVehicle&&vehKind(P.inVehicle)==='car')return; // carro fechado protege; veiculo aberto expoe o motorista
   if(P._grace>0)return; // acabou de reconectar
   if(P.sleeping)wakeUp(true);
   if(EAT){EAT=null;eatLock=true;}
@@ -1034,13 +1034,13 @@ function carTakeHit(v,dmg){
 }
 function zombieHurt(n,bleedChance){
   if(window.placeHurt)placeHurt();
-  if(P&&P.inVehicle){riderHit(P.inVehicle,n*0.2);} // quem está no veículo não se machuca; só o veículo sofre (20% do dano)
+  if(P&&P.inVehicle){riderHit(P.inVehicle,n*0.2);if(vehKind(P.inVehicle)!=='car')hurt(n*0.5,bleedChance);} // aberto (quadriciclo/buggy/treno): motorista leva metade
   else hurt(n,bleedChance);
 }
 /* Dano de animal agressivo: igual ao de zumbi — dentro do carro o jogador fica protegido e o carro sofre 20% do dano */
 function animalHurt(n,bleedChance){
   if(window.placeHurt)placeHurt();
-  if(P&&P.inVehicle){riderHit(P.inVehicle,n*0.2);}
+  if(P&&P.inVehicle){riderHit(P.inVehicle,n*0.2);if(vehKind(P.inVehicle)!=='car')hurt(n*0.5,bleedChance);}
   else hurt(n,bleedChance);
 }
 function isOtherPlayerAlive(){
