@@ -414,10 +414,10 @@ function envTemp(){
   if(weather==='rain') tg-=14*wxAmt(); else if(weather==='snow'&&selectedMap!=='city') tg-=8*wxAmt()+blizzK*14; else if(weather==='sand') tg+=8*wxAmt();
   if(selectedMap==='city') tg-=Math.max(weather==='snow'?24*wxAmt():0,10*WX.snow);   // cidade: nevando e frio de verdade (a noite passa de -30); depois que para, a neve no chao ainda esfria
   if(P.inVehicle&&vehKind(P.inVehicle)==='car') tg*=0.6;      // cabine do carro fechado (veiculos abertos nao isolam)
-  else if(bldAt(P.x,P.y)) tg*=0.3;                           // abrigo isola do clima
-  else if(shelterAt(P.x,P.y)===2) tg*=0.3;                   // casa construida e fechada (telhado + paredes + porta fechada) isola como um predio
-  else if(shelterAt(P.x,P.y)===1) tg*=0.75;                  // so telhado: corta vento e chuva, mas nao segura o calor
-  else if(nearTent(P.x,P.y,34)) tg*=0.55;                    // barraca protege um pouco
+  else if(bldAt(P.x,P.y)) tg*=0.55;                          // abrigo desacelera o frio, nao anula: sem fogueira dentro, a noite gelada ainda morde
+  else if(shelterAt(P.x,P.y)===2) tg*=0.55;                  // casa construida e fechada isola como um predio (mas nao substitui fogo)
+  else if(shelterAt(P.x,P.y)===1) tg*=0.85;                  // so telhado: corta vento e chuva, mas nao segura o calor
+  else if(nearTent(P.x,P.y,34)) tg*=0.7;                     // barraca protege um pouco
   else {
     if(tg>10){ for(const n of querySolidNear(P.x,P.y,28)){ if(n.kind==='tree'){ tg-=22; break; } } } // sombra
   }
