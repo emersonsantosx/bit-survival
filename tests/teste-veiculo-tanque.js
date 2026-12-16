@@ -20,9 +20,13 @@ const { chromium } = require('playwright');
     // floresta = quadriciclo (aberto): motorista leva metade
     zombieHurt(10, 0);
     out.abertoExpoe = P.hp === 95 && v.hp < 100;
+    P.bleed = false;
+    for (let i = 0; i < 30; i++) zombieHurt(1, 1);   // chance 1 de sangrar
+    out.nuncaSangra = !P.bleed;
     return out;
   });
   ok(r.abertoExpoe, 'veiculo aberto: motorista leva metade do dano, lataria tambem sofre');
+  ok(r.nuncaSangra, 'dentro do veiculo nunca sangra');
   const src11 = fs.readFileSync(path.join(__dirname, '..', 'js/11-pesca-update.js'), 'utf8');
   ok(/v\.hp-=\(1\.2\+Math\.abs\(v\.spd\)\/50\)/.test(src11), 'atropelar custa proporcional a velocidade');
   ok(/pointInLake\(v\.x,v\.y\)/.test(src11), 'lago afoga o motor e tira o embalo');
