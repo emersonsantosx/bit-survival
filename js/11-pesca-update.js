@@ -1218,7 +1218,7 @@ function update(dt){
     if(z._predT) z._predT = Math.max(0, z._predT - dt);
   }
   // Guest: take melee damage from nearby zombies (Host runs AI, Guest applies local hits)
-  if(MP.active && !MP.isHost && P && !P.dead && !P.tw){
+  if(MP.active && !MP.isHost && P && !P.dead && !P.tw&&!(window.igrejaRefugio&&igrejaRefugio(P.x,P.y))){   // igreja protege o convidado igual ao anfitriao
     for(const z of zombies){
       if(z.dead) continue;
       z._hitCD = (z._hitCD||0) - dt;
@@ -1231,13 +1231,13 @@ function update(dt){
       }
       if(reach && z._hitCD<=0){
         const kind = z.kind||0;
-        zombieHurt(z.dmg||9, kind===2?.5:kind===3?.6:.25);
+        zombieHurt(z.dmg||9, kind===3?.65:kind===2||kind===7?.5:kind===8?.35:.25);   // mesmos numeros do anfitriao
         zombieVoice(z,'attack');
         z.lunge=.15;sendEvt('zAtk',{id:z.netId});   // o anfitrião também vê (e ouve) o zumbi atacando
-        z._hitCD = 1.1;
-        if((kind===2||kind===3)&&!P.inVehicle){
+        z._hitCD = z.berserk||kind===8?0.75:1.1;
+        if((kind===2||kind===3||kind===7)&&!P.inVehicle){
           const a=Math.atan2(P.y-z.y,P.x-z.x);
-          P.x+=Math.cos(a)*20;P.y+=Math.sin(a)*20;
+          stepMove(P,Math.cos(a)*22,Math.sin(a)*22,P.r);
         }
       }
     }
@@ -1267,7 +1267,7 @@ function update(dt){
       let near;
       if(ANIMAL_DEFENSIVE[a.k]) near=!P.inVehicle&&Math.hypot(a.x-P.x,a.y-P.y)<24;   // picada: so colado e a pe, igual ao dono da sala
       else{
-        near=Math.hypot(a.x-P.x,a.y-P.y)<30;
+        near=Math.hypot(a.x-P.x,a.y-P.y)<22;   // mesmo alcance do anfitriao (IA para a ~22px, js/09)
         if(P.inVehicle){const v=vehHalf(P.inVehicle);near=Math.hypot(Math.max(0,Math.abs(a.x-v.x)-v._hx),Math.max(0,Math.abs(a.y-v.y)-v._hy))<14;} // dirigindo: alcance medido até a lataria
       }
       if(near && a._hitCD<=0 && !wallBlocks(a.x,a.y,P.x,P.y)){
