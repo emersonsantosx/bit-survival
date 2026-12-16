@@ -232,7 +232,7 @@ function handleEvt(kind, data){
   } else if(kind==='vozRuido'){   // convidado falando alto: os zumbis do anfitriao ouvem (js/60)
     if(MP.isHost&&window.VOZREDE)VOZREDE.ruido(data.x,data.y,data.f);
   } else if(kind==='shot'){
-    if(MP.isHost&&Number.isFinite(data.x)&&Number.isFinite(data.y))scareBirds(data.x,data.y,(WEAPONS[data.weapon]&&WEAPONS[data.weapon].heavy)?700:420); // tiro do convidado espanta as aves
+    if(MP.isHost&&Number.isFinite(data.x)&&Number.isFinite(data.y))scareBirds(data.x,data.y,(WEAPONS[data.weapon]&&WEAPONS[data.weapon].noise)||420); // tiro do convidado espanta as aves
     // Show remote player's gunfire tracers + muzzle flash
     if(Array.isArray(data.tracers)){
       for(const t of data.tracers){

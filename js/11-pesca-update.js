@@ -361,7 +361,7 @@ function attack(){
     P.flash=w.bow?0:.06;
     if(!w.bow)addPulse(P.x+Math.cos(P.face)*10,P.y-5+Math.sin(P.face)*10,w.heavy?70:52,.09,'w');
     // Arco quase silencioso
-    makeNoise(P.x,P.y,w.bow?70:(w.heavy?700:420));
+    makeNoise(P.x,P.y,w.noise||420);   // raio de barulho por arma (js/03): pistola chama menos que shotgun, rifle e o mais alto
     if(w.bow){ bowRelease(); shake=Math.max(shake,1); }
     else { gunshot(P.weapon);shake=Math.max(shake,w.heavy?4:(P.weapon==='shotgun'?3:2));vibra(w.heavy?34:P.weapon==='shotgun'?28:P.weapon==='pistol'?13:17); }
     if(MP.active){

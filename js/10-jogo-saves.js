@@ -1003,9 +1003,10 @@ function makeNoise(x,y,r,o){   // o.voz: fala alta (js/60): parede abafa mais e 
     const d=Math.hypot(z.x-x,z.y-y);
     if(d<r){
       if((voz||r<=150)&&d>r*(voz?.5:.6)&&!losClear(z.x,z.y-5,x,y-5))continue;   // barulho baixo (passos, golpes) longe e com algo no meio nao chega
+      if((z.alert||0)>2.5)continue;   // ja alertado: tiroteio continuo nao renova o alerta nem atualiza o alvo (ele vai ate o lugar e procura)
       const fuzz=12+d*.3;   // quanto mais longe, mais impreciso o lugar onde ele acha que foi
       z.alert=Math.max(z.alert||0,voz?5:7);z.tx=x+rnd(-fuzz,fuzz);z.ty=y+rnd(-fuzz,fuzz);z.heardAt=T||0;
-      if(d<r*.48){for(const other of zombies){if(other===z||other.dead)continue;if(Math.hypot(other.x-z.x,other.y-z.y)<95){other.alert=Math.max(other.alert||0,4);other.tx=x+rnd(-24,24);other.ty=y+rnd(-24,24);}}}
+      if(d<r*.48){for(const other of zombies){if(other===z||other.dead||(other.alert||0)>2.5)continue;if(Math.hypot(other.x-z.x,other.y-z.y)<95){other.alert=Math.max(other.alert||0,4);other.tx=x+rnd(-24,24);other.ty=y+rnd(-24,24);}}}
     }
   }
 }
