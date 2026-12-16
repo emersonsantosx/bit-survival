@@ -513,7 +513,7 @@ function survivalTick(dt){
   if(sick)P.hp-=.25*dt;
   // regeneração: só com o corpo bem nutrido, sem ferida aberta, sem enjoo e sem temperatura extrema; parado cura mais rápido e gasta comida e água
   if(!P.bleed&&!sick&&!(P._tdmg>0)&&!(P.burn>0)&&P.hp<100){
-    const q=clamp((nut-25)/40,0,1),rate=(rest?.75:.4)*q;
+    const q=clamp((nut-25)/40,0,1),rate=(rest?.38:.2)*q;   // regeneracao pela metade: bandagem e comida voltam a valer
     if(rate>0){P.hp=Math.min(100,P.hp+rate*dt);P.food=Math.max(0,P.food-rate*.1*dt);P.water=Math.max(0,P.water-rate*.08*dt);}
   }
   // avisos de que o corpo está falhando (uma vez por vez)
@@ -718,6 +718,10 @@ function updateP(dt){
     if(stepT<=0){stepT=P.sprint?0.28:0.42;footstep(inWater||(selectedMap==='city'&&ORLA&&inSea(P.x,P.y)),stepSurf(),P.sprint);}
   }
   if(KBM){const ka=kbAim();if(ka!==null)P.face=ka;}   // computador: o personagem sempre olha para o mouse (anda de lado, de costas...)
+  if(inWater&&P.moving){   // nadar cansa: stamina drena; zerou, comeca a afogar
+    P.stam-=9*dt;
+    if(P.stam<=0){P.stam=0;P.exhausted=true;P.hp-=2.5*dt;if(Math.random()<dt*2)toast('Você está se afogando!');if(P.hp<=0)die();}
+  }
   if(P.sprint){
     const stamDrain=17*wxMix(weather==='rain'?1.35:weather==='snow'?1.2:weather==='sand'?1.15:1)*(P._tsd||1);
     P.stam-=stamDrain*dt*(window.PROG?PROG.stamMul():1);if(P.stam<=0){P.stam=0;P.exhausted=true;}   // Exploracao: gasta menos folego por nivel
@@ -725,7 +729,7 @@ function updateP(dt){
     if(noiseT<=0){makeNoise(P.x,P.y,70);noiseT=.6;}
   }else{
     // Recupera mais rápido parado (30/s) do que andando (20/s)
-    const stamRegen=(P.moving?20:30)*(weather==='snow'?wxMix(0.8):1)*(P._tsr||1)*(P._sreg||1);
+    const stamRegen=(inWater&&P.moving?0:P.moving?20:30)   // nadando nao recupera folego*(weather==='snow'?wxMix(0.8):1)*(P._tsr||1)*(P._sreg||1);
     P.stam=Math.min(P._scap||100,P.stam+stamRegen*dt);
     if(P.exhausted&&P.stam>Math.min(20,(P._scap||100)-8))P.exhausted=false;
   }
