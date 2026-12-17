@@ -110,10 +110,12 @@ function iniciarCarga(){
   if(dica)dica.textContent=DICAS[(Math.random()*DICAS.length)|0];
   desenharCarga(0);pintarPct();
   load.classList.remove('hide');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>load.classList.add('visivel')));   // fade de entrada curto, sem corte seco do logo
   let frame=0;fireTimer=setInterval(()=>{frame^=1;desenharCarga(frame);},500/FATOR);
-  /* Ritmo natural em 4 s: trechos rapidos com pausinhas perto de 30, 60 e 85.
+  /* Ritmo natural em 4 s: segura em 0% por 0,75 s para a saida do logo nao
+     parecer corte, depois trechos rapidos com pausinhas perto de 30, 60 e 85.
      Cada passo sobe de 2 a 5 pontos, sem travar nos 90. */
-  const trechos=[[0,900,0,30],[1150,1900,30,60],[2150,2900,60,85],[3100,3850,85,100]];
+  const trechos=[[750,1450,0,30],[1650,2350,30,60],[2550,3200,60,85],[3350,3900,85,100]];
   const t0=performance.now();
   loadTimer=setInterval(()=>{
     const t=(performance.now()-t0)*FATOR;
