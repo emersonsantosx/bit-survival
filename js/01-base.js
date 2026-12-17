@@ -129,6 +129,21 @@ window.addEventListener('resize',resize);
    recalcular de novo logo depois da rotacao, e acompanhar a area visivel real (barras do sistema e camera). */
 window.addEventListener('orientationchange',()=>{setTimeout(resize,60);setTimeout(resize,300);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
+window.addEventListener('pageshow',resize);
+/* Autocorrecao da escala na abertura: no APK o WebView pode nascer com dimensoes de retrato ou viewport ainda
+   instavel e girar para paisagem sem disparar um resize aproveitavel. A tela ficava ampliada a partir do canto
+   superior esquerdo, sem gesto que desfizesse, e so fechar e reabrir resolvia. Nos primeiros segundos, conferir
+   as dimensoes reais e a escala visual; se mudaram desde o ultimo calculo, recalcular sozinho. */
+(function(){
+  let ultima='',vezes=0;
+  const conferir=()=>{
+    const vv=window.visualViewport;
+    const agora=[window.innerWidth,window.innerHeight,vv?Math.round(vv.width):0,vv?Math.round(vv.height):0,vv?Math.round(vv.scale*100):100].join('x');
+    if(agora!==ultima){ultima=agora;resize();}
+    if(++vezes<20)setTimeout(conferir,250);
+  };
+  setTimeout(conferir,120);
+})();
 
 /* ============ CONFIG ============ */
 const CFG={master:0.8,sfx:1.0,amb:0.6,rain:0.7,step:0.8,music:0.5,hud:true,minimap:true,dmgflash:true,screenflash:true,fullscreen:true,tracers:true,

@@ -51,6 +51,24 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; 24115RA8EG) AppleWebKit/537.36 (KHTM
   const rot = await pg.evaluate(() => document.documentElement.className);
   ok(/\bport\b/.test(rot) && !/\bland\b/.test(rot), 'ao girar para retrato a classe muda (' + rot.trim() + ')');
   await ctx.close();
+  // sequencia do APK: nasce em retrato (viewport errado) e estabiliza em paisagem; a escala se corrige sozinha
+  const c3 = await b.newContext({ viewport: { width: 411, height: 915 }, isMobile: true, hasTouch: true, userAgent: UA });
+  await c3.addInitScript(() => { window.__emeryAuto = true; });
+  const p3 = await c3.newPage(); await p3.goto('file://' + file); await p3.waitForTimeout(400);
+  await p3.setViewportSize({ width: 800, height: 360 });   // gira e estabiliza menor que a referencia
+  await p3.waitForTimeout(900);                            // autocorrecao confere a cada 250 ms
+  const seq = await p3.evaluate(() => {
+    document.getElementById('menu').classList.add('hasSave');
+    const btns = [...document.querySelectorAll('#menu .menu-btn')]
+      .filter(e => getComputedStyle(e).display !== 'none')
+      .map(e => { const r = e.getBoundingClientRect(); return { id: e.id, top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
+    return { cls: document.documentElement.className, UIS,
+      fora: btns.filter(x => x.top < 0 || x.bottom > innerHeight || x.left < 0 || x.right > innerWidth).map(x => x.id),
+      n: btns.length };
+  });
+  ok(/\bland\b/.test(seq.cls) && seq.UIS > .85 && seq.UIS < .9 && seq.n === 6 && seq.fora.length === 0,
+    'nascer em retrato e estabilizar em paisagem corrige escala e botoes ' + JSON.stringify(seq));
+  await c3.close();
   // menu com save (botao CONTINUAR) cabe inteiro, sem corte, nas alturas de celular testadas
   for (const [w, h] of [[915, 411], [800, 360], [640, 320], [800, 300]]) {
     const c2 = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, userAgent: UA });
