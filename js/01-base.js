@@ -71,14 +71,19 @@ function applyUiScale(){
      continua sendo o viewport de layout e a interface e desenhada para uma tela maior que a que o jogador ve.
      Quem manda na escala e nas telas fixas e o visualViewport: largura, altura e deslocamento visiveis. */
   const vv=window.visualViewport;
-  const vw=vv&&vv.width>0?vv.width:iw,vh=vv&&vv.height>0?vv.height:ih;
+  /* Alguns WebView reportam vv.width/height iguais ao viewport de layout mesmo com scale maior que 1
+     (print do Samsung na 1.43.5: painel de Novidades comecando em 23% da largura e estourando a direita,
+     exatamente como se a tela tivesse 915 px e so 678 estivessem visiveis). A area visivel em px de
+     layout tambem sai de innerWidth/scale: vale o menor dos dois numeros, nunca o maior. */
+  const vs=vv&&vv.scale>0?vv.scale:1;
+  const vw=Math.min(vv&&vv.width>0?vv.width:iw,iw/vs),vh=Math.min(vv&&vv.height>0?vv.height:ih,ih/vs);
   const vl=vv?vv.offsetLeft||0:0,vt=vv?vv.offsetTop||0:0;
   let coarse=true;try{coarse=window.matchMedia('(pointer:coarse)').matches||window.matchMedia('(hover:none)').matches;}catch(e){}
   UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,Math.min(vw,vh)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
   UIS=Math.round(UIS*CFG.ui*100)/100;   // ajuste do jogador (CONFIGURACOES > tamanho da interface)
-  /* Teto pelo espaco visivel real: o menu de referencia precisa de cerca de 700 px de largura e 308 de
+  /* Teto pelo espaco visivel real: o menu de referencia precisa de 776 px de largura (card do menu de 760 mais margens) e 308 de
      altura por unidade de escala; acima disso o ajuste do jogador e limitado para nada sair da tela. */
-  if(coarse)UIS=Math.round(Math.min(UIS,vw/700,vh/308)*100)/100;
+  if(coarse)UIS=Math.round(Math.min(UIS,vw/776,vh/308)*100)/100;
   try{
     const el=document.documentElement,keep=el.className.split(/\s+/).filter(x=>x&&!/^(land|port|hle\d+|wle\d+)$/.test(x));
     el.className=keep.concat(uiClasses(vw,vh,UIS)).join(' ');
@@ -138,7 +143,10 @@ function toCanvasXY(e){
 }
 window.__escalaDiag=()=>{const vv=window.visualViewport;return{innerWidth:window.innerWidth,innerHeight:window.innerHeight,
   visualWidth:vv?Math.round(vv.width):null,visualHeight:vv?Math.round(vv.height):null,visualScale:vv?+vv.scale.toFixed(3):null,
-  offsetLeft:vv?Math.round(vv.offsetLeft):null,offsetTop:vv?Math.round(vv.offsetTop):null,dpr:window.devicePixelRatio,UIS,CFG_ui:CFG.ui};};
+  offsetLeft:vv?Math.round(vv.offsetLeft):null,offsetTop:vv?Math.round(vv.offsetTop):null,dpr:window.devicePixelRatio,UIS,CFG_ui:CFG.ui,
+  usadoW:Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vvw'))||0),
+  usadoH:Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vvh'))||0),
+  telaW:screen.width,telaH:screen.height,classes:document.documentElement.className};};
 window.addEventListener('resize',resize);
 /* Ao abrir o app o WebView pode nascer em retrato e girar para paisagem com o resize chegando antes do tamanho final:
    recalcular de novo logo depois da rotacao, e acompanhar a area visivel real (barras do sistema e camera). */
@@ -153,7 +161,7 @@ window.addEventListener('pageshow',resize);
   let ultima='',vezes=0;
   const conferir=()=>{
     const vv=window.visualViewport;
-    const agora=[window.innerWidth,window.innerHeight,vv?Math.round(vv.width):0,vv?Math.round(vv.height):0,vv?Math.round(vv.scale*100):100].join('x');
+    const agora=[window.innerWidth,window.innerHeight,vv?Math.round(vv.width):0,vv?Math.round(vv.height):0,vv?Math.round(vv.scale*100):100,vv?Math.round(vv.offsetLeft):0,vv?Math.round(vv.offsetTop):0].join('x');
     if(agora!==ultima){ultima=agora;resize();}
     if(++vezes<20)setTimeout(conferir,250);
   };

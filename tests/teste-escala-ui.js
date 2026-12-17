@@ -123,5 +123,51 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; 24115RA8EG) AppleWebKit/537.36 (KHTM
     ok(m.fora.length === 0, 'CFG.ui=1.3 cabe em ' + w + 'x' + h + ' (UIS ' + m.UIS + ', fora: ' + (m.fora.join(',') || 'nenhum') + ')');
     await cm.close();
   }
+  // RAIZ (print do Samsung na 1.43.5): WebView reporta visualViewport.width igual ao layout (915)
+  // mesmo com scale 1,35. Antes o painel de Novidades comecava em x=158 (23% da area visivel de
+  // 678) e terminava em x=758, fora da tela, igual ao print. A area visivel tambem sai de
+  // innerWidth/scale, e nenhuma tela pode estourar a area visivel em nenhuma combinacao.
+  for (const cfgUi of [1, 1.15, 1.3]) {
+    const cr = await b.newContext({ viewport: { width: 915, height: 411 }, isMobile: true, hasTouch: true, userAgent: UA });
+    await cr.addInitScript(u => {
+      localStorage.setItem('minisurv_cfg', JSON.stringify({ ui: u, cfgv: 3 }));
+      window.__emeryAuto = true; window.__novidadesAuto = true;
+      const vv = { width: 915, height: 411, scale: 1.35, offsetLeft: 0, offsetTop: 0, addEventListener() {}, removeEventListener() {} };
+      Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+    }, cfgUi);
+    const pr = await cr.newPage(); await pr.goto('file://' + file); await pr.waitForTimeout(400);
+    const r = await pr.evaluate(() => {
+      const VW = 678, VH = 304;
+      const ids = ['emerySplash','menu','newsscr','privscr','mapscreen','slotscreen','skinscreen','achscreen',
+        'mpscreen','mphostscreen','mpjoinscreen','mplobby','configscreen','invscr','stashscr','craftscr',
+        'rewardscr','pausescr','skillscr','deadscr','bigmap','hud'];
+      const fora = [];
+      for (const id of ids) {
+        document.querySelectorAll('.screen,#bigmap').forEach(e => e.classList.add('hide'));
+        const el = document.getElementById(id); if (!el) { fora.push(id + ':ausente'); continue; }
+        el.classList.remove('hide');
+        if (id === 'menu') el.classList.add('hasSave');
+        const card = el.querySelector('.card,.news-card,.priv-card,.bmbox') || el;
+        const c = card.getBoundingClientRect();
+        if (c.left < -1 || c.top < -1 || c.right > VW + 1 || c.bottom > VH + 1)
+          fora.push(id + ':' + [c.left, c.top, c.right, c.bottom].map(Math.round).join(','));
+      }
+      document.querySelectorAll('.screen').forEach(e => e.classList.add('hide'));
+      const menu = document.getElementById('menu'); menu.classList.remove('hide');
+      const btnsFora = [...document.querySelectorAll('#menu .menu-btn')]
+        .filter(e => getComputedStyle(e).display !== 'none')
+        .filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > VW || r.bottom > VH; })
+        .map(e => e.id);
+      menu.classList.add('hide');
+      const news = document.getElementById('newsscr'); news.classList.remove('hide');
+      const data = news.querySelector('.news-head small');
+      const dr = data ? data.getBoundingClientRect() : null;
+      return { UIS, diag: window.__escalaDiag(), fora, btnsFora,
+        data: dr ? [dr.left, dr.right].map(Math.round) : null, dataTexto: data ? data.textContent : '' };
+    });
+    ok(r.fora.length === 0 && r.btnsFora.length === 0 && r.data && r.data[1] <= 678 && r.diag.usadoW === 678,
+      'raiz do zoom com CFG.ui=' + cfgUi + ': todas as telas cabem na area visivel ' + JSON.stringify(r));
+    await cr.close();
+  }
   await b.close(); process.exit(bad ? 1 : 0);
 })();

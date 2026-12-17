@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
   const num = v => v.split('.').reduce((a, n) => a * 1000 + +n, 0);
   ok(r.vers.every((v, i) => /^\d+\.\d+\.\d+$/.test(v) && (!i || num(v) < num(r.vers[i - 1]))), 'versoes no formato X.Y.Z, da mais nova para a mais antiga');
   ok(r.aberta && r.blocos === r.vers.length && r.abertas === 1, 'na primeira entrada abre sozinha, so com a versao atual expandida');
-  ok(r.botao === 'v' + r.v, 'o menu mostra a versao atual com v minusculo');
+  ok(r.botao === 'v' + r.v, 'o menu mostra a versao atual');
   const caixa = () => pg.evaluate(() => { const c = document.querySelector('.news-card').getBoundingClientRect(), f = document.getElementById('newsClose').getBoundingClientRect();
     return { dentro: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth, fechar: f.top >= 0 && f.bottom <= innerHeight }; });
   let c = await caixa(); ok(c.dentro && c.fechar, 'o painel e o botao CONTINUAR cabem na tela');
