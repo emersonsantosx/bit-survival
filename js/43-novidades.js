@@ -7,6 +7,9 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+  {v:'1.43.4',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
   {v:'1.43.3',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
    'Ajustes e melhorias no jogo.'
   ]},
@@ -428,7 +431,7 @@ function montar(){
 const aberta=()=>!el('newsscr').classList.contains('hide');
 function abrir(){montar();el('newsscr').classList.remove('hide');el('newsList').scrollTop=0;}
 function fechar(){if(!aberta())return;marcar();el('newsscr').classList.add('hide');}
-el('btnNews').querySelector('b').textContent='v'+VERSAO;
+el('btnNews').querySelector('b').textContent='V'+VERSAO;
 el('btnNews').addEventListener('click',()=>{try{aud();}catch(e){}abrir();});
 el('newsClose').addEventListener('click',fechar);
 window.addEventListener('keydown',e=>{
