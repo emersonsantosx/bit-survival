@@ -60,3 +60,12 @@ try {
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
+
+// O Capacitor gera um cordova.js de compatibilidade em assets/public a cada sync.
+// O jogo nao usa plugin Cordova nenhum, entao ele nao entra no APK nem no AAB.
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
+    doFirst {
+        delete file('src/main/assets/public/cordova.js')
+        delete file('src/main/assets/public/cordova_plugins.js')
+    }
+}
