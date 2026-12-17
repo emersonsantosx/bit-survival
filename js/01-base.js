@@ -81,9 +81,9 @@ function applyUiScale(){
   let coarse=true;try{coarse=window.matchMedia('(pointer:coarse)').matches||window.matchMedia('(hover:none)').matches;}catch(e){}
   UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,Math.min(vw,vh)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
   UIS=Math.round(UIS*CFG.ui*100)/100;   // ajuste do jogador (CONFIGURACOES > tamanho da interface)
-  /* Teto pelo espaco visivel real: o menu de referencia precisa de 776 px de largura (card do menu de 760 mais margens) e 308 de
+  /* Teto pelo espaco visivel real: a referencia precisa de 700 px de largura e 308 de
      altura por unidade de escala; acima disso o ajuste do jogador e limitado para nada sair da tela. */
-  if(coarse)UIS=Math.round(Math.min(UIS,vw/776,vh/308)*100)/100;
+  if(coarse)UIS=Math.round(Math.min(UIS,vw/700,vh/308)*100)/100;
   try{
     const el=document.documentElement,keep=el.className.split(/\s+/).filter(x=>x&&!/^(land|port|hle\d+|wle\d+)$/.test(x));
     el.className=keep.concat(uiClasses(vw,vh,UIS)).join(' ');
