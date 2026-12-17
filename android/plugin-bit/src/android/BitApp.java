@@ -104,15 +104,17 @@ public class BitApp extends CordovaPlugin {
     /** Pagina carregada (inclusive reabertura com o WebView reaproveitado): reaplicar a trava de
         zoom e a tela cheia, que podem ter sido aplicadas antes da pagina existir ou desfeitas. */
     @Override
-    public void onPageFinished(String url) {
-        super.onPageFinished(url);
-        cordova.getActivity().runOnUiThread(() -> {
-            telaCheia();
-            if (webView.getView() instanceof WebView) {
-                travarZoom((WebView) webView.getView());
-            }
-            avisar(true);
-        });
+    public Object onMessage(String id, Object dados) {
+        if ("onPageFinished".equals(id)) {
+            cordova.getActivity().runOnUiThread(() -> {
+                telaCheia();
+                if (webView.getView() instanceof WebView) {
+                    travarZoom((WebView) webView.getView());
+                }
+                avisar(true);
+            });
+        }
+        return super.onMessage(id, dados);
     }
 
     @Override
