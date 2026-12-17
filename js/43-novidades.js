@@ -2,7 +2,7 @@
      MAJOR (2.0.0) = save antigo deixa de funcionar (o multiplayer ja exige a mesma versao, ver js/44-versao.js)
      MINOR (1.3.0) = conteudo ou funcao nova
      PATCH (1.2.1) = correcao ou ajuste
-   Cada PR que muda o jogo: nova entrada NO TOPO, e o mesmo numero no config.xml, no package.json e nos ?v= do index.html (tests/teste-novidades.js confere).
+   Cada PR que muda o jogo: nova entrada NO TOPO, e o mesmo numero no package.json (o Android le a versao dele) e nos ?v= do index.html (tests/teste-novidades.js confere).
    Texto para o jogador (com acentos), sem detalhe tecnico. PR so de teste ou documentacao nao muda a versao.
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){

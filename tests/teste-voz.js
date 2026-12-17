@@ -181,7 +181,7 @@ function microfoneFalso() {
 
   const src = f => fs.readFileSync(path.join(root, f), 'utf8');
   ok(/js\/59-voz\.js\?v=/.test(src('index.html')) && /css\/voz\.css\?v=/.test(src('index.html')), 'index.html carrega js/59-voz.js e css/voz.css');
-  const plugin = src('android/plugin-bit/plugin.xml');
+  const plugin = src('android/app/src/main/AndroidManifest.xml');
   ok(/RECORD_AUDIO/.test(plugin) && /MODIFY_AUDIO_SETTINGS/.test(plugin) && /hardware\.microphone" android:required="false"/.test(plugin), 'o app Android declara o microfone, sem exigir que o aparelho tenha');
   ok(!/minisurv_voz/.test(src('js/54-backup.js')), 'a escolha do microfone e de cada aparelho (fora do backup)');
   await b.close(); console.log(bad ? '\n' + bad + ' falha(s)' : '\nTodos os testes passaram'); process.exit(bad ? 1 : 0);

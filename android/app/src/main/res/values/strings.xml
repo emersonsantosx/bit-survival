@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bit Survival</string>
+    <string name="title_activity_main">Bit Survival</string>
+    <string name="package_name">com.bitsurvival.game</string>
+    <string name="custom_url_scheme">com.bitsurvival.game</string>
+</resources>

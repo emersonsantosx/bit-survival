@@ -1,4 +1,4 @@
-/* App Android (tools/preparar-apk.js + android/app.js), simulado no navegador com um cordova.js falso:
+/* App Android (tools/preparar-apk.js + ponte/app.js), simulado no navegador com uma ponte falsa do Capacitor:
    o link do jogo nao muda; no app somem a tela "gire o celular" e o botao de tela cheia, VOLTAR fecha o que esta aberto / pausa / pede
    confirmacao para sair, minimizar pausa o solo e guarda o progresso, e camera e teclado afastam a HUD e o campo de texto.
    Uso: node tests/teste-apk.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
@@ -21,37 +21,52 @@ const { chromium } = require('playwright');
   const app = f => fs.readFileSync(path.join(www, f), 'utf8');
   ok(!/<(link|script)\b[^>]*(href|src)="https?:/.test(app('index.html')), 'o app nao carrega nada da internet ao abrir');
   ok(/url\('vendor\/press-start-2p-latin-400-normal\.woff2'\)/.test(app('css/fonte-telas.css')) && fs.existsSync(path.join(www, 'css/vendor/press-start-2p-latin-400-normal.woff2')), 'a fonte das telas vai dentro do app');
-  const cfg = fs.readFileSync(path.join(__dirname, '..', 'config.xml'), 'utf8');
-  ok(/<name>Bit Survival<\/name>/.test(cfg) && cfg.includes('version="' + require('../package.json').version + '"'), 'nome "Bit Survival" e mesma versao no config.xml e no package.json');
+  const capCfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'capacitor.config.json'), 'utf8'));
+  ok(capCfg.appName === 'Bit Survival' && capCfg.appId === 'com.bitsurvival.game' && capCfg.webDir === 'www', 'Capacitor: nome "Bit Survival", pacote com.bitsurvival.game e pasta www');
+  ok(capCfg.server.androidScheme === 'https' && capCfg.server.hostname === 'localhost', 'a origem continua https://localhost, a mesma do Cordova: o save sobrevive a atualizacao por cima');
+  ok(!fs.existsSync(path.join(__dirname, '..', 'config.xml')), 'o config.xml do Cordova saiu');
   const url = fs.readFileSync(path.join(__dirname, '..', 'js', '12-crafting-multiplayer.js'), 'utf8').match(/peerjs@([\d.]+)\//)[1];
   const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build.yml'), 'utf8');
   ok(wf.includes('peerjs@' + url), 'o app usa a mesma versao do PeerJS que o link (' + url + ')');
   /* ---- Play Store: API 36, AAB assinado, e-mail e politica de privacidade ---- */
-  ok(/cordova platform add android@15\.\d+\.\d+/.test(wf) && wf.includes("targetSdkVersion:'36'") && wf.includes('platforms;android-36'), 'o workflow compila para a API 36 (Android 16) com o cordova-android 15 e confere o alvo no APK');
-  ok(wf.includes('--packageType=bundle') && wf.includes('tools/assinar-aab.sh') && /-aab\b/.test(wf), 'o workflow gera, assina e guarda o AAB');
+  ok(/npx cap sync android/.test(wf) && wf.includes("targetSdkVersion:'36'") && wf.includes('platforms;android-37'), 'o workflow sincroniza o Capacitor, compila contra a API 37 e confere o alvo API 36 no APK');
+  const variaveis = fs.readFileSync(path.join(__dirname, '..', 'android', 'variables.gradle'), 'utf8');
+  ok(/targetSdkVersion = 36/.test(variaveis) && /compileSdkVersion = 37/.test(variaveis), 'alvo API 36 (Android 16), compilando contra a 37');
+  ok(wf.includes('gradlew bundleRelease') && wf.includes('tools/assinar-aab.sh') && /-aab\b/.test(wf), 'o workflow gera, assina e guarda o AAB');
   const aab = fs.readFileSync(path.join(__dirname, '..', 'tools', 'assinar-aab.sh'), 'utf8');
-  ok(aab.includes('-storepass:env CHAVE_SENHA') && !/-(store|key)pass\s+[^\s]/.test(aab) && aab.includes('android/assinatura.sha256') && /saida nao/.test(aab), 'o AAB so e assinado com a chave fixa dos segredos (nunca temporaria) e a senha nunca vai na linha de comando');
-  const email = (cfg.match(/<author email="([^"]*)"/) || [])[1] || '';
-  ok(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email) && !/example\.com/.test(cfg), 'config.xml com e-mail de contato real (' + email + ')');
-  ok(cfg.includes('<preference name="BackgroundColor" value="#ffffffff" />') && cfg.includes('<preference name="AndroidWindowSplashScreenBackground" value="#FFFFFF" />') && cfg.includes('<preference name="AndroidWindowSplashScreenIconBackgroundColor" value="#FFFFFF" />'), 'splash do sistema com fundo branco, emendando na abertura emery.');
-  const splashIcon = fs.readFileSync(path.join(__dirname, '..', 'res', 'splash', 'android', 'transparente.xml'), 'utf8');
-  ok(cfg.includes('<preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/splash/android/transparente.xml" />') && splashIcon.includes('android:fillColor="#00000000"'), 'splash do sistema sem o icone padrao do Cordova: vetor transparente');
-  const bitApp = fs.readFileSync(path.join(__dirname, '..', 'android', 'plugin-bit', 'src', 'android', 'BitApp.java'), 'utf8');
+  ok(aab.includes('-storepass:env CHAVE_SENHA') && !/-(store|key)pass\s+[^\s]/.test(aab) && aab.includes('assinatura.sha256') && /saida nao/.test(aab), 'o AAB so e assinado com a chave fixa dos segredos (nunca temporaria) e a senha nunca vai na linha de comando');
+  const estilos = fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'res', 'values', 'styles.xml'), 'utf8');
+  ok(estilos.includes('android:windowSplashScreenBackground">#FFFFFF<') && estilos.includes('android:windowSplashScreenIconBackgroundColor">#FFFFFF<') && estilos.includes('android:windowBackground">#FFFFFF<'), 'splash do sistema com fundo branco, emendando na abertura emery.');
+  const splashIcon = fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'res', 'drawable', 'transparente.xml'), 'utf8');
+  ok(estilos.includes('android:windowSplashScreenAnimatedIcon">@drawable/transparente<') && splashIcon.includes('android:fillColor="#00000000"'), 'splash do sistema sem icone: vetor transparente');
+  const bitApp = fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java', 'com', 'bitsurvival', 'game', 'BitAppPlugin.java'), 'utf8');
   ok(bitApp.includes('setSupportZoom(false)') && bitApp.includes('setBuiltInZoomControls(false)') &&
      bitApp.includes('setInitialScale(100)') && bitApp.includes('setTextZoom(100)'),
      'plugin Android trava o zoom do WebView: escala inicial 100, sem zoom de gesto nem de texto');
-  ok(cfg.includes('xmlns:android=') && /<application android:appCategory="game"\s*\/>/.test(cfg), 'o app se declara jogo (Android 16 ignora a trava de orientacao em tablets, menos em jogos)');
+  ok(bitApp.includes('setMediaPlaybackRequiresUserGesture(false)'), 'o som da abertura toca sem toque na tela');
+  const manifesto = fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
+  ok(manifesto.includes('android:appCategory="game"'), 'o app se declara jogo (Android 16 ignora a trava de orientacao em tablets, menos em jogos)');
+  ok(manifesto.includes('android:screenOrientation="sensorLandscape"'), 'paisagem travada nos dois lados');
+  for (const perm of ['INTERNET', 'ACCESS_NETWORK_STATE', 'VIBRATE', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS']) {
+    ok(manifesto.includes('android.permission.' + perm), 'permissao declarada: ' + perm);
+  }
   const priv = fs.readFileSync(path.join(__dirname, '..', 'privacidade.html'), 'utf8');
-  ok(priv.includes('lang="pt-BR"') && priv.includes(email) && !/<script|<link[^>]*href="https?:/i.test(priv), 'politica de privacidade: pagina propria, com o e-mail do config.xml e sem carregar nada de fora');
-  ok(/PeerJS/.test(priv) && /STUN/.test(priv) && /TURN/.test(priv) && /config\.xml/.test(priv) && /Vibra/.test(priv) && /an[uú]ncios/i.test(priv), 'a politica cita o que o jogo usa da internet (PeerJS, STUN, TURN, versao), a vibracao e a ausencia de anuncios');
-  fs.writeFileSync(path.join(www, 'cordova.js'), `window.__saiu=0;window.__plug=[];window.cordova={exec:(ok,er,s,a)=>{window.__plug.push(s+'.'+a);window.__tela=ok;}};
-    navigator.app={exitApp:()=>window.__saiu++};window.addEventListener('load',()=>setTimeout(()=>document.dispatchEvent(new Event('deviceready')),0));`);
+  const email = (priv.match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i) || [])[0] || '';
+  ok(priv.includes('lang="pt-BR"') && /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email) && !/example\.com/.test(priv) && !/<script|<link[^>]*href="https?:/i.test(priv), 'politica de privacidade: pagina propria, com e-mail de contato real (' + email + ') e sem carregar nada de fora');
+  ok(/PeerJS/.test(priv) && /STUN/.test(priv) && /TURN/.test(priv) && /package\.json/.test(priv) && /Vibra/.test(priv) && /an[uú]ncios/i.test(priv), 'a politica cita o que o jogo usa da internet (PeerJS, STUN, TURN, versao), a vibracao e a ausencia de anuncios');
+  /* ponte falsa do Capacitor, no formato da de verdade: entra antes do js/apk.js, como no app */
+  const ponteFalsa = `<script>window.__saiu=0;window.__plug=[];window.__eventos={};
+    window.Capacitor={Plugins:{
+      App:{addListener:(n,fn)=>{window.__eventos[n]=fn;},exitApp:()=>window.__saiu++},
+      BitApp:{addListener:(n,fn)=>{window.__tela=fn;},observar:()=>{window.__plug.push('BitApp.observar');return Promise.resolve();},salvar:()=>Promise.resolve()}
+    }};</script>`;
+  fs.writeFileSync(path.join(www, 'index.html'), app('index.html').replace('<script src="js/apk.js"></script>', ponteFalsa + '\n<script src="js/apk.js"></script>'));
   ok(!/cordova\.js|apk\.js/.test(fs.readFileSync(file, 'utf8')), 'o link do jogo nao carrega nada do app');
   const b = await chromium.launch();
   const ctxOpt = { viewport: { width: 800, height: 360 }, hasTouch: true, isMobile: true };
   const pg = await (await b.newContext(ctxOpt)).newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + path.join(www, 'index.html')); await pg.waitForTimeout(500);
-  const voltar = () => pg.evaluate(() => document.dispatchEvent(new Event('backbutton')));
+  const voltar = () => pg.evaluate(() => window.__eventos.backButton());
   const vis = id => pg.evaluate(id => !document.getElementById(id).classList.contains('hide'), id);
   const css = (q, p) => pg.evaluate(([q, p]) => getComputedStyle(document.querySelector(q))[p], [q, p]);
   ok((await pg.evaluate(() => window.__plug.join())) === 'BitApp.observar', 'o jogo pede ao Android os dados da camera e do teclado');
@@ -114,10 +129,10 @@ const { chromium } = require('playwright');
   ok((await css('#mpjoinscreen', 'transform')) === 'none', 'teclado fechado: a tela volta ao lugar');
   /* ---- minimizar ---- */
   await pg.evaluate(() => { localStorage.clear(); selectedMap = 'forest'; pendingSlot = 1; startGame(); zombies.length = 0; P.x += 7; });
-  await pg.evaluate(() => document.dispatchEvent(new Event('pause')));
+  await pg.evaluate(() => window.__eventos.pause());
   ok(await st() === 'pause' && await pg.evaluate(() => Object.keys(localStorage).some(k => (localStorage.getItem(k) || '').length > 500)), 'minimizar pausa o solo e guarda o progresso');
-  await pg.evaluate(() => document.dispatchEvent(new Event('resume'))); ok(await st() === 'pause', 'ao voltar, o jogo espera em pausa');
-  await pg.evaluate(() => { document.getElementById('pausescr').classList.add('hide'); state = 'play'; MP.active = true; MP.isHost = false; document.dispatchEvent(new Event('pause')); });
+  await pg.evaluate(() => window.__eventos.resume()); ok(await st() === 'pause', 'ao voltar, o jogo espera em pausa');
+  await pg.evaluate(() => { document.getElementById('pausescr').classList.add('hide'); state = 'play'; MP.active = true; MP.isHost = false; window.__eventos.pause(); });
   ok(await st() === 'play', 'no multiplayer a partida continua');
   ok(!errs.length, 'sem erros de script ' + errs.join('|'));
   await b.close(); fs.rmSync(www, { recursive: true, force: true }); fs.rmSync(nm, { recursive: true, force: true }); process.exit(bad ? 1 : 0);

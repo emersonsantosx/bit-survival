@@ -1,4 +1,4 @@
-/* Versao desatualizada (js/44-versao.js): le o config.xml publicado sem cache, avisa no multiplayer, botao ATUALIZAR AGORA (so no navegador)
+/* Versao desatualizada (js/44-versao.js): le o package.json publicado sem cache, avisa no multiplayer, botao ATUALIZAR AGORA (so no navegador)
    e sala so com a mesma versao, dizendo quem precisa atualizar. Serve o jogo por um servidor local, como o link.
    Uso: node tests/teste-versao.js. Sai com codigo 1 se algo falhar. */
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     pedidos.push(q.url);
     if (!f.startsWith(root + path.sep) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); }
     let corpo = fs.readFileSync(f);
-    if (u.pathname === '/config.xml' && publicada) corpo = String(corpo).replace(/(<widget[^>]*\sversion=")[^"]+/, '$1' + publicada);
+    if (u.pathname === '/package.json' && publicada) corpo = String(corpo).replace(/("version"\s*:\s*")[^"]+/, '$1' + publicada);
     s.writeHead(200, { 'Content-Type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] || 'text/xml', 'Cache-Control': 'max-age=600' });
     s.end(corpo);
   });
@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
   const abrir = async (app) => {
     const ctx = await b.newContext({ viewport: { width: 640, height: 320 }, hasTouch: true, isMobile: true });
     await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
-    if (app) await ctx.addInitScript(() => { window.cordova = {}; window.__versaoPublicada = '9.9.9'; });
+    if (app) await ctx.addInitScript(() => { window.Capacitor = {}; window.__versaoPublicada = '9.9.9'; });
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
     await pg.goto(link); await pg.waitForTimeout(300); return pg;
   };
@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
   let pg = await abrir();
   ok(await pg.evaluate(() => VERSAO_JOGO.comparar('1.9.0', '1.10.0') < 0 && VERSAO_JOGO.comparar('2.0.0', '1.99.99') > 0 && VERSAO_JOGO.comparar('', '1.0.0') < 0 && VERSAO_JOGO.limpa('<b>') === ''), 'compara versoes por numero e descarta texto estranho');
   await multi(pg);
-  ok(pedidos.some(u => u.startsWith('/config.xml?agora=')), 'abrir o multiplayer consulta a versao publicada sem cache');
+  ok(pedidos.some(u => u.startsWith('/package.json?agora=')), 'abrir o multiplayer consulta a versao publicada sem cache');
   ok(!(await visivel(pg, 'mpVer')), 'em dia: nenhum aviso');
   await pg.context().close();
 

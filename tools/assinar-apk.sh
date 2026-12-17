@@ -30,8 +30,8 @@ fi
 DIGITAL=$(grep -m1 "certificate SHA-256 digest" "$TMP/certificado.txt" | awk '{print $NF}')
 echo "Chave $TIPO, certificado SHA-256: $DIGITAL"
 if [ "$TIPO" = fixa ]; then
-  ESPERADA=$(tr -d ':[:space:]' < "$RAIZ/android/assinatura.sha256" | tr 'A-F' 'a-f')
-  [ "$DIGITAL" = "$ESPERADA" ] || erro "A chave dos segredos nao e a do jogo (android/assinatura.sha256)"
+  ESPERADA=$(tr -d ':[:space:]' < "$RAIZ/assinatura.sha256" | tr 'A-F' 'a-f')
+  [ "$DIGITAL" = "$ESPERADA" ] || erro "A chave dos segredos nao e a do jogo (assinatura.sha256)"
   SUFIXO=
 else
   SUFIXO=-chave-temporaria

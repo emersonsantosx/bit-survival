@@ -11,7 +11,7 @@ const M={x:0,y:0,has:false};            // mouse em coordenadas do canvas
 let hintShown=false,wheelT=0;
 const typing=e=>{const t=e&&e.target;return !!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable));};
 function detect(){
-  if(window.cordova||window.Capacitor||IS_MOBILE)return false;
+  if(window.Capacitor||IS_MOBILE)return false;
   let coarse=false,hover=true;
   try{coarse=matchMedia('(pointer:coarse)').matches;hover=matchMedia('(hover:hover)').matches;}catch(e){}
   return !coarse&&hover;
@@ -54,11 +54,11 @@ const HOLD={KeyB:'hoe'};
 /* ---- quem muda o modo ---- */
 document.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'||e.pointerType==='pen'){if(KBM)setInputMode(false);}
-  else if(e.pointerType==='mouse'&&!IS_MOBILE&&!KBM&&!window.cordova)setInputMode(true);
+  else if(e.pointerType==='mouse'&&!IS_MOBILE&&!KBM&&!window.Capacitor)setInputMode(true);
 },true);
 document.addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse')return;
-  if(!KBM&&!IS_MOBILE&&!window.cordova&&(e.movementX||e.movementY))setInputMode(true);
+  if(!KBM&&!IS_MOBILE&&!window.Capacitor&&(e.movementX||e.movementY))setInputMode(true);
   if(!KBM)return;
   const p=toCanvasXY(e);M.x=p.x;M.y=p.y;M.has=true;
 },true);
@@ -89,7 +89,7 @@ window.addEventListener('wheel',e=>{
 window.addEventListener('keydown',e=>{
   if(typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;   // Ctrl+W, Alt+tab etc. continuam sendo do navegador
   const gameKey=/^(Key[A-Z]|Digit\d|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right)|Tab|F1)$/.test(e.code);
-  if(gameKey&&!KBM&&!IS_MOBILE&&!window.cordova&&(state==='play'||state==='pause'))setInputMode(true);   // apertou tecla: e teclado
+  if(gameKey&&!KBM&&!IS_MOBILE&&!window.Capacitor&&(state==='play'||state==='pause'))setInputMode(true);   // apertou tecla: e teclado
   if(!KBM)return;
   if(keysOpen()){
     if(e.code==='Escape'||e.code==='KeyH'||e.code==='F1'||e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();keysClose();}

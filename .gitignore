@@ -3,3 +3,6 @@ node_modules/
 *.p12
 *.jks
 *.keystore
+# pasta do app montada por tools/preparar-apk.js e pacotes baixados no build
+www/
+vendor/

@@ -1,6 +1,6 @@
-/* Icones do app (config.xml, res/icon, tools/gerar-icones.py): Android adaptavel com fundo, frente e monocromatico em todas as densidades,
+/* Icones do app (android/app/src/main/res, res/icon, tools/gerar-icones.py): Android adaptavel com fundo, frente e monocromatico em todas as densidades,
    fogueira centrada dentro da area segura (circulo de 66 dp), sem canto arredondado nem mascara na arte, iOS sem transparencia, arquivos das lojas,
-   e a CI copiando res/. Nao precisa de navegador. Uso: node tests/teste-icones.js */
+   e a CI compilando com o Capacitor. Nao precisa de navegador. Uso: node tests/teste-icones.js */
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const raiz = path.join(__dirname, '..');
 let bad = 0;
@@ -31,28 +31,21 @@ function png(rel) {
   }
   return { w, h, alpha: ct === 6, bpp, px, at: (x, y) => Array.from(px.subarray((y * w + x) * bpp, (y * w + x) * bpp + bpp)) };
 }
-const cfg = fs.readFileSync(path.join(raiz, 'config.xml'), 'utf8');
 const dens = { ldpi: .75, mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 const BG = [0x17, 0x1a, 0x20];   // o mesmo tom do fundo do menu principal (#menu em css/estilo.css)
 
 /* o fundo do icone e o do menu principal do jogo */
 ok(/#menu\{background:#171A20/i.test(fs.readFileSync(path.join(raiz, 'css/estilo.css'), 'utf8')), 'o fundo do menu principal continua #171A20 (o icone usa o mesmo tom)');
 
-/* --- Android --- */
-const andr = cfg.slice(cfg.indexOf('<platform name="android">'), cfg.indexOf('</platform>', cfg.indexOf('<platform name="android">')));
+/* --- Android: o que vai no APK mora em android/app/src/main/res/mipmap-*, copiado de res/icon pelo script --- */
+require('child_process').execFileSync(process.execPath, [path.join(raiz, 'tools', 'copiar-icones-android.js')]);
 let fgArea = {};
 for (const d in dens) {
   const k = dens[d], lado = Math.round(108 * k), leg = Math.round(48 * k);
-  const tag = new RegExp('<icon density="' + d + '"[^>]*>').exec(andr);
-  ok(!!tag, d + ': entrada <icon> no config.xml');
-  if (!tag) continue;
-  const at = n => new RegExp(n + '="([^"]+)"').exec(tag[0]);
-  const names = { background: at('background'), foreground: at('foreground'), monochrome: at('monochrome'), src: at('src') };
-  ok(names.background && names.foreground && names.monochrome && names.src, d + ': fundo, frente, monocromatico e quadrado de reserva declarados');
-  if (!(names.background && names.foreground && names.monochrome && names.src)) continue;
-  const rel = n => names[n][1];
-  for (const n in names) ok(fs.existsSync(path.join(raiz, rel(n))), d + ': existe ' + rel(n));
-  const bg = png(rel('background')), fg = png(rel('foreground')), mo = png(rel('monochrome')), lg = png(rel('src'));
+  const rel = nome => 'android/app/src/main/res/mipmap-' + d + '/' + nome;
+  const names = { background: rel('ic_launcher_background.png'), foreground: rel('ic_launcher_foreground.png'), monochrome: rel('ic_launcher_monochrome.png'), src: rel('ic_launcher.png') };
+  for (const n in names) ok(fs.existsSync(path.join(raiz, names[n])), d + ': existe ' + names[n]);
+  const bg = png(names.background), fg = png(names.foreground), mo = png(names.monochrome), lg = png(names.src);
   ok(bg.w === lado && bg.h === lado && fg.w === lado && fg.h === lado && mo.w === lado && mo.h === lado, d + ': camadas de ' + lado + 'x' + lado + ' (108 dp)');
   ok(lg.w === leg && lg.h === leg && !lg.alpha, d + ': quadrado de reserva de ' + leg + 'x' + leg + ' sem transparencia');
   let uni = true; for (let i = 0; i < bg.px.length; i += bg.bpp) if (bg.px[i] !== BG[0] || bg.px[i + 1] !== BG[1] || bg.px[i + 2] !== BG[2]) { uni = false; break; }
@@ -73,6 +66,14 @@ for (const d in dens) {
     const ratio = (() => { let n = 0; for (let i = 3; i < mo.px.length; i += 4) if (mo.px[i] > 8) n++; return n / fgArea[d]; })();
     ok(ratio > .5 && ratio < 1.05, 'monocromatico tem forma parecida com a da fogueira (' + ratio.toFixed(2) + ' da area da frente)');
   }
+  /* a arte do APK e a mesma guardada em res/icon (tools/gerar-icones.py) */
+  for (const [camada, nome] of [['background', 'ic_launcher_background.png'], ['foreground', 'ic_launcher_foreground.png'], ['monochrome', 'ic_launcher_monochrome.png'], ['legacy', 'ic_launcher.png']]) {
+    ok(fs.readFileSync(path.join(raiz, rel(nome))).equals(fs.readFileSync(path.join(raiz, 'res/icon/android/' + d + '-' + camada + '.png'))), d + ': ' + nome + ' igual ao de res/icon');
+  }
+}
+for (const nome of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
+  const xml = fs.readFileSync(path.join(raiz, 'android/app/src/main/res/mipmap-anydpi-v26', nome), 'utf8');
+  ok(xml.includes('<adaptive-icon') && xml.includes('@mipmap/ic_launcher_background') && xml.includes('@mipmap/ic_launcher_foreground') && xml.includes('@mipmap/ic_launcher_monochrome'), nome + ': adaptavel com fundo, frente e monocromatico');
 }
 
 /* --- quadrados cheios: iOS, lojas e icone padrao --- */
@@ -85,14 +86,11 @@ const quad = (rel, lado) => {
   ok(cantos.every(c => c[0] === BG[0] && c[1] === BG[1] && c[2] === BG[2]), rel + ' cheio ate os cantos (sem canto arredondado nem mascara)');
   return im;
 };
-const ios = cfg.slice(cfg.indexOf('<platform name="ios">'));
-const tamanhos = [...ios.matchAll(/<icon src="([^"]+)" width="(\d+)" height="(\d+)"/g)];
-ok(tamanhos.length >= 13, 'iOS: ' + tamanhos.length + ' tamanhos no config.xml');
-ok(tamanhos.some(t => t[2] === '1024' && t[3] === '1024'), 'iOS: icone de 1024 (App Store) declarado');
-for (const t of tamanhos) quad(t[1], +t[2]);
+const tamanhos = [20, 29, 40, 58, 60, 76, 80, 87, 120, 152, 167, 180, 1024];
+ok(tamanhos.length >= 13 && tamanhos.includes(1024), 'iOS: ' + tamanhos.length + ' tamanhos guardados, incluindo o de 1024 (App Store)');
+for (const t of tamanhos) quad('res/icon/ios/icon-' + t + '.png', t);
 const play = quad('res/icon/loja/play-store-512.png', 512), app = quad('res/icon/loja/app-store-1024.png', 1024), padrao = quad('icon.png', 1024);
 ok(fs.statSync(path.join(raiz, 'res/icon/loja/play-store-512.png')).size < 1024 * 1024, 'icone da Play Store com menos de 1 MB');
-ok(/<icon src="icon\.png"\s*\/>/.test(cfg), 'config.xml mantem o icone padrao icon.png');
 /* a fogueira esta no meio, com margem: o miolo tem cor diferente do fundo e a borda de 12% nao */
 {
   const m = Math.round(1024 * .12); let borda = true;
@@ -104,7 +102,8 @@ ok(/<icon src="icon\.png"\s*\/>/.test(cfg), 'config.xml mantem o icone padrao ic
 
 /* --- CI e dependencias --- */
 const yml = fs.readFileSync(path.join(raiz, '.github/workflows/build.yml'), 'utf8');
-ok(/cp -r \.\.\/res res/.test(yml), 'a CI copia res/ para o projeto Cordova (o config.xml aponta para res/icon/...)');
-ok(/cordova@13\.0\.0/.test(yml) && /platform add android@15\.1\.0/.test(yml), 'Cordova CLI 13.0.0 e cordova-android 15.1.0 continuam os mesmos');
+ok(/npx cap sync android/.test(yml) && /gradlew assembleDebug/.test(yml) && /copiar-icones-android\.js/.test(yml), 'a CI copia os icones, sincroniza o Capacitor e compila com o Gradle');
+const pkg = require('../package.json');
+ok(pkg.dependencies['@capacitor/android'] === '9.2.0' && pkg.dependencies['@capacitor/core'] === '9.2.0' && pkg.devDependencies['@capacitor/cli'] === '9.2.0', 'Capacitor 9.2.0 fixo no package.json');
 ok(fs.existsSync(path.join(raiz, 'res/icon/origem/fogueira.png')) && fs.existsSync(path.join(raiz, 'tools/gerar-icones.py')), 'arte de origem e gerador (tools/gerar-icones.py) guardados');
 process.exit(bad ? 1 : 0);

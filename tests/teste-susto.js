@@ -137,7 +137,7 @@ const { chromium } = require('playwright');
   ok(r.mpPreso, 'multiplayer: o mundo segue, o jogador fica preso e a morte espera');
   ok(r.mpMorre, 'multiplayer: com o amigo vivo, morre e pode ressuscitar');
   ok(r.mpVolta, 'multiplayer: depois de ressuscitar volta ao normal');
-  const xml = fs.readFileSync(path.join(path.dirname(file), 'android', 'plugin-bit', 'plugin.xml'), 'utf8');
+  const xml = fs.readFileSync(path.join(path.dirname(file), 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
   ok(/android\.permission\.VIBRATE/.test(xml), 'o app Android tem a permissao de vibrar');
   ok(!errs.length, 'sem erros na pagina ' + errs.slice(0, 3).join(' | '));
   await b.close(); process.exit(bad ? 1 : 0);

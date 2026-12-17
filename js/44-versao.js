@@ -1,5 +1,5 @@
 /* ============ VERSAO DESATUALIZADA (link e APK) ============
-   1) Versao publicada: ao abrir o MULTIPLAYER (menu, criar, entrar) o jogo le o config.xml publicado, sem cache. Se for mais novo que o
+   1) Versao publicada: ao abrir o MULTIPLAYER (menu, criar, entrar) o jogo le o package.json publicado, sem cache. Se for mais novo que o
       GAME_VERSION, aparece o aviso. No navegador ha o botao ATUALIZAR AGORA; no app, a orientacao de instalar o APK novo.
       Sem internet ou abrindo o arquivo direto do aparelho, nada e conferido.
    2) Sala: o multiplayer exige a MESMA versao. O convidado manda a dele no hello e o host a dele no welcome; se forem diferentes, ninguem entra
@@ -8,7 +8,7 @@
 const PUBLICADO='https://emersonsantosx.github.io/bit-survival/';   // o link do jogo (GitHub Pages)
 const ESPERA=60000;   // nao consulta de novo antes de 1 min
 const el=id=>document.getElementById(id);
-const noApp=()=>!!window.cordova;
+const noApp=()=>!!window.Capacitor;
 const limpa=v=>(typeof v==='string'&&/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v))?v:'';
 /* -1: a e mais antiga que b; versao desconhecida ('') e sempre a mais antiga */
 function comparar(a,b){
@@ -21,8 +21,8 @@ const nomeVersao=v=>v?'a versão '+v:'uma versão antiga';
 /* ---- versao publicada ---- */
 let publicada='',quando=0,pedido=null;
 function endereco(){
-  if(noApp())return PUBLICADO+'config.xml';
-  return /^https?:$/.test(location.protocol)?new URL('config.xml',location.href).href:'';
+  if(noApp())return PUBLICADO+'package.json';
+  return /^https?:$/.test(location.protocol)?new URL('package.json',location.href).href:'';
 }
 async function ler(){
   if(window.__versaoPublicada!==undefined)return limpa(window.__versaoPublicada);   // testes
@@ -30,7 +30,7 @@ async function ler(){
   const para=new AbortController(),t=setTimeout(()=>para.abort(),6000);
   try{
     const r=await fetch(url+'?agora='+Date.now(),{cache:'no-store',signal:para.signal});
-    const m=r.ok&&(await r.text()).match(/<widget[^>]*\sversion="([^"]+)"/);
+    const m=r.ok&&(await r.text()).match(/"version"\s*:\s*"([^"]+)"/);
     return limpa(m&&m[1]);
   }catch(e){return '';}finally{clearTimeout(t);}
 }

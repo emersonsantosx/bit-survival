@@ -7,7 +7,7 @@
 set -euo pipefail
 AAB=$1
 RAIZ=$(cd "$(dirname "$0")/.." && pwd)
-ESPERADA_ARQ=${ASSINATURA_SHA256:-$RAIZ/android/assinatura.sha256}
+ESPERADA_ARQ=${ASSINATURA_SHA256:-$RAIZ/assinatura.sha256}
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 erro() { echo "::error::$1"; exit 1; }

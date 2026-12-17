@@ -1,4 +1,4 @@
-/* Notas de atualizacao (js/43-novidades.js): versao igual no jogo, config.xml e package.json; abre sozinha uma vez por versao;
+/* Notas de atualizacao (js/43-novidades.js): versao igual no jogo e no package.json (o Android le a versao dele); abre sozinha uma vez por versao;
    botao da versao no menu reabre; versoes anteriores recolhidas; cabe na tela com rolagem; botao nao encobre o menu.
    Uso: node tests/teste-novidades.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
 const path = require('path');
@@ -17,9 +17,9 @@ const { chromium } = require('playwright');
     abertas: document.querySelectorAll('.news-ver.open').length, blocos: document.querySelectorAll('.news-ver').length,
     botao: document.querySelector('#btnNews b').textContent }));
   let r = await estado();
-  const cfg = fs.readFileSync(path.join(root, 'config.xml'), 'utf8').match(/<widget[^>]* version="([^"]+)"/)[1];
   const pkg = require('../package.json').version;
-  ok(r.v === cfg && r.v === pkg, 'mesma versao no jogo, config.xml e package.json (' + [r.v, cfg, pkg].join(', ') + ')');
+  const gradle = fs.readFileSync(path.join(root, 'android', 'app', 'build.gradle'), 'utf8');
+  ok(r.v === pkg && gradle.includes("file('../../package.json')") && gradle.includes('versionName versaoJogo'), 'mesma versao no jogo e no package.json, e o Android le a versao dele (' + r.v + ')');
   const refs = [...fs.readFileSync(file, 'utf8').matchAll(/(?:src|href)="(?:css|js)\/[^"]*"/g)].map(m => m[0]);
   ok(refs.length > 40 && refs.every(x => x.endsWith('?v=' + r.v + '"')), 'todo css/ e js/ do index.html leva ?v=' + r.v + ' (' + refs.length + ')');
   const num = v => v.split('.').reduce((a, n) => a * 1000 + +n, 0);

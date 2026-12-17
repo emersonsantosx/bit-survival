@@ -1,6 +1,6 @@
 /* ============ BACKUP DOS SAVES (CONFIGURACOES > DADOS) ============
    EXPORTAR: junta tudo o que o jogador nao quer perder (os 4 slots, conquistas, skin, nome, melhor marca, opcoes, progresso do multiplayer e a marca do
-   fantasma) em UM arquivo .json. No navegador o arquivo e baixado; no app (APK) abre a janela do Android "salvar como" (android/app.js + android/plugin-bit).
+   fantasma) em UM arquivo .json. No navegador o arquivo e baixado; no app (APK) abre a janela do Android "salvar como" (ponte/app.js + plugin BitApp).
    IMPORTAR: le o arquivo, confere tudo e so entao pede confirmacao (um segundo toque) antes de substituir o que ha no aparelho.
    Nada fora da lista abaixo e lido nem gravado, e um arquivo estranho nunca apaga save nenhum. */
 const BK_KEY=/^minisurv_(save_[1-4]|cfg|skin|name|best|ach|fantasma_luz|guest_[a-z]+_\d+)$/;
