@@ -203,10 +203,11 @@ function handleEvt(kind, data){
   } else if(kind==='vehicleExploded'){
     const v = vehicles.find(v => v.id===data.id);
     if(v){
-      const rider=!!(P && P.inVehicle===v);
+      const rider=!!(P && P.inVehicle===v),sunk=vehAlagado(v);   // sunk: afundou na agua funda (sem fogo): quem estava dentro nada para fora
       v.destroyed=true; v.dying=false; v.hp=0; v.spd=0; v.driverId=null; v.passId=null;
-      for(let i=0;i<20;i++) parts.push({x:v.x,y:v.y,vx:rnd(-100,100),vy:rnd(-120,30),t:rnd(.4,.9),c:pick(['#ff4020','#ff8020','#333'])});
-      if(rider){P.inVehicle=null;restoreWalkHUD();toast('Você explodiu com o carro!');die();}   // quem ainda estava dentro (motorista ou passageiro) morre na explosão, igual ao jogo local
+      for(let i=0;i<20;i++) parts.push({x:v.x,y:v.y,vx:rnd(-100,100),vy:rnd(-120,30),t:rnd(.4,.9),c:sunk?pick(['#e6f6ff','#a8d8f0','#7fb6dc']):pick(['#ff4020','#ff8020','#333'])});
+      if(rider&&sunk){P.inVehicle=null;restoreWalkHUD();toast('O veículo afundou: nade para a margem');}
+      else if(rider){P.inVehicle=null;restoreWalkHUD();toast('Você explodiu com o carro!');die();}   // quem ainda estava dentro (motorista ou passageiro) morre na explosão, igual ao jogo local
     }
   } else if(kind==='zombieDmg'){
     let best=null;

@@ -736,9 +736,14 @@ function startVehicleDeath(v){
   v.spd=0;
   v.explodeT=5;
   v.driverId=null;
-  toast(P&&P.inVehicle===v ? 'Carro destruído! Saia em 5s ou você morre!' : 'Carro destruído! Explode em 5s');
-  boom(0.25,0.15,300);
-  beep(100,.3,'sawtooth',.06,-40);
+  if(vehAlagado(v)){   // motor afogado na agua funda: nao pega fogo nem explode, so afunda em alguns segundos (quem esta dentro nada para fora)
+    toast(P&&P.inVehicle===v ? 'O motor afogou! Saia ou o veículo afunda com você' : 'O motor afogou! O veículo vai afundar');
+    beep(120,.25,'sine',.05,-60);
+  }else{
+    toast(P&&P.inVehicle===v ? 'Carro destruído! Saia em 5s ou você morre!' : 'Carro destruído! Explode em 5s');
+    boom(0.25,0.15,300);
+    beep(100,.3,'sawtooth',.06,-40);
+  }
   if(MP.active) sendEvt('vehicleDying', {id:v.id});
 }
 /* o veículo atingido sofre o dano; no multiplayer quem decide é o dono daquele veículo (host para os parados) */
@@ -748,20 +753,42 @@ function hitOtherVehicle(o,dmg){
   if(MP.isHost&&(!o.driverId||o.driverId===myNetId())){carTakeHit(o,dmg);return;}
   sendEvt('vehDmg',{id:o.id,dmg:+dmg.toFixed(1)}); // convidado batendo (o host aplica) ou host batendo no carro do convidado
 }
+/* veiculo em agua funda (fundura do jogo > .12, js/05): o motor afoga. Posicao decide, entao todos os aparelhos concordam sem mensagem nova */
+function vehAlagado(v){return !!v&&!v.destroyed&&waterDeep(v.x,v.y)>.12;}
 function updateVehicles(dt){
   for(const o of vehicles)if(o._vhCD>0)o._vhCD-=dt;
   for(const v of vehicles){
     if(v.showHp>0) v.showHp-=dt;
+    /* veiculo vazio largado no fundo (o do motorista e tratado em updateP): perde vida na mesma conta (% da vida por segundo) e afunda; no raso nada acontece. So o dono do mundo decide */
+    if(!v.dying&&!v.destroyed&&!(P&&P.inVehicle===v)&&!v.driverId&&(!MP.active||MP.isHost)&&v.hp>0){
+      const vk=waterDeep(v.x,v.y);
+      if(vk>.12){v.hp-=(v.maxHp||100)*(.003+.026*vk)*dt;v.spd=0;if(v.hp<=0)startVehicleDeath(v);}
+    }
     if(!v.dying) continue;
+    const ag=vehAlagado(v);
     v.explodeT=(v.explodeT||0)-dt;
+    if(ag){   // afundando: bolhas no lugar de fumaca e fogo
+      if(Math.random()<dt*10)parts.push({x:v.x+rnd(-8,8),y:v.y-2+rnd(-3,3),vx:rnd(-8,8),vy:rnd(-30,-12),t:rnd(0.4,0.8),c:Math.random()<.5?'#cfe8ff':'#7fb6dc'});
+    }
     // Fumaça contínua
-    if(Math.random()<dt*18){
+    else if(Math.random()<dt*18){
       parts.push({x:v.x+rnd(-6,6),y:v.y-8,vx:rnd(-12,12),vy:rnd(-35,-10),t:rnd(0.6,1.4),c:Math.random()<.5?'#555':'#333'});
     }
-    if(Math.random()<dt*8){
+    if(!ag&&Math.random()<dt*8){
       parts.push({x:v.x+rnd(-4,4),y:v.y-6,vx:rnd(-8,8),vy:rnd(-50,-20),t:rnd(0.3,0.7),c:'#ff6020'});
     }
-    if(v.explodeT<=0 && !v.destroyed){
+    if(v.explodeT<=0 && !v.destroyed && ag){   // afundou: sem explosao, sem dano; quem ainda estava dentro e solto na agua
+      v.destroyed=true;v.dying=false;v.hp=0;v.spd=0;
+      beep(80,.35,'sine',.07,-50);
+      for(let i=0;i<14;i++)parts.push({x:v.x+rnd(-10,10),y:v.y+rnd(-5,5),vx:rnd(-40,40),vy:rnd(-70,-20),t:rnd(0.4,0.9),c:pick(['#e6f6ff','#a8d8f0','#7fb6dc'])});
+      if(P&&P.inVehicle===v){
+        P.inVehicle=null;restoreWalkHUD();vehSeatLeave(v,myNetId());
+        if(MP.active)sendEvt('vehicleExit',{id:v.id,who:myNetId()});
+        toast('O veículo afundou: nade para a margem');
+      }
+      if(MP.active)sendEvt('vehicleExploded',{id:v.id,x:Math.round(v.x),y:Math.round(v.y)});
+    }
+    else if(v.explodeT<=0 && !v.destroyed){
       // Explosão
       v.destroyed=true;
       v.dying=false;
