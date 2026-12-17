@@ -104,6 +104,6 @@ ok(fs.statSync(path.join(raiz, 'res/icon/loja/play-store-512.png')).size < 1024 
 const yml = fs.readFileSync(path.join(raiz, '.github/workflows/build.yml'), 'utf8');
 ok(/npx cap sync android/.test(yml) && /gradlew assembleDebug/.test(yml) && /copiar-icones-android\.js/.test(yml), 'a CI copia os icones, sincroniza o Capacitor e compila com o Gradle');
 const pkg = require('../package.json');
-ok(pkg.dependencies['@capacitor/android'] === '9.2.0' && pkg.dependencies['@capacitor/core'] === '9.2.0' && pkg.devDependencies['@capacitor/cli'] === '9.2.0', 'Capacitor 9.2.0 fixo no package.json');
+ok(pkg.dependencies['@capacitor/android'] === '9.2.0' && pkg.dependencies['@capacitor/core'] === '9.2.0' && pkg.dependencies['@capacitor/cli'] === '9.2.0', 'Capacitor 9.2.0 fixo no package.json');
 ok(fs.existsSync(path.join(raiz, 'res/icon/origem/fogueira.png')) && fs.existsSync(path.join(raiz, 'tools/gerar-icones.py')), 'arte de origem e gerador (tools/gerar-icones.py) guardados');
 process.exit(bad ? 1 : 0);
