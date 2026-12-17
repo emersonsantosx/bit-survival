@@ -2,9 +2,13 @@ package com.bitsurvival.app;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.res.Configuration;
+import android.graphics.Insets;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
+import android.util.DisplayMetrics;
 import android.view.DisplayCutout;
 import android.view.View;
 import android.view.Window;
@@ -119,6 +123,11 @@ public class BitApp extends CordovaPlugin {
             cordova.startActivityForResult(this, pedido, PEDIDO_SALVAR);
             return true;
         }
+        if ("diag".equals(action)) {
+            // DIAGNOSTICO DE ESCALA (branch ajuste/apk-diagnostico-escala): numeros reais do Android para comparar com os do jogo
+            cordova.getActivity().runOnUiThread(() -> callbackContext.success(diagnostico()));
+            return true;
+        }
         if (!"observar".equals(action)) {
             return false;
         }
@@ -161,6 +170,119 @@ public class BitApp extends CordovaPlugin {
                 retorno.error("falhou");
             }
         });
+    }
+
+    private static void poe(JSONObject o, String k, Object v) {
+        try {
+            o.put(k, v);
+        } catch (JSONException e) {
+            // campo some do diagnostico
+        }
+    }
+
+    private static JSONObject retangulo(int a, int b, int c, int d, String ka, String kb, String kc, String kd) {
+        JSONObject o = new JSONObject();
+        poe(o, ka, a);
+        poe(o, kb, b);
+        poe(o, kc, c);
+        poe(o, kd, d);
+        return o;
+    }
+
+    /** Tudo o que o Android sabe sobre o tamanho do WebView, da janela, da tela, das barras e da camera. Cada bloco falha sozinho. */
+    @SuppressWarnings("deprecation")
+    private JSONObject diagnostico() {
+        JSONObject o = new JSONObject();
+        Activity at = cordova.getActivity();
+        poe(o, "sdk", Build.VERSION.SDK_INT);
+        poe(o, "modelo", Build.MANUFACTURER + " " + Build.MODEL);
+        try {
+            View wvv = webView.getView();
+            JSONObject w = new JSONObject();
+            poe(w, "w", wvv.getWidth());
+            poe(w, "h", wvv.getHeight());
+            int[] xy = new int[2];
+            wvv.getLocationOnScreen(xy);
+            poe(w, "x", xy[0]);
+            poe(w, "y", xy[1]);
+            if (wvv.getParent() instanceof View) {
+                View pai = (View) wvv.getParent();
+                poe(o, "pai", retangulo(pai.getWidth(), pai.getHeight(), 0, 0, "w", "h", "x", "y"));
+            }
+            if (wvv instanceof WebView) {
+                WebView wv = (WebView) wvv;
+                poe(w, "escala", (double) wv.getScale());
+                WebSettings cfg = wv.getSettings();
+                poe(w, "textZoom", cfg.getTextZoom());
+                poe(w, "wide", cfg.getUseWideViewPort());
+                poe(w, "overview", cfg.getLoadWithOverviewMode());
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    PackageInfo pi = WebView.getCurrentWebViewPackage();
+                    if (pi != null) {
+                        poe(o, "webview", pi.packageName + " " + pi.versionName);
+                    }
+                }
+            }
+            poe(o, "wv", w);
+        } catch (Exception e) {
+            poe(o, "wvErro", String.valueOf(e));
+        }
+        try {
+            View raiz = at.getWindow().getDecorView();
+            poe(o, "decor", retangulo(raiz.getWidth(), raiz.getHeight(), 0, 0, "w", "h", "x", "y"));
+            Window janela = at.getWindow();
+            WindowManager.LayoutParams p = janela.getAttributes();
+            poe(o, "flags", p.flags);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                poe(o, "modoCamera", p.layoutInDisplayCutoutMode);
+            }
+            poe(o, "uiFlags", raiz.getSystemUiVisibility());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                WindowInsets ins = raiz.getRootWindowInsets();
+                if (ins != null) {
+                    poe(o, "barrasAntigo", retangulo(ins.getSystemWindowInsetLeft(), ins.getSystemWindowInsetTop(), ins.getSystemWindowInsetRight(), ins.getSystemWindowInsetBottom(), "l", "t", "r", "b"));
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        Insets s = ins.getInsets(WindowInsets.Type.systemBars());
+                        poe(o, "barras", retangulo(s.left, s.top, s.right, s.bottom, "l", "t", "r", "b"));
+                        Insets si = ins.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+                        poe(o, "barrasMax", retangulo(si.left, si.top, si.right, si.bottom, "l", "t", "r", "b"));
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        DisplayCutout c = ins.getDisplayCutout();
+                        if (c != null) {
+                            poe(o, "camera", retangulo(c.getSafeInsetLeft(), c.getSafeInsetTop(), c.getSafeInsetRight(), c.getSafeInsetBottom(), "l", "t", "r", "b"));
+                        }
+                    }
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Rect atual = at.getWindowManager().getCurrentWindowMetrics().getBounds();
+                Rect maxima = at.getWindowManager().getMaximumWindowMetrics().getBounds();
+                poe(o, "janela", retangulo(atual.width(), atual.height(), atual.left, atual.top, "w", "h", "x", "y"));
+                poe(o, "janelaMax", retangulo(maxima.width(), maxima.height(), 0, 0, "w", "h", "x", "y"));
+            }
+        } catch (Exception e) {
+            poe(o, "janelaErro", String.valueOf(e));
+        }
+        try {
+            DisplayMetrics real = new DisplayMetrics();
+            at.getWindowManager().getDefaultDisplay().getRealMetrics(real);
+            JSONObject r = retangulo(real.widthPixels, real.heightPixels, real.densityDpi, 0, "w", "h", "dpi", "x");
+            poe(r, "den", (double) real.density);
+            poe(o, "real", r);
+            DisplayMetrics app = at.getResources().getDisplayMetrics();
+            JSONObject a = retangulo(app.widthPixels, app.heightPixels, app.densityDpi, 0, "w", "h", "dpi", "x");
+            poe(a, "den", (double) app.density);
+            poe(o, "app", a);
+            Configuration c = at.getResources().getConfiguration();
+            JSONObject k = retangulo(c.screenWidthDp, c.screenHeightDp, c.smallestScreenWidthDp, c.orientation, "w", "h", "sw", "or");
+            poe(k, "fonte", (double) c.fontScale);
+            poe(k, "dpi", c.densityDpi);
+            poe(o, "cfg", k);
+        } catch (Exception e) {
+            poe(o, "telaErro", String.valueOf(e));
+        }
+        return o;
     }
 
     private void avisar(boolean sempre) {

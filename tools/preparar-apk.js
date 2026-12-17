@@ -19,6 +19,7 @@ fs.rmSync(destino, { recursive: true, force: true });
 fs.mkdirSync(destino, { recursive: true });
 for (const nome of ['css', 'js', 'audio']) if (fs.existsSync(path.join(raiz, nome))) fs.cpSync(path.join(raiz, nome), path.join(destino, nome), { recursive: true });   // audio/ = musicas do radio dos veiculos
 fs.copyFileSync(path.join(raiz, 'android', 'app.js'), path.join(destino, 'js', 'apk.js'));
+fs.copyFileSync(path.join(raiz, 'android', 'diag.js'), path.join(destino, 'js', 'diag.js'));   // DIAGNOSTICO de escala (so na branch ajuste/apk-diagnostico-escala, nao mesclar)
 const copiar = (de, para) => { fs.mkdirSync(path.dirname(path.join(destino, para)), { recursive: true }); fs.copyFileSync(de, path.join(destino, para)); };
 /* fonte das telas: o CSS do pacote, apontando para as copias em css/vendor/ (a licenca vai junto) */
 const cssFonte = fs.readFileSync(path.join(fonte, '400.css'), 'utf8').replace(/url\((['"]?)\.\/files\/([\w.-]+)\1\)/g, (m, a, nome) => {
@@ -36,5 +37,5 @@ const linkFonte = /<link href="https:\/\/fonts\.googleapis\.com\/css2\?family=Pr
 if (!linkFonte.test(html)) falhar('index.html: nao achei o link da fonte Press Start 2P');
 html = html.replace(linkFonte, '<link href="css/fonte-telas.css" rel="stylesheet">').replace(/<link rel="preconnect" href="https:\/\/fonts\.[^>]*>\r?\n?/g, '');
 if (/<(link|script)\b[^>]*(href|src)="(https?:)?\/\//i.test(html)) falhar('index.html ainda carrega algo da internet: inclua no app');
-fs.writeFileSync(path.join(destino, 'index.html'), html.replace('</body>', () => '<script src="js/vendor/peerjs.min.js"></script>\n<script src="cordova.js"></script>\n<script src="js/apk.js"></script>\n</body>'));
+fs.writeFileSync(path.join(destino, 'index.html'), html.replace('</body>', () => '<script src="js/vendor/peerjs.min.js"></script>\n<script src="cordova.js"></script>\n<script src="js/apk.js"></script>\n<script src="js/diag.js"></script>\n</body>'));
 console.log('App montado em ' + destino);
