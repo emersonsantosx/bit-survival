@@ -52,7 +52,8 @@ let mmDrawT=0;
 /* ===== Escala da interface (UI) igual em qualquer celular =====
    O CSS foi desenhado para telas de ~411 px de altura (S21 FE). Aparelhos com mais pixels CSS na mesma tela fisica (ex.: Redmi com densidade menor)
    ficavam com botoes menores, SEM o layout compacto (as regras @media de altura) e com o que e desenhado no canvas gigante (o canvas e esticado d vezes).
-   Aqui: UIS = fator de escala (1 ate UI_REF=411 px de lado curto, a tela do S21 FE; depois cresce junto, ate 1.6). Todo px do CSS vira calc(Npx*var(--ui)),
+   Aqui: UIS = fator de escala proporcional ao lado curto (411 px = 1, a tela do S21 FE; cresce ate 1.6 e ENCOLHE ate 0.72 em tela menor,
+   senao aparelho com altura CSS menor que a referencia, por zoom de tela ou barra de navegacao, ficava com a interface ampliada e botoes cortados). Todo px do CSS vira calc(Npx*var(--ui)),
    e os antigos @media de altura/largura viraram classes no <html> (land, hle520, wle560...) calculadas com a tela JA dividida por UIS,
    entao um aparelho maior cai no mesmo layout que o S21. HU = pixels de canvas por "px de referencia" (para marcadores desenhados no canvas). */
 const UI_REF=411,UI_MAX=1.6,MQ_H=[340,350,360,380,420,430,520],MQ_W=[420,560,700];
@@ -66,7 +67,7 @@ function uiClasses(iw,ih,u){
 function applyUiScale(){
   const iw=window.innerWidth||800,ih=window.innerHeight||360;
   let coarse=true;try{coarse=window.matchMedia('(pointer:coarse)').matches||window.matchMedia('(hover:none)').matches;}catch(e){}
-  UIS=coarse?Math.round(Math.max(1,Math.min(UI_MAX,Math.min(iw,ih)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
+  UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,Math.min(iw,ih)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
   UIS=Math.round(UIS*CFG.ui*100)/100;   // ajuste do jogador (CONFIGURACOES > tamanho da interface)   // so celular/tablet (toque): no computador a interface fica no tamanho de sempre
   try{
     const el=document.documentElement,keep=el.className.split(/\s+/).filter(x=>x&&!/^(land|port|hle\d+|wle\d+)$/.test(x));
@@ -124,6 +125,25 @@ function toCanvasXY(e){
   return {x:(e.clientX-r.left)*(W/rw), y:(e.clientY-r.top)*(H/rh)};
 }
 window.addEventListener('resize',resize);
+/* Ao abrir o app o WebView pode nascer em retrato e girar para paisagem com o resize chegando antes do tamanho final:
+   recalcular de novo logo depois da rotacao, e acompanhar a area visivel real (barras do sistema e camera). */
+window.addEventListener('orientationchange',()=>{setTimeout(resize,60);setTimeout(resize,300);});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
+window.addEventListener('pageshow',resize);
+/* Autocorrecao da escala na abertura: no APK o WebView pode nascer com dimensoes de retrato ou viewport ainda
+   instavel e girar para paisagem sem disparar um resize aproveitavel. A tela ficava ampliada a partir do canto
+   superior esquerdo, sem gesto que desfizesse, e so fechar e reabrir resolvia. Nos primeiros segundos, conferir
+   as dimensoes reais e a escala visual; se mudaram desde o ultimo calculo, recalcular sozinho. */
+(function(){
+  let ultima='',vezes=0;
+  const conferir=()=>{
+    const vv=window.visualViewport;
+    const agora=[window.innerWidth,window.innerHeight,vv?Math.round(vv.width):0,vv?Math.round(vv.height):0,vv?Math.round(vv.scale*100):100].join('x');
+    if(agora!==ultima){ultima=agora;resize();}
+    if(++vezes<20)setTimeout(conferir,250);
+  };
+  setTimeout(conferir,120);
+})();
 
 /* ============ CONFIG ============ */
 const CFG={master:0.8,sfx:1.0,amb:0.6,rain:0.7,step:0.8,music:0.5,hud:true,minimap:true,dmgflash:true,screenflash:true,fullscreen:true,tracers:true,

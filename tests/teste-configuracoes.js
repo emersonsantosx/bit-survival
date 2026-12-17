@@ -76,7 +76,7 @@ const { chromium } = require('playwright');
   ok(c1.ui === 1.3 && c1.joyS === .8 && c1.showFps === true && c1.minimap === false, 'sem mexer nas outras secoes (controles, jogo, interface continuam como estavam)');
   await pg.click('#btnBackCfg'); await pg.click('[data-cfgsec="ctl"]'); await pg.click('#btnReset');
   const c2 = await cfgNow(), a2 = await pg.evaluate(() => ({ u: document.getElementById('cfg_ui').value, j: document.getElementById('cfg_joyS').value, UIS }));
-  ok(c2.ui === 1 && c2.joyS === 1 && c2.sens === 1 && c2.showFps === true && a2.u === '100' && a2.j === '100' && a2.UIS === 1, 'RESTAURAR dos CONTROLES volta joystick, sensibilidade e interface (e refaz o layout)');
+  ok(c2.ui === 1 && c2.joyS === 1 && c2.sens === 1 && c2.showFps === true && a2.u === '100' && a2.j === '100' && Math.abs(a2.UIS - .95) < .01, 'RESTAURAR dos CONTROLES volta joystick, sensibilidade e interface (e refaz o layout)');
   await pg.click('#btnBackCfg'); await pg.click('[data-cfgsec="game"]'); await pg.click('#btnReset');
   const c3 = await cfgNow(), a3 = await pg.evaluate(() => ({ fps: document.getElementById('cfg_showFps').classList.contains('on'), sh: document.getElementById('cfg_shake').classList.contains('on'), seg: document.querySelector('#cfg_night button.sel').dataset.v }));
   ok(c3.showFps === false && c3.shake === true && c3.night === 1 && !a3.fps && a3.sh && a3.seg === '1' && c3.minimap === false, 'RESTAURAR do JOGO volta noite, tremor e FPS (interface segue intacta)');

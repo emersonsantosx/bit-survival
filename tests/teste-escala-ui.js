@@ -35,7 +35,7 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; 24115RA8EG) AppleWebKit/537.36 (KHTM
   const e = await medir(2400, 1080, 1);     // pior caso: densidade 1
   const f = await medir(780, 360, 2);       // celular pequeno: nao muda
   ok(a.UIS === 1 && a.css === 1, 'S21 FE (411 px): escala 1, nada muda');
-  ok(f.UIS === 1, 'celular menor que a referencia: escala 1');
+  ok(f.UIS > .85 && f.UIS < .9, 'celular menor que a referencia (360 px): escala encolhe junto, sem zoom (' + f.UIS + ')');
   ok(c.UIS > 1.25 && c.UIS < 1.4 && c.css === c.UIS, 'tela com 540 px de altura: escala ' + c.UIS);
   ok(e.UIS === 1.6, 'tela gigante em px de CSS: escala limitada a 1.6 (' + e.UIS + ')');
   ok(JSON.stringify(a.cls.filter(x => x !== 'hle420')) === JSON.stringify(c.cls.filter(x => x !== 'hle420')) && c.cls.includes('hle420') === a.cls.includes('hle420'),
@@ -51,5 +51,40 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; 24115RA8EG) AppleWebKit/537.36 (KHTM
   const rot = await pg.evaluate(() => document.documentElement.className);
   ok(/\bport\b/.test(rot) && !/\bland\b/.test(rot), 'ao girar para retrato a classe muda (' + rot.trim() + ')');
   await ctx.close();
+  // sequencia do APK: nasce em retrato (viewport errado) e estabiliza em paisagem; a escala se corrige sozinha
+  const c3 = await b.newContext({ viewport: { width: 411, height: 915 }, isMobile: true, hasTouch: true, userAgent: UA });
+  await c3.addInitScript(() => { window.__emeryAuto = true; });
+  const p3 = await c3.newPage(); await p3.goto('file://' + file); await p3.waitForTimeout(400);
+  await p3.setViewportSize({ width: 800, height: 360 });   // gira e estabiliza menor que a referencia
+  await p3.waitForTimeout(900);                            // autocorrecao confere a cada 250 ms
+  const seq = await p3.evaluate(() => {
+    document.getElementById('menu').classList.add('hasSave');
+    const btns = [...document.querySelectorAll('#menu .menu-btn')]
+      .filter(e => getComputedStyle(e).display !== 'none')
+      .map(e => { const r = e.getBoundingClientRect(); return { id: e.id, top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
+    return { cls: document.documentElement.className, UIS,
+      fora: btns.filter(x => x.top < 0 || x.bottom > innerHeight || x.left < 0 || x.right > innerWidth).map(x => x.id),
+      n: btns.length };
+  });
+  ok(/\bland\b/.test(seq.cls) && seq.UIS > .85 && seq.UIS < .9 && seq.n === 6 && seq.fora.length === 0,
+    'nascer em retrato e estabilizar em paisagem corrige escala e botoes ' + JSON.stringify(seq));
+  await c3.close();
+  // menu com save (botao CONTINUAR) cabe inteiro, sem corte, nas alturas de celular testadas
+  for (const [w, h] of [[915, 411], [800, 360], [640, 320], [800, 300]]) {
+    const c2 = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, userAgent: UA });
+    const p2 = await c2.newPage(); await p2.goto('file://' + file); await p2.waitForTimeout(300);
+    const fit = await p2.evaluate(() => {
+      document.getElementById('menu').classList.add('hasSave');
+      document.getElementById('contSub').textContent = 'DIA 3 - FLORESTA';
+      const btns = [...document.querySelectorAll('#menu .menu-btn')]
+        .filter(e => getComputedStyle(e).display !== 'none')
+        .map(e => { const r = e.getBoundingClientRect(); return { id: e.id, top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
+      return { btns, iw: innerWidth, ih: innerHeight,
+        fora: btns.filter(x => x.top < 0 || x.bottom > innerHeight || x.left < 0 || x.right > innerWidth).map(x => x.id) };
+    });
+    ok(fit.btns.length === 6 && fit.fora.length === 0,
+      'menu com save cabe em ' + w + 'x' + h + ' (fora: ' + (fit.fora.join(',') || 'nenhum') + ')');
+    await c2.close();
+  }
   await b.close(); process.exit(bad ? 1 : 0);
 })();

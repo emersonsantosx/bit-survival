@@ -231,7 +231,7 @@ body.chatopen #chat-msgs{display:none}
 .cm.me .cn{color:var(--c-moss)}
 .cm.sys{align-self:center;max-width:100%;border:0;background:transparent;box-shadow:none;padding:calc(2px*var(--ui,1)) 0;color:var(--c-dim);font:calc(7px*var(--ui,1))/1.6 var(--f-px);text-align:center}
 .chat-row{display:flex;gap:calc(8px*var(--ui,1));align-items:stretch;padding:calc(8px*var(--ui,1)) calc(10px*var(--ui,1)) calc(calc(8px*var(--ui,1)) + env(safe-area-inset-bottom,0px));background:var(--c-panel);border-top:calc(3px*var(--ui,1)) solid var(--c-edge);flex:0 0 auto}
-#chat-input{flex:1;min-width:0;background:var(--c-deep);border:calc(3px*var(--ui,1)) solid var(--c-edge);border-radius:0;color:var(--c-cream);font:calc(16px*var(--ui,1)) "Courier New",monospace;padding:calc(8px*var(--ui,1)) calc(10px*var(--ui,1));outline:none}
+#chat-input{flex:1;min-width:0;background:var(--c-deep);border:calc(3px*var(--ui,1)) solid var(--c-edge);border-radius:0;color:var(--c-cream);font:max(16px,calc(16px*var(--ui,1))) "Courier New",monospace;padding:calc(8px*var(--ui,1)) calc(10px*var(--ui,1));outline:none}
 #chat-input::placeholder{color:#5a5648}
 #chat-input:focus{border-color:var(--c-moss)}
 #chat-send{background:var(--c-moss);border:calc(3px*var(--ui,1)) solid var(--c-moss);color:var(--c-bg);border-radius:0;font:calc(9px*var(--ui,1))/1.4 var(--f-px);letter-spacing:1px;padding:0 calc(12px*var(--ui,1));min-height:calc(44px*var(--ui,1));white-space:nowrap;box-shadow:0 calc(3px*var(--ui,1)) 0 var(--c-deep);cursor:pointer}
@@ -247,7 +247,7 @@ body.chatopen #chat-msgs{display:none}
 #v-exit{left:50%;bottom:calc(20px*var(--ui,1));transform:translateX(-50%);width:calc(110px*var(--ui,1));height:calc(46px*var(--ui,1));background:rgba(160,30,30,.8);border-color:#ff6a5a;font-size:calc(12px*var(--ui,1));border-radius:calc(10px*var(--ui,1))}
 
 .screen{position:fixed;left:0;top:0;right:0;bottom:0;background:#060a06;display:flex;align-items:center;justify-content:center;padding:calc(8px*var(--ui,1));z-index:10;touch-action:auto;overflow:hidden}
-.card{max-width:calc(760px*var(--ui,1));width:100%;max-height:calc(100vh - calc(16px*var(--ui,1)));text-align:center;padding:calc(10px*var(--ui,1));display:flex;flex-direction:column;overflow:hidden}
+.card{max-width:calc(760px*var(--ui,1));width:100%;max-height:calc(100vh - calc(16px*var(--ui,1)));max-height:calc(100dvh - calc(16px*var(--ui,1)));text-align:center;padding:calc(10px*var(--ui,1));display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
 .card h1{margin:0 0 calc(4px*var(--ui,1));font-size:calc(26px*var(--ui,1));letter-spacing:calc(3px*var(--ui,1));color:#d9e8b0;text-shadow:2px 2px #000}
 .card h2{margin:0 0 calc(8px*var(--ui,1));font-size:calc(20px*var(--ui,1));color:#e05a4a;letter-spacing:2px}
 .card h3{margin:calc(8px*var(--ui,1)) 0 calc(4px*var(--ui,1));font-size:calc(12px*var(--ui,1));color:#9fd68a;letter-spacing:2px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:calc(3px*var(--ui,1))}
@@ -461,7 +461,7 @@ canvas.ico{width:calc(36px*var(--ui,1));height:calc(36px*var(--ui,1));image-rend
 .screen .craft-row button:disabled{background:var(--c-bg);border-color:var(--c-edge);color:#6b6858;box-shadow:none}
 /* multiplayer */
 .screen .room-code{font:calc(22px*var(--ui,1))/1.2 var(--f-px);letter-spacing:calc(6px*var(--ui,1));color:var(--c-amber);background:var(--c-deep);border:calc(3px*var(--ui,1)) solid var(--c-amber);border-radius:0;text-shadow:none;padding:calc(14px*var(--ui,1)) calc(14px*var(--ui,1)) calc(14px*var(--ui,1)) calc(20px*var(--ui,1))}
-.screen .room-input{font:calc(16px*var(--ui,1)) var(--f-px);letter-spacing:calc(4px*var(--ui,1));color:var(--c-amber);background:var(--c-deep);border:calc(3px*var(--ui,1)) solid var(--c-amber);border-radius:0}
+.screen .room-input{font:max(16px,calc(16px*var(--ui,1))) var(--f-px);letter-spacing:calc(4px*var(--ui,1));color:var(--c-amber);background:var(--c-deep);border:calc(3px*var(--ui,1)) solid var(--c-amber);border-radius:0}
 .screen .room-input::placeholder{color:#5a5648;font-size:calc(12px*var(--ui,1));letter-spacing:2px}
 .screen .name-input{font:calc(11px*var(--ui,1)) var(--f-px);letter-spacing:1px;color:var(--c-cream);background:var(--c-deep);border:calc(3px*var(--ui,1)) solid var(--c-moss);border-radius:0}
 .screen .name-input::placeholder{color:#5a5648;font-size:calc(10px*var(--ui,1))}

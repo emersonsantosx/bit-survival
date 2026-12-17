@@ -22,19 +22,20 @@ const { chromium } = require('playwright');
   });
   await pg.waitForTimeout(400);
 
-  /* 1) elementos e medidas (ui = 1 neste tamanho de tela) */
+  /* 1) elementos e medidas: proporcionais a escala da tela (390 px de altura = UIS 0,95) */
   const med = await pg.evaluate(() => {
     const o = {}; for (const id of ['atk', 'pick', 'run', 'swap', 'tools', 'hoe', 'bpack', 'bpause', 'bcraft', 'bflash', 'inv', 'toast', 'wpn', 'twn', 'stat']) {
       const e = document.getElementById(id); if (!e) { o[id] = null; continue; } const r = e.getBoundingClientRect(); o[id] = [Math.round(r.width), Math.round(r.height)];
     } return o;
   });
   for (const id in med) ok(med[id] !== null, 'existe #' + id);
-  ok(med.atk[0] === 88 && med.atk[1] === 88, 'atacar continua 88x88');
-  ok(med.pick[0] === 64 && med.run[0] === 64 && med.hoe[0] === 64, 'interagir, correr e arar continuam 64x64');
-  ok(med.swap[0] === 58, 'trocar arma continua 58x58');
-  ok(med.bpause[0] === 36 && med.bpause[1] === 32, 'pausa continua 36x32');
+  const uis = await pg.evaluate(() => UIS), esc = (n) => Math.round(n * uis);
+  ok(Math.abs(med.atk[0] - esc(88)) <= 1 && Math.abs(med.atk[1] - esc(88)) <= 1, 'atacar proporcional a escala (' + med.atk.join('x') + ', UIS ' + uis + ')');
+  ok(Math.abs(med.pick[0] - esc(64)) <= 1 && Math.abs(med.run[0] - esc(64)) <= 1 && Math.abs(med.hoe[0] - esc(64)) <= 1, 'interagir, correr e arar proporcionais');
+  ok(Math.abs(med.swap[0] - esc(58)) <= 1, 'trocar arma proporcional');
+  ok(Math.abs(med.bpause[0] - esc(36)) <= 1 && Math.abs(med.bpause[1] - esc(32)) <= 1, 'pausa proporcional');
   const slot = await pg.evaluate(() => { const r = document.querySelector('#inv .slot').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
-  ok(slot[0] === 36 && slot[1] === 33, 'slot do inventario continua 36x33');
+  ok(Math.abs(slot[0] - esc(36)) <= 1 && Math.abs(slot[1] - esc(33)) <= 1, 'slot do inventario proporcional (' + slot.join('x') + ')');
 
   /* 2) fonte, sprites e pixel inteiro */
   const rec = await pg.evaluate(async () => {

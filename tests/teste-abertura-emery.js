@@ -1,5 +1,5 @@
 /* Tela de abertura emery. (js/70-abertura-emery.js + css/emery.css): fundo branco,
-   logo digitado com clique de teclado por letra, fade para o menu, toque pula,
+   logo digitado com clique de teclado por letra, fade para o menu, toque NAO pula,
    uma vez por abertura e nunca sob automacao sem __emeryAuto.
    Uso: node tests/teste-abertura-emery.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
 const path = require('path');
@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   }));
   ok(!guard.existe && !guard.aberta && guard.menu, 'sob automacao a abertura nao cobre o menu ' + JSON.stringify(guard));
 
-  /* 2) ligada com __emeryAuto: aparece branca, digita, clica por letra e o toque pula */
+  /* 2) ligada com __emeryAuto: aparece branca, digita, clica por letra, toque nao pula e a musica espera */
   const ctx2 = await b.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true, isMobile: true });
   await ctx2.addInitScript(() => { window.__emeryAuto = true; });
   const pg2 = await ctx2.newPage();
@@ -43,14 +43,25 @@ const { chromium } = require('playwright');
   await pg2.waitForTimeout(1000);   // letras digitando: cliques agendados ate 1,05 s
   const cliques = await pg2.evaluate(() => EMERY_ABERTURA.cliques());
   ok(cliques >= 5, 'um clique de teclado por letra (' + cliques + ' ate aqui)');
+  const musicaDurante = await pg2.evaluate(() => {
+    showScreen('menu');   // mesmo pedindo o menu, a musica nao entra durante a abertura
+    return { musicOn, musicWanted };
+  });
+  ok(!musicaDurante.musicOn && musicaDurante.musicWanted,
+    'musica do menu nao comeca durante a abertura ' + JSON.stringify(musicaDurante));
   await pg2.tap('#emerySplash');
-  await pg2.waitForTimeout(650);   // fade de 0,45 s e remocao
-  const pulou = await pg2.evaluate(() => ({
+  await pg2.waitForTimeout(250);
+  const naoPulou = await pg2.evaluate(() => ({
     existe: !!document.getElementById('emerySplash'), aberta: EMERY_ABERTURA.aberta()
   }));
-  ok(!pulou.existe && !pulou.aberta, 'toque pula direto e a tela some ' + JSON.stringify(pulou));
+  ok(naoPulou.existe && naoPulou.aberta, 'toque nao pula a abertura ' + JSON.stringify(naoPulou));
+  await pg2.waitForTimeout(1600);   // termina sozinha: fade de 0,45 s e remocao
+  const terminou = await pg2.evaluate(() => ({
+    existe: !!document.getElementById('emerySplash'), aberta: EMERY_ABERTURA.aberta(), musicOn
+  }));
+  ok(!terminou.existe && !terminou.aberta, 'abertura termina sozinha ' + JSON.stringify(terminou));
+  ok(terminou.musicOn, 'musica do menu comeca depois da abertura');
   const naoVolta = await pg2.evaluate(() => {
-    EMERY_ABERTURA.fechar();   // fechar de novo nao reabre nem quebra
     if (typeof quitToMenu === 'function') { try { quitToMenu(); } catch (e) {} }
     return !document.getElementById('emerySplash') && !EMERY_ABERTURA.aberta();
   });
