@@ -76,6 +76,7 @@ const { chromium } = require('playwright');
   await nw('forest');
   r = await pg.evaluate(() => {
     const o = {}; dar('oficio', 0); P.inv = []; msgs.length = 0;
+    if (MS) MS.slots.forEach(q => { q.done = true; });   // missao comum sorteada "Acenda 1 fogueira" completaria junto e somaria XP/aviso a mais (o teste oscilava)
     const x0 = xps(); track('campfire'); const x1 = xps();
     o.dOficio = x1.o - x0.o; o.msg = msgs.slice();
     return o;

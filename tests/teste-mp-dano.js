@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
     out.cdBerserk = Math.abs(z._hitCD - 0.75) < 0.01;
     // dentro da igreja: zumbi colado nao bate no convidado
     blds.push({ type: 'church', x: 950, y: 950, w: 120, h: 120, walls: [], furn: [] });
-    P.hp = 100; z._hitCD = 0;
+    P.hp = 100; P.bleed = false; z._hitCD = 0;   // o golpe de antes pode ter aberto ferida (sorteio): sem isso a vida cai um pouco a cada quadro e o teste oscilava
     update(0.016);
     out.igrejaProtege = P.hp === 100;
     blds.length = 0;
@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
     zombies.length = 0;
     const k = Object.keys(ANIMAL_AGGRO)[0];
     animals.push({ x: 1026, y: 1000, k, dead: false, _hitCD: 0 });
-    P.hp = 100;
+    P.hp = 100; P.bleed = false;
     update(0.016);
     out.animal26 = P.hp === 100;
     animals[0].x = 1018; animals[0]._hitCD = 0;
