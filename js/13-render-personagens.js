@@ -949,6 +949,7 @@ function drawDecoration0(d){
   if(d.type==='wreck'||d.type==='billboard'){drawAmbProp(d);return;}
   if(window.plazaDeco&&plazaDeco(d))return;   // coreto e brinquedos das pracas (js/62)
   decoShadow(d);
+  if(window.estrutura34&&estrutura34(d.type,x,y))return;   // quiosque, posto de salva-vidas, bicicleta e gelo em 3/4 (js/69)
   switch(d.type){
     case'ruinwall':   // muro, pilar e os outros enfeites pequenos em caixa: visao 3/4 (topo e frente, js/51)
       FURN34.deco('ruinwall',x,y,d.seed<.4?0:d.seed>.8?2:1);
