@@ -2,7 +2,7 @@ name: Compilar APK e AAB
 
 on:
   push:
-    branches: [ main, master, 'ajuste/apk-**' ]   # branches ajuste/apk-... tambem geram APK, para testar antes do merge
+    branches: [ main, master, 'ajuste/apk-**', 'migracao/**' ]   # branches de teste tambem geram APK, para testar antes do merge
 
 jobs:
   build:
@@ -12,58 +12,59 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Configurar Java
+        # o Capacitor 9 compila com Java 21
         uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Configurar Node.js
-        # o cordova-android 15 pede Node 20.17 ou mais novo (ou 22.9 ou mais novo)
+        # o Capacitor 9 pede Node 24 ou mais novo
         uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: '24'
           package-manager-cache: false
 
-      - name: Instalar Cordova
-        # versoes fixas: uma atualizacao do Cordova nao muda o app sem aviso
-        run: npm install -g cordova@13.0.0
-
-      - name: Garantir o Android 16 (API 36) no SDK
-        # o cordova-android 15 compila para a API 36 e pede as ferramentas de build 36.0.0 (se o servidor ja tem, nao baixa nada)
+      - name: Garantir o Android 17 (API 37) no SDK
+        # o Capacitor 9 compila contra a API 37 (o alvo do app continua a API 36, ver android/variables.gradle)
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMANAGER" ] || SDKMANAGER=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+          "$SDKMANAGER" "platforms;android-37" "build-tools;37.0.0"
 
       - name: Baixar a fonte e o PeerJS que vao dentro do app
         # versoes fixas; o PeerJS e a mesma versao que o link carrega (js/12-crafting-multiplayer.js)
         run: npm install --prefix vendor --no-save --no-package-lock --ignore-scripts @fontsource/press-start-2p@5.2.7 peerjs@1.5.4
 
-      - name: Criar e preparar o projeto
+      - name: Instalar o Capacitor
+        # versoes fixas no package.json: uma atualizacao do Capacitor nao muda o app sem aviso
+        run: npm install --omit=dev --no-package-lock --ignore-scripts
+
+      - name: Montar o app e sincronizar com o Android
         run: |
-          cordova create projeto com.bitsurvival.game "Bit Survival"
-          cd projeto
-          rm -rf www/*
-          # o mesmo jogo do link (index.html + css/ + js/) mais o que so existe no app (cordova.js e android/app.js)
-          node ../tools/preparar-apk.js www ../vendor/node_modules
-          cp ../config.xml .
-          # Copia o ícone para a raiz do projeto Cordova
-          cp ../icon.png .
-          # Icones do app (adaptavel, monocromatico e iOS): o config.xml aponta para res/icon/...
-          cp -r ../res res
-          # Android 15.x mira a API 36 (Android 16), exigencia da Play Store para apps novos e atualizacoes
-          cordova platform add android@15.1.0
-          # tela acesa, tela cheia com a area da camera e aviso de teclado (android/plugin-bit)
-          cordova plugin add ../android/plugin-bit
+          # o mesmo jogo do link (index.html + css/ + js/) mais o que so existe no app (ponte/app.js)
+          node tools/preparar-apk.js www vendor/node_modules
+          # os icones do Android sao copias de res/icon (a arte mora num lugar so)
+          node tools/copiar-icones-android.js
+          npx cap sync android
+
+      - name: Gerar o Gradle Wrapper
+        # o jar do wrapper nao fica no repositorio; ele e gerado aqui, na versao do gradle-wrapper.properties
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+
+      - name: Criar o jar do wrapper
+        run: gradle -p android wrapper --gradle-version 9.8.2 --distribution-type all
 
       - name: Usar o espelho do Maven Central
         # o Maven Central responde 429 (muitos pedidos) para os servidores do GitHub: o espelho do Google vem antes e o endereco original fica de reserva
         run: |
           ESPELHO="https://maven-central.storage-download.googleapis.com/maven2/"
-          ARQUIVOS=$(grep -rlF --include='*.gradle' 'mavenCentral()' projeto/platforms/android)
+          ARQUIVOS=$(grep -rlF --include='*.gradle' 'mavenCentral()' android node_modules/@capacitor/android/capacitor)
           sed -i "s|mavenCentral()|maven { url '$ESPELHO' }; mavenCentral()|g" $ARQUIVOS
-          grep -rnF --include='*.gradle' "$ESPELHO" projeto/platforms/android
+          grep -rnF --include='*.gradle' "$ESPELHO" android node_modules/@capacitor/android/capacitor
 
       - name: Guardar os downloads do Gradle
         # depois da primeira compilacao que der certo, as seguintes quase nao baixam nada
@@ -72,14 +73,14 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-android-15.1.0-v1
+          key: gradle-capacitor-9.2.0-v1
 
       - name: Compilar APK de Debug
         # se um download falhar, tenta de novo ate 4 vezes, esperando mais a cada tentativa
         run: |
-          cd projeto
+          cd android
           for i in 1 2 3 4; do
-            cordova build android --debug && exit 0
+            bash ./gradlew assembleDebug && exit 0
             echo "Tentativa $i falhou"
             if [ $i -lt 4 ]; then echo "Esperando para tentar de novo..."; sleep $((i * 45)); fi
           done
@@ -91,14 +92,14 @@ jobs:
         env:
           CHAVE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           CHAVE_SENHA: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: bash tools/assinar-apk.sh projeto/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+        run: bash tools/assinar-apk.sh android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Conferir o APK
         # falha aqui se o app sair sem a paisagem, sem o codigo de tela, sem os arquivos do app ou com nome/versao errados
         run: |
-          APK=projeto/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
           AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
-          VERSAO=$(grep -oP '<widget[^>]* version="\K[^"]+' config.xml)
+          VERSAO=$(node -p "require('./package.json').version")
           echo "VERSAO=$VERSAO" >> "$GITHUB_ENV"
           "$AAPT" dump badging "$APK" > selo.txt
           grep -E "^package:|^application-label:" selo.txt
@@ -108,13 +109,13 @@ jobs:
           grep -i "screenOrientation" manifesto.txt
           grep -iE "screenOrientation.*=(6|0x0*6)$" manifesto.txt || { echo "Paisagem (sensorLandscape) nao entrou no manifesto"; exit 1; }
           unzip -l "$APK" > conteudo.txt
-          for f in cordova.js js/apk.js js/vendor/peerjs.min.js css/fonte-telas.css css/vendor/press-start-2p-latin-400-normal.woff2; do
-            grep -F " assets/www/$f" conteudo.txt || { echo "Faltou $f no APK"; exit 1; }
+          for f in index.html js/apk.js js/vendor/peerjs.min.js css/fonte-telas.css css/vendor/press-start-2p-latin-400-normal.woff2; do
+            grep -F " assets/public/$f" conteudo.txt || { echo "Faltou $f no APK"; exit 1; }
           done
+          if grep -F " assets/public/cordova.js" conteudo.txt; then echo "O cordova.js nao devia estar no APK do Capacitor"; exit 1; fi
           grep -q "targetSdkVersion:'36'" selo.txt || { echo "O app nao mira a API 36 (Android 16)"; grep -E "sdkVersion|targetSdkVersion" selo.txt; exit 1; }
           grep -iE "appCategory" manifesto.txt || { echo "Faltou android:appCategory (jogo) no manifesto"; exit 1; }
-          grep -q 'name="BitApp"' projeto/platforms/android/app/src/main/res/xml/config.xml
-          for d in $(grep -oE "classes[0-9]*\.dex" conteudo.txt); do unzip -p "$APK" "$d"; done | grep -a -c "com/bitsurvival/app/BitApp"
+          for d in $(grep -oE "classes[0-9]*\.dex" conteudo.txt); do unzip -p "$APK" "$d"; done | grep -a -c "com/bitsurvival/game/BitAppPlugin"
           # icone adaptavel (fundo e frente) e tematico (monocromatico, Android 13+) dentro do APK: uma definicao por densidade, cada uma com as tres camadas
           XMLS=$(grep -oE "res/mipmap-[a-z]+-v26/ic_launcher\.xml" conteudo.txt | sort -u)
           echo "$XMLS"
@@ -142,9 +143,9 @@ jobs:
       - name: Compilar o AAB de lancamento
         # o AAB e o pacote que a Play Store recebe (o APK so serve para instalar direto). Sai sem assinatura e e assinado na etapa seguinte
         run: |
-          cd projeto
+          cd android
           for i in 1 2 3 4; do
-            cordova build android --release -- --packageType=bundle && exit 0
+            bash ./gradlew bundleRelease && exit 0
             echo "Tentativa $i falhou"
             if [ $i -lt 4 ]; then echo "Esperando para tentar de novo..."; sleep $((i * 45)); fi
           done
@@ -156,17 +157,17 @@ jobs:
         env:
           CHAVE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           CHAVE_SENHA: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: bash tools/assinar-aab.sh projeto/platforms/android/app/build/outputs/bundle/release/app-release.aab
+        run: bash tools/assinar-aab.sh android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Conferir o AAB
         if: steps.assinatura-aab.outputs.assinado == 'sim'
         run: |
-          AAB=projeto/platforms/android/app/build/outputs/bundle/release/app-release.aab
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
           unzip -l "$AAB" > conteudo-aab.txt
-          for f in base/manifest/AndroidManifest.xml base/assets/www/index.html base/assets/www/cordova.js base/assets/www/js/apk.js base/assets/www/js/vendor/peerjs.min.js base/assets/www/css/fonte-telas.css; do
+          for f in base/manifest/AndroidManifest.xml base/assets/public/index.html base/assets/public/js/apk.js base/assets/public/js/vendor/peerjs.min.js base/assets/public/css/fonte-telas.css; do
             grep -F " $f" conteudo-aab.txt || { echo "Faltou $f no AAB"; exit 1; }
           done
-          for d in $(grep -oE "base/dex/classes[0-9]*\.dex" conteudo-aab.txt); do unzip -p "$AAB" "$d"; done | grep -a -c "com/bitsurvival/app/BitApp"
+          for d in $(grep -oE "base/dex/classes[0-9]*\.dex" conteudo-aab.txt); do unzip -p "$AAB" "$d"; done | grep -a -c "com/bitsurvival/game/BitAppPlugin"
           cp "$AAB" "bit-survival-v$VERSAO.aab"
 
       - name: Salvar AAB assinado
