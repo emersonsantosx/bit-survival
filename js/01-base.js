@@ -146,6 +146,8 @@ window.__escalaDiag=()=>{const vv=window.visualViewport;return{innerWidth:window
   offsetLeft:vv?Math.round(vv.offsetLeft):null,offsetTop:vv?Math.round(vv.offsetTop):null,dpr:window.devicePixelRatio,UIS,CFG_ui:CFG.ui,
   usadoW:Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vvw'))||0),
   usadoH:Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vvh'))||0),
+  apkL:Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--apk-l'))||0),
+  apkR:Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--apk-r'))||0),
   telaW:screen.width,telaH:screen.height,classes:document.documentElement.className};};
 window.addEventListener('resize',resize);
 /* Ao abrir o app o WebView pode nascer em retrato e girar para paisagem com o resize chegando antes do tamanho final:
@@ -158,15 +160,22 @@ window.addEventListener('pageshow',resize);
    superior esquerdo, sem gesto que desfizesse, e so fechar e reabrir resolvia. Nos primeiros segundos, conferir
    as dimensoes reais e a escala visual; se mudaram desde o ultimo calculo, recalcular sozinho. */
 (function(){
-  let ultima='',vezes=0;
+  /* Vigilancia CONTINUA, nao so na abertura: a abertura inteira dura quase 6 s (emery. mais
+     carregamento) e o zoom visual pode nascer depois que a janela antiga de 5 s expirava, ou numa
+     reabertura com o WebView reaproveitado, sem disparar resize nenhum. Conferir a assinatura das
+     dimensoes 4 vezes por segundo e recalcular so quando ela muda custa quase nada e garante que
+     nenhuma abertura, primeira ou decima, fique com a escala de outra tela. */
+  let ultima='';
   const conferir=()=>{
     const vv=window.visualViewport;
-    const agora=[window.innerWidth,window.innerHeight,vv?Math.round(vv.width):0,vv?Math.round(vv.height):0,vv?Math.round(vv.scale*100):100,vv?Math.round(vv.offsetLeft):0,vv?Math.round(vv.offsetTop):0].join('x');
+    const agora=[window.innerWidth,window.innerHeight,vv?Math.round(vv.width):0,vv?Math.round(vv.height):0,vv?Math.round(vv.scale*100):100,vv?Math.round(vv.offsetLeft):0,vv?Math.round(vv.offsetTop):0,window.devicePixelRatio||1].join('x');
     if(agora!==ultima){ultima=agora;resize();}
-    if(++vezes<20)setTimeout(conferir,250);
   };
-  setTimeout(conferir,120);
+  setInterval(conferir,250);
 })();
+if(window.visualViewport)window.visualViewport.addEventListener('scroll',resize);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize();});
+window.addEventListener('focus',resize);
 
 /* ============ CONFIG ============ */
 const CFG={master:0.8,sfx:1.0,amb:0.6,rain:0.7,step:0.8,music:0.5,hud:true,minimap:true,dmgflash:true,screenflash:true,fullscreen:true,tracers:true,

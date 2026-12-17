@@ -169,5 +169,42 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; 24115RA8EG) AppleWebKit/537.36 (KHTM
       'raiz do zoom com CFG.ui=' + cfgUi + ': todas as telas cabem na area visivel ' + JSON.stringify(r));
     await cr.close();
   }
+  // HUD do APK com margem de camera: deslocar sem encolher empurrava a HUD para fora a direita
+  // (print da partida: minimapa e botoes cortados). Com esq=32 a HUD terminava em x=947 numa tela
+  // de 915. Agora a margem desloca E encolhe, e nada da HUD passa da area visivel.
+  for (const [esq, dir] of [[32, 0], [0, 32], [32, 24]]) {
+    const ch = await b.newContext({ viewport: { width: 915, height: 411 }, isMobile: true, hasTouch: true, userAgent: UA });
+    await ch.addInitScript(() => { window.__emeryAuto = true; window.__novidadesAuto = true; });
+    const ph = await ch.newPage(); await ph.goto('file://' + file); await ph.waitForTimeout(300);
+    await ph.addScriptTag({ content: require('fs').readFileSync(path.join(__dirname, '..', 'android', 'app.js'), 'utf8') });
+    const hud = await ph.evaluate(([e, d]) => {
+      window.apkTela({ esq: e, dir: d, teclado: 0, altura: 411 });
+      document.getElementById('hud').classList.remove('hide');
+      const r = id => { const x = document.getElementById(id).getBoundingClientRect();
+        return { left: Math.round(x.left), right: Math.round(x.right) }; };
+      return { hud: r('hud'), mm: r('mm'), atk: r('atk'), diag: window.__escalaDiag() };
+    }, [esq, dir]);
+    ok(hud.hud.left === esq && hud.hud.right === 915 - dir && hud.mm.right <= 915 - dir && hud.atk.right <= 915 - dir
+      && hud.diag.apkL === esq && hud.diag.apkR === dir,
+      'HUD do APK com margem de camera esq=' + esq + ' dir=' + dir + ' cabe inteira ' + JSON.stringify(hud));
+    await ch.close();
+  }
+  // Intermitencia: zoom visual que nasce DEPOIS da abertura, sem disparar evento nenhum
+  // (reabertura com WebView reaproveitado). A vigilancia antiga expirava em 5 s, antes da
+  // abertura de quase 6 s terminar, e a escala ficava a da tela errada. Agora e continua.
+  const ct = await b.newContext({ viewport: { width: 915, height: 411 }, isMobile: true, hasTouch: true, userAgent: UA });
+  await ct.addInitScript(() => {
+    window.__emeryAuto = true; window.__novidadesAuto = true;
+    window.__vv = { width: 915, height: 411, scale: 1, offsetLeft: 0, offsetTop: 0, addEventListener() {}, removeEventListener() {} };
+    Object.defineProperty(window, 'visualViewport', { value: window.__vv, configurable: true });
+  });
+  const pt = await ct.newPage(); await pt.goto('file://' + file); await pt.waitForTimeout(5600);
+  await pt.evaluate(() => { window.__vv.scale = 1.35; });   // nasce o zoom, nenhum evento dispara
+  await pt.waitForTimeout(800);
+  const tarde = await pt.evaluate(() => ({ diag: window.__escalaDiag(),
+    menuRight: Math.round(document.getElementById('menu').getBoundingClientRect().right) }));
+  ok(tarde.diag.usadoW === 678 && tarde.menuRight <= 678,
+    'zoom visual tardio sem evento se corrige sozinho ' + JSON.stringify(tarde));
+  await ct.close();
   await b.close(); process.exit(bad ? 1 : 0);
 })();
