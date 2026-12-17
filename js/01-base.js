@@ -66,13 +66,25 @@ function uiClasses(iw,ih,u){
 }
 function applyUiScale(){
   const iw=window.innerWidth||800,ih=window.innerHeight||360;
+  /* Area VISIVEL de verdade: se o WebView nascer com zoom visual maior que 1 (print do Samsung na 1.43.2:
+     tudo cerca de 1,35x maior, ancorado no canto superior esquerdo, botoes cortados a direita), innerWidth
+     continua sendo o viewport de layout e a interface e desenhada para uma tela maior que a que o jogador ve.
+     Quem manda na escala e nas telas fixas e o visualViewport: largura, altura e deslocamento visiveis. */
+  const vv=window.visualViewport;
+  const vw=vv&&vv.width>0?vv.width:iw,vh=vv&&vv.height>0?vv.height:ih;
+  const vl=vv?vv.offsetLeft||0:0,vt=vv?vv.offsetTop||0:0;
   let coarse=true;try{coarse=window.matchMedia('(pointer:coarse)').matches||window.matchMedia('(hover:none)').matches;}catch(e){}
-  UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,Math.min(iw,ih)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
-  UIS=Math.round(UIS*CFG.ui*100)/100;   // ajuste do jogador (CONFIGURACOES > tamanho da interface)   // so celular/tablet (toque): no computador a interface fica no tamanho de sempre
+  UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,Math.min(vw,vh)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
+  UIS=Math.round(UIS*CFG.ui*100)/100;   // ajuste do jogador (CONFIGURACOES > tamanho da interface)
+  /* Teto pelo espaco visivel real: o menu de referencia precisa de cerca de 700 px de largura e 308 de
+     altura por unidade de escala; acima disso o ajuste do jogador e limitado para nada sair da tela. */
+  if(coarse)UIS=Math.round(Math.min(UIS,vw/700,vh/308)*100)/100;
   try{
     const el=document.documentElement,keep=el.className.split(/\s+/).filter(x=>x&&!/^(land|port|hle\d+|wle\d+)$/.test(x));
-    el.className=keep.concat(uiClasses(iw,ih,UIS)).join(' ');
+    el.className=keep.concat(uiClasses(vw,vh,UIS)).join(' ');
     el.style.setProperty('--ui',String(UIS));
+    el.style.setProperty('--vvw',vw+'px');el.style.setProperty('--vvh',vh+'px');
+    el.style.setProperty('--vvl',vl+'px');el.style.setProperty('--vvt',vt+'px');
     {const dpr=window.devicePixelRatio||1;   // pixel da HUD pixel art (css/hud-pixel.css): sempre um numero inteiro de pixels fisicos, para as molduras e o texto ficarem nitidos
       el.style.setProperty('--hu',(Math.max(1,Math.round(2*UIS*dpr))/dpr)+'px');el.style.setProperty('--tu',(Math.max(1,Math.round(1.5*UIS*dpr))/dpr)+'px');el.style.setProperty('--su',(Math.max(1,Math.round(1.2*UIS*dpr))/dpr)+'px');}
   }catch(e){}
@@ -124,6 +136,9 @@ function toCanvasXY(e){
   const rw=r.width||dispW||1, rh=r.height||dispH||1;
   return {x:(e.clientX-r.left)*(W/rw), y:(e.clientY-r.top)*(H/rh)};
 }
+window.__escalaDiag=()=>{const vv=window.visualViewport;return{innerWidth:window.innerWidth,innerHeight:window.innerHeight,
+  visualWidth:vv?Math.round(vv.width):null,visualHeight:vv?Math.round(vv.height):null,visualScale:vv?+vv.scale.toFixed(3):null,
+  offsetLeft:vv?Math.round(vv.offsetLeft):null,offsetTop:vv?Math.round(vv.offsetTop):null,dpr:window.devicePixelRatio,UIS,CFG_ui:CFG.ui};};
 window.addEventListener('resize',resize);
 /* Ao abrir o app o WebView pode nascer em retrato e girar para paisagem com o resize chegando antes do tamanho final:
    recalcular de novo logo depois da rotacao, e acompanhar a area visivel real (barras do sistema e camera). */

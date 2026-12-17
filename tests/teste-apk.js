@@ -36,6 +36,10 @@ const { chromium } = require('playwright');
   ok(cfg.includes('<preference name="BackgroundColor" value="#ffffffff" />') && cfg.includes('<preference name="AndroidWindowSplashScreenBackground" value="#FFFFFF" />') && cfg.includes('<preference name="AndroidWindowSplashScreenIconBackgroundColor" value="#FFFFFF" />'), 'splash do sistema com fundo branco, emendando na abertura emery.');
   const splashIcon = fs.readFileSync(path.join(__dirname, '..', 'res', 'splash', 'android', 'transparente.xml'), 'utf8');
   ok(cfg.includes('<preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/splash/android/transparente.xml" />') && splashIcon.includes('android:fillColor="#00000000"'), 'splash do sistema sem o icone padrao do Cordova: vetor transparente');
+  const bitApp = fs.readFileSync(path.join(__dirname, '..', 'android', 'plugin-bit', 'src', 'android', 'BitApp.java'), 'utf8');
+  ok(bitApp.includes('setSupportZoom(false)') && bitApp.includes('setBuiltInZoomControls(false)') &&
+     bitApp.includes('setInitialScale(100)') && bitApp.includes('setTextZoom(100)'),
+     'plugin Android trava o zoom do WebView: escala inicial 100, sem zoom de gesto nem de texto');
   ok(cfg.includes('xmlns:android=') && /<application android:appCategory="game"\s*\/>/.test(cfg), 'o app se declara jogo (Android 16 ignora a trava de orientacao em tablets, menos em jogos)');
   const priv = fs.readFileSync(path.join(__dirname, '..', 'privacidade.html'), 'utf8');
   ok(priv.includes('lang="pt-BR"') && priv.includes(email) && !/<script|<link[^>]*href="https?:/i.test(priv), 'politica de privacidade: pagina propria, com o e-mail do config.xml e sem carregar nada de fora');
