@@ -86,5 +86,42 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; 24115RA8EG) AppleWebKit/537.36 (KHTM
       'menu com save cabe em ' + w + 'x' + h + ' (fora: ' + (fit.fora.join(',') || 'nenhum') + ')');
     await c2.close();
   }
+  // print do Samsung na 1.43.2: WebView com zoom visual 1,35 (layout 915x411, area visivel 678x304).
+  // Antes os botoes terminavam em x=832, fora da area visivel. Agora escala e telas seguem a area visivel.
+  for (const cfgUi of [1, 1.3]) {
+    const cz = await b.newContext({ viewport: { width: 915, height: 411 }, isMobile: true, hasTouch: true, userAgent: UA });
+    await cz.addInitScript(u => {
+      localStorage.setItem('minisurv_cfg', JSON.stringify({ ui: u, cfgv: 3 }));
+      const vv = { width: 678, height: 304, scale: 1.35, offsetLeft: 0, offsetTop: 0, addEventListener() {}, removeEventListener() {} };
+      Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+    }, cfgUi);
+    const pz = await cz.newPage(); await pz.goto('file://' + file); await pz.waitForTimeout(400);
+    const z = await pz.evaluate(() => {
+      document.getElementById('menu').classList.add('hasSave');
+      const dentro = e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= 678 && r.bottom <= 304; };
+      const btns = [...document.querySelectorAll('#menu .menu-btn')].filter(e => getComputedStyle(e).display !== 'none');
+      return { UIS, diag: window.__escalaDiag(), n: btns.length,
+        fora: btns.filter(e => !dentro(e)).map(e => e.id),
+        logoDentro: dentro(document.getElementById('logoCv')),
+        splashDentro: dentro(document.getElementById('menu')) };
+    });
+    ok(z.n === 6 && z.fora.length === 0 && z.logoDentro && z.splashDentro && z.diag.visualScale === 1.35,
+      'zoom visual 1,35 com CFG.ui=' + cfgUi + ': menu, logo e abertura cabem na area visivel ' + JSON.stringify(z));
+    await cz.close();
+  }
+  // CFG.ui no maximo nao estoura a tela em nenhuma combinacao testada
+  for (const [w, h] of [[915, 411], [800, 360], [640, 320], [800, 300], [1280, 590]]) {
+    const cm = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, userAgent: UA });
+    await cm.addInitScript(() => localStorage.setItem('minisurv_cfg', JSON.stringify({ ui: 1.3, cfgv: 3 })));
+    const pm = await cm.newPage(); await pm.goto('file://' + file); await pm.waitForTimeout(300);
+    const m = await pm.evaluate(() => {
+      document.getElementById('menu').classList.add('hasSave');
+      const btns = [...document.querySelectorAll('#menu .menu-btn')].filter(e => getComputedStyle(e).display !== 'none');
+      return { UIS, fora: btns.filter(e => { const r = e.getBoundingClientRect();
+        return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map(e => e.id) };
+    });
+    ok(m.fora.length === 0, 'CFG.ui=1.3 cabe em ' + w + 'x' + h + ' (UIS ' + m.UIS + ', fora: ' + (m.fora.join(',') || 'nenhum') + ')');
+    await cm.close();
+  }
   await b.close(); process.exit(bad ? 1 : 0);
 })();

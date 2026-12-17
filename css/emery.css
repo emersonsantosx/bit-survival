@@ -2,7 +2,7 @@
    Mesma identidade do site da marca. Cada letra entra sozinha, sem animar largura,
    para nao recentralizar nem travar. Roda inteira, sem pular no toque: ela e curta. */
 #emerySplash{
-  position:fixed;inset:0;z-index:100000;background:#fff;
+  position:fixed;left:var(--vvl,0px);top:var(--vvt,0px);width:var(--vvw,100%);height:var(--vvh,100%);z-index:100000;background:#fff;
   display:flex;align-items:center;justify-content:center;
   opacity:1;transition:opacity .45s ease-out;
   touch-action:none;-webkit-tap-highlight-color:transparent;
@@ -10,7 +10,7 @@
 #emerySplash.saindo{opacity:0;pointer-events:none}
 #emerySplash .emery-logo{
   font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  font-size:clamp(26px,11vmin,64px);max-width:90vw;letter-spacing:-.5px;line-height:1;white-space:nowrap;color:#333;
+  font-size:clamp(26px,calc(var(--vvh,100vh)*.11),64px);max-width:calc(var(--vvw,100vw)*.9);letter-spacing:-.5px;line-height:1;white-space:nowrap;color:#333;
   user-select:none;-webkit-user-select:none;
 }
 #emerySplash .ch{
@@ -42,7 +42,7 @@
 /* Tela de carregamento: ponte entre a abertura emery. e o menu. Mesma arte e
    mesma fonte pixel do jogo (BitHUD, so maiusculas e sem acento). */
 #loadScreen{
-  position:fixed;inset:0;z-index:99999;background:#171A20;color:#E8E0CC;
+  position:fixed;left:var(--vvl,0px);top:var(--vvt,0px);width:var(--vvw,100%);height:var(--vvh,100%);z-index:99999;background:#171A20;color:#E8E0CC;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:calc(12px*var(--ui,1));opacity:0;transition:opacity .45s ease-out;
   touch-action:none;-webkit-tap-highlight-color:transparent;overflow:hidden;
@@ -53,10 +53,10 @@
 #loadScreen.saindo{opacity:0;pointer-events:none}
 #loadScreen .load-bloco{display:flex;flex-direction:column;align-items:center}
 #loadScreen canvas{image-rendering:pixelated;display:block}
-#loadLogoCv{width:min(calc(270px*var(--ui,1)),62vw,52vh);height:auto}
-#loadSceneCv{width:min(calc(270px*var(--ui,1)),62vw,52vh);height:auto;margin-top:calc(2px*var(--ui,1))}
+#loadLogoCv{width:min(calc(270px*var(--ui,1)),calc(var(--vvw,100vw)*.62),calc(var(--vvh,100vh)*.52));height:auto}
+#loadSceneCv{width:min(calc(270px*var(--ui,1)),calc(var(--vvw,100vw)*.62),calc(var(--vvh,100vh)*.52));height:auto;margin-top:calc(2px*var(--ui,1))}
 #loadScreen .load-barra{
-  display:flex;gap:calc(3px*var(--ui,1));width:min(calc(430px*var(--ui,1)),76vw);
+  display:flex;gap:calc(3px*var(--ui,1));width:min(calc(430px*var(--ui,1)),calc(var(--vvw,100vw)*.76));
   border:calc(3px*var(--ui,1)) solid #E8E0CC;padding:calc(3px*var(--ui,1));box-sizing:border-box;
 }
 #loadScreen .load-barra i{flex:1;height:calc(13px*var(--ui,1));background:#232830}
@@ -67,6 +67,6 @@
 }
 #loadScreen .load-dica{
   font-family:"BitHUD",monospace;font-size:calc(10px*var(--ui,1));line-height:1.7;
-  margin:0;color:#A9A493;text-align:center;max-width:min(calc(760px*var(--ui,1)),92vw);
+  margin:0;color:#A9A493;text-align:center;max-width:min(calc(760px*var(--ui,1)),calc(var(--vvw,100vw)*.92));
 }
 @media (prefers-reduced-motion:reduce){#loadScreen{transition:none}}

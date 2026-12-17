@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 
 import org.apache.cordova.CallbackContext;
@@ -47,7 +48,9 @@ public class BitApp extends CordovaPlugin {
             telaCheia();
             // a musica do menu toca ao abrir o app, sem esperar um toque na tela
             if (webView.getView() instanceof WebView) {
-                ((WebView) webView.getView()).getSettings().setMediaPlaybackRequiresUserGesture(false);
+                WebView wv = (WebView) webView.getView();
+                wv.getSettings().setMediaPlaybackRequiresUserGesture(false);
+                travarZoom(wv);
             }
             View raiz = janela.getDecorView();
             raiz.getViewTreeObserver().addOnGlobalLayoutListener(() -> avisar(false));
@@ -61,7 +64,29 @@ public class BitApp extends CordovaPlugin {
     @Override
     public void onResume(boolean multitasking) {
         super.onResume(multitasking);
-        cordova.getActivity().runOnUiThread(this::telaCheia);
+        cordova.getActivity().runOnUiThread(() -> {
+            telaCheia();
+            if (webView.getView() instanceof WebView) {
+                travarZoom((WebView) webView.getView());
+            }
+        });
+    }
+
+    /**
+     * O jogo e desenhado para a tela inteira e nao tem zoom de pagina. Sem travar aqui, o WebView pode nascer
+     * com zoom visual maior que 1 (ou guardar um zoom de gesto anterior): tudo aparece ampliado a partir do
+     * canto superior esquerdo, com botoes cortados a direita, e nenhum gesto desfaz. Escala inicial 100,
+     * sem suporte a zoom e texto no tamanho padrao, sempre.
+     */
+    private void travarZoom(WebView wv) {
+        WebSettings cfg = wv.getSettings();
+        cfg.setSupportZoom(false);
+        cfg.setBuiltInZoomControls(false);
+        cfg.setDisplayZoomControls(false);
+        cfg.setTextZoom(100);
+        cfg.setUseWideViewPort(true);
+        cfg.setLoadWithOverviewMode(false);
+        wv.setInitialScale(100);
     }
 
     /** Esconde as barras do sistema; deslizar na borda mostra as barras por um instante. */
