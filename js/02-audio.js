@@ -545,6 +545,10 @@ function musicUpdateVol(){
 }
 function musicStart(){
   musicWanted=true;
+  /* A musica do menu so entra depois da abertura emery. (js/70): enquanto ela esta na tela, fica so o som do teclado.
+     Quem chama de novo ao fim da abertura e o proprio js/70. Sem abertura (testes), nada muda. */
+  const splash=document.getElementById('emerySplash');
+  if(splash&&!splash.classList.contains('saindo'))return;
   if(musicOn||!AC)return;
   try{
     musicGain=AC.createGain();musicGain.gain.value=0;

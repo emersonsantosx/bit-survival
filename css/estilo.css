@@ -247,7 +247,7 @@ body.chatopen #chat-msgs{display:none}
 #v-exit{left:50%;bottom:calc(20px*var(--ui,1));transform:translateX(-50%);width:calc(110px*var(--ui,1));height:calc(46px*var(--ui,1));background:rgba(160,30,30,.8);border-color:#ff6a5a;font-size:calc(12px*var(--ui,1));border-radius:calc(10px*var(--ui,1))}
 
 .screen{position:fixed;left:0;top:0;right:0;bottom:0;background:#060a06;display:flex;align-items:center;justify-content:center;padding:calc(8px*var(--ui,1));z-index:10;touch-action:auto;overflow:hidden}
-.card{max-width:calc(760px*var(--ui,1));width:100%;max-height:calc(100vh - calc(16px*var(--ui,1)));text-align:center;padding:calc(10px*var(--ui,1));display:flex;flex-direction:column;overflow:hidden}
+.card{max-width:calc(760px*var(--ui,1));width:100%;max-height:calc(100vh - calc(16px*var(--ui,1)));max-height:calc(100dvh - calc(16px*var(--ui,1)));text-align:center;padding:calc(10px*var(--ui,1));display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
 .card h1{margin:0 0 calc(4px*var(--ui,1));font-size:calc(26px*var(--ui,1));letter-spacing:calc(3px*var(--ui,1));color:#d9e8b0;text-shadow:2px 2px #000}
 .card h2{margin:0 0 calc(8px*var(--ui,1));font-size:calc(20px*var(--ui,1));color:#e05a4a;letter-spacing:2px}
 .card h3{margin:calc(8px*var(--ui,1)) 0 calc(4px*var(--ui,1));font-size:calc(12px*var(--ui,1));color:#9fd68a;letter-spacing:2px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:calc(3px*var(--ui,1))}

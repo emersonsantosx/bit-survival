@@ -1,6 +1,6 @@
 /* ============ TELA DE ABERTURA EMERY. ============
    Ao abrir o jogo: fundo branco, logo emery. digitado letra por letra com som de
-   teclado (um clique por letra), depois fade para o menu. Toque ou clique pula.
+   teclado (um clique por letra), depois fade para o menu. Roda inteira: toque nao pula.
    Aparece uma vez por abertura do app: nao volta ao morrer nem ao sair para o menu,
    nao mexe em save, autosave nem multiplayer. No APK o som toca na abertura, porque
    o plugin Android libera o audio sem gesto. No navegador o audio pode ficar
@@ -48,6 +48,11 @@ function fechar(){
   for(const t of timers)clearTimeout(t);
   timers.length=0;
   el.classList.add('saindo');
+  /* a musica do menu so comeca agora, com a abertura terminando (js/02 segura ela ate aqui) */
+  try{
+    const menu=document.getElementById('menu');
+    if(typeof musicStart==='function'&&(musicWanted||(menu&&!menu.classList.contains('hide'))))musicStart();
+  }catch(e){}
   setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el);},480);
 }
 
@@ -60,9 +65,9 @@ function abrir(){
 }
 
 if(el){
-  el.addEventListener('pointerdown',e=>{e.preventDefault();fechar();});
+  /* sem pular no toque: a abertura e curta e roda inteira */
   if(!navigator.webdriver||window.__emeryAuto)abrir();
   else{fechada=true;if(el.parentNode)el.parentNode.removeChild(el);}
 }
-window.EMERY_ABERTURA={aberta:()=>aberta,fechar:fechar,cliques:()=>cliques};
+window.EMERY_ABERTURA={aberta:()=>aberta,cliques:()=>cliques};
 })();
