@@ -1,0 +1,12 @@
+{
+  "android": {
+    "backgroundColor": "#ffffff"
+  },
+  "appId": "com.bitsurvival.game",
+  "appName": "Bit Survival",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "webDir": "www"
+}
