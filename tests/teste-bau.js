@@ -6,7 +6,7 @@ const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.h
 const { chromium } = require('playwright');
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log(c?'OK  ':'FAIL',m);if(!c)bad++;};
 const pg=await (await b.newContext({viewport:{width:844,height:390}})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-await pg.goto('file://'+file);await pg.waitForTimeout(300);
+await pg.goto('file://'+file);await pg.waitForFunction(()=>typeof newGame==='function'&&document.readyState==='complete');
 const r=await pg.evaluate(()=>{
   localStorage.clear();selectedMap='forest';pendingSlot=1;showScreen(null);newGame();PROG.travada=()=>0;window.requestAnimationFrame=()=>0;zombies=[];animals=[];
   const o={};const rec=RECIPES.find(q=>q.out==='stash');
@@ -127,8 +127,11 @@ await drag(['c',0],['c',1]);let d3=await st();    // reordenar dentro do bau (tr
 ok(d3.bau==='stone,bandage','arrastar dentro do bau troca de lugar ('+d3.bau+')');
 await drag(['p',0],['p',2]);let d4=await st();    // reordenar dentro da mochila
 ok(d4.inv==='water,food,cloth','arrastar dentro da mochila troca de lugar ('+d4.inv+')');
-await drag(['p',0],['c',3]);await drag(['p',0],['p',0]);let d5=await st();
+await drag(['p',0],['c',3]);
+{const p0=await cell('p',0),p2=await cell('p',2);await pg.mouse.move(p0.x,p0.y);await pg.mouse.down();await pg.mouse.move(p2.x,p2.y,{steps:4});await pg.mouse.move(p0.x,p0.y,{steps:4});await pg.mouse.up();await pg.waitForTimeout(80);}   // arrastar de verdade e soltar em si mesmo (sem isso vira clique, e o clique guarda o item quando o dragEnd de 250ms ja venceu)
+let d5=await st();
 ok(d5.bau==='stone,bandage,water'&&d5.inv==='food,cloth','soltar em cima de si mesmo nao muda nada e o bau sincroniza ('+JSON.stringify(d5)+')');
+await pg.waitForTimeout(300);   // deixa o dragEnd (250ms) vencer para o toque valer
 const tap=await pg.evaluate(()=>{const before=stashList()[0].s.length;document.querySelector('#stashgrid .islot[data-i="0"]').click();return [before,stashList()[0].s.length,P.inv.length];});
 ok(tap[1]===tap[0]-1,'tocar continua pegando o item do bau ('+tap+')');
 ok(errs.length===0,'sem erros de JS ('+errs.join(' | ')+')');

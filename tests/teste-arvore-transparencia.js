@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); let bad = 0;
   const ok = (c, m) => { console.log(c ? 'OK  ' : 'FAIL', m); if (!c) bad++; };
   const pg = await (await b.newContext({ viewport: { width: 480, height: 270 } })).newPage(); const errs = [];
-  pg.on('pageerror', e => errs.push(e.message)); await pg.goto('file://' + file); await pg.waitForTimeout(300);
+  pg.on('pageerror', e => errs.push(e.message)); await pg.goto('file://' + file); await pg.waitForFunction(() => typeof newGame === 'function' && document.readyState === 'complete');
   for (const map of ['forest', 'desert', 'snow', 'city']) {
     const r = await pg.evaluate(async (map) => {
       window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = map; pendingSlot = 1; showScreen(null); newGame();
@@ -17,13 +17,15 @@ const { chromium } = require('playwright');
       const t = trees.find(q => !bldAt(q.x, q.y) && !bldAt(q.x, q.y + 30));
       if (!t) return { none: true };
       const s = treeSprite(t.k | 0, Math.floor((t.seed || 0) * 4) & 3, false, treeAlt(t, t.k | 0));
-      const wait = ms => new Promise(r => setTimeout(r, ms)), a = () => t._fa;
+      const a = () => t._fa;
       const out = {};
       P.x = t.x + 60; P.y = t.y - 40; render(); out.livre = a();           // longe: opaca
+      t._fn = performance.now() - 16;                                       // um quadro depois (16 ms), sem depender do relogio real
       P.x = t.x; P.y = t.y - Math.min(10, s.top / 2); render(); out.primeiro = a(); // entrou atras da copa
-      await wait(350); render(); out.depois = a();                      // ~0,35 s depois
+      t._fn -= 200; render(); out.depois = a();                             // ~0,2 s depois ja chegou a 50%
+      t._fn = performance.now() - 16;
       P.x = t.x + 60; P.y = t.y - 40; render(); out.saindo = a();      // saiu: nao salta de volta
-      await wait(350); render(); out.fim = a();
+      t._fn -= 200; render(); out.fim = a();
       t._fn -= 5000; P.x = t.x; P.y = t.y - Math.min(10, s.top / 2); render(); out.retorno = a();   // sumiu da tela por muito tempo: ja comeca no valor certo
       return out;
     }, map);
