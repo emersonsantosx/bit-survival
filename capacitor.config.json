@@ -8,5 +8,11 @@
     "androidScheme": "https",
     "hostname": "localhost"
   },
-  "webDir": "www"
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "insetsHandling": "disable"
+    }
+  }
 }

@@ -8,13 +8,14 @@
   raiz.classList.add('apk');
   const css=document.createElement('style');
   css.textContent=[
-    'html.apk{--apk-l:0px;--apk-r:0px}',
+    'html.apk{--apk-l:0px;--apk-r:0px;-webkit-text-size-adjust:100%;text-size-adjust:100%}',
     'html.apk #rotate,html.apk #pauseFS{display:none!important}',
     /* o desenho do jogo ocupa a tela toda; so os botoes e textos fogem do recorte da camera */
-    'html.apk #hud{left:var(--apk-l);right:var(--apk-r)}',
-    'html.apk #bchat,html.apk #missions{margin-right:var(--apk-r)}',
+    'html.apk #hud{left:calc(var(--vvl,0px) + var(--apk-l));right:auto;width:calc(var(--vvw,100vw) - var(--apk-l) - var(--apk-r))}',
+    'html.apk #missions{left:calc(var(--vvl,0px) + var(--vvw,100vw) - var(--apk-r) - calc(90px*var(--ui,1)));margin-right:0}',
+    'html.apk #bchat{right:calc(calc(90px*var(--ui,1)) + var(--apk-r));margin-right:0}',
     'html.apk #chat-msgs,html.apk #fpsHud{margin-left:var(--apk-l)}',
-    'html.apk #btnNews{left:calc(8px*var(--ui,1) + var(--apk-l))}',
+    'html.apk #btnNews{left:calc(var(--vvl,0px) + calc(8px*var(--ui,1)) + var(--apk-l))}',
     'html.apk #chat-panel{box-sizing:border-box;padding-right:var(--apk-r)}',
     'html.apk .screen{padding-left:calc(8px*var(--ui,1) + var(--apk-l));padding-right:calc(8px*var(--ui,1) + var(--apk-r))}',
     '#apkAviso{position:fixed;left:50%;bottom:calc(16px*var(--ui,1));transform:translateX(-50%);z-index:100000;pointer-events:none;white-space:nowrap;'+

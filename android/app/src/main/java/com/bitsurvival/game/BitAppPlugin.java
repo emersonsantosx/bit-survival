@@ -13,6 +13,10 @@ import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -85,21 +89,25 @@ public class BitAppPlugin extends Plugin {
         cfg.setBuiltInZoomControls(false);
         cfg.setDisplayZoomControls(false);
         cfg.setTextZoom(100);
+        // Igual ao Cordova: sem isso o WebView usa o algoritmo padrao, que infla o texto por
+        // heuristica (fonte alta e estranha, fora da grade pixel). NORMAL = sem inflacao.
+        cfg.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         cfg.setUseWideViewPort(true);
         cfg.setLoadWithOverviewMode(false);
         wv.setInitialScale(100);
     }
 
-    /** Esconde as barras do sistema; deslizar na borda mostra as barras por um instante. */
-    @SuppressWarnings("deprecation")
+    /** Esconde as barras do sistema; deslizar na borda mostra as barras por um instante.
+     *  As flags SYSTEM_UI_FLAG antigas viraram no-op em apps com alvo API 35+ (a barra de status
+     *  ficava visivel por cima do jogo); o caminho atual e o WindowInsetsController. */
     private void telaCheia() {
-        getActivity().getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        Window janela = getActivity().getWindow();
+        WindowCompat.setDecorFitsSystemWindows(janela, false);
+        WindowInsetsControllerCompat controle =
+                WindowCompat.getInsetsController(janela, janela.getDecorView());
+        controle.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        controle.hide(WindowInsetsCompat.Type.systemBars());
     }
 
     /** O jogo pede os dados da camera e do teclado: manda o estado atual e segue avisando a cada mudanca. */

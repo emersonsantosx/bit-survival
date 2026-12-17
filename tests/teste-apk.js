@@ -24,6 +24,9 @@ const { chromium } = require('playwright');
   const capCfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'capacitor.config.json'), 'utf8'));
   ok(capCfg.appName === 'Bit Survival' && capCfg.appId === 'com.bitsurvival.game' && capCfg.webDir === 'www', 'Capacitor: nome "Bit Survival", pacote com.bitsurvival.game e pasta www');
   ok(capCfg.server.androidScheme === 'https' && capCfg.server.hostname === 'localhost', 'a origem continua https://localhost, a mesma do Cordova: o save sobrevive a atualizacao por cima');
+  ok(capCfg.plugins && capCfg.plugins.SystemBars && capCfg.plugins.SystemBars.hidden === true &&
+     capCfg.plugins.SystemBars.insetsHandling === 'disable',
+     'Capacitor: barras do sistema escondidas e sem tratamento de insets proprio (quem cuida e o plugin BitApp)');
   ok(!fs.existsSync(path.join(__dirname, '..', 'config.xml')), 'o config.xml do Cordova saiu');
   const url = fs.readFileSync(path.join(__dirname, '..', 'js', '12-crafting-multiplayer.js'), 'utf8').match(/peerjs@([\d.]+)\//)[1];
   const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build.yml'), 'utf8');
@@ -44,6 +47,17 @@ const { chromium } = require('playwright');
      bitApp.includes('setInitialScale(100)') && bitApp.includes('setTextZoom(100)'),
      'plugin Android trava o zoom do WebView: escala inicial 100, sem zoom de gesto nem de texto');
   ok(bitApp.includes('setMediaPlaybackRequiresUserGesture(false)'), 'o som da abertura toca sem toque na tela');
+  ok(bitApp.includes('setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL)'),
+     'plugin Android desliga a inflacao automatica de texto do WebView, igual ao Cordova (fonte na altura certa)');
+  ok(bitApp.includes('WindowInsetsControllerCompat') && bitApp.includes('hide(WindowInsetsCompat.Type.systemBars())') &&
+     bitApp.includes('BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE') && !bitApp.includes('setSystemUiVisibility'),
+     'plugin Android esconde as barras pelo WindowInsetsController (as flags antigas sao no-op no alvo API 36)');
+  ok(app('css/fonte-hud.css').includes('font-family:"BitHUD"') && app('css/fonte-hud.css').includes('font-family:"BitHUDChat"') &&
+     app('css/fonte-hud.css').includes('data:font/woff;base64,'),
+     'as fontes pixel BitHUD e BitHUDChat vao embutidas no app');
+  const ponteCss = app('js/apk.js');
+  ok(ponteCss.includes('width:calc(var(--vvw,100vw) - var(--apk-l) - var(--apk-r))') && ponteCss.includes('text-size-adjust:100%'),
+     'ponte: a HUD desconta as margens da camera da largura e o texto nao infla');
   const manifesto = fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
   ok(manifesto.includes('android:appCategory="game"'), 'o app se declara jogo (Android 16 ignora a trava de orientacao em tablets, menos em jogos)');
   ok(manifesto.includes('android:screenOrientation="sensorLandscape"'), 'paisagem travada nos dois lados');
@@ -113,13 +127,23 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => { MP.active = true; setChatButtonVisible(true); openChat(); }); await voltar();
   ok(!(await pg.evaluate(() => chatOpen)) && await st() === 'play', 'voltar fecha o chat');
   /* ---- camera e teclado ---- */
-  await pg.evaluate(() => window.__tela({ esq: 34, dir: 0, teclado: 0, altura: 360 }));
-  const hud = await pg.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { slot: r('#inv .slot').left, jogo: r('#game').left, larg: r('#game').width, msgs: r('#chat-msgs').left }; });
-  ok(hud.slot >= 34 && hud.jogo === 0 && hud.larg === 800, 'camera: a HUD se afasta (' + Math.round(hud.slot) + ' px) e o jogo continua na tela toda');
-  await pg.evaluate(() => { openChat(); window.__tela({ esq: 34, dir: 0, teclado: 190, altura: 360 }); }); await pg.waitForTimeout(250);
+  await pg.evaluate(() => { document.getElementById('missions').innerHTML = '<div class="ms-row">Teste 0/1</div>'; window.__tela({ esq: 46, dir: 20, teclado: 0, altura: 360 }); });
+  const hud = await pg.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { slot: r('#inv .slot').left, jogo: r('#game').left, larg: r('#game').width, msgs: r('#chat-msgs').left,
+     hudDir: r('#hud').right, topoDir: r('#top').right, mmDir: r('#mm').right, atkDir: r('#atk').right, missDir: r('#missions').right }; });
+  ok(hud.slot >= 46 && hud.jogo === 0 && hud.larg === 800, 'camera: a HUD se afasta (' + Math.round(hud.slot) + ' px) e o jogo continua na tela toda');
+  ok(hud.hudDir <= 780 && hud.topoDir <= 780 && hud.mmDir <= 780 && hud.atkDir <= 780 && hud.missDir <= 780,
+     'camera dos dois lados: HUD, minimapa, missoes e botoes cabem na area visivel (' +
+     [hud.hudDir, hud.topoDir, hud.mmDir, hud.atkDir, hud.missDir].map(v => Math.round(v)).join('/') + ' de 780)');
+  const fontes = await pg.evaluate(() => { NOVIDADES.abrir(); const f = e => getComputedStyle(document.querySelector(e)).fontFamily;
+     return { titulo: f('.news-card h2'), cabeca: f('.news-head'), corpo: f('.news-body li'), missao: f('#missions .ms-row'),
+      ajuste: getComputedStyle(document.documentElement).webkitTextSizeAdjust || getComputedStyle(document.documentElement).textSizeAdjust }; });
+  ok(/Press Start 2P/.test(fontes.titulo) && /Press Start 2P/.test(fontes.cabeca) && /Courier New/.test(fontes.corpo) && /Courier New/.test(fontes.missao),
+     'fontes computadas das telas e das missoes sao as do jogo (' + fontes.titulo + ' / ' + fontes.corpo + ')');
+  await pg.evaluate(() => NOVIDADES.fechar());
+  await pg.evaluate(() => { openChat(); window.__tela({ esq: 46, dir: 20, teclado: 190, altura: 360 }); }); await pg.waitForTimeout(250);
   const campo = await pg.evaluate(() => document.getElementById('chat-input').getBoundingClientRect().bottom);
   ok(campo <= 170, 'teclado: o campo do chat fica acima dele (' + Math.round(campo) + ' de 170)');
-  await pg.evaluate(() => window.__tela({ esq: 34, dir: 0, teclado: 0, altura: 360 }));
+  await pg.evaluate(() => window.__tela({ esq: 46, dir: 20, teclado: 0, altura: 360 }));
   ok((await pg.evaluate(() => document.getElementById('chat-panel').getBoundingClientRect().height)) === 360, 'teclado fechado: o chat volta a altura toda');
   await pg.evaluate(() => { closeChat(); MP.active = false; setChatButtonVisible(false); });
   await pg.evaluate(() => { quitToMenu(); showScreen('mpjoinscreen'); document.getElementById('joinCode').focus(); window.__tela({ esq: 0, dir: 0, teclado: 200, altura: 360 }); }); await pg.waitForTimeout(300);
