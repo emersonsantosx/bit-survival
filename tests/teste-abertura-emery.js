@@ -22,10 +22,10 @@ const { chromium } = require('playwright');
 
   /* 2) ligada com __emeryAuto: aparece branca, digita, clica por letra, toque nao pula e a musica espera */
   const ctx2 = await b.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true, isMobile: true });
-  await ctx2.addInitScript(() => { window.__emeryAuto = true; });
+  await ctx2.addInitScript(() => { window.__emeryAuto = true; window.__emeryFator = 3; });
   const pg2 = await ctx2.newPage();
   const errs2 = []; pg2.on('pageerror', e => errs2.push(e.message));
-  await pg2.goto('file://' + file); await pg2.waitForTimeout(250);
+  await pg2.goto('file://' + file); await pg2.waitForTimeout(120);
   const durante = await pg2.evaluate(() => {
     const el = document.getElementById('emerySplash');
     const cs = el ? getComputedStyle(el) : null;
@@ -40,7 +40,7 @@ const { chromium } = require('playwright');
     'abre com fundo branco ' + JSON.stringify(durante));
   ok(durante.texto === 'emery.|' && durante.letras === 6 && durante.ryAzul === 'rgb(0, 102, 255)',
     'logo emery. com cursor e ry azul');
-  await pg2.waitForTimeout(1000);   // letras digitando: cliques agendados ate 1,05 s
+  await pg2.waitForTimeout(260);   // relogio acelerado 3x: letras digitando
   const cliques = await pg2.evaluate(() => EMERY_ABERTURA.cliques());
   ok(cliques >= 5, 'um clique de teclado por letra (' + cliques + ' ate aqui)');
   const musicaDurante = await pg2.evaluate(() => {
@@ -49,21 +49,36 @@ const { chromium } = require('playwright');
   });
   ok(!musicaDurante.musicOn && musicaDurante.musicWanted,
     'musica do menu nao comeca durante a abertura ' + JSON.stringify(musicaDurante));
-  await pg2.tap('#emerySplash');
-  await pg2.waitForTimeout(250);
+  await pg2.touchscreen.tap(400, 180);
+  await pg2.waitForTimeout(120);
   const naoPulou = await pg2.evaluate(() => ({
     existe: !!document.getElementById('emerySplash'), aberta: EMERY_ABERTURA.aberta()
   }));
   ok(naoPulou.existe && naoPulou.aberta, 'toque nao pula a abertura ' + JSON.stringify(naoPulou));
-  await pg2.waitForTimeout(1600);   // termina sozinha: fade de 0,45 s e remocao
+  await pg2.waitForTimeout(420);   // abertura acabou, carregamento de 4 s rodando (acelerado)
+  const carregando = await pg2.evaluate(() => ({
+    fase: EMERY_ABERTURA.fase(), pct: EMERY_ABERTURA.pct(), musicOn,
+    tela: !!document.getElementById('loadScreen'),
+    dica: document.querySelector('.load-dica') ? document.querySelector('.load-dica').textContent : '',
+    fonte: getComputedStyle(document.querySelector('.load-pct')).fontFamily
+  }));
+  ok(carregando.fase === 'carregando' && carregando.tela && carregando.pct > 0 && carregando.pct < 100,
+    'carregamento aparece depois da abertura e a barra anda ' + JSON.stringify(carregando));
+  ok(!carregando.musicOn, 'musica do menu espera o carregamento terminar');
+  ok(/DICA:/.test(carregando.dica) && /BitHUD/.test(carregando.fonte),
+    'dica presente e fonte do jogo ' + JSON.stringify(carregando));
+  await pg2.touchscreen.tap(400, 180); await pg2.waitForTimeout(120);
+  const naoPulouCarga = await pg2.evaluate(() => EMERY_ABERTURA.fase());
+  ok(naoPulouCarga === 'carregando', 'toque nao pula o carregamento');
+  await pg2.waitForTimeout(1500);   // 4 s de carregamento acelerados + fade
   const terminou = await pg2.evaluate(() => ({
     existe: !!document.getElementById('emerySplash'), aberta: EMERY_ABERTURA.aberta(), musicOn
   }));
   ok(!terminou.existe && !terminou.aberta, 'abertura termina sozinha ' + JSON.stringify(terminou));
-  ok(terminou.musicOn, 'musica do menu comeca depois da abertura');
+  ok(terminou.musicOn, 'musica do menu comeca depois do carregamento');
   const naoVolta = await pg2.evaluate(() => {
     if (typeof quitToMenu === 'function') { try { quitToMenu(); } catch (e) {} }
-    return !document.getElementById('emerySplash') && !EMERY_ABERTURA.aberta();
+    return !document.getElementById('emerySplash') && !document.getElementById('loadScreen') && !EMERY_ABERTURA.aberta();
   });
   ok(naoVolta, 'nao reaparece ao voltar para o menu');
 
@@ -71,13 +86,34 @@ const { chromium } = require('playwright');
   const pg3 = await ctx2.newPage();
   const errs3 = []; pg3.on('pageerror', e => errs3.push(e.message));
   await pg3.goto('file://' + file);
-  await pg3.waitForTimeout(2800);
+  await pg3.waitForTimeout(2300);
   const sozinha = await pg3.evaluate(() => ({
     existe: !!document.getElementById('emerySplash'),
     aberta: EMERY_ABERTURA.aberta(), cliques: EMERY_ABERTURA.cliques()
   }));
   ok(!sozinha.existe && !sozinha.aberta && sozinha.cliques === 6,
     'sem toque, digita as 6 letras e some sozinha ' + JSON.stringify(sozinha));
+
+  /* 4) layout do carregamento sem corte nos tamanhos de celular testados */
+  for (const vp of [{width:915,height:411},{width:800,height:360},{width:640,height:320},{width:800,height:300}]) {
+    const ctx = await b.newContext({ viewport: vp, hasTouch: true, isMobile: true });
+    await ctx.addInitScript(() => { window.__emeryAuto = true; window.__emeryFator = 2; });
+    const pg = await ctx.newPage(); pg.on('pageerror', e => errs3.push(e.message));
+    await pg.goto('file://' + file); await pg.waitForTimeout(1300);
+    const caixa = await pg.evaluate(() => {
+      const el = document.getElementById('loadScreen'); if (!el) return null;
+      let dentro = true;
+      el.querySelectorAll('canvas,.load-barra,.load-pct,.load-dica').forEach(n => {
+        const r = n.getBoundingClientRect();
+        if (r.top < -1 || r.bottom > innerHeight + 1 || r.left < -1 || r.right > innerWidth + 1) dentro = false;
+      });
+      return { fase: EMERY_ABERTURA.fase(), dentro };
+    });
+    ok(caixa && caixa.fase === 'carregando' && caixa.dentro,
+      'carregamento cabe sem corte em ' + vp.width + 'x' + vp.height + ' ' + JSON.stringify(caixa));
+    if (vp.width === 915) await pg.screenshot({ path: require('path').join(__dirname, '..', '..', 'your_files', 'bit-survival-carregamento-implementado.png') });
+    await ctx.close();
+  }
 
   const errs = [...errs1, ...errs2, ...errs3];
   ok(errs.length === 0, 'sem erros de JS ' + errs.join('|'));
