@@ -55,7 +55,16 @@ const { chromium } = require('playwright');
     existe: !!document.getElementById('emerySplash'), aberta: EMERY_ABERTURA.aberta()
   }));
   ok(naoPulou.existe && naoPulou.aberta, 'toque nao pula a abertura ' + JSON.stringify(naoPulou));
-  await pg2.waitForTimeout(420);   // abertura acabou, carregamento de 4 s rodando (acelerado)
+  await pg2.waitForFunction(() => EMERY_ABERTURA.fase() === 'carregando');
+  await pg2.waitForTimeout(180);   // 0,54 s de carregamento: ainda segurando em 0%
+  const segurada = await pg2.evaluate(() => ({
+    pct: EMERY_ABERTURA.pct(),
+    texto: document.querySelector('.load-pct').textContent,
+    acesos: document.querySelectorAll('.load-barra i.on').length
+  }));
+  ok(segurada.pct === 0 && /0%$/.test(segurada.texto) && segurada.acesos === 0,
+    'carregamento segura em 0% no comeco ' + JSON.stringify(segurada));
+  await pg2.waitForTimeout(420);   // passou da segurada de 0,75 s, barra andando
   const carregando = await pg2.evaluate(() => ({
     fase: EMERY_ABERTURA.fase(), pct: EMERY_ABERTURA.pct(), musicOn,
     tela: !!document.getElementById('loadScreen'),
@@ -107,11 +116,15 @@ const { chromium } = require('playwright');
         const r = n.getBoundingClientRect();
         if (r.top < -1 || r.bottom > innerHeight + 1 || r.left < -1 || r.right > innerWidth + 1) dentro = false;
       });
-      return { fase: EMERY_ABERTURA.fase(), dentro };
+      const bloco = el.querySelector('.load-bloco').getBoundingClientRect();
+      const barra = el.querySelector('.load-barra').getBoundingClientRect();
+      return { fase: EMERY_ABERTURA.fase(), dentro, blocoLarg: Math.round(bloco.width), blocoAlt: Math.round(bloco.height), barraLarg: Math.round(barra.width), barraAlt: Math.round(barra.height) };
     });
     ok(caixa && caixa.fase === 'carregando' && caixa.dentro,
       'carregamento cabe sem corte em ' + vp.width + 'x' + vp.height + ' ' + JSON.stringify(caixa));
-    if (vp.width === 915) await pg.screenshot({ path: require('path').join(__dirname, '..', '..', 'your_files', 'bit-survival-carregamento-implementado.png') });
+    if (vp.width === 915) ok(caixa.blocoLarg <= 220 && caixa.barraLarg <= 440,
+      'bloco e barra menores que na 1.43.0 (255 e 520 px) ' + JSON.stringify(caixa));
+    if (vp.width === 915) await pg.screenshot({ path: require('path').join(__dirname, '..', '..', 'your_files', 'bit-survival-carregamento-depois-1.43.1.png') });
     await ctx.close();
   }
 
