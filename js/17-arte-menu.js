@@ -56,7 +56,7 @@
     function fit(){
       const lg=document.getElementById('logoCv'),sc=document.getElementById('sceneCv'),card=document.querySelector('#menu .card');
       if(!lg||!sc||!card)return;
-      const u=window.UIS||1,iw=innerWidth/u,ih=innerHeight/u;   // medidas em "px de referencia" (a tela ja dividida pela escala da UI)
+      const u=window.UIS||1,vv=window.visualViewport,iw=(vv&&vv.width>0?vv.width:innerWidth)/u,ih=(vv&&vv.height>0?vv.height:innerHeight)/u;   // medidas em "px de referencia" (a tela ja dividida pela escala da UI)
       const land=iw>ih&&ih<=520;
       const maxW=land?Math.min(iw*.45,360):Math.min(iw-40,340);
       const maxH=land?ih*.5:ih*.3;

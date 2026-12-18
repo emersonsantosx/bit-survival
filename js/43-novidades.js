@@ -7,8 +7,44 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
-  {v:'1.42.0',data:'18/12/2026',titulo:'Novidades',novo:[
+  {v:'1.44.0',data:'18/12/2026',titulo:'Novidades',novo:[
    'Novidades no jogo.'
+  ]},
+  {v:'1.43.9',data:'18/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
+  {v:'1.43.8',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
+  {v:'1.43.7',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
+  {v:'1.43.6',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
+  {v:'1.43.5',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
+  {v:'1.43.4',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
+  {v:'1.43.3',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
+  {v:'1.43.2',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
+  {v:'1.43.1',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
+  {v:'1.43.0',data:'17/12/2026',titulo:'Novidades',novo:[
+   'Nova tela de carregamento depois da abertura, com barra de progresso e dicas do jogo.'
+  ]},
+  {v:'1.42.1',data:'17/12/2026',titulo:'Ajustes e melhorias',melhor:[
+   'Ajustes e melhorias no jogo.'
+  ]},
+  {v:'1.42.0',data:'17/12/2026',titulo:'Novidades',novo:[
+   'Nova tela de abertura da emery. ao entrar no jogo, com o logo sendo digitado.'
   ]},
   {v:'1.41.0',data:'17/12/2026',titulo:'Novidades',novo:[
    'Novidades no jogo.'

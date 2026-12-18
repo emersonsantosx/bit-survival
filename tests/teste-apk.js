@@ -33,6 +33,13 @@ const { chromium } = require('playwright');
   ok(aab.includes('-storepass:env CHAVE_SENHA') && !/-(store|key)pass\s+[^\s]/.test(aab) && aab.includes('android/assinatura.sha256') && /saida nao/.test(aab), 'o AAB so e assinado com a chave fixa dos segredos (nunca temporaria) e a senha nunca vai na linha de comando');
   const email = (cfg.match(/<author email="([^"]*)"/) || [])[1] || '';
   ok(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email) && !/example\.com/.test(cfg), 'config.xml com e-mail de contato real (' + email + ')');
+  ok(cfg.includes('<preference name="BackgroundColor" value="#ffffffff" />') && cfg.includes('<preference name="AndroidWindowSplashScreenBackground" value="#FFFFFF" />') && cfg.includes('<preference name="AndroidWindowSplashScreenIconBackgroundColor" value="#FFFFFF" />'), 'splash do sistema com fundo branco, emendando na abertura emery.');
+  const splashIcon = fs.readFileSync(path.join(__dirname, '..', 'res', 'splash', 'android', 'transparente.xml'), 'utf8');
+  ok(cfg.includes('<preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/splash/android/transparente.xml" />') && splashIcon.includes('android:fillColor="#00000000"'), 'splash do sistema sem o icone padrao do Cordova: vetor transparente');
+  const bitApp = fs.readFileSync(path.join(__dirname, '..', 'android', 'plugin-bit', 'src', 'android', 'BitApp.java'), 'utf8');
+  ok(bitApp.includes('setSupportZoom(false)') && bitApp.includes('setBuiltInZoomControls(false)') &&
+     bitApp.includes('setInitialScale(100)') && bitApp.includes('setTextZoom(100)'),
+     'plugin Android trava o zoom do WebView: escala inicial 100, sem zoom de gesto nem de texto');
   ok(cfg.includes('xmlns:android=') && /<application android:appCategory="game"\s*\/>/.test(cfg), 'o app se declara jogo (Android 16 ignora a trava de orientacao em tablets, menos em jogos)');
   const priv = fs.readFileSync(path.join(__dirname, '..', 'privacidade.html'), 'utf8');
   ok(priv.includes('lang="pt-BR"') && priv.includes(email) && !/<script|<link[^>]*href="https?:/i.test(priv), 'politica de privacidade: pagina propria, com o e-mail do config.xml e sem carregar nada de fora');
@@ -94,6 +101,17 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => window.__tela({ esq: 34, dir: 0, teclado: 0, altura: 360 }));
   const hud = await pg.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { slot: r('#inv .slot').left, jogo: r('#game').left, larg: r('#game').width, msgs: r('#chat-msgs').left }; });
   ok(hud.slot >= 34 && hud.jogo === 0 && hud.larg === 800, 'camera: a HUD se afasta (' + Math.round(hud.slot) + ' px) e o jogo continua na tela toda');
+  for (const [esq, dir] of [[34, 0], [34, 26], [0, 0]]) {
+    await pg.evaluate(([e, d]) => window.__tela({ esq: e, dir: d, teclado: 0, altura: 360 }), [esq, dir]);
+    const lim = await pg.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { iw: innerWidth, hudL: r('#hud').left, hudR: r('#hud').right, topR: r('#top').right, mmR: r('#mm').right, atkR: r('#atk').right }; });
+    ok(Math.abs(lim.hudL - esq) < 1 && Math.abs(lim.hudR - (lim.iw - dir)) < 1 && lim.topR <= lim.iw - dir + 0.5 && lim.mmR <= lim.iw - dir + 0.5 && lim.atkR <= lim.iw - dir + 0.5, 'camera ' + esq + '/' + dir + ': a HUD encolhe pelos dois lados e minimapa e botoes nao passam da borda direita (HUD ' + Math.round(lim.hudL) + ' a ' + Math.round(lim.hudR) + ' de ' + lim.iw + ')');
+  }
+  for (const [esq, dir] of [[0, 30], [34, 0]]) {
+    await pg.evaluate(([e, d]) => { window.__tela({ esq: e, dir: d, teclado: 0, altura: 360 }); document.getElementById('missions').style.display = 'flex'; }, [esq, dir]);
+    const m = await pg.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { missD: r('#missions').right, topE: r('#mm').left, w: r('#missions').width }; });
+    ok(m.w === 0 || m.missD <= m.topE + 0.5, 'camera ' + esq + '/' + dir + ': as missoes nao ficam por cima do minimapa (missoes ate ' + Math.round(m.missD) + ', minimapa desde ' + Math.round(m.topE) + ')');
+  }
+  await pg.evaluate(() => window.__tela({ esq: 34, dir: 0, teclado: 0, altura: 360 }));
   await pg.evaluate(() => { openChat(); window.__tela({ esq: 34, dir: 0, teclado: 190, altura: 360 }); }); await pg.waitForTimeout(250);
   const campo = await pg.evaluate(() => document.getElementById('chat-input').getBoundingClientRect().bottom);
   ok(campo <= 170, 'teclado: o campo do chat fica acima dele (' + Math.round(campo) + ' de 170)');

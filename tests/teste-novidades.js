@@ -42,6 +42,25 @@ const { chromium } = require('playwright');
     return [...document.querySelectorAll('#menu .card button, #menu .card canvas, #menu .card p')].every(e => { const q = e.getBoundingClientRect();
       return !q.width || q.right <= a.left || q.left >= a.right || q.bottom <= a.top || q.top >= a.bottom; }); });
   ok(livre, 'o botao da versao nao encobre o menu');
+  // print do Samsung na 1.43.3: o texto da versao ultrapassava a moldura do botao dos dois lados.
+  // Agora cabe medido em pixels, inclusive versao mais longa, nos viewports e escalas testados.
+  for (const [w, h, ui] of [[915, 411, 1], [800, 360, 1], [640, 320, 1], [800, 300, 1], [915, 411, 1.3], [500, 300, 1], [500, 300, 1.3]]) {
+    await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(250);
+    const cabe = await pg.evaluate(u => {
+      document.documentElement.style.setProperty('--ui', String(u));
+      const btn = document.getElementById('btnNews'), t = btn.querySelector('b'), antes = t.textContent;
+      const medir = txt => { t.textContent = txt; const br = btn.getBoundingClientRect(), tr = t.getBoundingClientRect();
+        return { txt, btnL: br.left, btnR: br.right, txtL: tr.left, txtR: tr.right, txtW: tr.width, btnW: br.width,
+          dentro: tr.left >= br.left && tr.right <= br.right, fonte: getComputedStyle(btn).fontFamily }; };
+      const atual = medir(antes), longa = medir('v1.43.10'), dois = medir('v2.0.0');
+      t.textContent = antes;
+      return { atual, longa, dois };
+    }, ui);
+    ok(cabe.atual.dentro && cabe.longa.dentro && cabe.dois.dentro && /BitHUDChat/.test(cabe.atual.fonte),
+      'versao cabe dentro do botao em ' + w + 'x' + h + ' com escala ' + ui + ' ' + JSON.stringify(cabe));
+  }
+  await pg.setViewportSize({ width: 800, height: 360 }); await pg.waitForTimeout(250);
+  await pg.evaluate(() => { document.documentElement.style.removeProperty('--ui'); applyUiScale(); });
   await pg.click('#btnNews'); r = await estado();
   ok(r.aberta && r.abertas === 1, 'o botao da versao reabre, de novo so com a atual expandida');
   await pg.keyboard.press('Escape'); ok(!(await estado()).aberta, 'Esc fecha no computador');

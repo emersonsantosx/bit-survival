@@ -35,7 +35,7 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; 24115RA8EG) AppleWebKit/537.36 (KHTM
   const e = await medir(2400, 1080, 1);     // pior caso: densidade 1
   const f = await medir(780, 360, 2);       // celular pequeno: nao muda
   ok(a.UIS === 1 && a.css === 1, 'S21 FE (411 px): escala 1, nada muda');
-  ok(f.UIS === 1, 'celular menor que a referencia: escala 1');
+  ok(f.UIS > .85 && f.UIS < .9, 'celular menor que a referencia (360 px): escala encolhe junto, sem zoom (' + f.UIS + ')');
   ok(c.UIS > 1.25 && c.UIS < 1.4 && c.css === c.UIS, 'tela com 540 px de altura: escala ' + c.UIS);
   ok(e.UIS === 1.6, 'tela gigante em px de CSS: escala limitada a 1.6 (' + e.UIS + ')');
   ok(JSON.stringify(a.cls.filter(x => x !== 'hle420')) === JSON.stringify(c.cls.filter(x => x !== 'hle420')) && c.cls.includes('hle420') === a.cls.includes('hle420'),
@@ -51,5 +51,123 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; 24115RA8EG) AppleWebKit/537.36 (KHTM
   const rot = await pg.evaluate(() => document.documentElement.className);
   ok(/\bport\b/.test(rot) && !/\bland\b/.test(rot), 'ao girar para retrato a classe muda (' + rot.trim() + ')');
   await ctx.close();
+  // sequencia do APK: nasce em retrato (viewport errado) e estabiliza em paisagem; a escala se corrige sozinha
+  const c3 = await b.newContext({ viewport: { width: 411, height: 915 }, isMobile: true, hasTouch: true, userAgent: UA });
+  await c3.addInitScript(() => { window.__emeryAuto = true; });
+  const p3 = await c3.newPage(); await p3.goto('file://' + file); await p3.waitForTimeout(400);
+  await p3.setViewportSize({ width: 800, height: 360 });   // gira e estabiliza menor que a referencia
+  await p3.waitForTimeout(900);                            // autocorrecao confere a cada 250 ms
+  const seq = await p3.evaluate(() => {
+    document.getElementById('menu').classList.add('hasSave');
+    const btns = [...document.querySelectorAll('#menu .menu-btn')]
+      .filter(e => getComputedStyle(e).display !== 'none')
+      .map(e => { const r = e.getBoundingClientRect(); return { id: e.id, top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
+    return { cls: document.documentElement.className, UIS,
+      fora: btns.filter(x => x.top < 0 || x.bottom > innerHeight || x.left < 0 || x.right > innerWidth).map(x => x.id),
+      n: btns.length };
+  });
+  ok(/\bland\b/.test(seq.cls) && seq.UIS > .85 && seq.UIS < .9 && seq.n === 6 && seq.fora.length === 0,
+    'nascer em retrato e estabilizar em paisagem corrige escala e botoes ' + JSON.stringify(seq));
+  await c3.close();
+  // menu com save (botao CONTINUAR) cabe inteiro, sem corte, nas alturas de celular testadas
+  for (const [w, h] of [[915, 411], [800, 360], [640, 320], [800, 300]]) {
+    const c2 = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, userAgent: UA });
+    const p2 = await c2.newPage(); await p2.goto('file://' + file); await p2.waitForTimeout(300);
+    const fit = await p2.evaluate(() => {
+      document.getElementById('menu').classList.add('hasSave');
+      document.getElementById('contSub').textContent = 'DIA 3 - FLORESTA';
+      const btns = [...document.querySelectorAll('#menu .menu-btn')]
+        .filter(e => getComputedStyle(e).display !== 'none')
+        .map(e => { const r = e.getBoundingClientRect(); return { id: e.id, top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
+      return { btns, iw: innerWidth, ih: innerHeight,
+        fora: btns.filter(x => x.top < 0 || x.bottom > innerHeight || x.left < 0 || x.right > innerWidth).map(x => x.id) };
+    });
+    ok(fit.btns.length === 6 && fit.fora.length === 0,
+      'menu com save cabe em ' + w + 'x' + h + ' (fora: ' + (fit.fora.join(',') || 'nenhum') + ')');
+    await c2.close();
+  }
+  // print do Samsung na 1.43.2: WebView com zoom visual 1,35 (layout 915x411, area visivel 678x304).
+  // Antes os botoes terminavam em x=832, fora da area visivel. Agora escala e telas seguem a area visivel.
+  for (const cfgUi of [1, 1.3]) {
+    const cz = await b.newContext({ viewport: { width: 915, height: 411 }, isMobile: true, hasTouch: true, userAgent: UA });
+    await cz.addInitScript(u => {
+      localStorage.setItem('minisurv_cfg', JSON.stringify({ ui: u, cfgv: 3 }));
+      const vv = { width: 678, height: 304, scale: 1.35, offsetLeft: 0, offsetTop: 0, addEventListener() {}, removeEventListener() {} };
+      Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+    }, cfgUi);
+    const pz = await cz.newPage(); await pz.goto('file://' + file); await pz.waitForTimeout(400);
+    const z = await pz.evaluate(() => {
+      document.getElementById('menu').classList.add('hasSave');
+      const dentro = e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= 678 && r.bottom <= 304; };
+      const btns = [...document.querySelectorAll('#menu .menu-btn')].filter(e => getComputedStyle(e).display !== 'none');
+      return { UIS, diag: window.__escalaDiag(), n: btns.length,
+        fora: btns.filter(e => !dentro(e)).map(e => e.id),
+        logoDentro: dentro(document.getElementById('logoCv')),
+        splashDentro: dentro(document.getElementById('menu')) };
+    });
+    ok(z.n === 6 && z.fora.length === 0 && z.logoDentro && z.splashDentro && z.diag.visualScale === 1.35,
+      'zoom visual 1,35 com CFG.ui=' + cfgUi + ': menu, logo e abertura cabem na area visivel ' + JSON.stringify(z));
+    await cz.close();
+  }
+  // CFG.ui no maximo nao estoura a tela em nenhuma combinacao testada
+  for (const [w, h] of [[915, 411], [800, 360], [640, 320], [800, 300], [1280, 590]]) {
+    const cm = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, userAgent: UA });
+    await cm.addInitScript(() => localStorage.setItem('minisurv_cfg', JSON.stringify({ ui: 1.3, cfgv: 3 })));
+    const pm = await cm.newPage(); await pm.goto('file://' + file); await pm.waitForTimeout(300);
+    const m = await pm.evaluate(() => {
+      document.getElementById('menu').classList.add('hasSave');
+      const btns = [...document.querySelectorAll('#menu .menu-btn')].filter(e => getComputedStyle(e).display !== 'none');
+      return { UIS, fora: btns.filter(e => { const r = e.getBoundingClientRect();
+        return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map(e => e.id) };
+    });
+    ok(m.fora.length === 0, 'CFG.ui=1.3 cabe em ' + w + 'x' + h + ' (UIS ' + m.UIS + ', fora: ' + (m.fora.join(',') || 'nenhum') + ')');
+    await cm.close();
+  }
+  // RAIZ (print do Samsung na 1.43.5): WebView reporta visualViewport.width igual ao layout (915)
+  // mesmo com scale 1,35. Antes o painel de Novidades comecava em x=158 (23% da area visivel de
+  // 678) e terminava em x=758, fora da tela, igual ao print. A area visivel tambem sai de
+  // innerWidth/scale, e nenhuma tela pode estourar a area visivel em nenhuma combinacao.
+  for (const cfgUi of [1, 1.15, 1.3]) {
+    const cr = await b.newContext({ viewport: { width: 915, height: 411 }, isMobile: true, hasTouch: true, userAgent: UA });
+    await cr.addInitScript(u => {
+      localStorage.setItem('minisurv_cfg', JSON.stringify({ ui: u, cfgv: 3 }));
+      window.__emeryAuto = true; window.__novidadesAuto = true;
+      const vv = { width: 915, height: 411, scale: 1.35, offsetLeft: 0, offsetTop: 0, addEventListener() {}, removeEventListener() {} };
+      Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+    }, cfgUi);
+    const pr = await cr.newPage(); await pr.goto('file://' + file); await pr.waitForTimeout(400);
+    const r = await pr.evaluate(() => {
+      const VW = 678, VH = 304;
+      const ids = ['emerySplash','menu','newsscr','privscr','mapscreen','slotscreen','skinscreen','achscreen',
+        'mpscreen','mphostscreen','mpjoinscreen','mplobby','configscreen','invscr','stashscr','craftscr',
+        'rewardscr','pausescr','skillscr','deadscr','bigmap','hud'];
+      const fora = [];
+      for (const id of ids) {
+        document.querySelectorAll('.screen,#bigmap').forEach(e => e.classList.add('hide'));
+        const el = document.getElementById(id); if (!el) { fora.push(id + ':ausente'); continue; }
+        el.classList.remove('hide');
+        if (id === 'menu') el.classList.add('hasSave');
+        const card = el.querySelector('.card,.news-card,.priv-card,.bmbox') || el;
+        const c = card.getBoundingClientRect();
+        if (c.left < -1 || c.top < -1 || c.right > VW + 1 || c.bottom > VH + 1)
+          fora.push(id + ':' + [c.left, c.top, c.right, c.bottom].map(Math.round).join(','));
+      }
+      document.querySelectorAll('.screen').forEach(e => e.classList.add('hide'));
+      const menu = document.getElementById('menu'); menu.classList.remove('hide');
+      const btnsFora = [...document.querySelectorAll('#menu .menu-btn')]
+        .filter(e => getComputedStyle(e).display !== 'none')
+        .filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > VW || r.bottom > VH; })
+        .map(e => e.id);
+      menu.classList.add('hide');
+      const news = document.getElementById('newsscr'); news.classList.remove('hide');
+      const data = news.querySelector('.news-head small');
+      const dr = data ? data.getBoundingClientRect() : null;
+      return { UIS, diag: window.__escalaDiag(), fora, btnsFora,
+        data: dr ? [dr.left, dr.right].map(Math.round) : null, dataTexto: data ? data.textContent : '' };
+    });
+    ok(r.fora.length === 0 && r.btnsFora.length === 0 && r.data && r.data[1] <= 678 && r.diag.usadoW === 678,
+      'raiz do zoom com CFG.ui=' + cfgUi + ': todas as telas cabem na area visivel ' + JSON.stringify(r));
+    await cr.close();
+  }
   await b.close(); process.exit(bad ? 1 : 0);
 })();

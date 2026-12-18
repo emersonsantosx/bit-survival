@@ -56,7 +56,7 @@ const { chromium } = require('playwright');
   ok(/cheia/.test(R.cheia) && /vaga/.test(R.cheia), 'sala cheia diz o que fazer');
   ok(R.aposFechar === null && R.depois === '', 'host encerrou a sala: o codigo some e o campo volta vazio');
   ok(/P2P/.test(R.p2p.msg) && /internet/.test(R.p2p.msg) && !R.p2p.dis, 'falha ao carregar o P2P avisa na tela e libera o botao');
-  ok(R.painel.bw >= 3 && R.painel.bc === 'rgb(192, 99, 74)' && /0px 3px 0px/.test(R.painel.shadow) && R.painel.disp === 'flex', 'o erro aparece em painel (borda vermelha de 3 px, sombra dura)');
+  ok(R.painel.bw >= 2 && R.painel.bc === 'rgb(192, 99, 74)' && /0px [\d.]+px 0px 0px/.test(R.painel.shadow) && R.painel.disp === 'flex', 'o erro aparece em painel (borda vermelha de 3 px, sombra dura)');
   ok(dlg.length === 0, 'nenhum alert do navegador');
   ok(errs.length === 0, 'sem erros de JS' + (errs.length ? ': ' + errs[0] : ''));
   await b.close(); process.exit(bad ? 1 : 0);

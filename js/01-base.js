@@ -52,7 +52,8 @@ let mmDrawT=0;
 /* ===== Escala da interface (UI) igual em qualquer celular =====
    O CSS foi desenhado para telas de ~411 px de altura (S21 FE). Aparelhos com mais pixels CSS na mesma tela fisica (ex.: Redmi com densidade menor)
    ficavam com botoes menores, SEM o layout compacto (as regras @media de altura) e com o que e desenhado no canvas gigante (o canvas e esticado d vezes).
-   Aqui: UIS = fator de escala (1 ate UI_REF=411 px de lado curto, a tela do S21 FE; depois cresce junto, ate 1.6). Todo px do CSS vira calc(Npx*var(--ui)),
+   Aqui: UIS = fator de escala proporcional ao lado curto (411 px = 1, a tela do S21 FE; cresce ate 1.6 e ENCOLHE ate 0.72 em tela menor,
+   senao aparelho com altura CSS menor que a referencia, por zoom de tela ou barra de navegacao, ficava com a interface ampliada e botoes cortados). Todo px do CSS vira calc(Npx*var(--ui)),
    e os antigos @media de altura/largura viraram classes no <html> (land, hle520, wle560...) calculadas com a tela JA dividida por UIS,
    entao um aparelho maior cai no mesmo layout que o S21. HU = pixels de canvas por "px de referencia" (para marcadores desenhados no canvas). */
 const UI_REF=411,UI_MAX=1.6,MQ_H=[340,350,360,380,420,430,520],MQ_W=[420,560,700];
@@ -65,13 +66,30 @@ function uiClasses(iw,ih,u){
 }
 function applyUiScale(){
   const iw=window.innerWidth||800,ih=window.innerHeight||360;
+  /* Area VISIVEL de verdade: se o WebView nascer com zoom visual maior que 1 (print do Samsung na 1.43.2:
+     tudo cerca de 1,35x maior, ancorado no canto superior esquerdo, botoes cortados a direita), innerWidth
+     continua sendo o viewport de layout e a interface e desenhada para uma tela maior que a que o jogador ve.
+     Quem manda na escala e nas telas fixas e o visualViewport: largura, altura e deslocamento visiveis. */
+  const vv=window.visualViewport;
+  /* Alguns WebView reportam vv.width/height iguais ao viewport de layout mesmo com scale maior que 1
+     (print do Samsung na 1.43.5: painel de Novidades comecando em 23% da largura e estourando a direita,
+     exatamente como se a tela tivesse 915 px e so 678 estivessem visiveis). A area visivel em px de
+     layout tambem sai de innerWidth/scale: vale o menor dos dois numeros, nunca o maior. */
+  const vs=vv&&vv.scale>0?vv.scale:1;
+  const vw=Math.min(vv&&vv.width>0?vv.width:iw,iw/vs),vh=Math.min(vv&&vv.height>0?vv.height:ih,ih/vs);
+  const vl=vv?vv.offsetLeft||0:0,vt=vv?vv.offsetTop||0:0;
   let coarse=true;try{coarse=window.matchMedia('(pointer:coarse)').matches||window.matchMedia('(hover:none)').matches;}catch(e){}
-  UIS=coarse?Math.round(Math.max(1,Math.min(UI_MAX,Math.min(iw,ih)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
-  UIS=Math.round(UIS*CFG.ui*100)/100;   // ajuste do jogador (CONFIGURACOES > tamanho da interface)   // so celular/tablet (toque): no computador a interface fica no tamanho de sempre
+  UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,Math.min(vw,vh)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
+  UIS=Math.round(UIS*CFG.ui*100)/100;   // ajuste do jogador (CONFIGURACOES > tamanho da interface)
+  /* Teto pelo espaco visivel real: a referencia precisa de 700 px de largura e 308 de
+     altura por unidade de escala; acima disso o ajuste do jogador e limitado para nada sair da tela. */
+  if(coarse)UIS=Math.round(Math.min(UIS,vw/700,vh/308)*100)/100;
   try{
     const el=document.documentElement,keep=el.className.split(/\s+/).filter(x=>x&&!/^(land|port|hle\d+|wle\d+)$/.test(x));
-    el.className=keep.concat(uiClasses(iw,ih,UIS)).join(' ');
+    el.className=keep.concat(uiClasses(vw,vh,UIS)).join(' ');
     el.style.setProperty('--ui',String(UIS));
+    el.style.setProperty('--vvw',vw+'px');el.style.setProperty('--vvh',vh+'px');
+    el.style.setProperty('--vvl',vl+'px');el.style.setProperty('--vvt',vt+'px');
     {const dpr=window.devicePixelRatio||1;   // pixel da HUD pixel art (css/hud-pixel.css): sempre um numero inteiro de pixels fisicos, para as molduras e o texto ficarem nitidos
       el.style.setProperty('--hu',(Math.max(1,Math.round(2*UIS*dpr))/dpr)+'px');el.style.setProperty('--tu',(Math.max(1,Math.round(1.5*UIS*dpr))/dpr)+'px');el.style.setProperty('--su',(Math.max(1,Math.round(1.2*UIS*dpr))/dpr)+'px');}
   }catch(e){}
@@ -123,7 +141,32 @@ function toCanvasXY(e){
   const rw=r.width||dispW||1, rh=r.height||dispH||1;
   return {x:(e.clientX-r.left)*(W/rw), y:(e.clientY-r.top)*(H/rh)};
 }
+window.__escalaDiag=()=>{const vv=window.visualViewport;return{innerWidth:window.innerWidth,innerHeight:window.innerHeight,
+  visualWidth:vv?Math.round(vv.width):null,visualHeight:vv?Math.round(vv.height):null,visualScale:vv?+vv.scale.toFixed(3):null,
+  offsetLeft:vv?Math.round(vv.offsetLeft):null,offsetTop:vv?Math.round(vv.offsetTop):null,dpr:window.devicePixelRatio,UIS,CFG_ui:CFG.ui,
+  usadoW:Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vvw'))||0),
+  usadoH:Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vvh'))||0),
+  telaW:screen.width,telaH:screen.height,classes:document.documentElement.className};};
 window.addEventListener('resize',resize);
+/* Ao abrir o app o WebView pode nascer em retrato e girar para paisagem com o resize chegando antes do tamanho final:
+   recalcular de novo logo depois da rotacao, e acompanhar a area visivel real (barras do sistema e camera). */
+window.addEventListener('orientationchange',()=>{setTimeout(resize,60);setTimeout(resize,300);});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
+window.addEventListener('pageshow',resize);
+/* Autocorrecao da escala na abertura: no APK o WebView pode nascer com dimensoes de retrato ou viewport ainda
+   instavel e girar para paisagem sem disparar um resize aproveitavel. A tela ficava ampliada a partir do canto
+   superior esquerdo, sem gesto que desfizesse, e so fechar e reabrir resolvia. Nos primeiros segundos, conferir
+   as dimensoes reais e a escala visual; se mudaram desde o ultimo calculo, recalcular sozinho. */
+(function(){
+  let ultima='',vezes=0;
+  const conferir=()=>{
+    const vv=window.visualViewport;
+    const agora=[window.innerWidth,window.innerHeight,vv?Math.round(vv.width):0,vv?Math.round(vv.height):0,vv?Math.round(vv.scale*100):100,vv?Math.round(vv.offsetLeft):0,vv?Math.round(vv.offsetTop):0].join('x');
+    if(agora!==ultima){ultima=agora;resize();}
+    if(++vezes<20)setTimeout(conferir,250);
+  };
+  setTimeout(conferir,120);
+})();
 
 /* ============ CONFIG ============ */
 const CFG={master:0.8,sfx:1.0,amb:0.6,rain:0.7,step:0.8,music:0.5,hud:true,minimap:true,dmgflash:true,screenflash:true,fullscreen:true,tracers:true,

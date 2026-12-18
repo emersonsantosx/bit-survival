@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.bitsurvival.game" version="1.42.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
+<widget id="com.bitsurvival.game" version="1.44.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
     <name>Bit Survival</name>
     <description>Um jogo de sobrevivencia zumbi em pixel art.</description>
     <author email="emerson.alves2002@outlook.com">Emerson</author>
@@ -8,11 +8,13 @@
     <!-- Ícone padrão do jogo (a arte da fogueira, quadrada e sem cantos; quem arredonda é o sistema). Tudo sai de tools/gerar-icones.py -->
     <icon src="icon.png" />
 
-    <!-- Tela do app: deitado nos dois lados, tela cheia e fundo escuro na abertura (o resto fica em android/) -->
+    <!-- Tela do app: deitado nos dois lados, tela cheia e abertura do sistema branca e sem icone, para emendar direto no emery. (o resto fica em android/) -->
     <preference name="Orientation" value="sensorLandscape" />
     <preference name="Fullscreen" value="true" />
-    <preference name="BackgroundColor" value="#ff171a20" />
-    <preference name="AndroidWindowSplashScreenBackground" value="#171A20" />
+    <preference name="BackgroundColor" value="#ffffffff" />
+    <preference name="AndroidWindowSplashScreenBackground" value="#FFFFFF" />
+    <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/splash/android/transparente.xml" />
+    <preference name="AndroidWindowSplashScreenIconBackgroundColor" value="#FFFFFF" />
     <preference name="DisallowOverscroll" value="true" />
     <preference name="DefaultVolumeStream" value="media" />
 

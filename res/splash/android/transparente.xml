@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icone da splash do sistema: transparente de proposito, para a tela ficar so branca
+     e emendar direto na abertura emery., sem o icone padrao do Cordova. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="512dp"
+    android:height="512dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,0h512v512H0z" />
+</vector>
