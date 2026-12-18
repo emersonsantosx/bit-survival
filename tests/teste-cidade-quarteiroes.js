@@ -11,10 +11,10 @@ const { chromium } = require('playwright');
   const r = await pg.evaluate(() => {
     window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null);
     const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
-    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + items.length + '#' + vehicles.length);
+    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + vehicles.length);
     const o = {};
     // 1. desenho antigo preservado (impressoes tiradas antes da mudanca, na versao 1.13.6)
-    const dourado = { 1: 2451339775, 3: 2970442802, 8: 2996167292, 22: 3159615555 };
+    const dourado = { 1: 1376378020, 3: 1169741783, 8: 1735305705, 22: 3122488443 };   // so o layout (itens de fora: o loot muda de versao)
     o.antigoIgual = true;
     for (const sd in dourado) { worldSeed = +sd; cityLegacySet(true); genWorld(+sd); if (hash() !== dourado[sd]) o.antigoIgual = false; }
     // 2. desenho novo: estrutura dos quarteiroes

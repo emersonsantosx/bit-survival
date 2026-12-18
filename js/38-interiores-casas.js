@@ -24,7 +24,7 @@ Object.assign(FURN,{
 Object.assign(FLOOT,{
   dinset:{food:4,water:3}, ctable:{water:3,food:2,bandage:.6}, toybox:{cloth:2,food:1,water:1,bat:.6}, coatrack:{cloth:6,backpack:1.4,flashlight:.5},
   trunk:{cloth:4,ammo:1.5,arrows:1.5,bandage:1,backpack:.8,katana:.2}, huntrack:{arrows:5,ammo:3,axe:1.5,bat:.5,pistol:.2}, waterjars:{water:9,food:1}, lowtable:{water:4,food:4},
-  tractor:{wood:1,stone:2,axe:1,ammo:1}, trough:{water:4,corn:1.5,seed:2}, sacks:{seed:7,corn:3,potato:2.5,food:2,melon:1,apple:1}, toolwall:{axe:4,bat:2,wood:2,stone:1,arrows:1},
+  tractor:{wood:1,scrap:3,axe:1,ammo:1}, trough:{water:4,corn:1.5,seed:2}, sacks:{seed:7,corn:3,potato:2.5,food:2,melon:1,apple:1}, toolwall:{axe:4,bat:2,wood:2,scrap:2,arrows:1},
   saddle:{cloth:4,water:1,bandage:1,backpack:1}, milkcans:{water:6,food:1}, wheelbarrow:{wood:3,stone:2,seed:2,apple:1,tomato:1,carrot:1},
   prack:{food:4,water:4,wood:2,stone:2,ammo:1,bandage:1,cloth:1.5}, boxstack:{food:3,water:3,cloth:2,ammo:1,bandage:1,medkit:.4,backpack:.5}, loadcart:{wood:3,stone:3,food:1,water:1},
   filecab:{ammo:.8,bandage:1,cloth:1,flashlight:.5,food:1},
@@ -32,7 +32,7 @@ Object.assign(FLOOT,{
   maptable:{ammo:2,flashlight:1,water:1,food:1,pistol:.5}, radio:{ammo:1.5,flashlight:1.5,water:1,bandage:1,backpack:.5}, messtable:{food:6,water:6},
   // por comodo
   'infirmary:medcab':{bandage:6,medkit:5}, 'infirmary:shelf':{bandage:5,medkit:3,water:1}, 'mess:shelf':{food:7,water:4}, 'mess:crate':{food:5,water:3}, 'mess:counter':{food:6,water:3},
-  'dock:crate':{food:3,water:2,wood:2,stone:2,ammo:1.5,axe:.7}, 'breakroom:locker':{cloth:3,food:2,water:2,bandage:1.5,ammo:1}, 'breakroom:table':{food:5,water:5},
+  'dock:crate':{food:3,water:2,wood:2,scrap:2.5,stone:1,ammo:1.5,axe:.7}, 'breakroom:locker':{cloth:3,food:2,water:2,bandage:1.5,ammo:1}, 'breakroom:table':{food:5,water:5},
   'tack:crate':{wood:3,stone:2,axe:1,ammo:1,arrows:1}, 'feed:crate':{seed:6,corn:2.5,potato:2,food:2,water:1}, 'feed:barrel':{water:4,seed:2},
   'laundry:shelf':{cloth:6,bandage:2,water:1}, 'dining:dresser':{food:2,water:3,cloth:1}
 });
