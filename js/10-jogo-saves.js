@@ -86,7 +86,7 @@ function saveGame(){
       chests:chestList.map(c=>c.open?1:0), rl:lootStatePack(), twl:window.towerLootPack?towerLootPack():0,
       ice:icePack(),
       plots:plotsPack(),fr:fruitPack(),gh:ghPack(),fn:fencePack(),br:structPack(),pf:cellPack(),
-      doors:doorsPack(),bx:stashPack(),wl:wellPack(),lg:logPack()
+      doors:doorsPack(),bx:stashPack(),wl:wellPack(),lg:logPack(),df:defPack()
     };
     localStorage.setItem(slotKey(curSlot),JSON.stringify(data));
     return true;
@@ -190,7 +190,7 @@ function restoreWorldState(d){
   if(oldRooms)intOldItems();
   doorsLoad(d.doors);
   if(window.shopsFixItems)shopsFixItems();
-  stashLoad(d.bx);wellLoad(d.wl);logLoad(d.lg);
+  stashLoad(d.bx);wellLoad(d.wl);logLoad(d.lg);defLoad(d.df);
   if(P){P.hold=null;}EAT=null;eatLock=false;
   decals=(d.decals||[]).map(a=>({x:a[0],y:a[1],l:Number.isFinite(a[2])?a[2]:20})).filter(a=>a.l>0);
   rebuildSolidGrid();
@@ -450,9 +450,9 @@ function weaponList(){
   return l;
 }
 /* ferramentas de construcao (enxada, cerca, portao): nao entram no arsenal das armas, tem botao proprio na HUD */
-const BUILD_TOOLS=['hoe','fence','gate','wall','door','floor','roof','mattress','log','stash'];
-const FENCE_ICON={fence:'fence',gate:'gate',wall:'wall',door:'door',floor:'floor',roof:'roof',mattress:'mattress',log:'log',stash:'stash'};   // ferramentas do botao de construir que nao sao a enxada (modulos 19-cerca e 20-piso-telhado)
-const CELL_TOOLS={floor:1,roof:1,mattress:1,log:1,stash:1};   // as que agem num quadrado (modulo 20); as outras agem numa borda da grade (modulo 19)
+const BUILD_TOOLS=['hoe','fence','gate','wall','door','floor','roof','mattress','log','stash','reinforce','trap','dtower'];
+const FENCE_ICON={fence:'fence',gate:'gate',wall:'wall',door:'door',floor:'floor',roof:'roof',mattress:'mattress',log:'log',stash:'stash',reinforce:'reinforce',trap:'trap',dtower:'dtower'};   // ferramentas do botao de construir que nao sao a enxada (modulos 19-cerca e 20-piso-telhado)
+const CELL_TOOLS={floor:1,roof:1,mattress:1,log:1,stash:1,trap:1,dtower:1};   // as que agem num quadrado (modulo 20); as outras agem numa borda da grade (modulo 19)
 function toolList(){return Array.isArray(P?.tools)?P.tools.filter(k=>BUILD_TOOLS.includes(k)):[];}
 function addTool(key){
   if(!P||!BUILD_TOOLS.includes(key))return;
@@ -490,7 +490,7 @@ function cycleWeapon(){
   const i=l.indexOf(P.weapon);P.weapon=l[(Math.max(-1,i)+1)%l.length];
   beep(300,.05,'square',.04);updateWeaponHud();     // o botão de trocar arma já mostra a arma: sem aviso no topo
 }
-const WEAPON_ICON={hoe:'hoe',fence:'fence',gate:'gate',wall:'wall',door:'door',floor:'floor',roof:'roof',mattress:'mattress',log:'log',stash:'stash',fists:'fists',bat:'bat',axe:'axe',pickaxe:'pickaxe',katana:'katana',spear:'spear',bow:'bow',pistol:'pistol',smg:'smg',shotgun:'shotgun',rifle:'rifle',fishingrod:'rod'};
+const WEAPON_ICON={hoe:'hoe',fence:'fence',gate:'gate',wall:'wall',door:'door',floor:'floor',roof:'roof',mattress:'mattress',log:'log',stash:'stash',reinforce:'reinforce',trap:'trap',dtower:'dtower',fists:'fists',bat:'bat',axe:'axe',pickaxe:'pickaxe',katana:'katana',spear:'spear',bow:'bow',pistol:'pistol',smg:'smg',shotgun:'shotgun',rifle:'rifle',fishingrod:'rod'};
 let weaponWheelOpen=false, weaponWheelOpenedAt=0;
 function updateWeaponHud(){const el=$('wpn'),sw=$('swap');if(el)el._sig=null;if(sw)sw._sig=null;}   // o HUD redesenha a arma no próximo quadro
 function closeWeaponWheel(){weaponWheelOpen=false;const el=$('weapon-wheel');if(el)el.classList.add('hide');}
@@ -632,6 +632,7 @@ function nearestStove(){
    com um pequeno desempate pela direcao em que ele olha (o que esta de frente vence o que esta nas costas).
    A porta ganha um bonus (e fina e a pessoa encosta nela de proposito) e o alvo anterior ganha folga para o botao nao ficar trocando. */
 function pickTarget(){
+  if(P&&P.dt&&!P.dead&&!P.inVehicle)return {k:'deftwd',key:'dtd',d:0,b:0,px:P.x,py:P.y};   // no alto da torre de defesa: so DESCER
   if(P&&P.tw&&!P.dead&&!P.inVehicle){const q=window.towerTarget?towerTarget():null;P._ptKey=q?q.key:null;return q;}   // no alto do posto de vigia so a cabine (js/36)
   if(!P||P.dead||P.inVehicle||P.tw)return null;
   const c=[];
@@ -640,6 +641,7 @@ function pickTarget(){
   const it=nearestItem();if(it)add({k:'item',d:Math.max(0,Math.hypot(it.x-P.x,it.y-P.y)-P.r-2),b:itemTakeable(it)?0:8,take:itemTakeable(it),it},it.x,it.y,'i'+it.x+','+it.y+it.t);
   const ch=nearestChest();if(ch)add({k:'chest',d:Math.max(0,Math.hypot(ch.x-P.x,ch.y-P.y)-P.r-3),b:0,ch},ch.x,ch.y,'c'+ch.x+','+ch.y);
   {const bx=window.stashNearby&&!P.inside&&stashNearby();if(bx)add({k:'stash',d:Math.max(0,Math.hypot(bx.x-P.x,bx.y-P.y)-P.r-8),b:0,bx},bx.x,bx.y,'x'+bx.x+','+bx.y);}
+  {const dn=window.defNear&&!P.inside&&defNear();if(dn)add({k:'deftw',d:dn.d,b:0,dn},dn.t.x,dn.t.y,'T'+dn.t.x+','+dn.t.y);}
   {const wl=window.wellNearby&&!P.inside&&wellNearby();if(wl)add({k:'well',d:Math.max(0,Math.hypot(wl.x-P.x,wl.y-P.y)-P.r-10),b:0,wl},wl.x,wl.y,'w'+wl.x+','+wl.y);}
   {const lg=window.logNearby&&!P.inside&&!P.sitting&&logNearby();if(lg)add({k:'log',d:Math.max(0,logDist(lg,P.x,P.y)-P.r),b:2,lg},lg.x,lg.y,'l'+lg.x+','+lg.y);}
   for(const q of plotCands())add(q,q.px,q.py,q.key);
@@ -863,6 +865,7 @@ function pickup(){
   if(P.fish){cancelFishing(P.fish.ph===2?'Você soltou a linha':'Você recolheu a linha');return;}
   if(P.sleeping){wakeUp(false);return;}
   if(P.sitting){logStand();return;}   // sentado: o botao de interacao levanta (o analogico tambem)
+  if(P.dt){defDown();return;}   // no alto da torre de defesa o botao desce (arquivo 70)
   if(P.tw){if(window.towerUse)towerUse();return;}   // no alto do posto de vigia nada do chao esta ao alcance, so a cabine (js/36)
 
   const cf=nearestCampfire()||nearestStove();
@@ -883,6 +886,7 @@ function pickup(){
   }
   if(TG&&TG.k==='chest'){openChest(TG.ch,false);return;}
   if(TG&&TG.k==='stash'){openStash(TG.bx);return;}
+  if(TG&&TG.k==='deftw'){defUp(TG.dn.t);return;}
   if(TG&&TG.k==='well'){wellUse(TG.wl);return;}
   if(TG&&TG.k==='log'){logSit(TG.lg);return;}
   if(TG&&TG.k==='plot'){plotDo(TG);return;}

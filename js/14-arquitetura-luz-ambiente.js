@@ -1630,6 +1630,7 @@ function render(){
   if(placeActive())list.push({y:1e9,k:24,o:null});   // prévia da fogueira, poço, barraca ou estufa
   for(const t of tents)if(t.x>vx0-30&&t.x<vx1+30&&t.y>vy0&&t.y<vy1+30)list.push({y:t.y,k:9,o:t});
   if(window.stashList)for(const s of stashList())if(s.x>vx0-20&&s.x<vx1+20&&s.y>vy0&&s.y<vy1+20)list.push({y:stashDepth(s),k:17,o:s});
+  if(window.defList)for(const d of defList())if(d.x>vx0-40&&d.x<vx1+40&&d.y>vy0&&d.y<vy1+80)list.push({y:defDepth(d),k:28,o:d});   // armadilha e torre de defesa (arquivo 70)
   if(window.wellList)for(const w of wellList())if(w.x>vx0-20&&w.x<vx1+20&&w.y>vy0&&w.y<vy1+36)list.push({y:wellDepth(w),k:18,o:w});
   if(window.logList)for(const L of logList())if(L.x>vx0-40&&L.x<vx1+40&&L.y>vy0-30&&L.y<vy1+40)list.push({y:logDepth(L),k:19,o:L});
   for(const g of ghList())if(g.x+48>vx0&&g.x<vx1&&g.y+48>vy0-10&&g.y<vy1+30)list.push({y:g.y+48,k:14,o:g});
@@ -1640,7 +1641,7 @@ function render(){
   for(const id in remotePlayers){
     const rp=remotePlayers[id];
     // Hide character sprite while remote is driving — only the car is shown
-    if(rp.inVehicle||rp.tw) continue;
+    if(rp.inVehicle||rp.tw||rp.dt) continue;
     if(rp.sl&&rp.sl.tent) continue;
     if(rp.x>vx0&&rp.x<vx1&&rp.y>vy0&&rp.y<vy1)list.push({y:rp.y,k:5,o:rp});
   }
@@ -1650,7 +1651,7 @@ function render(){
   }
   if(OBS.on&&!P.inside)list.push({y:OBS.y,k:8,o:OBS});
   if(!P.inside)for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.ob&&rp.alive!==false&&!rp.inVehicle)list.push({y:rp.ob[1],k:8,o:{x:rp.ob[0],y:rp.ob[1],alpha:1,glitch:rp.ob[2]?.3:0}});}
-  if(!P.inVehicle&&!P.tw&&!(P.sleeping&&P.sleeping.tent))list.push({y:P.y,k:2,o:P});
+  if(!P.inVehicle&&!P.tw&&!P.dt&&!(P.sleeping&&P.sleeping.tent))list.push({y:P.y,k:2,o:P});
   if(window.towerInfo&&towerInfo())list.push({y:towerDepth(),k:21,o:null},{y:towerDepth()+1,k:22,o:null});   // pernas e escada do posto de vigia
   /* o telhado entra na ordem de profundidade pela base da casa: o que está na frente dela (copa de árvore) passa por cima, o resto fica coberto */
   for(const b of blds)if(vis(b)&&b.roofA>.02)list.push({y:b.y+b.h,k:20,o:b});
@@ -1676,6 +1677,7 @@ function render(){
     else if(e.k===4)drawCampfire(e.o);
     else if(e.k===9)drawTent(e.o);
     else if(e.k===17)drawStash(e.o);
+    else if(e.k===28)drawDef(e.o);
     else if(e.k===18)drawWell(e.o);
     else if(e.k===19)drawLog(e.o);
     else if(e.k===21)drawTowerLegs();else if(e.k===22)drawTowerStairs();

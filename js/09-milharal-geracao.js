@@ -234,7 +234,7 @@ function genWorld(seed) {
   try {
   roadReset();cityGardens=[];cityYards=[];cityPaths=[];cityDecor=[];cityPaint=[];fenceCityClear();ghLoad([]);
   if(window.towerReset)towerReset();   // o posto do mundo anterior nao pode interferir na geracao deste
-  trees=[];rocks=[];blds=[];walls=[];items=[];zombies=[];roads=[];decals=[];parts=[];tracers=[];towns=[];lakes=[];vehicles=[];campfires=[];tents=[];spits=[];decorations=[];animals=[];if(window.stashReset)stashReset();if(window.bloodReset)bloodReset();if(window.goreReset)goreReset();if(window.wellReset)wellReset();if(window.logReset)logReset();
+  trees=[];rocks=[];blds=[];walls=[];items=[];zombies=[];roads=[];decals=[];parts=[];tracers=[];towns=[];lakes=[];vehicles=[];campfires=[];tents=[];spits=[];decorations=[];animals=[];if(window.stashReset)stashReset();if(window.defReset)defReset();if(window.bloodReset)bloodReset();if(window.goreReset)goreReset();if(window.wellReset)wellReset();if(window.logReset)logReset();
   cityInter=[];cityCrash=null;lampList=[];ORLA=null;
   plane=null;
 
@@ -907,7 +907,7 @@ function updateAnimals(dt0){
     const prey=!pet&&(!!ANIMAL_PREY[a.k] || !aggressive);
     // Alvo: player local + remote (host vê os dois)
     let target=null, tDist=1e9;
-    if(P&&!P.dead&&!P.tw){ const d=Math.hypot(P.x-a.x,P.y-a.y); if(d<tDist){tDist=d;target=P;} }   // no alto do posto de vigia o bicho nao alcanca
+    if(P&&!P.dead&&!P.tw&&!P.dt){ const d=Math.hypot(P.x-a.x,P.y-a.y); if(d<tDist){tDist=d;target=P;} }   // no alto do posto de vigia o bicho nao alcanca
     if(MP.active){
       for(const id in remotePlayers){
         const rp=remotePlayers[id];

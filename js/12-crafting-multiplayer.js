@@ -74,7 +74,7 @@ function refreshCraft(){
 /* ============ EVENTOS REPLICADOS ============ */
 /* Eventos que mexem em estrutura do mundo: quem acabou de mandar um deles nao aceita a "correcao" do snapshot por um instante
    (o anfitriao ainda pode nao ter recebido, e a peca sumiria e voltaria na tela) */
-const STRUCT_EVT=new Set(['structDmg','fenceSet','cellSet','plotSet','structBreak','ghAdd','stashAdd','stashSet','stashDel','wellAdd','logAdd','logDel','campfireAdded','campfireRemoved','tentAdded','doorSet','fruitSet','iceBreak','chestOpen']);
+const STRUCT_EVT=new Set(['structDmg','fenceSet','cellSet','plotSet','structBreak','ghAdd','stashAdd','stashSet','stashDel','defAdd','defDel','defHp','wellAdd','logAdd','logDel','campfireAdded','campfireRemoved','tentAdded','doorSet','fruitSet','iceBreak','chestOpen']);
 const LOCAL_GRACE=2200;
 function sendEvt(kind, data){
   // Vale em qualquer momento da partida (pausa, mapa, morto...): antes so em jogo/criacao e o evento se perdia para sempre
@@ -147,6 +147,8 @@ function handleEvt(kind, data){
     if(Number.isFinite(data.x)&&Number.isFinite(data.y)&&!tents.some(t=>Math.abs(t.x-data.x)<10&&Math.abs(t.y-data.y)<10)){
       tents.push({x:data.x,y:data.y});rebuildSolidGrid();
     }
+  } else if(kind==='defAdd'||kind==='defDel'||kind==='defHp'){
+    defRemote(kind,data);
   } else if(kind==='stashAdd'||kind==='stashSet'||kind==='stashDel'){
     stashRemote(kind,data);
   } else if(kind==='wellAdd'){
@@ -874,6 +876,7 @@ function handleNetData(data,isHostSide,conn){
     }else rp.sl=null;
     rp.st=data.st===1;
     rp.tw=data.tw===1||data.tw===2?data.tw:0;
+    rp.dt=(Array.isArray(data.dt)&&data.dt.length===2&&data.dt.every(isFiniteNum))?[Math.round(data.dt[0]),Math.round(data.dt[1])]:null;   // no alto de uma torre de defesa (arquivo 70)
     rp.wp=(Array.isArray(data.wp)&&data.wp.length===2&&data.wp.every(isFiniteNum)&&data.wp[0]>=0&&data.wp[1]>=0&&data.wp[0]<=WW&&data.wp[1]<=WH)?data.wp:null;
     if(isFiniteNum(data.fx)&&isFiniteNum(data.fy)){rp.fx=data.fx;rp.fy=data.fy;rp.fl=isFiniteNum(data.fl)?data.fl:3;}else{rp.fx=null;rp.fy=null;}
     rp.ob=(Array.isArray(data.ob)&&data.ob.length>=3&&data.ob.every(isFiniteNum))?data.ob:null;   // o Observador que o outro jogador está vendo
@@ -1032,7 +1035,7 @@ function applySnapshot(snap){
     campfires = merged;
   }
   plotsApplySnapshot(snap.plots,smode);if(Array.isArray(snap.fr))for(const a of snap.fr)if(Array.isArray(a))fruitRemote({x:a[0],y:a[1],r:a[2]});if(Array.isArray(snap.br))for(const k of snap.br)structRemote(k);fenceApplySnapshot(snap.fn,smode);cellApplySnapshot(snap.pf,smode);if(Array.isArray(snap.gh))for(const a of snap.gh)if(Array.isArray(a))ghRemote({x:a[0],y:a[1]});
-  stashSnapshot(snap.bx,smode);wellSnapshot(snap.wl);logSnapshot(snap.lg,smode);
+  stashSnapshot(snap.bx,smode);wellSnapshot(snap.wl);logSnapshot(snap.lg,smode);defSnapshot(snap.df,smode);
   if(smode===2){doorsSync(snap.dr);iceSync(snap.ice);}   // portas e gelo quebrado tambem ficam iguais (antes so na entrada)
   if(Array.isArray(snap.tents)){
     let ch=false;
@@ -1288,7 +1291,7 @@ function packSnapshot(){
     vehicles:vPack,vfull:fullV,
     campfires:campfires.map(c=>({x:Math.round(c.x),y:Math.round(c.y),t:c.t||0,flicker:+(c.flicker||0).toFixed(2)})),
     tents:delta('tt',tents.map(t=>[Math.round(t.x),Math.round(t.y)])),
-    bx:delta('bx',stashPack()),wl:delta('wl',wellPack()),lg:delta('lg',logPack()),
+    bx:delta('bx',stashPack()),wl:delta('wl',wellPack()),lg:delta('lg',logPack()),df:delta('df',defPack()),
     plots:plotsPack(),fr:fruitPack(),gh:delta('gh',ghPack()),fn:delta('fn',fencePack()),br:delta('br',structPack()),pf:delta('pf',cellPack()),
     dr:fullV?doorsPack():undefined,ice:fullV?icePack():undefined,
     th:fullV?hpPack(trees,4):undefined,rh:fullV?hpPack(rocks,5):undefined,
@@ -1311,6 +1314,7 @@ function packMyPlayer(){
   if(GH.vis&&GH.b)p.gh=[GH.b.x|0,GH.b.y|0,Math.round(GH.x),Math.round(GH.y),GH.kill>0?1:0];
   if(P.sitting)p.st=1;
   if(P.tw)p.tw=P.tw;   // no alto do posto de vigia (arquivo 36)
+  if(P.dt&&P._dtw)p.dt=[P._dtw.x,P._dtw.y];   // no alto de uma torre de defesa (arquivo 70)
   if(WP&&!WP.follow)p.wp=[Math.round(WP.x),Math.round(WP.y)];   // ponto marcado no mapa: os outros veem o simbolo
   if(P.bleed&&!P.dead)p.bl=1;   // sangrando: os aliados veem as gotas e o aviso ao lado da barra de vida (arquivo 31)
   if(P.sleeping){const sl=P.sleeping;p.sl=[SLC[sl.s]|0,sl.hx|0,sl.hy|0,sl.tent?1:0];}

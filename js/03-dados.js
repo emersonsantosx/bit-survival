@@ -73,6 +73,10 @@ PXG.floor=['kkkkkkkkkkkk','kAAAAAAAAAAk','kNNNNNNNNNNk','kAAAAAAAAAAk','kNNNNNNN
 PXG.roof=['..kkkkkkkkkk','.kRRRRRRRRRk','kRrRRRrRRRRk','kRRRRRRRRrRk','kRrRRRrRRRRk','kRRRRRRRRrRk','kkkkkkkkkkkk'];
 PXG.log=['.kkkkkkkkkk.','kEeNNNNNNNNk','kEeNnnnnNNNk','kEeNNNNNNNNk','.kkkkkkkkkk.'];
 PXG.well=['..rrrrrrr..','.rRRRRRRRr.','rrrrrrrrrrr','.k.......k.','.k.......k.','.kssssssSk.','ksSsSsSsSsk','kssBBBBBssk','.kkkkkkkkk.'];
+PXG.scrap=['..kkkkkk...','.kSSWWSSk..','kSWWSSssSk.','kSsSSkSSsSk','.kSSsSWWSk.','..kkSSSSk..','....kkkk...'];
+PXG.reinforce=['..kkkkk....','.kSSWWSk...','kSWWSSSSk..','kSSSSSSSSk.','.kkkNNkSSSk','...kNNk.kkk','...kNNk....','...kNNk....','....kk.....'];
+PXG.trap=['..k..k..k..','.kSk.kSk.kS','.kSk.kSk.kS','kSWSkSWSkSW','kSSSkSSSkSS','kNNNNNNNNNk','kkkkkkkkkkk'];
+PXG.dtower=['.kkkkkkkkk.','kAAAAAAAAAk','.kNkkkkkNk.','.kNk...kNk.','.kNkkkkkNk.','.kNk...kNk.','kkNk...kNkk'];
 PXG.stash=['.kkkkkkkkk.','kNnnnnnnnNk','kNNNNNNNNNk','ksssssssssk','kNNNYYNNNNk','kNNNYYNNNNk','kNNNNNNNNNk','.kkkkkkkkk.'];
 PXG.mattress=['kkkkkkkkkkkk','kWWWCBBBBBBk','kWWWCBBBBBBk','kWWWCBBBBBBk','kWWWCBBBBBBk','kWWWCBBBBBBk','kkkkkkkkkkkk'];
 PXG.fence=['.k..k..k..k.','kNk.kNk.kNk.','kNkkkNkkkNkk','kNk.kNk.kNk.','kNkkkNkkkNkk','kNk.kNk.kNk.','kkk.kkk.kkk.'];
@@ -205,7 +209,7 @@ const ITEMS={
   pickaxe:{n:'Picareta',e:'pickaxe'},
   katana:{n:'Katana',e:'katana'},
   hoe:{n:'Enxada',e:'hoe'},
-  fence:{n:'Cerca',e:'fence'},gate:{n:'Portão',e:'gate'},wall:{n:'Parede',e:'wall'},door:{n:'Porta',e:'door'},floor:{n:'Piso',e:'floor'},roof:{n:'Telhado',e:'roof'},mattress:{n:'Cama',e:'mattress'},log:{n:'Tronco',e:'log'},stash:{n:'Baú',e:'stash'},
+  fence:{n:'Cerca',e:'fence'},gate:{n:'Portão',e:'gate'},wall:{n:'Parede',e:'wall'},door:{n:'Porta',e:'door'},floor:{n:'Piso',e:'floor'},roof:{n:'Telhado',e:'roof'},mattress:{n:'Cama',e:'mattress'},log:{n:'Tronco',e:'log'},stash:{n:'Baú',e:'stash'},scrap:{n:'Sucata',e:'scrap'},reinforce:{n:'Reforço',e:'reinforce'},trap:{n:'Armadilha',e:'trap'},dtower:{n:'Torre de defesa',e:'dtower'},
   seed_corn:{n:'Sementes de milho',e:'seed_corn'},
   potato:{n:'Batata',e:'potato'},bakedpotato:{n:'Batata assada',e:'bakedpotato'},melon:{n:'Melancia',e:'melon'},
   seed_potato:{n:'Sementes de batata',e:'seed_potato'},seed_melon:{n:'Sementes de melancia',e:'seed_melon'},
@@ -269,6 +273,9 @@ const WEAPONS={
   floor:{n:'Piso',dmg:1,range:20,cd:.5,kb:20,melee:true,chopRate:.2,wood:[1,1],arc:1.2},
   log:{n:'Tronco',dmg:1,range:20,cd:.5,kb:20,melee:true,chopRate:.2,wood:[1,1],arc:1.2},
   stash:{n:'Baú',dmg:1,range:20,cd:.5,kb:20,melee:true,chopRate:.2,wood:[1,1],arc:1.2},
+  reinforce:{n:'Reforço',dmg:1,range:20,cd:.5,kb:20,melee:true,chopRate:.2,wood:[1,1],arc:1.2},
+  trap:{n:'Armadilha',dmg:1,range:20,cd:.5,kb:20,melee:true,chopRate:.2,wood:[1,1],arc:1.2},
+  dtower:{n:'Torre de defesa',dmg:1,range:20,cd:.5,kb:20,melee:true,chopRate:.2,wood:[1,1],arc:1.2},
   mattress:{n:'Cama',dmg:1,range:20,cd:.5,kb:20,melee:true,chopRate:.2,wood:[1,1],arc:1.2},
   roof:{n:'Telhado',dmg:1,range:20,cd:.5,kb:20,melee:true,chopRate:.2,wood:[1,1],arc:1.2},
   fence:{n:'Cerca',dmg:1,range:20,cd:.5,kb:20,melee:true,chopRate:.2,wood:[1,1],arc:1.2},
@@ -304,6 +311,9 @@ const RECIPES=[
   {out:'well', need:{stone:8,wood:4}, label:'Poço', desc:'Você escolhe o lugar, ao ar livre: beba e encha garrafas com ÁGUA, e a horta perto dele fica úmida. No deserto rende poucos goles; na neve congela à noite e nevando (quebre o gelo).' },
   {out:'stash', need:{wood:2}, label:'Baú', desc:'Ferramenta de construção, só de madeira: posiciona baús (4 madeiras cada) com 15 espaços para guardar itens (nada se perde). A prévia fica na casa da grade à sua frente e o baú fica virado para você: olhando para cima mostra a frente, para baixo as costas, para os lados o lado. Ande e vire até achar o lugar e aperte o botão de construir. Chegue perto e use ABRIR. Só dá para desmontar vazio.' },
   {out:'log', need:{wood:2}, label:'Tronco', desc:'Ferramenta de construção, só de madeira: coloca um tronco caído (4 madeiras cada) onde você quiser ao ar livre. A prévia fica na sua frente: ande e vire até achar o lugar e aperte o botão de construir. Tem 2 lugares: use SENTAR perto da fogueira, do lago ou de onde quiser.' },
+  {out:'reinforce', need:{wood:3,stone:4}, label:'Reforço', desc:'Ferramenta de construção: aponte para uma cerca, portão, parede ou porta e use o botão de construir para MELHORAR (madeira vira pedra, pedra vira metal com Sucata) ou REPARAR a peça machucada. Pedra aguenta bem mais, metal muito mais.' },
+  {out:'trap', need:{wood:3}, label:'Armadilha', desc:'Ferramenta de construção: posiciona armadilhas de espinhos (2 madeiras cada). Ferem e atrasam os zumbis que pisam, e gastam com o uso. Machucam só zumbis. Repare com o Reforço.' },
+  {out:'dtower', need:{wood:6,stone:3}, label:'Torre de defesa', desc:'Ferramenta de construção: ergue uma torre (8 madeiras e 4 pedras cada). Chegue perto e use SUBIR: lá em cima os zumbis não alcançam você, a visão é maior e dá para atirar. Para descer, use DESCER.' },
   {out:'tent', need:{cloth:8,wood:5}, label:'Barraca', desc:'Dorme 2 pessoas (só à noite). Você escolhe o lugar, ao ar livre' },
   {out:'campfire', need:{wood:5,stone:3}, label:'Fogueira',        desc:'Cozinha peixe e ilumina à noite. Você escolhe o lugar, ao ar livre' }
 ];
@@ -311,16 +321,16 @@ const LOOT={
   house:{food:12,water:28,bandage:18,stone:8,wood:6,bat:4,ammo:3,axe:2,medkit:2,arrows:3,backpack:2,katana:4.5,seed:9,flashlight:.7},
   barn:{food:8,water:20,bandage:8,stone:6,wood:8,axe:4,arrows:3,seed:22,flashlight:1},
   shop:{food:16,water:35,bandage:12,medkit:4,bat:3,axe:2,arrows:4,backpack:2,seed:4,flashlight:1.6},
-  mil:{pistol:10,smg:8,shotgun:6,rifle:5,ammo:30,medkit:12,bandage:12,food:4,water:7,stone:4,backpack:3,flashlight:9},
-  car:{food:8,water:18,ammo:15,bandage:12,medkit:4,pistol:3},
+  mil:{scrap:5,pistol:10,smg:8,shotgun:6,rifle:5,ammo:30,medkit:12,bandage:12,food:4,water:7,stone:4,backpack:3,flashlight:9},
+  car:{scrap:4,food:8,water:18,ammo:15,bandage:12,medkit:4,pistol:3},
   apartment:{food:9,water:20,bandage:14,ammo:6,bat:3,medkit:3,stone:4,arrows:3,backpack:2,katana:1.6,seed:2,flashlight:.8},
   office:{food:8,water:22,bandage:10,ammo:5,bat:2,medkit:2,backpack:2,flashlight:1.4},
-  garage:{ammo:22,food:5,water:12,bandage:8,pistol:4,bat:3,axe:3,arrows:4,backpack:1,flashlight:2.2},
+  garage:{scrap:7,ammo:22,food:5,water:12,bandage:8,pistol:4,bat:3,axe:3,arrows:4,backpack:1,flashlight:2.2},
   clinic:{medkit:28,bandage:30,food:5,water:14,ammo:3,flashlight:1},
-  gas:{food:9,water:28,ammo:12,bandage:10,bat:3,medkit:3,flashlight:2},
-  warehouse:{food:7,water:14,ammo:14,bandage:8,axe:6,bat:4,stone:10,medkit:3,arrows:5,backpack:2,flashlight:2.4},
+  gas:{scrap:4,food:9,water:28,ammo:12,bandage:10,bat:3,medkit:3,flashlight:2},
+  warehouse:{scrap:6,food:7,water:14,ammo:14,bandage:8,axe:6,bat:4,stone:10,medkit:3,arrows:5,backpack:2,flashlight:2.4},
   church:{water:30,food:22,bandage:20,medkit:2,seed:6,backpack:1,flashlight:3},
-  police:{ammo:40,pistol:12,shotgun:6,smg:3,bandage:9,medkit:5,water:8,food:4,backpack:2,flashlight:5}
+  police:{scrap:3,ammo:40,pistol:12,shotgun:6,smg:3,bandage:9,medkit:5,water:8,food:4,backpack:2,flashlight:5}
 };
 /* Mapas com lago (Floresta e Neve): só neles existe vara de pesca */
 function mapHasLake(){return selectedMap==='forest'||selectedMap==='snow'||selectedMap==='desert'||selectedMap==='city';} // desert = oásis

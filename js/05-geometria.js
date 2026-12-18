@@ -478,6 +478,7 @@ function rebuildSolidGrid(){
   }
   for(const t of tents){put(t.x-12,t.y-6,'decor',t);put(t.x+12,t.y-6,'decor',t);put(t.x,t.y-10,'decor',t);}
   if(window.stashList)for(const s of stashList()){put(s.x-5,s.y-4,'decor',s);put(s.x+5,s.y-4,'decor',s);}
+  if(window.defSolid)defSolid(put);   // torre de defesa (arquivo 70)
   if(window.logList)for(const L of logList())for(let k=-18;k<=18;k+=9)put(L.a==='h'?L.x+k:L.x,L.a==='h'?L.y-3:L.y+k,'decor',L);   // tronco caido: bloqueia a passagem
   if(window.wellList)for(const w of wellList()){put(w.x-7,w.y-3,'decor',w);put(w.x,w.y-3,'decor',w);put(w.x+7,w.y-3,'decor',w);}   // poco: bloqueia a passagem   // bau do jogador: bloqueia a passagem
 }
@@ -495,6 +496,7 @@ function querySolidNear(x,y,pad){
   return out;
 }
 function pushOut(e,r){
+  if(window.defPush&&defPush(e,r))return;   // no alto de uma torre de defesa (arquivo 70)
   if(window.towerPush&&towerPush(e,r))return;   // jogador no alto do posto de vigia: so a colisao de la (arquivo 36)
   // Árvores / rochas / decorações sólidas via grade (bem mais barato)
   if(solidGrid){   // mesma varredura de querySolidNear(e.x,e.y,24), sem montar a lista a cada chamada
