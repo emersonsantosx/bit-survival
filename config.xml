@@ -34,6 +34,11 @@
         <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
             <application android:appCategory="game" />
         </edit-config>
+        <!-- Modo jogo (Samsung Game Booster / Android Game Mode): proibe o sistema de rebaixar a resolucao da janela do jogo para 75% -->
+        <resource-file src="res/xml/game_mode_config.xml" target="app/src/main/res/xml/game_mode_config.xml" />
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <meta-data android:name="android.game_mode_config" android:resource="@xml/game_mode_config" />
+        </config-file>
     </platform>
     <!-- iOS: quadrado cheio, sem transparência e sem cantos (o iOS arredonda sozinho). Só vale quando houver build iOS (precisa de um Mac); no Android não faz nada -->
     <platform name="ios">

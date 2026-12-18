@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modo jogo do Android/Samsung: o jogo ja tem resolucao propria (canvas pequeno) e a interface em HTML. Se o sistema rebaixar a janela para 75% no meio da abertura, a tela fica ampliada e o lado direito cortado. -->
+<game-mode-config xmlns:android="http://schemas.android.com/apk/res/android"
+    android:supportsBatteryGameMode="true"
+    android:supportsPerformanceGameMode="true"
+    android:allowGameDownscaling="false"
+    android:allowGameFpsOverride="false" />
