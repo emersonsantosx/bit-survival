@@ -13,7 +13,9 @@
     /* o desenho do jogo ocupa a tela toda; so os botoes e textos fogem do recorte da camera */
     /* a HUD encolhe pelos dois lados: a largura vem de --vvw (css/estilo.css), entao so mexer em left/right empurrava a HUD para a direita e cortava o minimapa e os botoes */
     'html.apk #hud{left:calc(var(--vvl,0px) + var(--apk-l));width:calc(var(--vvw,100vw) - var(--apk-l) - var(--apk-r))}',
-    'html.apk #bchat,html.apk #missions{margin-right:var(--apk-r)}',
+    'html.apk #bchat{margin-right:var(--apk-r)}',
+    /* as missoes sao posicionadas por left (ao lado do minimapa), entao margin-right nao as movia: com a camera a direita ficavam por cima do minimapa */
+    'html.apk #missions{margin-left:calc(-1*var(--apk-r))}',
     'html.apk #chat-msgs,html.apk #fpsHud{margin-left:var(--apk-l)}',
     'html.apk #btnNews{left:calc(8px*var(--ui,1) + var(--apk-l))}',
     'html.apk #chat-panel{box-sizing:border-box;padding-right:var(--apk-r)}',

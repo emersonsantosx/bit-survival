@@ -106,6 +106,11 @@ const { chromium } = require('playwright');
     const lim = await pg.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { iw: innerWidth, hudL: r('#hud').left, hudR: r('#hud').right, topR: r('#top').right, mmR: r('#mm').right, atkR: r('#atk').right }; });
     ok(Math.abs(lim.hudL - esq) < 1 && Math.abs(lim.hudR - (lim.iw - dir)) < 1 && lim.topR <= lim.iw - dir + 0.5 && lim.mmR <= lim.iw - dir + 0.5 && lim.atkR <= lim.iw - dir + 0.5, 'camera ' + esq + '/' + dir + ': a HUD encolhe pelos dois lados e minimapa e botoes nao passam da borda direita (HUD ' + Math.round(lim.hudL) + ' a ' + Math.round(lim.hudR) + ' de ' + lim.iw + ')');
   }
+  for (const [esq, dir] of [[0, 30], [34, 0]]) {
+    await pg.evaluate(([e, d]) => { window.__tela({ esq: e, dir: d, teclado: 0, altura: 360 }); document.getElementById('missions').style.display = 'flex'; }, [esq, dir]);
+    const m = await pg.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { missD: r('#missions').right, topE: r('#mm').left, w: r('#missions').width }; });
+    ok(m.w === 0 || m.missD <= m.topE + 0.5, 'camera ' + esq + '/' + dir + ': as missoes nao ficam por cima do minimapa (missoes ate ' + Math.round(m.missD) + ', minimapa desde ' + Math.round(m.topE) + ')');
+  }
   await pg.evaluate(() => window.__tela({ esq: 34, dir: 0, teclado: 0, altura: 360 }));
   await pg.evaluate(() => { openChat(); window.__tela({ esq: 34, dir: 0, teclado: 190, altura: 360 }); }); await pg.waitForTimeout(250);
   const campo = await pg.evaluate(() => document.getElementById('chat-input').getBoundingClientRect().bottom);
