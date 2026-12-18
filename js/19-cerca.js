@@ -8,8 +8,11 @@
 (function(){
 const CELL=16,FENCE_MAX=500;
 const GT={fence:0,gate:1,wall:2,door:3},NAMES=['Cerca','Portão','Parede','Porta'],HP_F=[3,3,6,5];
+/* MATERIAL da peca (f.m): 0 madeira, 1 pedra, 2 metal. A vida e a da peca de madeira vezes MULT; melhorar custa pedra (ou Sucata) e reparar custa 1 do mesmo material */
+const MULT=[1,2.6,4.5],MAT_ITEM=['wood','stone','scrap'],MAT_NAME=['madeira','pedra','metal'],UP_COST=[1,2,3,3];   // UP_COST: por tipo de peca (cerca, portao, parede, porta)
+const fmax=f=>HP_F[f.g|0]*MULT[f.m|0];
 const PIECE_COST={gate:1,wall:2,door:3};   // madeira por peca (a cerca rende 2 pecas por madeira)
-const isFT=t=>t in GT,isOpenable=f=>f.g===1||f.g===3,isTall=f=>f.g>=2,gv=v=>(v===1||v===2||v===3)?v:0;
+const isFT=t=>t in GT||t==='reinforce',isOpenable=f=>f.g===1||f.g===3,isTall=f=>f.g>=2,gv=v=>(v===1||v===2||v===3)?v:0;
 let tallN=0,tallSet=null;   // tallSet: celulas de 64 px (e vizinhas) com peca alta; descarta rapido quase todo ponto do segmento sem consultar o mapa
 let fences=[];
 const fkey=(x,y,d)=>d+x+','+y;
@@ -39,30 +42,48 @@ function edgeBad(e){   // motivo se NAO der para por cerca ali; null se der
 }
 /* o que o botao faz na borda da frente: FENCE/GATE/WALL/DOOR poe a peca, REPLACE troca (cerca por portao, parede por porta) */
 function fenceIntent(){
-  const e=frontEdge(),f=fenceAt(e.x,e.y,e.d),tool=P.tool,cost=PIECE_COST[tool]||1;   // cerca: 1 madeira rende 2 pecas
+  const e=frontEdge(),f=fenceAt(e.x,e.y,e.d),tool=P.tool,cost=PIECE_COST[tool]||1;
+  if(tool==='reinforce'){   // Reforco: melhora (madeira > pedra > metal) ou repara a peca da frente
+    if(!f){const d=window.defRepairAt&&defRepairAt();if(d)return {e,act:'DEF',d,bad:d.hp>=(d.k==='tower'?DEF_TOWER_HP:DEF_TRAP_HP)-.01?'Essa construção está inteira':countInv('wood')<1?'Falta madeira para reparar':null};return {e,act:'NONE',bad:'Aponte para uma peça construída (cerca, portão, parede, porta, armadilha ou torre)'};}
+    if(f.s)return {e,act:'NONE',bad:'Essa cerca é da cidade: não dá para reforçar'};
+    const m=f.m|0,hurt=f.hp!==undefined&&f.hp<fmax(f)-.01;
+    if(hurt){const it=MAT_ITEM[m];return {e,act:'REPAIR',cost:1,item:it,bad:countInv(it)<1?'Falta '+ITEMS[it].n+' para reparar':null};}
+    if(m>=2)return {e,act:'NONE',bad:'Já é de metal: não dá para melhorar mais'};
+    const it=MAT_ITEM[m+1],c=UP_COST[f.g|0];
+    return {e,act:'UPGRADE',cost:c,item:it,bad:countInv(it)<c?'Falta '+ITEMS[it].n+' ('+c+' para virar '+MAT_NAME[m+1]+')':null};
+  }   // cerca: 1 madeira rende 2 pecas
   const lack=tool==='fence'?!(P._fcred>0)&&countInv('wood')<1:countInv('wood')<cost;
   if(f){
     if(f.s)return {e,act:'FIXED',bad:'Essa cerca é da cidade: bata nela para desmontar'};
     if((tool==='gate'&&f.g===0)||(tool==='door'&&f.g===2))return {e,act:'REPLACE',cost,bad:countInv('wood')<cost?'Falta madeira':null};
-    if(f.hp!==undefined&&f.hp<HP_F[f.g|0])return {e,act:'REPAIR',cost:1,bad:countInv('wood')<1?'Falta madeira para reparar':null};   // peca danificada: 1 madeira restaura
+    if(!(f.m|0)&&f.hp!==undefined&&f.hp<fmax(f))return {e,act:'REPAIR',cost:1,item:'wood',bad:countInv('wood')<1?'Falta madeira para reparar':null};   // peca danificada: 1 madeira restaura
     return {e,act:'FIXED',bad:'Já tem '+(f.g===1?'um ':'uma ')+NAMES[f.g].toLowerCase()+' aqui (bata para desmontar)'};
   }
   const bad=fences.filter(q=>!q.s).length>=FENCE_MAX?'Construções demais':lack?'Falta madeira':edgeBad(e);
   return {e,act:{fence:'FENCE',gate:'GATE',wall:'WALL',door:'DOOR'}[tool],cost,bad};
 }
-function send(f,g){if(MP.active)sendEvt('fenceSet',{x:f.x,y:f.y,d:f.d,g:g,o:f.o?1:0});}
+function send(f,g){if(MP.active)sendEvt('fenceSet',{x:f.x,y:f.y,d:f.d,g:g,o:f.o?1:0,m:f.m|0});}
 function fenceBuild(quiet){
-  if(P&&P.tw){if(!quiet){toast('Desça do posto de vigia para construir');beep(130,.08,'square',.04);}return;}
+  if(P&&(P.tw||P.dt)){if(!quiet){toast(P.dt?'Desça da torre para construir':'Desça do posto de vigia para construir');beep(130,.08,'square',.04);}return;}
   if(P&&P.tool==='log'){if(window.logPlace)logPlace(quiet);return;}   // tronco (modulo 24)
   if(P&&P.tool==='stash'){if(window.stashPlace)stashPlace(quiet);return;}   // bau (modulo 22)
+  if(P&&(P.tool==='trap'||P.tool==='dtower')){if(window.defBuild)defBuild(quiet);return;}   // armadilha e torre de defesa (modulo 70)
   if(P&&CELL_TOOLS[P.tool]){if(window.cellBuild)cellBuild(quiet);return;}   // piso e telhado (modulo 20)
   if(!P||P.dead||P.inVehicle||P.inside||!isFT(P.tool))return;
   const it=fenceIntent(),e=it.e;
   if(it.bad){if(!quiet){toast(it.bad);beep(130,.08,'square',.04);}return;}
   const m=mid(e);
+  if(it.act==='NONE')return;
+  if(it.act==='DEF'){defRepair(it.d);return;}
   if(it.act==='REPAIR'){
-    removeInv('wood',1);const f=fenceAt(e.x,e.y,e.d);f.hp=HP_F[f.g|0];structDmgSend(fk(f),f.hp);
+    removeInv(it.item||'wood',1);const f=fenceAt(e.x,e.y,e.d);f.hp=fmax(f);structDmgSend(fk(f),f.hp);
     beep(300,.07,'triangle',.05,80);toast(NAMES[f.g]+' reparada');return;
+  }
+  if(it.act==='UPGRADE'){
+    removeInv(it.item,it.cost);const f=fenceAt(e.x,e.y,e.d);f.m=(f.m|0)+1;f.hp=undefined;send(f,f.g);structDmgSend(fk(f),fmax(f));
+    beep(220,.09,'square',.05,120);toast(NAMES[f.g]+' agora é de '+MAT_NAME[f.m]+'!');
+    for(let i=0;i<8;i++)parts.push({x:m.x+rnd(-6,6),y:m.y-4+rnd(-3,3),vx:rnd(-26,26),vy:rnd(-30,-6),t:.4,c:f.m>1?'#9fb4c8':'#b4b4b4'});
+    return;
   }
   if(it.act==='REPLACE'){
     removeInv('wood',it.cost);const f=fenceAt(e.x,e.y,e.d);tallSet=null;if(isTall(f))tallN--;f.g=GT[P.tool];if(isTall(f))tallN++;f.o=0;f.hp=undefined;send(f,f.g);
@@ -116,9 +137,9 @@ function fenceZombieHit(z,dt,rate,ang){   // ang: direcao em que ele quer ir (o 
   };
   for(let i=cx-1;i<=cx+1;i++)for(let j=cy;j<=cy+1;j++)test(fmap.get('h'+i+','+j));
   for(let i=cx;i<=cx+1;i++)for(let j=cy-1;j<=cy+1;j++)test(fmap.get('v'+i+','+j));
-  if(!best)return false;
+  if(!best)return window.defZombieHit?defZombieHit(z,dt,rate,ang):false;
   const f=best,key=fk(f),mx=f.d==='h'?f.x*CELL+CELL/2:f.x*CELL,my=f.d==='h'?f.y*CELL:f.y*CELL+CELL/2;
-  if(f.hp===undefined)f.hp=HP_F[f.g|0];
+  if(f.hp===undefined)f.hp=fmax(f);
   f.hp-=rate*dt;f._hit=T;
   z._bang=(z._bang||0)-dt;
   if(z._bang<=0){
@@ -220,7 +241,7 @@ function structTarget(w){
     if(d>3&&Math.abs(wrap(Math.atan2(py-P.y,px-P.x)-P.face))>1.35)return;   // so o que esta a frente
     const isPlant=kind==='c'||(kind==='d'&&BREAK[o.type].p),cur=isPlant?plant:best;
     if(cur&&d>=cur.d)return;
-    const front=Math.abs(wrap(Math.atan2((kind==='f'||kind==='l'||kind==='m'?py:o.y-3)-P.y,(kind==='f'||kind==='l'||kind==='m'?px:o.x)-P.x)-P.face))<=1.35;
+    const front=Math.abs(wrap(Math.atan2((kind==='f'||kind==='l'||kind==='m'||kind==='x'?py:o.y-3)-P.y,(kind==='f'||kind==='l'||kind==='m'||kind==='x'?px:o.x)-P.x)-P.face))<=1.35;
     const hit={d,o,kind,x:px,y:py,plant:!!isPlant,front};if(isPlant)plant=hit;else best=hit;
   };
   if(P.inside){   // dentro de casa: so os moveis
@@ -233,6 +254,10 @@ function structTarget(w){
   }
   const cx=Math.floor(P.x/CELL),cy=Math.floor(P.y/CELL);
   for(let i=cx-3;i<=cx+4;i++)for(let j=cy-3;j<=cy+4;j++)for(const dd of ['h','v']){const f=fmap.get(dd+i+','+j);if(f)consider(gateRect(f),f,'f');}
+  if(window.defList)for(const d of defList()){
+    if(Math.abs(d.x-P.x)>reach+40||Math.abs(d.y-P.y)>reach+40)continue;
+    consider(defRect(d),d,'x');
+  }
   for(const d of decorations){
     if(!BREAK[d.type]||Math.abs(d.x-P.x)>reach+14||Math.abs(d.y-P.y)>reach+14)continue;
     consider({x:d.x-6,y:d.y-8,w:12,h:10},d,'d');
@@ -270,7 +295,8 @@ function furnRemove(b,f){const i=b.furn.indexOf(f);if(i>=0)b.furn.splice(i,1);b.
 function structHit(st,w){
   if(st.kind==='m'){furnHit(st,w);return;}
   if(st.kind==='l'){logHit(st,w);return;}
-  const o=st.o,def=st.kind==='f'?null:st.kind==='c'?CITY_BUSH:BREAK[o.type],hp0=def?def.hp:HP_F[o.g|0];
+  if(st.kind==='x'){defHit(st,w);return;}
+  const o=st.o,def=st.kind==='f'?null:st.kind==='c'?CITY_BUSH:BREAK[o.type],hp0=def?def.hp:fmax(o);
   if(o.hp===undefined)o.hp=hp0;
   o.hp-=Math.max(.5,w.chopRate||.5);
   P.cd=w.cd;P.swing=.18;shake=2;
@@ -284,6 +310,7 @@ function structHit(st,w){
   if(st.kind==='f'){wood=o.g?1:((P._fbk=(P._fbk||0)+1)%2===0?1:0);nm=NAMES[o.g|0];}   // cerca: 1 madeira a cada 2 desmontadas (custou meia madeira)
   else{wood=rint(def.wood[0],def.wood[1]);nm=def.n;if(st.kind==='d'&&def.p)fruit=fruitFell(o);}   // planta com fruto maduro: os frutos caem no chao
   removeKey(key);if(st.kind!=='f'||o.s)broken.add(key);
+  if(st.kind==='f'&&(o.m|0)>0&&!o.s){const it=MAT_ITEM[o.m],n=Math.max(1,Math.floor(UP_COST[o.g|0]/2));for(let i=0;i<n;i++)if(!addItem(it))items.push({t:it,x:st.x+rnd(-5,5),y:st.y+rnd(-3,3)});}   // desmontar peca melhorada devolve metade do material
   if(MP.active)sendEvt('structBreak',{k:key});
   giveWood(wood,st.x,st.y);
   toast(nm+(def&&def.p?' destruído':' destruído(a)')+(wood?'! +'+wood+' Madeira':'')+fruit);
@@ -340,10 +367,11 @@ function structLoad(a){   // depois de gerar o mundo e antes de carregar as cerc
 /* ---- desenho ---- */
 function fencesInView(vx0,vx1,vy0,vy1){return fences.filter(f=>{const x=f.x*CELL,y=f.y*CELL;return x+CELL>vx0&&x-CELL<vx1&&y+CELL>vy0-12&&y-CELL<vy1+12;});}
 function fenceDepth(f){return f.d==='h'?f.y*CELL:f.y*CELL+CELL-1;}
-const PAL_W=['#f2efe6','#cfc9b8','#a8a290'],PAL_B=['#9a6a3a','#7a5230','#5a3c20'];   // branca (casas da cidade) e marrom (construida pelo jogador)
+const PAL_W=['#f2efe6','#cfc9b8','#a8a290'],PAL_B=['#9a6a3a','#7a5230','#5a3c20'];
+const PAL_M=[PAL_B,['#a8a8a8','#868686','#5e5e5e'],['#8ea6bc','#6c8398','#46586a']];   // cerca por material   // branca (casas da cidade) e marrom (construida pelo jogador)
 function drawFence0(f,q){
   if(f.g>=2){drawWall(f);return;}
-  const x=f.x*CELL,y=f.y*CELL,WH1=(f.s?PAL_W:PAL_B)[0],WH2=(f.s?PAL_W:PAL_B)[1],WH3=(f.s?PAL_W:PAL_B)[2];
+  const x=f.x*CELL,y=f.y*CELL,PL=f.s?PAL_W:PAL_M[f.m|0]||PAL_B,WH1=PL[0],WH2=PL[1],WH3=PL[2];
   if(f.d==='h'){
     if(!f.g){
       for(let k=0;k<4;k++){const px=x+k*4+1;q(px,y-6,2,7,WH1);q(px,y-7,2,1,WH2);q(px+1,y-6,1,7,WH2);}
@@ -375,13 +403,13 @@ function drawFence0(f,q){
    cor) e pintado uma vez numa figurinha e depois so carimbado: o resultado e exatamente o mesmo desenho. Paredes altas seguem pelo caminho antigo. */
 const FENCE_SPR=new Map(),FENCE_OX=8,FENCE_OY=16;
 function fenceSprite(f){
-  const k=(f.d==='h'?0:1)+(f.g?2:0)+(f.o?4:0)+(f.s?8:0);
+  const k=(f.d==='h'?0:1)+(f.g?2:0)+(f.o?4:0)+(f.s?8:0)+((f.m|0)<<4);
   let c=FENCE_SPR.get(k);
   if(c)return c;
   c=document.createElement('canvas');c.width=CELL+FENCE_OX*2;c.height=CELL+FENCE_OY+8;
   const g=c.getContext('2d');
   const qq=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x+FENCE_OX,y+FENCE_OY,w,h);};
-  drawFence0({x:0,y:0,d:f.d,g:f.g,o:f.o,s:f.s},qq);
+  drawFence0({x:0,y:0,d:f.d,g:f.g,o:f.o,s:f.s,m:f.m|0},qq);
   FENCE_SPR.set(k,c);
   return c;
 }
@@ -431,10 +459,14 @@ function fenceSnow(f){
   }
 }
 /* parede e porta de madeira: peca alta (14 px). Horizontal: tabuas de frente com tampo claro; vertical: coluna com tampo so na ponta de cima. */
-const WH_=14,WP={top:'#c79a62',hi:'#b2814c',a:'#9a6a3a',b:'#8a5e38',seam:'#5e3e22',sh:'rgba(0,0,0,.32)',post:'#4a3018',door:'#7a5230',doorHi:'#946238'};
+const WH_=14,WP0={top:'#c79a62',hi:'#b2814c',a:'#9a6a3a',b:'#8a5e38',seam:'#5e3e22',sh:'rgba(0,0,0,.32)',post:'#4a3018',door:'#7a5230',doorHi:'#946238'};
+const WPM=[WP0,
+  {top:'#b4b4ae',hi:'#cacac4',a:'#8e8e8a',b:'#7a7a76',seam:'#55554f',sh:'rgba(0,0,0,.32)',post:'#3e3e3a',door:'#6c6c68',doorHi:'#86867f'},   // pedra
+  {top:'#9db4c8',hi:'#c0d4e4',a:'#70889c',b:'#5e7488',seam:'#3a4a5a',sh:'rgba(0,0,0,.32)',post:'#2c3a48',door:'#566c80',doorHi:'#7a92a8'}];   // metal
+
 const isWallAt=(i,j,d)=>{const q=fmap.get(d+i+','+j);return !!q&&q.g>=2;};
 function drawWall(f){
-  const x=f.x*CELL,y=f.y*CELL,door=f.g===3;
+  const WP=WPM[f.m|0]||WP0,x=f.x*CELL,y=f.y*CELL,door=f.g===3;
   if(f.d==='h'){
     // continua reto: sem folga. Ponta solta, canto ou T: avanca 3 px (meia coluna) e cobre a coluna da parede que chega ali
     const x0=x-(isWallAt(f.x-1,f.y,'h')?0:3),x1=x+CELL+(isWallAt(f.x+1,f.y,'h')?0:3),w=x1-x0,ty=y-WH_;
@@ -565,10 +597,12 @@ function wallsHitVehicle(cx,cy,c,s,L,W,R){
 function drawFenceGhost(){
   if(P&&P.tool==='log'){if(window.drawLogGhost)drawLogGhost();return;}
   if(P&&P.tool==='stash'){if(window.drawStashGhost)drawStashGhost();return;}
+  if(P&&(P.tool==='trap'||P.tool==='dtower')){if(window.drawDefGhost)drawDefGhost();return;}
   if(P&&CELL_TOOLS[P.tool]){if(window.drawCellGhost)drawCellGhost();return;}
   if(!P||P.dead||P.inVehicle||P.inside||P.sleeping||!isFT(P.tool))return;
   const it=fenceIntent(),e=it.e,x=e.x*CELL,y=e.y*CELL,a=.6+.25*Math.sin(T*6);
-  const c=it.bad?'230,90,80':it.act==='REPLACE'?'110,170,240':'110,220,110';
+  const c=it.bad?'230,90,80':(it.act==='REPLACE'||it.act==='UPGRADE')?'110,170,240':it.act==='REPAIR'?'240,210,90':'110,220,110';
+  if(P.tool==='reinforce'){const f=fenceAt(e.x,e.y,e.d);if(!f&&it.act==='DEF'){const r=defRect(it.d);ctx.fillStyle='rgba('+c+','+a.toFixed(2)+')';ctx.fillRect(r.x,r.y,r.w,1);ctx.fillRect(r.x,r.y+r.h-1,r.w,1);ctx.fillRect(r.x,r.y,1,r.h);ctx.fillRect(r.x+r.w-1,r.y,1,r.h);return;}if(!f){ctx.fillStyle='rgba('+c+','+(a*.8).toFixed(2)+')';ctx.fillRect(x+CELL/2-1,y-1,2,2);return;}}
   ctx.fillStyle='rgba('+c+','+a.toFixed(2)+')';
   if(P.tool==='wall'||P.tool==='door'){   // volume da peca alta
     ctx.globalAlpha=.4;if(e.d==='h')ctx.fillRect(x-2,y-WH_,CELL+4,WH_+2);else ctx.fillRect(x-3,y-WH_,6,CELL+WH_);
@@ -580,7 +614,8 @@ function drawFenceGhost(){
 }
 
 /* ---- salvar, carregar e sincronizar ---- */
-const pack=f=>[f.x,f.y,f.d==='h'?0:1,f.g|0,f.o?1:0];
+const pack=f=>[f.x,f.y,f.d==='h'?0:1,f.g|0,f.o?1:0,f.m|0];
+const gm=v=>(v===1||v===2)?v:0;
 function fencePack(){return fences.filter(f=>!f.s).map(pack);}
 /* cercas da cidade (casas): fixas, brancas, nao entram no save (nascem de novo com o mundo) e ninguem mexe nelas */
 function fenceCityClear(){fences=fences.filter(f=>!f.s);reindex();broken.clear();}   // (so as da cidade: sao sempre cercas baixas g 0 ou portoes g 1)
@@ -592,7 +627,7 @@ function fenceLoad(a){
   fences=fences.filter(f=>f.s);
   if(Array.isArray(a))for(const r of a){
     if(!Array.isArray(r)||!Number.isFinite(r[0])||!Number.isFinite(r[1])||fences.length>=FENCE_MAX+2000||fenceAt(Math.round(r[0]),Math.round(r[1]),r[2]===1?'v':'h'))continue;
-    {const g=gv(r[3]);fences.push({x:Math.round(r[0]),y:Math.round(r[1]),d:r[2]===1?'v':'h',g:g,o:(g===1||g===3)&&r[4]?1:0});}
+    {const g=gv(r[3]);fences.push({x:Math.round(r[0]),y:Math.round(r[1]),d:r[2]===1?'v':'h',g:g,o:(g===1||g===3)&&r[4]?1:0,m:gm(r[5])});}
   }
   reindex();
 }
@@ -602,19 +637,19 @@ function fenceRemote_(d){
   const f=fenceAt(d.x,d.y,d.d);
   if(f&&f.s){if(isOpenable(f)&&d.o!==undefined)f.o=d.o?1:0;return;}
   if(d.g===-1){if(f)dropPiece(f);return;}
-  if(f){tallSet=null;if(isTall(f))tallN--;f.g=gv(d.g);if(isTall(f))tallN++;f.o=isOpenable(f)&&d.o?1:0;return;}
+  if(f){tallSet=null;if(isTall(f))tallN--;f.g=gv(d.g);if(isTall(f))tallN++;f.o=isOpenable(f)&&d.o?1:0;if(gm(d.m)!==(f.m|0))f.hp=undefined;f.m=gm(d.m);return;}
   if(fences.length>=FENCE_MAX+2000)return;
-  const g=gv(d.g),n={x:Math.round(d.x),y:Math.round(d.y),d:d.d,g:g,o:(g===1||g===3)&&d.o?1:0};addPiece(n);
+  const g=gv(d.g),n={x:Math.round(d.x),y:Math.round(d.y),d:d.d,g:g,o:(g===1||g===3)&&d.o?1:0,m:gm(d.m)};addPiece(n);
 }
 function fenceApplySnapshot(a,mode){   // mode 2: tambem tira as pecas que o anfitriao nao tem (antes so somava e a diferenca ficava para sempre)
   if(!Array.isArray(a))return;
   const have=new Set();
-  for(const r of a)if(Array.isArray(r)){const d=r[2]===1?'v':'h';have.add(fkey(r[0],r[1],d));fenceRemote({x:r[0],y:r[1],d:d,g:gv(r[3]),o:r[4]?1:0});}
+  for(const r of a)if(Array.isArray(r)){const d=r[2]===1?'v':'h';have.add(fkey(r[0],r[1],d));fenceRemote({x:r[0],y:r[1],d:d,g:gv(r[3]),o:r[4]?1:0,m:gm(r[5])});}
   if(mode===2){remoteOp=true;try{for(const f of fences.slice())if(!f.s&&!have.has(fkey(f.x,f.y,f.d)))dropPiece(f);}finally{remoteOp=false;}}
 }
 
 window.drawFenceShadows=drawFenceShadows;window.drawFence0=drawFence0;window.fenceSnow=fenceSnow;window.cellWalled=cellWalled;window.cellWallDirs=cellWallDirs;window.playerWallBlocks=playerWallBlocks;window.wallsHitVehicle=wallsHitVehicle;window.structTarget=structTarget;window.structHit=structHit;window.structRemote=structRemote;window.structPack=structPack;window.structLoad=structLoad;window.fenceCityClear=fenceCityClear;window.fenceCityAdd=fenceCityAdd;window.fenceGateCands=fenceGateCands;window.fenceToggle=fenceToggle;window.fenceHit=fenceHit;window.fenceBuild=fenceBuild;window.fenceIntent=fenceIntent;window.fencesInView=fencesInView;window.fenceDepth=fenceDepth;window.drawFence=drawFence;window.drawFenceGhost=drawFenceGhost;
 window.fencePack=fencePack;window.fenceLoad=fenceLoad;window.fenceRemote=fenceRemote;window.fenceApplySnapshot=fenceApplySnapshot;window.fenceList=()=>fences;
 window.fenceZombieHit=fenceZombieHit;   // lua de sangue (js/65)
-window.HP_F=HP_F;window.BREAK=BREAK;window.CITY_BUSH=CITY_BUSH;window.fbOf=fbOf;window.WH_=WH_;window.fenceAt=fenceAt;   // usados pelo dano visual (arquivo 33)
+window.HP_F=HP_F;window.fmax=fmax;window.BREAK=BREAK;window.CITY_BUSH=CITY_BUSH;window.fbOf=fbOf;window.WH_=WH_;window.fenceAt=fenceAt;   // usados pelo dano visual (arquivo 33)
 })();

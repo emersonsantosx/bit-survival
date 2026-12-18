@@ -207,7 +207,7 @@ function attack(){
   const w=WEAPONS[P.weapon];
   if(!w)return;
   if(w.rod&&tryFish())return;
-  if(P.tw&&!w.firearm){P.cd=w.cd;P.swing=.18;return;}   // do alto do posto de vigia o golpe nao alcanca o chao
+  if((P.tw||P.dt)&&!w.firearm){P.cd=w.cd;P.swing=.18;return;}   // do alto do posto de vigia o golpe nao alcanca o chao
 
   // PRIORITY: always hit zombies first if any are in melee range (before trees/rocks)
   if(w.melee || w.mines || (!w.firearm && !w.melee)){
@@ -703,7 +703,8 @@ function updateP(dt){
   const inWater=pointInLake(P.x,P.y),dk=inWater?waterDeep(P.x,P.y):0;   // dk: 0 no raso (tranquilo) a 1 no fundo (centro do lago, mar longe da areia)
   const wantSprint=sprintHeld&&P.moving&&P.stam>0&&!P.exhausted&&!inWater;
   P.sprint=!!wantSprint;
-  let sp=P.sprint?78:(inWater?36-14*dk:46);   // raso: anda dentro dagua quase normal; fundo: bracadas lentas
+  let sp=P.sprint?78:(inWater?36-14*dk:46);
+  if(P.dt)sp=0;   // no alto da torre de defesa fica parado (arquivo 70)   // raso: anda dentro dagua quase normal; fundo: bracadas lentas
   if(!inWater&&onSand(P.x,P.y))sp*=.9;                          // areia fofa: um pouco mais devagar
   if(FIELD&&inCorn(P.x,P.y))sp*=.88; // abrir caminho entre os pés de milho
   if(P.hp<30)sp*=.85;
@@ -747,6 +748,7 @@ function updateP(dt){
   P.x=clamp(P.x,8,WW-8);P.y=clamp(P.y,8,WH-8);
   pushOut(P,P.r);
   if(window.towerTick)towerTick(dt);
+  if(window.defTick)defTick(dt);   // armadilhas ferem zumbis, torre de defesa (arquivo 70)
   iceTick(dt);
   plantTick(dt);fruitTick(dt);
   // Never switch to interior camera while driving — keeps world visible & exit orientation clear
@@ -937,7 +939,7 @@ function updateZ(z,dt){
       riderHit(v,z.dmg*0.2);if(vehKind(v)!=='car')hurt(z.dmg*0.5,0);   // dano sim, sangramento dentro do veiculo nao   // veiculo aberto expoe o motorista
       z.cd=z.berserk||z.kind===8?0.75:1.1;z.lunge=.15;
     }
-  } else if(!z.ranged&&targetIsLocal&&!P.tw&&(d<z.r*(z.kind===9?1.45:1)+P.r+(z.kind===9?12:6)||chainsawHit(z,P.x,P.y,P.r))&&z.cd<=0&&!P.dead&&!wallBlocks(z.x,z.y,P.x,P.y)){
+  } else if(!z.ranged&&targetIsLocal&&!P.tw&&!P.dt&&(d<z.r*(z.kind===9?1.45:1)+P.r+(z.kind===9?12:6)||chainsawHit(z,P.x,P.y,P.r))&&z.cd<=0&&!P.dead&&!wallBlocks(z.x,z.y,P.x,P.y)){
     const knock=z.kind===2||z.kind===3||z.kind===7;
     hurt(z.dmg, z.kind===3?.65:z.kind===2||z.kind===7?.5:z.kind===8?.35:.25);
     zombieVoice(z,'attack');
@@ -965,7 +967,8 @@ function camSpeedZoom(dt){
     const v=P.inVehicle,top=Math.max(1,(vehSpec(v)&&vehSpec(v).top)||CAR_TOP);
     target=Math.min(1,Math.max(0,(Math.abs(v.spd||0)/top-.1)/.9))*CAM_FAR;   // so comeca depois de 10% da velocidade maxima
   }
-  else if(window.towerFar&&towerFar())target=CAM_TORRE;   // passarela do posto de vigia, fora da cabine: enxerga mais longe (js/36)
+  else if(window.towerFar&&towerFar())target=CAM_TORRE;
+  else if(P.dt)target=window.CAM_TORRE||.42;   // no alto da torre de defesa: enxerga mais longe (arquivo 70)   // passarela do posto de vigia, fora da cabine: enxerga mais longe (js/36)
   camZoom+=(target-camZoom)*(1-Math.exp(-Math.min(dt,.1)*(target>camZoom?1.6:2.2)));   // abre devagar, fecha um pouco mais rapido
   if(target===0&&camZoom<.0005)camZoom=0;
   Z=Z0*(1-camZoom);
@@ -1105,7 +1108,7 @@ function update(dt){
       for(let i=0;i<6;i++)parts.push({x:s.x,y:s.y,vx:rnd(-40,40),vy:rnd(-40,20),t:.4,c:'#80e060'});
       s.t=0;continue;
     }
-    if(P && !P.dead && !P.tw && Math.hypot(s.x-P.x,s.y-(P.y-6))<10){
+    if(P && !P.dead && !P.tw && !P.dt && Math.hypot(s.x-P.x,s.y-(P.y-6))<10){
       zombieHurt(8,.15);
       for(let i=0;i<10;i++)parts.push({x:s.x,y:s.y,vx:rnd(-60,60),vy:rnd(-60,20),t:.5,c:'#80e060'});
       s.t=0;
@@ -1237,7 +1240,7 @@ function update(dt){
     if(z._predT) z._predT = Math.max(0, z._predT - dt);
   }
   // Guest: take melee damage from nearby zombies (Host runs AI, Guest applies local hits)
-  if(MP.active && !MP.isHost && P && !P.dead && !P.tw&&!(window.igrejaRefugio&&igrejaRefugio(P.x,P.y))){   // igreja protege o convidado igual ao anfitriao
+  if(MP.active && !MP.isHost && P && !P.dead && !P.tw && !P.dt&&!(window.igrejaRefugio&&igrejaRefugio(P.x,P.y))){   // igreja protege o convidado igual ao anfitriao
     for(const z of zombies){
       if(z.dead) continue;
       z._hitCD = (z._hitCD||0) - dt;
@@ -1512,6 +1515,8 @@ function updateHud(force){
   if(TG&&TG.k==='tap'){btnText='ÁGUA';}
   else if(TG&&TG.k==='chest'){btnText='ABRIR';}
   else if(TG&&TG.k==='stash'){btnText='ABRIR';}
+  else if(TG&&TG.k==='deftw'){btnText='SUBIR';}
+  else if(TG&&TG.k==='deftwd'){btnText='DESCER';}
   else if(TG&&TG.k==='well'){btnText='ÁGUA';}
   else if(TG&&TG.k==='log'){btnText='SENTAR';}
   else if(TG&&TG.k==='door'){btnText=TG.dr.open?'FECHAR':'PORTA';}

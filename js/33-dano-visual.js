@@ -91,7 +91,7 @@ window.decorDmgFx=function(d){
   const st=dmgStage(d.hp,b.hp);if(st)dmgFx(e[0],d.x+e[1],d.y+e[2],e[3],e[4],st,d.x,d.y);
 };
 window.fenceDmgFx=function(f){
-  const st=dmgStage(f.hp,HP_F[f.g|0]);if(!st)return;
+  const st=dmgStage(f.hp,window.fmax?fmax(f):HP_F[f.g|0]);if(!st)return;
   const x=f.x*CELL,y=f.y*CELL,tall=f.g>=2;
   if(f.d==='h')tall?dmgFx('wood',x,y-WH_,CELL,WH_+1,st,x,y):dmgFx('wood',x+1,y-7,CELL-2,8,st,x,y);
   else tall?dmgFx('wood',x-3,y-WH_+3,6,WH_+CELL-3,st,x,y):dmgFx('wood',x-1,y-5,3,CELL+1,st,x,y);
@@ -130,7 +130,7 @@ window.structFind=function(key){
 window.structDmgRemote=function(data){
   if(!data||!Number.isFinite(data.hp))return;
   const o=structFind(data.k);if(!o)return;
-  if(o.hp===undefined||data.hp<o.hp)o.hp=clamp(data.hp,0,20);   // so desce: um aviso atrasado nao "conserta" o objeto
+  if(o.hp===undefined||data.hp<o.hp)o.hp=clamp(data.hp,0,40);   // so desce: um aviso atrasado nao "conserta" o objeto
   o._hit=T;
 };
 })();
