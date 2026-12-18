@@ -123,6 +123,18 @@ public class BitApp extends CordovaPlugin {
             cordova.startActivityForResult(this, pedido, PEDIDO_SALVAR);
             return true;
         }
+        if ("reflow".equals(action)) {
+            // DIAGNOSTICO: tentativas de fazer o WebView refazer a escala (botoes do painel de android/diag.js)
+            final int modo = args.optInt(0, 1);
+            cordova.getActivity().runOnUiThread(() -> {
+                try {
+                    callbackContext.success(reflow(modo));
+                } catch (Exception e) {
+                    callbackContext.error(String.valueOf(e));
+                }
+            });
+            return true;
+        }
         if ("diag".equals(action)) {
             // DIAGNOSTICO DE ESCALA (branch ajuste/apk-diagnostico-escala): numeros reais do Android para comparar com os do jogo
             cordova.getActivity().runOnUiThread(() -> callbackContext.success(diagnostico()));
@@ -283,6 +295,33 @@ public class BitApp extends CordovaPlugin {
             poe(o, "telaErro", String.valueOf(e));
         }
         return o;
+    }
+
+    private String reflow(int modo) {
+        final View v = webView.getView();
+        View raiz = cordova.getActivity().getWindow().getDecorView();
+        if (modo == 1) {
+            v.requestLayout();
+            v.invalidate();
+            raiz.requestApplyInsets();
+            return "layout";
+        }
+        if (modo == 2 && v instanceof WebView) {
+            ((WebView) v).setInitialScale(0);
+            return "escala0";
+        }
+        if (modo == 3 && v instanceof WebView) {
+            final WebSettings s = ((WebView) v).getSettings();
+            s.setUseWideViewPort(false);
+            v.postDelayed(() -> s.setUseWideViewPort(true), 150);
+            return "wide";
+        }
+        if (modo == 4) {
+            v.setVisibility(View.INVISIBLE);
+            v.postDelayed(() -> v.setVisibility(View.VISIBLE), 150);
+            return "visivel";
+        }
+        return "nada";
     }
 
     private void avisar(boolean sempre) {
