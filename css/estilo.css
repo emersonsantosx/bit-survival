@@ -247,7 +247,7 @@ body.chatopen #chat-msgs{display:none}
 #v-exit{left:50%;bottom:calc(20px*var(--ui,1));transform:translateX(-50%);width:calc(110px*var(--ui,1));height:calc(46px*var(--ui,1));background:rgba(160,30,30,.8);border-color:#ff6a5a;font-size:calc(12px*var(--ui,1));border-radius:calc(10px*var(--ui,1))}
 
 .screen{position:fixed;left:var(--vvl,0px);top:var(--vvt,0px);width:var(--vvw,100%);height:var(--vvh,100%);background:#060a06;display:flex;align-items:center;justify-content:center;padding:calc(8px*var(--ui,1));z-index:10;touch-action:auto;overflow:hidden}
-.card{max-width:min(calc(760px*var(--ui,1)),100%);width:100%;max-height:calc(var(--vvh,100dvh) - calc(16px*var(--ui,1)));text-align:center;padding:calc(10px*var(--ui,1));display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+.card{max-width:min(calc(640px*var(--ui,1)),100%);width:100%;max-height:calc(var(--vvh,100dvh) - calc(16px*var(--ui,1)));text-align:center;padding:calc(10px*var(--ui,1));display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
 .card h1{margin:0 0 calc(4px*var(--ui,1));font-size:calc(26px*var(--ui,1));letter-spacing:calc(3px*var(--ui,1));color:#d9e8b0;text-shadow:2px 2px #000}
 .card h2{margin:0 0 calc(8px*var(--ui,1));font-size:calc(20px*var(--ui,1));color:#e05a4a;letter-spacing:2px}
 .card h3{margin:calc(8px*var(--ui,1)) 0 calc(4px*var(--ui,1));font-size:calc(12px*var(--ui,1));color:#9fd68a;letter-spacing:2px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:calc(3px*var(--ui,1))}
@@ -332,7 +332,6 @@ body.chatopen #chat-msgs{display:none}
 #menu .card{max-width:min(calc(380px*var(--ui,1)),100%);align-items:center;justify-content:center;gap:0;font-family:var(--f-px);color:var(--c-cream)}
 #menu .logo-wrap{display:flex;justify-content:center;margin:0 0 calc(10px*var(--ui,1))}
 #menu canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-#menu .tagline{margin:0 0 calc(14px*var(--ui,1));font:calc(8px*var(--ui,1))/1.6 var(--f-px);color:var(--c-cream);opacity:.75;letter-spacing:0;text-align:center}
 #menu .scene-wrap{display:flex;justify-content:center;margin:0 0 calc(6px*var(--ui,1))}
 #menu .menu-btns{width:100%;gap:calc(12px*var(--ui,1));margin:calc(14px*var(--ui,1)) 0 calc(8px*var(--ui,1))}
 #menu .menu-btn{background:var(--c-bg);color:var(--c-cream);border:calc(3px*var(--ui,1)) solid var(--c-cream);border-radius:0;box-shadow:0 calc(4px*var(--ui,1)) 0 var(--c-deep);
@@ -354,10 +353,9 @@ body.chatopen #chat-msgs{display:none}
 #saveWarn{font:calc(8px*var(--ui,1))/1.5 "Press Start 2P","Courier New",monospace;color:#C79A54;margin:0 0 calc(8px*var(--ui,1))}
 #menu .menu-btn:active{transform:translateY(calc(4px*var(--ui,1)));box-shadow:0 0 0 var(--c-deep)}
 #menu #bestline{font:calc(8px*var(--ui,1))/1.6 var(--f-px);color:var(--c-amber);margin:calc(20px*var(--ui,1)) 0 0;min-height:calc(13px*var(--ui,1));text-align:center}
-:where(html.land.hle520) #menu .card{max-width:min(calc(760px*var(--ui,1)),100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(min(calc(210px*var(--ui,1)),38%),calc(290px*var(--ui,1)));grid-template-areas:"logo btns" "tag btns" "scene btns" "best best";column-gap:calc(28px*var(--ui,1));align-content:center;justify-items:center;padding:calc(6px*var(--ui,1))}
-:where(html.land.hle520) #menu .logo-wrap{grid-area:logo;margin:0 0 calc(6px*var(--ui,1));align-self:end}
-:where(html.land.hle520) #menu .tagline{grid-area:tag;margin:0 0 calc(8px*var(--ui,1));font-size:calc(7px*var(--ui,1))}
-:where(html.land.hle520) #menu .scene-wrap{grid-area:scene;margin:0;align-self:start}
+:where(html.land.hle520) #menu .card{max-width:min(calc(640px*var(--ui,1)),100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(min(calc(210px*var(--ui,1)),38%),calc(290px*var(--ui,1)));grid-template-areas:"logo btns" "scene btns" "best best";column-gap:calc(28px*var(--ui,1));align-content:center;justify-items:center;padding:calc(6px*var(--ui,1))}
+:where(html.land.hle520) #menu .logo-wrap{grid-area:logo;margin:calc(3px*var(--ui,1)) 0 calc(12px*var(--ui,1));align-self:end}
+:where(html.land.hle520) :where(html.land.hle520) #menu .scene-wrap{grid-area:scene;margin:0;align-self:start}
 :where(html.land.hle520) #menu .menu-btns{grid-area:btns;margin:0;gap:calc(10px*var(--ui,1));align-self:center}
 :where(html.land.hle520) #menu .menu-btn{min-height:calc(44px*var(--ui,1));padding:calc(10px*var(--ui,1)) calc(14px*var(--ui,1));font-size:calc(10px*var(--ui,1))}
 :where(html.land.hle520) #menu #btnPlay,:where(html.land.hle520) #menu #btnContinue{min-height:calc(50px*var(--ui,1));font-size:calc(12px*var(--ui,1))}
