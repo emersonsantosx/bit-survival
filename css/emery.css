@@ -44,7 +44,7 @@
 #loadScreen{
   position:fixed;left:var(--vvl,0px);top:var(--vvt,0px);width:var(--vvw,100%);height:var(--vvh,100%);z-index:99999;background:#171A20;color:#E8E0CC;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:calc(12px*var(--ui,1));opacity:0;transition:opacity .45s ease-out;
+  gap:calc(12px*var(--ui,1));opacity:1;transition:opacity .45s ease-out;   /* ja nasce opaca atras do splash: se ela tambem fizesse fade de entrada, o menu vazava pelos dois fades */
   touch-action:none;-webkit-tap-highlight-color:transparent;overflow:hidden;
   padding:calc(10px*var(--ui,1));box-sizing:border-box;
 }

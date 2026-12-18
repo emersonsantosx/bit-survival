@@ -56,6 +56,12 @@ const { chromium } = require('playwright');
   }));
   ok(naoPulou.existe && naoPulou.aberta, 'toque nao pula a abertura ' + JSON.stringify(naoPulou));
   await pg2.waitForFunction(() => EMERY_ABERTURA.fase() === 'carregando');
+  const transicao = await pg2.evaluate(() => ({
+    cargaOpaca: getComputedStyle(document.getElementById('loadScreen')).opacity,
+    splashSaindo: document.getElementById('emerySplash').classList.contains('saindo')
+  }));
+  ok(transicao.cargaOpaca === '1' && transicao.splashSaindo,
+    'na transicao a tela de carregamento ja esta opaca atras do splash, menu nao vaza ' + JSON.stringify(transicao));
   await pg2.waitForTimeout(180);   // 0,54 s de carregamento: ainda segurando em 0%
   const segurada = await pg2.evaluate(() => ({
     pct: EMERY_ABERTURA.pct(),
