@@ -2,7 +2,7 @@
 <widget id="com.bitsurvival.game" version="1.44.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
     <name>Bit Survival</name>
     <description>Um jogo de sobrevivencia zumbi em pixel art.</description>
-    <author email="emerson.alves2002@outlook.com">Emerson</author>
+    <author email="emery.devsupport@gmail.com">Emerson</author>
     <content src="index.html" />
     
     <!-- Ícone padrão do jogo (a arte da fogueira, quadrada e sem cantos; quem arredonda é o sistema). Tudo sai de tools/gerar-icones.py -->
