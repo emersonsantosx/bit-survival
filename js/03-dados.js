@@ -24,7 +24,7 @@ const PXG={
   close:['WW...WW','.WW.WW.','..WWW..','..WWW..','.WW.WW.','WW...WW'],
   arrowup:['...Y...','..YYY..','.YYYYY.','YYYYYYY','..YYY..','..YYY..','..YYY..'],
   can:['.SSSSSSS.','.OOOOOOO.','.OWWWWWO.','.OWOOOWO.','.OWWWWWO.','.OOOOOOO.','.SSSSSSS.'],
-  bottle:['...SSS...','...SSS...','..BBBBB..','.BBBBBBB.','.BWBBBBB.','.BWBBBBB.','.BBBBBBB.','.BBBBBBB.','..BBBBB..'],
+  bottle:['.....BBBB.....','.....BbBb.....','.....BBBB.....','......qq......','.....qWWq.....','....KqWWqK....','...KqWbbbbK...','..KqWbbbbbbK..','..KWqbbbbbbK..','..KWbbbbbbbK..','..KWWWWWWWWK..','..KWWWBWWWWK..','..KWBBBBBBWK..','..KbbbbbbbbK..','..KbWbbbbbbK..','..KbbbbbbbbK..','..KqqqqqqqqK..','..KbWbbbbbbK..','..KbbbbbbbbK..','..KqqqqqqqqK..','..KbWbbbbbbK..','...KbbbbbbK...','....KKKKKK....'],
   fish:['....BBB....','.SSSSSSS.S.','SSKSSSSSSSS','.SSSSSSS.S.','....SSS....'],
   cookedfish:['....NNN....','.OOOOOOO.O.','OOKOOOOOOOO','.OOOOOOO.O.','....OOO....'],
   meat:['..rrrrr...', '.rRRRRRWr.', 'rRRPPRRRWr', 'rRRPRRPRRr', 'rRRRRPPRRr', '.rRRRRRRr.', '..rrrrrr..'],
