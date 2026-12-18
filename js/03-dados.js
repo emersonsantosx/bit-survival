@@ -324,12 +324,12 @@ const LOOT={
   mil:{scrap:5,pistol:10,smg:8,shotgun:6,rifle:5,ammo:30,medkit:12,bandage:12,food:4,water:7,stone:4,backpack:3,flashlight:9},
   car:{scrap:4,food:8,water:18,ammo:15,bandage:12,medkit:4,pistol:3},
   apartment:{food:9,water:20,bandage:14,ammo:6,bat:3,medkit:3,stone:4,arrows:3,backpack:2,katana:1.6,seed:2,flashlight:.8},
-  office:{food:8,water:22,bandage:10,ammo:5,bat:2,medkit:2,backpack:2,flashlight:1.4},
+  office:{food:8,water:22,bandage:10,ammo:1.5,bat:1,medkit:2,backpack:2,flashlight:1.4},
   garage:{scrap:7,ammo:22,food:5,water:12,bandage:8,pistol:4,bat:3,axe:3,arrows:4,backpack:1,flashlight:2.2},
   clinic:{medkit:28,bandage:30,food:5,water:14,ammo:3,flashlight:1},
   gas:{scrap:4,food:9,water:28,ammo:12,bandage:10,bat:3,medkit:3,flashlight:2},
   warehouse:{scrap:6,food:7,water:14,ammo:14,bandage:8,axe:6,bat:4,stone:10,medkit:3,arrows:5,backpack:2,flashlight:2.4},
-  church:{water:30,food:22,bandage:20,medkit:2,seed:6,backpack:1,flashlight:3},
+  church:{water:30,food:14,bandage:20,medkit:2,backpack:1,flashlight:3},
   police:{scrap:3,ammo:40,pistol:12,shotgun:6,smg:3,bandage:9,medkit:5,water:8,food:4,backpack:2,flashlight:5}
 };
 /* Mapas com lago (Floresta e Neve): só neles existe vara de pesca */

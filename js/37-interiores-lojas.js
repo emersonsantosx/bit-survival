@@ -32,10 +32,10 @@ Object.assign(FLOOT,{
   'market:aisle':{food:8,water:5,bandage:1.5,medkit:.4,seed:.8},
   clothrack:{cloth:8,backpack:1}, display:{cloth:6,backpack:1.2,bat:.4}, 'boutique:shelf':{cloth:6,backpack:1,bandage:1,food:1},
   // etapa 2
-  'gas:checkout':{food:3,water:3,ammo:1,bandage:1}, 'gas:aisle':{food:7,water:6,bandage:1}, oilrack:{stone:2,wood:1,cloth:2,bat:.6,axe:.4}, coffee:{water:6,food:2},
-  toolchest:{axe:3,bat:2,stone:3,wood:2,ammo:1.5}, engine:{stone:4,cloth:1,axe:.6},
+  'gas:checkout':{food:3,water:3,ammo:1,bandage:1}, 'gas:aisle':{food:7,water:6,bandage:1}, oilrack:{scrap:3,wood:1,cloth:2,bat:.6,axe:.4}, coffee:{water:6,food:2},
+  toolchest:{axe:3,bat:2,scrap:4,wood:1,ammo:1.5}, engine:{scrap:6,cloth:1,axe:.6},
   hdesk:{water:3,food:2,bandage:1.5,ammo:.7}, luggage:{cloth:5,backpack:1.2,food:1,water:1}, suitcase:{cloth:5,backpack:1,bandage:1,food:1,pistol:.1}, vending:{water:6,food:5},
-  teller:{ammo:2,bandage:1.5,water:2,food:1,pistol:.3}, atm:{ammo:1,cloth:1,water:1}, safe:{ammo:5,pistol:1.5,medkit:2,food:1}, lockboxes:{ammo:2,bandage:2,medkit:1,cloth:1,pistol:.4}, cashpile:{ammo:3,medkit:1,bandage:1},
+  teller:{ammo:.8,bandage:1.5,water:2,food:1,pistol:.3}, atm:{cloth:1,water:1,bandage:.5}, safe:{ammo:5,pistol:1.5,medkit:2,food:1}, lockboxes:{ammo:1,bandage:2,medkit:1,cloth:1,pistol:.4}, cashpile:{water:1,food:1,bandage:1},
   reception:{bandage:4,water:3,food:1,medkit:.6}
 });
 const FLOORS={pizza:'checker',bar:'barwood',cafe:'cafetile',farma:'tile2',market:'tile',boutique:'parquet',gas:'tile',garage:'garage',hotel:'lobby',bank:'marble',clinic:'tile2'};

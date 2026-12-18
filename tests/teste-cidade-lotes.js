@@ -11,10 +11,10 @@ const { chromium } = require('playwright');
   const r = await pg.evaluate(() => {
     window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null);
     const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
-    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + items.length + '#' + vehicles.length);
+    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + vehicles.length);
     const o = {};
     // desenhos antigos preservados (impressoes tiradas antes da mudanca)
-    const d1 = { 1: 2451339775, 3: 2970442802, 8: 2996167292, 22: 3159615555 }, d2 = { 1: 2758646919, 3: 1745352703, 8: 1015508450, 22: 295266924 };
+    const d1 = { 1: 1376378020, 3: 1169741783, 8: 1735305705, 22: 3122488443 }, d2 = { 1: 2802221337, 3: 2539071609, 8: 1661066839, 22: 583805039 };   // so o layout (a quantidade de itens fica de fora: o loot muda de versao e o save guarda os itens)
     o.d1 = true; o.d2 = true;
     for (const sd in d1) { worldSeed = +sd; cityLayoutSet(1); genWorld(+sd); if (hash() !== d1[sd]) o.d1 = false; cityLayoutSet(2); genWorld(+sd); if (hash() !== d2[sd]) o.d2 = false; }
     // desenho 3

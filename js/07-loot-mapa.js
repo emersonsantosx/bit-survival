@@ -469,6 +469,6 @@ function addBuilding(x,y,w,h,type){
   }
   placeBldLoot(b,n,lootKey);
   if(b.type==='clinic')medicBonus(b);
-  seedBonus(b);flashBonus(b);
+  seedBonus(b);flashBonus(b);scrapBonus(b);
 }
 

@@ -10,8 +10,8 @@ const { chromium } = require('playwright');
   const r = await pg.evaluate(() => {
     window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null);
     const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
-    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + items.length + '#' + vehicles.length + '#' + cityGardens.length);
-    const o = {}, d3 = { 1: 807577794, 3: 220352722, 8: 1552723849, 22: 103628545 };   // desenho 3, tirado antes do desenho 4
+    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + vehicles.length + '#' + cityGardens.length);
+    const o = {}, d3 = { 1: 59490475, 3: 917379421, 8: 605916316, 22: 659552112 };   // desenho 3, tirado antes do desenho 4
     o.d3 = true; o.d3semPintura = true;
     for (const sd in d3) { worldSeed = +sd; cityLayoutSet(3); genWorld(+sd); if (hash() !== d3[sd]) o.d3 = false; if (cityPaint.length) o.d3semPintura = false; }
     const S = { casaBaia: 0, casaPatio: 0, casaPintada: 0, baias: 0, carros: 0, carroPorta: 0, carroPredio: 0, carroRua: 0, carroSobreposto: 0, patios: 0, patioSobre: 0, caixotes: 0, barreiras: 0, semBaias: 0, lojas: 0, portaObstruida: 0, comBase: 0, comBaseErrada: 0, mundos: 0 };

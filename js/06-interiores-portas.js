@@ -471,19 +471,35 @@ const FLOOT={
   bookcase:{cloth:1,food:1,water:1,bandage:1}, 'living:table':{food:3,water:4}, 'living:shelf':{food:2,water:3,bandage:1,seed:.8},
   'storage:crate':{wood:4,stone:3,food:3,water:2,ammo:1.5,arrows:1,seed:2}, 'storage:shelf':{food:5,water:5,bandage:1.5,medkit:.7,cloth:1,seed:1.8},
   'shop:shelf':{food:7,water:6,bandage:2,medkit:.5}, 'shop:aisle':{food:7,water:6,bandage:2}, 'shop:counter':{ammo:2,bandage:2,food:2,water:2,bat:.5}, 'shop:fridge':{water:8,food:3},
-  desk:{food:2,water:3,bandage:1.5,ammo:.7,cloth:1}, locker:{bandage:3,food:2,water:2,medkit:1,ammo:1.5,bat:1},
+  desk:{food:2,water:3,bandage:1.5,ammo:.25,cloth:1.5}, locker:{bandage:3,food:2,water:2,medkit:1,ammo:1.5,bat:1},
   'barracks:locker':{ammo:6,medkit:2.5,bandage:3.5,food:3,water:3,pistol:1},
-  'armory:rack':{pistol:4,smg:3,shotgun:2.5,rifle:2,ammo:5}, 'armory:crate':{ammo:9,medkit:2,bandage:2,smg:.8,shotgun:.8}, 'armory:locker':{ammo:5,medkit:2,bandage:2,pistol:1.5},
-  workbench:{axe:3,bat:2,stone:3,wood:3,ammo:1.5,arrows:1.5}, 'workshop:shelf':{wood:3,stone:3,ammo:1.5,bandage:1}, 'workshop:crate':{wood:3,stone:3,ammo:2,axe:1},
-  pallet:{food:3,water:3,wood:2,stone:2,ammo:1.5,bandage:1,cloth:1.5}, 'hall:aisle':{food:4,water:4,wood:2,stone:1,ammo:1,cloth:1}, 'hall:crate':{food:3,water:2,wood:2,stone:2,ammo:1.5,axe:.7},
+  'armory:rack':{pistol:4,smg:3,shotgun:2.5,rifle:2,ammo:5}, 'armory:crate':{ammo:9,medkit:2,bandage:2,scrap:1.5,smg:.8,shotgun:.8}, 'armory:locker':{ammo:5,medkit:2,bandage:2,pistol:1.5},
+  workbench:{axe:3,bat:2,scrap:3,stone:1,wood:3,ammo:1.5,arrows:1.5}, 'workshop:shelf':{wood:3,scrap:3,stone:1,ammo:1.5,bandage:1}, 'workshop:crate':{wood:2,scrap:3,stone:1,ammo:2,axe:1},
+  pallet:{food:3,water:3,wood:2,stone:2,ammo:1.5,bandage:1,cloth:1.5}, 'hall:aisle':{food:4,water:4,wood:2,stone:1,ammo:1,cloth:1}, 'hall:crate':{food:3,water:2,wood:2,stone:1,scrap:2,ammo:1.5,axe:.7},
   'stall:crate':{food:3,water:2,wood:2,corn:2.5,arrows:1,seed:7,potato:2,melon:1.5,apple:1.2,tomato:1.4,carrot:1.4},
   table:{food:3,water:3}, shelf:{food:4,water:4,bandage:1.2,cloth:1,seed:1.4}, counter:{food:4,water:3,ammo:1}, crate:{wood:3,stone:3,food:2,water:2,ammo:1.5,seed:1.2}
 };
+/* o que NAO faz sentido em cada tipo de predio (as tabelas de movel sao genericas: caixote e prateleira servem a qualquer predio) */
+const BLD_NO={
+  mil:['seed','katana'],police:['seed','katana','arrows'],gas:['seed','katana','arrows'],garage:['seed','katana'],office:['seed','katana','arrows','axe'],
+  church:['seed','katana','arrows','axe','bat','pistol'],clinic:['seed','katana','arrows','axe','bat'],apartment:['seed','arrows','axe'],
+  warehouse:['seed','katana']
+};
+/* clima do mapa: na neve a roupa pesa mais (casacos), no deserto a roupa e menos comum */
+const MAP_MULT={snow:{cloth:1.6},desert:{cloth:.7}};
+function lootFilter(t,btype){
+  if(!t)return t;
+  const no=BLD_NO[btype],mm=MAP_MULT[selectedMap];
+  if(!no&&!mm)return t;
+  const o={};
+  for(const k in t){if(no&&no.includes(k))continue;o[k]=t[k]*((mm&&mm[k])||1);}
+  return Object.keys(o).length?o:t;
+}
 function furnLootTable(f,b){
   let t=FLOOT[(f.room&&f.room.k)+':'+f.k]||FLOOT[f.k];
   if(!t)return null;
   if(mapHasLake()&&(f.k==='workbench'||(f.k==='crate'&&(b.type==='cabin'||b.type==='garage'))))t=Object.assign({fishingrod:1.3},t); // vara de pesca na oficina e no deposito
-  return t;
+  return lootFilter(t,b.type);
 }
 function placeBldLoot(b,n,lootKey,room){
   // room (opcional): reposição de loot num cômodo só; os itens da casa levam a marca h para o jogo saber que eram loot de casa
@@ -497,7 +513,7 @@ function placeBldLoot(b,n,lootKey,room){
     }else{
       const p=room?roomSpawnPoint(b,room):(bldSpawnPoint(b)||{x:b.x+b.w/2,y:b.y+b.h/2});x=p.x;y=p.y;
     }
-    let t0=wpick(tbl||lakeLoot(LOOT[lootKey]||LOOT.house));
+    let t0=wpick(tbl||lootFilter(lakeLoot(LOOT[lootKey]||LOOT.house),b.type));
     if(t0==='seed')t0=rollSeed(posHash(x,y,7));   // "seed" no sorteio vira a semente do mapa (hash da posicao: o _rng da geracao nao muda)
     items.push({t:t0,x:Math.round(x),y:Math.round(y),h:true});
   }
@@ -529,6 +545,16 @@ function flashBonus(b){
   if(lr()>=ch)return;
   const n=b.type==='mil'&&lr()<.35?2:1;
   for(let i=0;i<n;i++){const q=bonusSpot(b,lr);items.push({t:'flashlight',x:Math.round(q.x),y:Math.round(q.y),h:true});}
+}
+/* sucata (Reforco em metal, js/19): onde ha ferro e entulho de verdade. Chance fixa por predio (gerador proprio, nao mexe no _rng); o sorteio dos moveis
+   sozinho nao basta, porque o loot nasce junto com o interior generico, antes dos moveis tematicos. */
+const SCRAP_BONUS={garage:.75,warehouse:.6,mil:.7,barn:.55,gas:.45,police:.3,cabin:.15,house:.1,shop:.08,apartment:.03,office:.03};
+function scrapBonus(b){
+  const ch=SCRAP_BONUS[b.type];if(!ch)return;
+  const lr=mkRng(((Math.round(b.x)*37+Math.round(b.y)*19+(b.h|0)*5+13)%99991)/99991);
+  if(lr()>=ch)return;
+  const n=1+(lr()<.4?1:0)+(lr()<.15?1:0);
+  for(let i=0;i<n;i++){const q=bonusSpot(b,lr);items.push({t:'scrap',x:Math.round(q.x),y:Math.round(q.y),h:true});}
 }
 /* clinica sempre tem remedio de verdade: itens extras nos armarios medicos (gerador proprio, nao mexe no _rng) */
 function medicBonus(b){
