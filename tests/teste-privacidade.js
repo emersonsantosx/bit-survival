@@ -37,7 +37,10 @@ const { chromium } = require('playwright');
   const caixa = () => pg.evaluate(() => { const c = document.querySelector('.priv-card').getBoundingClientRect(), o = document.getElementById('privOk').getBoundingClientRect(), l = document.getElementById('privLer').getBoundingClientRect();
     return { dentro: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth, botoes: o.bottom <= innerHeight && l.bottom <= innerHeight && o.top >= c.top }; });
   let c = await caixa(); ok(c.dentro && c.botoes, 'cabe na tela deitada 800x360, com os botoes visiveis');
-  await pg.setViewportSize({ width: 640, height: 320 }); c = await caixa(); ok(c.dentro && c.botoes, 'cabe tambem em 640x320');
+  await pg.setViewportSize({ width: 640, height: 320 });
+  /* espera o layout se ajustar ao tamanho novo antes de medir (medir no susto pegava a altura antiga) */
+  await pg.waitForFunction(() => { const c = document.querySelector('.priv-card').getBoundingClientRect(); return c.bottom <= innerHeight; }, null, { timeout: 5000 }).catch(() => {});
+  c = await caixa(); ok(c.dentro && c.botoes, 'cabe tambem em 640x320');
   await pg.setViewportSize({ width: 800, height: 360 });
   await pg.keyboard.press('Escape');
   ok((await st(pg)).aberta, 'Esc nao pula a tela na primeira vez');
