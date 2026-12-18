@@ -109,8 +109,8 @@ function iniciarCarga(){
   const dica=load.querySelector('.load-dica');
   if(dica)dica.textContent=DICAS[(Math.random()*DICAS.length)|0];
   desenharCarga(0);pintarPct();
-  load.classList.remove('hide');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>load.classList.add('visivel')));   // fade de entrada curto, sem corte seco do logo
+  load.classList.add('visivel');
+  load.classList.remove('hide');   // opaca desde o primeiro quadro, atras do splash que sai em fade: o menu nunca aparece na transicao
   let frame=0;fireTimer=setInterval(()=>{frame^=1;desenharCarga(frame);},500/FATOR);
   /* Ritmo natural em 4 s: segura em 0% por 0,75 s para a saida do logo nao
      parecer corte, depois trechos rapidos com pausinhas perto de 30, 60 e 85.
