@@ -112,7 +112,7 @@ jobs:
             grep -F " assets/www/$f" conteudo.txt || { echo "Faltou $f no APK"; exit 1; }
           done
           grep -q "targetSdkVersion:'36'" selo.txt || { echo "O app nao mira a API 36 (Android 16)"; grep -E "sdkVersion|targetSdkVersion" selo.txt; exit 1; }
-          grep -iE "appCategory" manifesto.txt || { echo "Faltou android:appCategory (jogo) no manifesto"; exit 1; }
+          if grep -iE "appCategory" manifesto.txt; then echo "O app nao deve declarar appCategory (jogo) neste teste"; exit 1; fi
           grep -q 'name="BitApp"' projeto/platforms/android/app/src/main/res/xml/config.xml
           for d in $(grep -oE "classes[0-9]*\.dex" conteudo.txt); do unzip -p "$APK" "$d"; done | grep -a -c "com/bitsurvival/app/BitApp"
           # icone adaptavel (fundo e frente) e tematico (monocromatico, Android 13+) dentro do APK: uma definicao por densidade, cada uma com as tres camadas

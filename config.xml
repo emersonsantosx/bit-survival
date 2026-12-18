@@ -30,10 +30,7 @@
         <icon density="xhdpi" src="res/icon/android/xhdpi-legacy.png" background="res/icon/android/xhdpi-background.png" foreground="res/icon/android/xhdpi-foreground.png" monochrome="res/icon/android/xhdpi-monochrome.png" />
         <icon density="xxhdpi" src="res/icon/android/xxhdpi-legacy.png" background="res/icon/android/xxhdpi-background.png" foreground="res/icon/android/xxhdpi-foreground.png" monochrome="res/icon/android/xxhdpi-monochrome.png" />
         <icon density="xxxhdpi" src="res/icon/android/xxxhdpi-legacy.png" background="res/icon/android/xxxhdpi-background.png" foreground="res/icon/android/xxxhdpi-foreground.png" monochrome="res/icon/android/xxxhdpi-monochrome.png" />
-        <!-- Android 16 (API 36) deixa de respeitar a trava de orientacao em telas grandes (tablets e dobraveis), exceto em jogos: declara o app como jogo -->
-        <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
-            <application android:appCategory="game" />
-        </edit-config>
+        <!-- TESTE: sem android:appCategory="game". Como jogo, o Samsung/Android rebaixa a janela para 75% (1755x810 no S21 FE), o que ampliava a tela na abertura. -->
     </platform>
     <!-- iOS: quadrado cheio, sem transparência e sem cantos (o iOS arredonda sozinho). Só vale quando houver build iOS (precisa de um Mac); no Android não faz nada -->
     <platform name="ios">

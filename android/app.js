@@ -11,7 +11,8 @@
     'html.apk{--apk-l:0px;--apk-r:0px}',
     'html.apk #rotate,html.apk #pauseFS{display:none!important}',
     /* o desenho do jogo ocupa a tela toda; so os botoes e textos fogem do recorte da camera */
-    'html.apk #hud{left:var(--apk-l);right:var(--apk-r)}',
+    /* a HUD encolhe pelos dois lados: a largura vem de --vvw (css/estilo.css), entao so mexer em left/right empurrava a HUD para a direita e cortava o minimapa e os botoes */
+    'html.apk #hud{left:calc(var(--vvl,0px) + var(--apk-l));width:calc(var(--vvw,100vw) - var(--apk-l) - var(--apk-r))}',
     'html.apk #bchat,html.apk #missions{margin-right:var(--apk-r)}',
     'html.apk #chat-msgs,html.apk #fpsHud{margin-left:var(--apk-l)}',
     'html.apk #btnNews{left:calc(8px*var(--ui,1) + var(--apk-l))}',

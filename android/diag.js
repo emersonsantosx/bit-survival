@@ -92,7 +92,7 @@
   const dp=(px,den)=>px!=null&&den?Math.round(px/den*10)/10:'?';
   function textoAtual(d){
     const n=nativo,den=n&&n.real?n.real.den:null;
-    let s='<b>DIAG v3 abertura '+numero+'  '+((Date.now()-t0)/1000).toFixed(1)+'s</b>\n';
+    let s='<b>DIAG v3B abertura '+numero+'  '+((Date.now()-t0)/1000).toFixed(1)+'s</b>\n';
     s+='<u>JOGO</u> inner '+d.iw+'x'+d.ih+'  client '+d.cw+'x'+d.ch+'  dpr '+d.dpr+'\n';
     s+='vv '+d.vvw+'x'+d.vvh+' esc '+d.vvs+' off '+d.vvl+','+d.vvt+'  tela '+d.sw+'x'+d.sh+'  outer '+d.ow+'x'+d.oh+'\n';
     s+='css --vv '+d.cvw+'x'+d.cvh+' @'+d.cvl+','+d.cvt+'  --ui '+d.ui+'  UIS '+d.UIS+' cfg '+d.cfgui+'  apk L'+d.al+' R'+d.ar+'\n';

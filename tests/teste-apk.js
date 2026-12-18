@@ -40,7 +40,7 @@ const { chromium } = require('playwright');
   ok(bitApp.includes('setSupportZoom(false)') && bitApp.includes('setBuiltInZoomControls(false)') &&
      bitApp.includes('setInitialScale(100)') && bitApp.includes('setTextZoom(100)'),
      'plugin Android trava o zoom do WebView: escala inicial 100, sem zoom de gesto nem de texto');
-  ok(cfg.includes('xmlns:android=') && /<application android:appCategory="game"\s*\/>/.test(cfg), 'o app se declara jogo (Android 16 ignora a trava de orientacao em tablets, menos em jogos)');
+  ok(cfg.includes('xmlns:android=') && !/appCategory/.test(cfg.replace(/<!--[\s\S]*?-->/g, '')), 'teste: o app NAO se declara jogo (evita o rebaixamento de resolucao do modo jogo)');
   const priv = fs.readFileSync(path.join(__dirname, '..', 'privacidade.html'), 'utf8');
   ok(priv.includes('lang="pt-BR"') && priv.includes(email) && !/<script|<link[^>]*href="https?:/i.test(priv), 'politica de privacidade: pagina propria, com o e-mail do config.xml e sem carregar nada de fora');
   ok(/PeerJS/.test(priv) && /STUN/.test(priv) && /TURN/.test(priv) && /config\.xml/.test(priv) && /Vibra/.test(priv) && /an[uú]ncios/i.test(priv), 'a politica cita o que o jogo usa da internet (PeerJS, STUN, TURN, versao), a vibracao e a ausencia de anuncios');
@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
   ok(await pg.evaluate(() => !!document.getElementById('dgP') && !!document.getElementById('dgV') && !!document.getElementById('dgG') && window.__plug.includes('BitApp.diag')), 'diagnostico: painel, molduras e pedido "diag" ao Android');
   await pg.evaluate(() => window.__diagOk({ sdk: 36, modelo: 'Teste X', webview: 'com.google.android.webview 120.0', wv: { w: 1830, h: 824, x: 0, y: 0, escala: 1, textZoom: 100 }, real: { w: 1830, h: 824, den: 2.25, dpi: 360 }, app: { w: 1830, h: 824, den: 2.25 }, janela: { w: 1830, h: 824 } }));
   await pg.waitForTimeout(400);
-  ok(await pg.evaluate(() => /DIAG v3/.test(document.getElementById('dgP').textContent) && /Teste X/.test(document.getElementById('dgP').textContent) && /DIFERENCA WebView/.test(document.getElementById('dgP').textContent)), 'diagnostico: mostra os numeros do Android e acusa diferenca entre WebView e innerWidth');
+  ok(await pg.evaluate(() => /DIAG v3B/.test(document.getElementById('dgP').textContent) && /Teste X/.test(document.getElementById('dgP').textContent) && /DIFERENCA WebView/.test(document.getElementById('dgP').textContent)), 'diagnostico: mostra os numeros do Android e acusa diferenca entre WebView e innerWidth');
   await pg.evaluate(() => document.getElementById('dgP').click());
   ok(await pg.evaluate(() => /HISTORICO/.test(document.getElementById('dgP').textContent) && JSON.parse(localStorage.getItem('diag_escala_v1')).sessoes.length >= 1), 'diagnostico: toque troca para o historico e a linha do tempo fica guardada');
   await pg.evaluate(() => { for (let i = 0; i < 3; i++) document.getElementById('dgP').click(); });
@@ -114,6 +114,12 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => window.__tela({ esq: 34, dir: 0, teclado: 0, altura: 360 }));
   const hud = await pg.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { slot: r('#inv .slot').left, jogo: r('#game').left, larg: r('#game').width, msgs: r('#chat-msgs').left }; });
   ok(hud.slot >= 34 && hud.jogo === 0 && hud.larg === 800, 'camera: a HUD se afasta (' + Math.round(hud.slot) + ' px) e o jogo continua na tela toda');
+  for (const [esq, dir] of [[34, 0], [34, 26], [0, 0]]) {
+    await pg.evaluate(([e, d]) => window.__tela({ esq: e, dir: d, teclado: 0, altura: 360 }), [esq, dir]);
+    const lim = await pg.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { iw: innerWidth, hudL: r('#hud').left, hudR: r('#hud').right, topR: r('#top').right, mmR: r('#mm').right, atkR: r('#atk').right }; });
+    ok(Math.abs(lim.hudL - esq) < 1 && Math.abs(lim.hudR - (lim.iw - dir)) < 1 && lim.topR <= lim.iw - dir + 0.5 && lim.mmR <= lim.iw - dir + 0.5 && lim.atkR <= lim.iw - dir + 0.5, 'camera ' + esq + '/' + dir + ': a HUD encolhe pelos dois lados e minimapa e botoes nao passam da borda direita (HUD ' + Math.round(lim.hudL) + ' a ' + Math.round(lim.hudR) + ' de ' + lim.iw + ')');
+  }
+  await pg.evaluate(() => window.__tela({ esq: 34, dir: 0, teclado: 0, altura: 360 }));
   await pg.evaluate(() => { openChat(); window.__tela({ esq: 34, dir: 0, teclado: 190, altura: 360 }); }); await pg.waitForTimeout(250);
   const campo = await pg.evaluate(() => document.getElementById('chat-input').getBoundingClientRect().bottom);
   ok(campo <= 170, 'teclado: o campo do chat fica acima dele (' + Math.round(campo) + ' de 170)');
