@@ -40,7 +40,7 @@
   const corpo=document.createElement('div');corpo.style.whiteSpace='pre';
   const botoes=document.createElement('div');botoes.id='dgB';
   painel.appendChild(botoes);painel.appendChild(corpo);
-  painel.addEventListener('click',e=>{e.stopPropagation();modo=(modo+1)%4;desenhar();});
+  painel.addEventListener('click',e=>{e.stopPropagation();modo=(modo+1)%5;desenhar();});
   painel.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 
   /* ---------- leitura do que o jogo ve ---------- */
@@ -92,7 +92,7 @@
   const dp=(px,den)=>px!=null&&den?Math.round(px/den*10)/10:'?';
   function textoAtual(d){
     const n=nativo,den=n&&n.real?n.real.den:null;
-    let s='<b>DIAG v2 abertura '+numero+'  '+((Date.now()-t0)/1000).toFixed(1)+'s</b>\n';
+    let s='<b>DIAG v3 abertura '+numero+'  '+((Date.now()-t0)/1000).toFixed(1)+'s</b>\n';
     s+='<u>JOGO</u> inner '+d.iw+'x'+d.ih+'  client '+d.cw+'x'+d.ch+'  dpr '+d.dpr+'\n';
     s+='vv '+d.vvw+'x'+d.vvh+' esc '+d.vvs+' off '+d.vvl+','+d.vvt+'  tela '+d.sw+'x'+d.sh+'  outer '+d.ow+'x'+d.oh+'\n';
     s+='css --vv '+d.cvw+'x'+d.cvh+' @'+d.cvl+','+d.cvt+'  --ui '+d.ui+'  UIS '+d.UIS+' cfg '+d.cfgui+'  apk L'+d.al+' R'+d.ar+'\n';
@@ -103,6 +103,7 @@
     s+='WebView '+(n.wv?n.wv.w+'x'+n.wv.h+'px ('+dp(n.wv.w,den)+'x'+dp(n.wv.h,den)+'dp) @'+n.wv.x+','+n.wv.y+' esc '+(n.wv.escala!=null?dec(n.wv.escala):'?')+' txt '+n.wv.textZoom:'?')+'\n';
     s+=linhaN('pai   ',n.pai)+linhaN('decor ',n.decor);
     s+=linhaN('janela',n.janela)+linhaN('jan.max',n.janelaMax);
+    s+=linhaN('fisica',n.fisica);
     s+=insets('barras',n.barras)+insets('barMax',n.barrasMax)+insets('camera',n.camera);
     if(n.real)s+='tela real '+n.real.w+'x'+n.real.h+' den '+n.real.den+' dpi '+n.real.dpi+'  app '+n.app.w+'x'+n.app.h+' den '+n.app.den+'\n';
     if(n.cfg)s+='cfg dp '+n.cfg.w+'x'+n.cfg.h+' sw'+n.cfg.sw+' fonte '+n.cfg.fonte+' dpi '+n.cfg.dpi+' or '+n.cfg.or+'\n';
@@ -127,16 +128,35 @@
     }
     return s;
   }
+  /* elementos visiveis cujo retangulo passa da area da janela (innerWidth x innerHeight) */
+  function estouram(){
+    const iw=window.innerWidth,ih=window.innerHeight,lista=[];
+    document.querySelectorAll('body *').forEach(e=>{
+      if(e.closest('#dgP,#dgV,#dgG'))return;
+      const r=e.getBoundingClientRect();if(!r.width||!r.height)return;
+      const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return;
+      const dir=r.right-iw,baixo=r.bottom-ih,esq=-r.left,cima=-r.top,m=Math.max(dir,baixo,esq,cima);
+      if(m>1.5)lista.push({id:(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:'')||e.tagName.toLowerCase(),dir:Math.round(dir),baixo:Math.round(baixo),esq:Math.round(esq),cima:Math.round(cima),m});
+    });
+    lista.sort((a,b)=>b.m-a.m);return lista;
+  }
+  function textoEstoura(d){
+    const l=estouram();
+    let s='<b>ELEMENTOS FORA DA JANELA ('+l.length+')  inner '+d.iw+'x'+d.ih+'</b>\n';
+    s+='(dir/baixo/esq/cima = quanto passa, em px de CSS)\n';
+    for(const x of l.slice(0,22))s+=x.id.slice(0,26).padEnd(26)+' d'+x.dir+' b'+x.baixo+' e'+x.esq+' c'+x.cima+'\n';
+    return s;
+  }
   function desenhar(){
     const d=js();
-    if(modo===3){painel.style.display='none';return;}
+    if(modo===4){painel.style.display='none';return;}
     painel.style.display='';
-    if(modo===2){corpo.innerHTML='<b>D'+numero+'</b> i'+d.iw+'x'+d.ih+' vv'+d.vvw+'x'+d.vvh+'@'+d.vvs+' ui'+d.ui;return;}
-    corpo.innerHTML=modo===0?textoAtual(d):textoHistorico();
+    if(modo===3){corpo.innerHTML='<b>D'+numero+'</b> i'+d.iw+'x'+d.ih+' vv'+d.vvw+'x'+d.vvh+'@'+d.vvs+' ui'+d.ui;return;}
+    corpo.innerHTML=modo===0?textoAtual(d):modo===1?textoHistorico():textoEstoura(d);
   }
   /* no modo "so molduras" o painel some, mas um toque no canto superior esquerdo traz de volta */
   document.addEventListener('touchstart',e=>{
-    if(modo!==3)return;const t=e.touches&&e.touches[0];
+    if(modo!==4)return;const t=e.touches&&e.touches[0];
     if(t&&t.clientX<40&&t.clientY<40){modo=0;desenhar();}
   },{passive:true});
 
@@ -147,7 +167,12 @@
     nota('BOTAO '+nome);
     try{cordova.exec(r=>{nota('resp '+nome+' '+r);setTimeout(()=>{nota('apos '+nome);desenhar();},600);},e=>nota('erro '+nome+' '+e),'BitApp','reflow',[modo]);}catch(e){nota('erro '+nome+' '+e);}
   };
+  function pixel(quem){
+    try{cordova.exec(r=>{nota('PIXEL '+quem+' res'+r.res+' janela'+r.w+'x'+r.h+' moldura: esq'+r.esq+' dir'+r.dir+' topo'+r.topo+' baixo'+r.baixo+' (-1 = nao achou)');desenhar();},e=>nota('PIXEL erro '+e),'BitApp','pixel',[]);}catch(e){nota('PIXEL erro '+e);}
+  }
+  setTimeout(()=>pixel('3s'),3000);setTimeout(()=>pixel('8s'),8000);setTimeout(()=>pixel('15s'),15000);
   const EXPERIMENTOS=[
+    ['M',()=>{modo=(modo+1)%5;desenhar();}],
     ['A',()=>{   // recria a meta viewport (o Chromium recalcula a escala do zero)
       nota('BOTAO A meta recriada');const m=metaViewport();if(!m)return;const c=m.getAttribute('content'),n=document.createElement('meta');
       n.name='viewport';n.content=c;m.remove();document.head.appendChild(n);setTimeout(()=>{nota('apos A');desenhar();},600);}],
@@ -155,6 +180,7 @@
       nota('BOTAO B largura fixa');const m=metaViewport();if(!m)return;const c=m.getAttribute('content');
       m.setAttribute('content','width='+window.innerWidth+',initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
       setTimeout(()=>{m.setAttribute('content',c);setTimeout(()=>{nota('apos B');desenhar();},600);},200);}],
+    ['P',()=>pixel('manual')],
     ['1',nat(1,'1 layout')],['2',nat(2,'2 escala0')],['3',nat(3,'3 wide')],['4',nat(4,'4 visivel')]
   ];
   for(const [nome,fn] of EXPERIMENTOS){

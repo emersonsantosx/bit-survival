@@ -4,13 +4,17 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.Insets;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.view.DisplayCutout;
 import android.view.View;
+import android.view.PixelCopy;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowManager;
@@ -133,6 +137,11 @@ public class BitApp extends CordovaPlugin {
                     callbackContext.error(String.valueOf(e));
                 }
             });
+            return true;
+        }
+        if ("pixel".equals(action)) {
+            // DIAGNOSTICO: copia os pixels reais da janela e procura as molduras do painel, para ver se o app desenha o lado direito/baixo
+            cordova.getActivity().runOnUiThread(() -> pixel(callbackContext));
             return true;
         }
         if ("diag".equals(action)) {
@@ -282,6 +291,10 @@ public class BitApp extends CordovaPlugin {
             JSONObject r = retangulo(real.widthPixels, real.heightPixels, real.densityDpi, 0, "w", "h", "dpi", "x");
             poe(r, "den", (double) real.density);
             poe(o, "real", r);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                android.view.Display.Mode dm = at.getWindowManager().getDefaultDisplay().getMode();
+                poe(o, "fisica", retangulo(dm.getPhysicalWidth(), dm.getPhysicalHeight(), 0, 0, "w", "h", "x", "y"));
+            }
             DisplayMetrics app = at.getResources().getDisplayMetrics();
             JSONObject a = retangulo(app.widthPixels, app.heightPixels, app.densityDpi, 0, "w", "h", "dpi", "x");
             poe(a, "den", (double) app.density);
@@ -295,6 +308,85 @@ public class BitApp extends CordovaPlugin {
             poe(o, "telaErro", String.valueOf(e));
         }
         return o;
+    }
+
+    private static boolean moldura(int[] px) {
+        int n = 0;
+        for (int p : px) {
+            int r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
+            if ((r > 230 && g < 90 && b < 90) || (g > 230 && r < 100 && b < 140)) {
+                n++;
+            }
+        }
+        return n > px.length * 0.6;
+    }
+
+    private void pixel(final CallbackContext cb) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            cb.error("api");
+            return;
+        }
+        try {
+            Window janela = cordova.getActivity().getWindow();
+            View raiz = janela.getDecorView();
+            final int w = raiz.getWidth(), h = raiz.getHeight();
+            if (w <= 0 || h <= 0) {
+                cb.error("sem tamanho");
+                return;
+            }
+            final Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            PixelCopy.request(janela, bmp, resultado -> {
+                try {
+                    JSONObject o = new JSONObject();
+                    poe(o, "res", resultado);
+                    poe(o, "w", w);
+                    poe(o, "h", h);
+                    if (resultado == PixelCopy.SUCCESS) {
+                        int dir = -1, esq = -1, topo = -1, baixo = -1;
+                        int[] col = new int[h];
+                        for (int x = w - 1; x >= Math.max(0, w - 90); x--) {
+                            bmp.getPixels(col, 0, 1, x, 0, 1, h);
+                            if (moldura(col)) {
+                                dir = w - 1 - x;
+                                break;
+                            }
+                        }
+                        for (int x = 0; x < Math.min(w, 90); x++) {
+                            bmp.getPixels(col, 0, 1, x, 0, 1, h);
+                            if (moldura(col)) {
+                                esq = x;
+                                break;
+                            }
+                        }
+                        int[] lin = new int[w];
+                        for (int y = h - 1; y >= Math.max(0, h - 90); y--) {
+                            bmp.getPixels(lin, 0, w, 0, y, w, 1);
+                            if (moldura(lin)) {
+                                baixo = h - 1 - y;
+                                break;
+                            }
+                        }
+                        for (int y = 0; y < Math.min(h, 90); y++) {
+                            bmp.getPixels(lin, 0, w, 0, y, w, 1);
+                            if (moldura(lin)) {
+                                topo = y;
+                                break;
+                            }
+                        }
+                        poe(o, "esq", esq);
+                        poe(o, "dir", dir);
+                        poe(o, "topo", topo);
+                        poe(o, "baixo", baixo);
+                    }
+                    bmp.recycle();
+                    cb.success(o);
+                } catch (Exception e) {
+                    cb.error(String.valueOf(e));
+                }
+            }, new Handler(Looper.getMainLooper()));
+        } catch (Exception e) {
+            cb.error(String.valueOf(e));
+        }
     }
 
     private String reflow(int modo) {
