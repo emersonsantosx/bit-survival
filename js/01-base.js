@@ -82,10 +82,9 @@ function applyUiScale(){
   /* Teclado aberto (campo de texto com foco e a area visivel bem mais baixa que a de antes): o tamanho da interface NAO acompanha a altura que sobrou.
      Sem isso, abrir o chat derrubava a escala de 0,98 para 0,62 e tudo ficava minusculo (a escala proporcional da 1.43.x passou a ler a altura). */
   const ae=document.activeElement,digitando=!!ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA');
-  let ew=vw,eh=vh,tecladoAberto=false;
-  if(digitando&&escalaBase&&vh<escalaBase.h*.8&&Math.abs(vw-escalaBase.w)<escalaBase.w*.1){ew=escalaBase.w;eh=escalaBase.h;tecladoAberto=true;}
+  let ew=vw,eh=vh;
+  if(digitando&&escalaBase&&vh<escalaBase.h*.8&&Math.abs(vw-escalaBase.w)<escalaBase.w*.1){ew=escalaBase.w;eh=escalaBase.h;}
   else escalaBase={w:vw,h:vh};
-  document.body&&document.body.classList.toggle('teclado',tecladoAberto);
   UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,Math.min(ew,eh)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
   UIS=Math.round(UIS*CFG.ui*100)/100;   // ajuste do jogador (CONFIGURACOES > tamanho da interface)
   /* Teto pelo espaco visivel real: a referencia precisa de 700 px de largura e 308 de
