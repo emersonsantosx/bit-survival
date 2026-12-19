@@ -1055,6 +1055,17 @@ on('bmzin','click',e=>{e.stopPropagation();bmZoomAt(1.6);});
 on('bmzout','click',e=>{e.stopPropagation();bmZoomAt(1/1.6);});
 on('bmctr','click',e=>{e.stopPropagation();if(P){bigV.cx=P.x;bigV.cy=P.y;bmGeom();bigMapDraw();}});
 on('bcraft','pointerdown',e=>{e.preventDefault();uiTap();openCraft();});
+/* pausa de um jogador so: o AudioContext inteiro fica suspenso (sons soltos, vozes de bicho, musica); volta ao continuar. No multiplayer o jogo segue, entao nao suspende. */
+let audPausado=false,audPausaT=0;
+function audioPausa(){
+  try{
+    const quer=state==='pause'&&!MP.active&&!document.hidden;
+    if(!quer)audPausaT=0;
+    else if(!audPausaT)audPausaT=performance.now();   // espera ~1,6 s: chuva, vento e motores terminam o fade de saida antes de congelar
+    if(quer&&AC&&AC.state==='running'&&performance.now()-audPausaT>1600){AC.suspend();audPausado=true;}
+    else if(!quer&&audPausado){audPausado=false;if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume();}
+  }catch(e){}
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!MP.active)pause();});
 {
   try{migrateSaves();refreshContinue();}catch(e){}
@@ -1097,6 +1108,7 @@ function frame(ts){
   else if(state==='play' || (MP.active && !MP.gameOver && (state==='craft' || state==='dead' || state==='pause' || state==='susto' || state==='reward'))){ if(window.contAtivos)contAtivos(true); update(dt); }
   else if(window.contAtivos)contAtivos(false);   // pausa, craft, morte, susto: o update() nao roda, entao motor e fogueira (js/57) precisam ser calados aqui
   render();
+  audioPausa();
   fpsTick(ts);
   if((state==='play'||state==='reward')&&(!MP.active||(MP.isHost&&MP.gameStarted))&&P&&!P.dead){ saveT+=dt; if(saveT>=SAVE_EVERY){ saveT=0; saveGame(); } }
   else if((state==='play'||state==='reward')&&MP.active&&!MP.isHost&&MP.gameStarted&&P&&!P.dead){ saveT+=dt; if(saveT>=SAVE_EVERY){ saveT=0; guestSave(); } }   // convidado: guarda o que conquistou, por mundo

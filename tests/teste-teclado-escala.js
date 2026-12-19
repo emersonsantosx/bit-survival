@@ -15,15 +15,18 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; SM-G990E) AppleWebKit/537.36 (KHTML,
   await pg.waitForTimeout(200);
   const uis = () => pg.evaluate(() => ({ UIS, css: +document.documentElement.style.getPropertyValue('--ui'), h: innerHeight }));
   const normal = await uis();
-  ok(normal.UIS > .95 && normal.UIS <= 1, 'sem teclado: escala ' + normal.UIS);
-  await pg.evaluate(() => document.getElementById('chat-input').focus());
+  ok(normal.UIS === 1, 'sem teclado: escala ' + normal.UIS);
+  await pg.evaluate(() => { document.getElementById('veh-hud').classList.remove('hide'); document.getElementById('chat-input').focus(); });
   await pg.setViewportSize({ width: 875, height: 190 }); await pg.waitForTimeout(300);
   const com = await uis();
   ok(com.h < 200 && com.UIS === normal.UIS && com.css === normal.UIS, 'teclado aberto (janela de ' + com.h + ' px): a escala continua ' + com.UIS + ' e nao cai para ' + (190 / 411).toFixed(2));
+  ok(await pg.evaluate(() => getComputedStyle(document.getElementById('hud')).visibility !== 'hidden'), 'teclado aberto: o HUD continua visivel, como antes da 1.42.1');
+  ok(await pg.evaluate(() => getComputedStyle(document.getElementById('v-left')).visibility === 'hidden'), 'teclado aberto: os botoes do carro saem da frente do HUD');
   await pg.evaluate(() => document.getElementById('chat-input').blur());
   await pg.setViewportSize({ width: 875, height: 403 }); await pg.waitForTimeout(300);
   const volta = await uis();
   ok(volta.UIS === normal.UIS, 'teclado fechado: a escala volta ao normal (' + volta.UIS + ')');
+  ok(await pg.evaluate(() => getComputedStyle(document.getElementById('v-left')).visibility !== 'hidden'), 'teclado fechado: os botoes do carro voltam');
   // sem campo de texto, uma janela baixa continua escalando junto (telas pequenas de verdade)
   await pg.evaluate(() => { openChat && closeChat && closeChat(); document.activeElement && document.activeElement.blur(); });
   await pg.setViewportSize({ width: 780, height: 300 }); await pg.waitForTimeout(300);
