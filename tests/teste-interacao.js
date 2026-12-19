@@ -38,13 +38,13 @@ const abre = async (b, mapa) => {
     near(bench); P.x = bench.x - 6; P.y = bench.y + 10;
     zombies.length = 0; rebuildSolidGrid();
     let t = pickTarget(); o.alvo = t && t.k; o.botao = t && t.k === 'spot' ? interLabel(t.sp) : null;
-    use(); o.sentou = !!(P.sitting && P.sitting.S); o.noBanco = P.sitting && Math.hypot(P.x - (bench.x - 6), P.y - (bench.y - 3)) < 2;
+    use(); tick(10); o.sentou = !!(P.sitting && P.sitting.S); o.noBanco = P.sitting && Math.hypot(P.x - (bench.x - 6), P.y - (bench.y - 3)) < 2;
     const s0 = P.stam; tick(20); o.folego = P.stam > s0 + 10; o.parado = P.sitting && Math.hypot(P.x - (bench.x - 6), P.y - (bench.y - 3)) < 2;
     try { render(); o.desenhaSentado = true; } catch (e) { o.desenhaSentado = false; o.renErr = e.message; }
     // o outro lugar do banco fica livre; o botao levanta
-    pickup(); o.levantou = !P.sitting; o.fora = !solidPoint(P.x, P.y, P.r || 5);
+    pickup(); tick(10); o.levantou = !P.sitting; o.fora = !solidPoint(P.x, P.y, P.r || 5);
     // dano levanta
-    use(); o.sentou2 = !!P.sitting; hurt(3); o.danoLevanta = !P.sitting;
+    use(); tick(10); o.sentou2 = !!P.sitting; hurt(3); o.danoLevanta = !P.sitting;
     // lugar ocupado por outro jogador
     remotePlayers.zz = { id: 'zz', x: bench.x - 6, y: bench.y - 3, st: 1, alive: true, hp: 100 };
     near(bench); P.x = bench.x - 6; P.y = bench.y + 10; tick(1);
@@ -57,7 +57,7 @@ const abre = async (b, mapa) => {
       const sp = interSeats(d)[0]; P.sitting = null; P.inside = null; P.x = sp.x; P.y = sp.y + 6; P.face = -Math.PI / 2;
       const mudou = [];
       const c = interList().find(q => q.ref === d); if (!c) { brinq[ty] = 'sem ponto'; continue; }
-      interUse(c); const ok1 = !!P.sitting;
+      interUse(c); const ok1 = !!P.sitting; tick(10);
       let min = 1e9, max = -1e9, y0 = P.y; for (let i = 0; i < 130 && P.sitting; i++) { tick(1, .05); min = Math.min(min, P.y); max = Math.max(max, P.y); }
       try { render(); } catch (e) { brinq[ty] = 'erro ' + e.message; continue; }
       brinq[ty] = { ok1, mov: +(max - min).toFixed(1), aindaSentado: !!P.sitting };
@@ -66,7 +66,7 @@ const abre = async (b, mapa) => {
     o.brinq = brinq;
     // escorregador termina de pe, fora do brinquedo
     const sl = decorations.find(q => q.type === 'slide');
-    if (sl) { const sp = interSeats(sl)[0]; P.sitting = null; P.x = sp.x; P.y = sp.y + 6; const c = interList().find(q => q.ref === sl); interUse(c); tick(40, .05); o.slideFim = !P.sitting && !solidPoint(P.x, P.y, P.r || 5) && P.x > sl.x; }
+    if (sl) { const sp = interSeats(sl)[0]; P.sitting = null; P.x = sp.x; P.y = sp.y + 6; const c = interList().find(q => q.ref === sl); interUse(c); tick(70, .05); o.slideFim = !P.sitting && !solidPoint(P.x, P.y, P.r || 5) && P.x > sl.x; }
     // ---------- dentro de casa: sofa, TV, computador, fliperama ----------
     P.sitting = null;
     const achar = k => { for (const q of blds) { const f = q.furn.find(z => z.k === k); if (f) return { b: q, f }; } return null; };
@@ -75,13 +75,19 @@ const abre = async (b, mapa) => {
       const { b: bl, f } = sofa; P.inside = bl; const ss = interSeatsFurn(f); o.sofaLugares = ss.length;
       P.x = ss[0].x; P.y = ss[0].y + (f.s === 't' ? 10 : f.s === 'b' ? -10 : 0); P.x += f.s === 'l' ? 10 : f.s === 'r' ? -10 : 0;
       const c = interList().find(q => q.ref === f); o.sofaPonto = !!c;
-      if (c) { interUse(c); o.sentouSofa = !!P.sitting; tick(10); try { render(); o.desenhaSofa = true; } catch (e) { o.desenhaSofa = false; o.renErr2 = e.message; } if (P.sitting) pickup(); o.levantouSofa = !P.sitting; }
+      if (c) { interUse(c); tick(10); o.sentouSofa = !!P.sitting; try { render(); o.desenhaSofa = true; } catch (e) { o.desenhaSofa = false; o.renErr2 = e.message; } if (P.sitting) pickup(); tick(10); o.levantouSofa = !P.sitting; }
       // TV de frente para o sofa
       const tv = { k: 'tv', x: 0, y: 0, w: 14, h: 8, s: f.s };
       const s0 = ss[0], dist = 50; tv.x = s0.x + Math.cos(s0.face) * dist - 7; tv.y = s0.y + Math.sin(s0.face) * dist - 4;
       bl.furn.push(tv); P.sitting = null; P.x = tv.x + 7; P.y = tv.y + 14;
-      const ct = interList().find(q => q.ref === tv); o.tvPonto = !!ct && interLabel(ct) === 'ASSISTIR';
-      if (ct) { interUse(ct); o.tvSentou = !!P.sitting && P.sitting.S.ref === f; o.tvLigada = !!interTvOn(P); tick(5); try { render(); o.tvDesenha = true; } catch (e) { o.tvDesenha = false; o.renErr3 = e.message; } if (P.sitting) pickup(); }
+      const ct = interList().find(q => q.ref === tv); o.tvPonto = !!ct && interLabel(ct) === 'LIGAR';
+      if (ct) {
+        interUse(ct); o.tvLigou = !!interTvOn() && !P.sitting && interLabel(interList().find(q => q.ref === tv)) === 'DESLIGAR';
+        tick(5); try { render(); o.tvDesenha = true; } catch (e) { o.tvDesenha = false; o.renErr3 = e.message; }
+        interUse(interList().find(q => q.ref === tv)); o.tvDesligou = !interTvOn();
+        interUse(interList().find(q => q.ref === tv)); P.inside = null; tick(2); o.tvSaiu = !interTvOn() && !tv.on;
+        P.inside = bl;
+      }
       bl.furn.splice(bl.furn.indexOf(tv), 1);
     }
     for (const k of ['pcdesk', 'arcade']) {
@@ -91,7 +97,7 @@ const abre = async (b, mapa) => {
       const c = interList().find(q => q.ref === f);
       o[k] = { ponto: !!c, rotulo: c && interLabel(c) };
       if (!c) continue;
-      interUse(c); await new Promise(r => setTimeout(r, 300));
+      interUse(c); tick(14); await new Promise(r => setTimeout(r, 100));
       const ov = document.getElementById('mini');
       o[k].sentou = !!P.sitting; o[k].mini = !!ov && ov.style.display === 'flex' && interMiniOpen();
       o[k].titulo = ov && ov.querySelector('.mt') && ov.querySelector('.mt').textContent;
@@ -101,16 +107,16 @@ const abre = async (b, mapa) => {
       window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true })); tick(20);
       o[k].fechou = !interMiniOpen() && !P.sitting;
       // zumbi perto fecha
-      P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); await new Promise(r => setTimeout(r, 300));
-      const zb = spawnZ(P.x + 20, P.y, 0); tick(3); o[k].zumbiFecha = !P.sitting && !interMiniOpen(); zombies.length = 0; if (zb) zb.dead = true;
+      P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); tick(14); await new Promise(r => setTimeout(r, 100));
+      const zb = spawnZ(P.x + 20, P.y, 0); tick(12); o[k].zumbiFecha = !P.sitting && !interMiniOpen(); zombies.length = 0; if (zb) zb.dead = true;
       // dano fecha
-      P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); await new Promise(r => setTimeout(r, 300)); hurt(2); tick(2); o[k].danoFecha = !P.sitting && !interMiniOpen();
+      P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); tick(14); await new Promise(r => setTimeout(r, 100)); hurt(2); tick(2); o[k].danoFecha = !P.sitting && !interMiniOpen();
     }
     // ---------- campo minado: regras ----------
     const a = achar('pcdesk');
     if (a) {
       const { b: bl, f } = a; P.inside = bl; P.sitting = null; zombies.length = 0; P.hp = 100;
-      const ss = interSeatsFurn(f)[0]; P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); await new Promise(r => setTimeout(r, 300));
+      const ss = interSeatsFurn(f)[0]; P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); tick(14); await new Promise(r => setTimeout(r, 100));
       const bt = [...document.querySelectorAll('#mg button')]; o.minaCelulas = bt.length;
       bt[0].click(); const abertas = [...document.querySelectorAll('#mg button')].filter(x => x.className === 'o').length; o.primeiroSeguro = abertas >= 1 && !document.getElementById('mscore').textContent.startsWith('BUM');
       pickup(); o.fechaComBotao = true;
@@ -122,7 +128,7 @@ const abre = async (b, mapa) => {
     if (f2) {
       window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
       const { b: bl, f } = f2; P.inside = bl; P.sitting = null; zombies.length = 0; P.hp = 100;
-      const ss = interSeatsFurn(f)[0]; P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); await new Promise(r => setTimeout(r, 300));
+      const ss = interSeatsFurn(f)[0]; P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); tick(14); await new Promise(r => setTimeout(r, 100));
       const cv = document.getElementById('mc'); o.cobrinhaCanvas = !!cv;
       await new Promise(r => setTimeout(r, 1800));
       o.cobrinhaEspera = document.getElementById('mscore').textContent.startsWith('USE');   // parada ate o primeiro movimento
@@ -149,7 +155,7 @@ const abre = async (b, mapa) => {
   ok(r.brinq.slide && !r.brinq.slide.aindaSentado, 'escorregador: desce e levanta sozinho');
   ok(r.slideFim, 'escorregador termina de pe, em lugar livre');
   ok(r.temSofa && r.sofaPonto && r.sentouSofa && r.levantouSofa && r.desenhaSofa, 'sofa: sentar, desenhar e levantar (' + (r.renErr2 || '') + ')');
-  ok(r.tvPonto && r.tvSentou && r.tvLigada && r.tvDesenha, 'TV: ASSISTIR senta no sofa de frente e liga a TV (' + (r.renErr3 || '') + ')');
+  ok(r.tvPonto && r.tvLigou && r.tvDesligou && r.tvDesenha && r.tvSaiu, 'TV: LIGAR/DESLIGAR sem sentar, e desliga ao sair da casa (' + (r.renErr3 || '') + ')');
   for (const k of ['pcdesk', 'arcade']) {
     const q = r[k];
     ok(q && q.ponto && q.rotulo === (k === 'pcdesk' ? 'USAR' : 'JOGAR'), k + ': botao ' + (k === 'pcdesk' ? 'USAR' : 'JOGAR'));
