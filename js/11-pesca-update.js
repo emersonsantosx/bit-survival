@@ -526,6 +526,7 @@ function updateP(dt){
   if(P.dead) return;
   if(GH.on&&GH.kill>0){P.moving=false;return;}
   if(P.sleeping){sleepTick(dt);return;}
+  if(window.interTick)interTick(dt);
   if(P.sitting){logSitTick(dt);if(P.sitting||P.dead)return;}
   if(P.inVehicle){
     if(imPassenger()){passengerTick(dt);return;}   // passageiro: só acompanha o veículo (js/32)

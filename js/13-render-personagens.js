@@ -143,9 +143,10 @@ function humanBody(R,o,face){
     const bare=!!S.shorts||os==='dress'||os==='gown',th=S.shorts?pants:(bare?skin:pants),sh=bare?skin:pants;
     if(ex!==0){
       const m=ex>0?1:-1,Rm=(x,y,w,h,c)=>R(m>0?x:-x-w,y,w,h,c);   // desenha para a direita e espelha quando olha para a esquerda
-      Rm(-3,-2,8,3,th);Rm(-3,1,8,1,Sh(th,-.25));Rm(3,1,2,4,sh);Rm(3,4,4,2,boot);Rm(-2,-2,2,1,Sh(th,.15));
+      const kx=Math.round((o.kick||0)*2);   // balanco: a canela vai e volta
+      Rm(-3,-2,8,3,th);Rm(-3,1,8,1,Sh(th,-.25));Rm(3+kx,1,2,4,sh);Rm(3+kx,4,4,2,boot);Rm(-2,-2,2,1,Sh(th,.15));
     }else if(fy<-.5){R(-4,-2,3,2,pants);R(1,-2,3,2,pants);R(-4,0,3,1,Sh(pants,-.3));R(1,0,3,1,Sh(pants,-.3));}
-    else{R(-4,-2,3,3,th);R(1,-2,3,3,th);R(-4,1,3,1,Sh(th,-.25));R(1,1,3,1,Sh(th,-.25));R(-4,2,3,3,sh);R(1,2,3,3,sh);R(-4,4,3,2,boot);R(1,4,3,2,boot);}
+    else{R(-4,-2,3,3,th);R(1,-2,3,3,th);R(-4,1,3,1,Sh(th,-.25));R(1,1,3,1,Sh(th,-.25));const ky=Math.round((o.kick||0)*2);R(-4,2+ky,3,3,sh);R(1,2-ky,3,3,sh);R(-4,4+ky,3,2,boot);R(1,4-ky,3,2,boot);}
   }else if(S.shorts){R(-4+lx1,-2+l1,3,2,pants);R(1+lx2,-2+l2,3,2,pants);R(-4+lx1,0+l1,3,3,skin);R(1+lx2,0+l2,3,3,skin);}
   else if(os==='dress'||os==='gown'){R(-4+lx1,-2+l1,3,5,skin);R(1+lx2,-2+l2,3,5,skin);}
   else{R(-4+lx1,-2+l1,3,5,pants);R(1+lx2,-2+l2,3,5,pants);}
@@ -465,6 +466,7 @@ function human(x,y,face,o){
   if(d>=.04){if(o.crawler||(o.gz&&o.gz.nl))d*=.4;const k=o.s||1;waterSurface(x,y+(3-3*d)*k,d,k);}
 }
 function humanDraw(x,y,face,o){
+  if(o.pose){o.wpn=null;o.hold=null;o.kit=null;}   // brincando ou usando um aparelho: maos livres (arquivo 72)
   const fx=Math.cos(face),fy=Math.sin(face);
   ctx.save();
   ctx.translate(Math.round(x),Math.round(y));
@@ -540,7 +542,19 @@ function humanDraw(x,y,face,o){
       const two=TWO_HAND[o.wpn]&&!o.hold&&!pet,ph=o.moving?Math.sin(o.anim):0,am=o.sprint?2.4:1.5;   // ph: fase da passada (o braco solto balanca ao contrario)
       const shR=sv?(fx>0?3:-3):4,shL=sv?shR:-4,sY=-8;                 // centros dos ombros
       const mS=sgn>0?shR:shL,oS=sgn>0?shL:shR;                        // ombro do braço principal / do outro
-      if(two){
+      if(o.pose&&!pet){
+        /* poses do arquivo 72: rest = maos nas coxas; type = maos no teclado ou nos controles; grip = segurando a barra; up = bracos para cima (corda do balanco, descida) */
+        const ty=Math.floor(T*9)%2,wob=o.pose==='type'?1:0;
+        const tgt=(sx,i)=>{
+          if(o.pose==='rest')return [sx+(sv?sgn*2:0),-2];
+          if(o.pose==='type')return [sx+Math.round(fx*2)+(sv?sgn*2:0),-6+Math.round(fy*2)+(i===ty?wob:0)];
+          if(o.pose==='grip')return [sx+Math.round(fx*3)+(sv?sgn*3:0),-7+Math.round(fy*2)];
+          return [sx+(sv?sgn*2:0),-14];
+        };
+        const a=tgt(oS,0),c=tgt(mS,1);
+        armLine(oS,sY,a[0],a[1],sl,gk,o.slv);R(a[0]-1,a[1]-1,2,2,gk);
+        armLine(mS,sY,c[0],c[1],sl,gk,o.slv);hx=c[0];hy=c[1];
+      } else if(two){
         // duas mãos no cabo: a de trás no encaixe da arma, a da frente alguns pixels adiante, as duas seguem o balanço do golpe
         const sa=swingAngle(o,face);
         const cx=Math.cos(sa),cy=Math.sin(sa);

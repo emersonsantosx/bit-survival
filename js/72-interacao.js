@@ -116,39 +116,27 @@ function pick(){
   }
   return l[0]||null;
 }
-const label=sp=>sp&&LABEL[sp.kind]||'SENTAR';
+const label=sp=>sp&&(sp.kind==='tv'?(sp.ref.on?'DESLIGAR':'LIGAR'):LABEL[sp.kind])||'SENTAR';
 
 /* ---------- sentar, brincar, usar ---------- */
-let miniOpen=false,noiseT=0,xpDay=-1,xpN=0;
-function tvFront(f,seat){   // o sofa esta de frente para a TV?
-  const dx=f.x+f.w/2-seat.x,dy=f.y+f.h/2-seat.y,d=Math.hypot(dx,dy);
-  return d<130&&d>6&&(dx*Math.cos(seat.face)+dy*Math.sin(seat.face))/d>.62;
+let miniOpen=false,noiseT=0,xpDay=-1,xpN=0,prevB=null;
+const EN=.4,LV=.3;   // segundos para sentar e para levantar (o personagem desliza ate o lugar, em vez de pular)
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function tvToggle(f){
+  f.on=!f.on;f.onT=0;beep(f.on?520:300,.06,'square',.03);
+  toast(f.on?'TV ligada':'TV desligada');
 }
 function useSpot(sp){
   if(!sp||!P||P.dead||P.inVehicle||P.sleeping||P.sitting)return;
-  if(sp.kind==='tv'){
-    const b=P.inside;let best=null,bd=1e9;
-    if(b)for(const f of b.furn){
-      if(f.k!=='couch')continue;
-      for(const s of seatsOfFurn(f)){
-        if(taken(s.x,s.y)||!tvFront(sp.ref,s))continue;
-        if(window.wallBlocks&&wallBlocks(P.x,P.y,s.x,s.y))continue;
-        const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){bd=d;best={kind:'sit',mode:'sit',x:s.x,y:s.y,face:s.face,ref:f,i:s.i,key:'tvs'};}
-      }
-    }
-    if(!best){toast('Sente num sofá de frente para a TV para assistir');beep(150,.08,'square',.04);return;}
-    sp=best;
-  }
+  if(sp.kind==='tv'){tvToggle(sp.ref);return;}
   if(taken(sp.x,sp.y)){toast('Esse lugar está ocupado');beep(150,.08,'square',.04);return;}
   if(P.fish)cancelFishing();
   if(P.hold&&window.putAwayHold)putAwayHold(true);
   const from={x:P.x,y:P.y};
-  P.sitting={S:sp,sortY:sp.so||0,sx:sp.x,sy:sp.y,t:0,from,T0:T,a0:0,mode:sp.mode,kind:sp.kind};
+  P.sitting={S:sp,sortY:sp.so||0,sx:sp.x,sy:sp.y,t:0,from,a0:0,mode:sp.mode,kind:sp.kind,ph:0,opened:false,leaving:null};
   if(sp.mode==='carousel'){const c=sp.ref;P.sitting.a0=Math.atan2((sp.y-(c.y-7))/5,(sp.x-c.x)/9)+(T*.5+c.x);}
-  P.x=sp.x;P.y=sp.y;P.face=sp.face;P.moving=false;P.sprint=false;atkHeld=false;sprintHeld=false;
+  P.face=sp.face;P.moving=false;P.sprint=false;atkHeld=false;sprintHeld=false;
   beep(280,.1,'sine',.03,-40);
-  if(sp.kind==='pc'||sp.kind==='arc'){setTimeout(()=>{if(P.sitting&&P.sitting.S===sp)openMini(sp.kind);},120);}
-  else if(sp.kind==='sit'&&sp.ref&&sp.ref.k==='couch')toast('Você se sentou no sofá');
 }
 function standOk(x,y){
   return !solidPoint(x,y,P.r||5)&&!pointInLake(x,y)&&!(window.wallBlocks&&P.sitting&&wallBlocks(P.sitting.sx,P.sitting.sy,x,y))
@@ -156,15 +144,35 @@ function standOk(x,y){
 }
 function seatStand(quiet){
   const st=P&&P.sitting;if(!st||!st.S)return;
+  if(st.leaving&&!quiet)return;
   closeMini(true);
-  const sp=st.S,f=st.face!==undefined?st.face:sp.face,cx=Math.cos(sp.face),cy=Math.sin(sp.face);
+  const sp=st.S,cx=Math.cos(sp.face),cy=Math.sin(sp.face);
   let spots=[];
   if(sp.mode==='slide'){const d=sp.ref;spots.push([d.x+24,d.y+4],[d.x+22,d.y+10],[d.x-8,d.y+4]);}
   spots.push([st.from.x,st.from.y],[sp.x+cx*14,sp.y+cy*14],[sp.x-cy*14,sp.y+cx*14],[sp.x+cy*14,sp.y-cx*14],[sp.x-cx*14,sp.y-cy*14],[sp.x+cx*22,sp.y+cy*22]);
-  P.sitting=null;
-  for(const q of spots)if(standOk(q[0],q[1])){P.x=q[0];P.y=q[1];break;}
+  let q=null;
+  for(const c of spots)if(standOk(c[0],c[1])){q=c;break;}
+  if(!q)q=[P.x,P.y];
   P.moving=false;
-  if(!quiet)beep(380,.07,'sine',.03,50);
+  if(quiet){P.sitting=null;P.x=q[0];P.y=q[1];return;}   // dano: levanta na hora
+  P.face=Math.atan2(q[1]-P.y,q[0]-P.x);
+  st.leaving={t:0,fx:P.x,fy:P.y,tx:q[0],ty:q[1]};
+  beep(380,.07,'sine',.03,50);
+}
+/* onde o jogador fica a cada instante (balanco, gangorra, carrossel e escorregador se mexem) */
+function seatPos(st){
+  const sp=st.S,d=sp.ref;
+  switch(sp.mode){
+    case 'swing':{const w=Math.sin(st.t*2.3);return [sp.x+w*1.2,sp.y+w*3.2];}
+    case 'seesaw':{const k=Math.sin(T*.9+d.x)*.5+.5,py=Math.round(d.y-12+(sp.sg*15)*(k-.5)*.34);return [sp.x,py+3];}
+    case 'carousel':{const a=st.a0-(T*.5+d.x);return [d.x+Math.cos(a)*9,d.y-7+Math.sin(a)*5+3];}
+    case 'slide':{
+      const p=Math.max(0,st.t-EN)/1.15;
+      if(p<.22)return [sp.x,sp.y-(p/.22)*17];
+      const i=Math.min(19,((p-.22)/.78)*19);return [d.x-2+i,d.y-24+i*.95+1];
+    }
+  }
+  return [sp.x,sp.y];
 }
 function seatTick(dt){
   P.moving=false;P.sprint=false;
@@ -176,68 +184,102 @@ function seatTick(dt){
   if(P.exhausted&&P.stam>Math.min(20,(P._scap||100)-8))P.exhausted=false;
   const d=sp.ref;
   if(d.type?!decorations.includes(d):(!P.inside||!P.inside.furn||!P.inside.furn.includes(d))){seatStand(true);return;}   // o movel ou brinquedo foi destruido
-  switch(sp.mode){
-    case 'swing':{const w=Math.sin(st.t*2.3);P.x=sp.x+w*1.2;P.y=sp.y+w*3.2;P.face=w>0?HP:HP;break;}
-    case 'seesaw':{const k=Math.sin(T*.9+d.x)*.5+.5,py=Math.round(d.y-12+(sp.sg*15)*(k-.5)*.34);P.x=sp.x;P.y=py+3;break;}
-    case 'carousel':{const a=st.a0-(T*.5+d.x);P.x=d.x+Math.cos(a)*9;P.y=d.y-7+Math.sin(a)*5+3;P.face=HP;break;}
-    case 'slide':{
-      const p=st.t/1.15;
-      if(p<.22){P.x=sp.x;P.y=sp.y-(p/.22)*17;}
-      else if(p<1){const i=((p-.22)/.78)*19;P.x=d.x-2+i;P.y=d.y-24+i*.95+1;}
-      else{seatStand(false);return;}
-      break;
-    }
-    default:{P.x=sp.x;P.y=sp.y;}
+  if(st.leaving){
+    const L=st.leaving;L.t+=dt;const k=Math.min(1,L.t/LV),e=ease(k);
+    P.x=L.fx+(L.tx-L.fx)*e;P.y=L.fy+(L.ty-L.fy)*e-Math.sin(k*Math.PI)*2.5;st.ph=1-k;
+    if(k>=1){P.sitting=null;P.x=L.tx;P.y=L.ty;}
+    return;
   }
-  /* barulho: o fliperama e a TV chamam zumbi (a cada poucos segundos) */
+  const tp=seatPos(st);
+  if(st.t<EN){   // desliza ate o lugar com um pulinho
+    const k=st.t/EN,e=ease(k);st.ph=k;
+    P.x=st.from.x+(tp[0]-st.from.x)*e;P.y=st.from.y+(tp[1]-st.from.y)*e-Math.sin(k*Math.PI)*3;
+    return;
+  }
+  st.ph=1;P.x=tp[0];P.y=tp[1];
+  if(sp.mode==='slide'&&st.t>EN+1.15){seatStand(false);return;}
+  /* mini-jogo abre depois de sentar */
+  if((st.kind==='pc'||st.kind==='arc')&&!st.opened&&st.t>EN+.1){st.opened=true;openMini(st.kind);}
+  /* barulho: o fliperama chama zumbi (a cada poucos segundos) */
   noiseT-=dt;
   if(noiseT<=0){
     if(st.kind==='arc'){makeNoise(P.x,P.y,120);noiseT=5;}
     else if(st.kind==='pc'){makeNoise(P.x,P.y,60);noiseT=6;}
-    else if(tvOnFor(P)){makeNoise(P.x,P.y,90);noiseT=7;}
     else noiseT=3;
   }
   if(st.kind==='pc'||st.kind==='arc'){
     for(const z of zombies)if(!z.dead&&Math.hypot(z.x-P.x,z.y-P.y)<80&&(!P.inside||bldAt(z.x,z.y)===P.inside)){toast('Zumbi perto!');seatStand(false);return;}
-    if(!miniOpen&&st.t>.6){seatStand(false);return;}   // fechou o mini-jogo: levanta
-  }else if(sp.mode==='sit'&&joy.active&&Math.hypot(joy.x,joy.y)>.45&&st.t>.25)seatStand(false);
-  else if((sp.mode==='swing'||sp.mode==='seesaw'||sp.mode==='carousel')&&joy.active&&Math.hypot(joy.x,joy.y)>.45&&st.t>.4)seatStand(false);
+    if(st.opened&&!miniOpen){seatStand(false);return;}   // fechou o mini-jogo: levanta
+  }else if(sp.mode==='sit'&&joy.active&&Math.hypot(joy.x,joy.y)>.45&&st.t>.5)seatStand(false);
+  else if((sp.mode==='swing'||sp.mode==='seesaw'||sp.mode==='carousel')&&joy.active&&Math.hypot(joy.x,joy.y)>.45&&st.t>.8)seatStand(false);
 }
 function seatHurt(){
   const st=P&&P.sitting;if(!st)return;
   if(st.S)seatStand(true);   // quem esta no tronco continua sentado ao levar dano (js/24)
 }
-
-/* ---------- TV ---------- */
-function tvOnFor(pl){   // jogador sentado num sofa de frente para uma TV do mesmo predio
-  const b=P&&P.inside;if(!b||!b.furn)return false;
-  const x=pl.x,y=pl.y,face=pl.face===undefined?0:pl.face;
-  for(const f of b.furn){
-    if(f.k!=='tv')continue;
-    if(tvFront(f,{x,y,face}))return true;
+/* pose desenhada pelo personagem (js/13): sentado ou de pe, posicao dos bracos e das pernas */
+function seatLook(pl){
+  const st=pl.sitting;if(!st)return {};
+  if(!st.S)return {sit:true};
+  const sp=st.S,m=sp.mode,k=sp.kind,ph=st.ph===undefined?1:st.ph;
+  const o={sit:ph>=.55&&k!=='arc'};
+  if(ph>=.3){
+    o.pose=(k==='pc'||k==='arc')?'type':m==='swing'?'up':(m==='seesaw'||m==='carousel')?'grip':m==='slide'?((st.t-EN)/1.15<.22?'grip':'up'):'rest';
+    if(m==='swing')o.kick=Math.cos(st.t*2.3);
+    else if(m==='seesaw')o.kick=Math.cos(T*.9+sp.ref.x)*sp.sg;
   }
-  return false;
+  return o;
 }
+function seatLookRemote(rp){
+  if(!rp.st)return {};
+  return rp.sta?{pose:'type'}:{sit:true,pose:'rest'};
+}
+/* ---------- cadeira do computador; TV ligada (barulho e desliga sozinha ao sair da casa) ---------- */
+function chairs(b){
+  if(!b||!b.furn)return;
+  for(const f of b.furn){
+    if(f.k!=='pcdesk')continue;
+    const s=seatsOfFurn(f)[0];if(!s)continue;
+    const x=Math.round(s.x),y=Math.round(s.y)+1,sd=f.s||'t';
+    R(x-5,y+5,10,1,'#15181e');R(x-1,y+3,2,3,'#3a4048');   // rodinhas e coluna
+    if(sd==='b')R(x-5,y-9,10,8,'#2a303a');
+    else if(sd==='l')R(x+3,y-8,3,8,'#2a303a');
+    else if(sd==='r')R(x-6,y-8,3,8,'#2a303a');
+    R(x-5,y-2,10,5,'#2e3440');R(x-5,y-2,10,2,'#4a5566');
+  }
+}
+function interTick(dt){
+  const b=P&&P.inside||null;
+  if(prevB&&prevB!==b&&prevB.furn)for(const f of prevB.furn)if(f.on)f.on=false;   // saiu da casa: a TV desliga
+  prevB=b;
+  if(!b||!b.furn)return;
+  for(const f of b.furn){
+    if(f.k!=='tv'||!f.on)continue;
+    f.onT=(f.onT||0)-dt;
+    if(f.onT<=0){f.onT=7;makeNoise(f.x+f.w/2,f.y+f.h/2,90);}
+  }
+}
+const tvOnAny=()=>!!(P&&P.inside&&P.inside.furn&&P.inside.furn.some(f=>f.k==='tv'&&f.on));
 
-/* ---------- brilho dos aparelhos ligados (so o que esta em uso; de noite aparece mais) ---------- */
+/* ---------- brilho dos aparelhos ligados (TV ligada, computador e fliperama em uso; de noite aparece mais) ---------- */
 function glow(b){
   if(!b||!b.furn)return;
   const ps=[];
-  if(P&&P.sitting&&P.inside===b)ps.push({x:P.x,y:P.y,face:P.face,mode:P.sitting.kind});
-  for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.st&&rp.alive!==false&&rp.x>=b.x&&rp.x<=b.x+b.w&&rp.y>=b.y&&rp.y<=b.y+b.h)ps.push({x:rp.x,y:rp.y,face:rp.face||0,mode:'sit'});}
-  if(!ps.length)return;
+  if(P&&P.sitting&&P.inside===b)ps.push({x:P.x,y:P.y});
+  for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.st&&rp.alive!==false&&rp.x>=b.x&&rp.x<=b.x+b.w&&rp.y>=b.y&&rp.y<=b.y+b.h)ps.push({x:rp.x,y:rp.y});}
   const fl=.85+.15*Math.sin(T*23)*Math.sin(T*7.3);
-  ctx.save();ctx.globalCompositeOperation='lighter';
+  let on=false;
   for(const f of b.furn){
     let col=null,rad=0;
-    if(f.k==='tv'&&ps.some(p=>tvFront(f,p))){col='70,130,220';rad=30;}
-    else if((f.k==='pcdesk'||f.k==='arcade')&&ps.some(p=>rectDist(f,p.x,p.y)<16)){col=f.k==='arcade'?'220,90,180':'60,200,130';rad=f.k==='arcade'?26:22;}
+    if(f.k==='tv'&&f.on){col='70,130,220';rad=34;}
+    else if((f.k==='pcdesk'||f.k==='arcade')&&ps.some(p=>rectDist(f,p.x,p.y)<24)){col=f.k==='arcade'?'220,90,180':'60,200,130';rad=f.k==='arcade'?26:22;}
     if(!col)continue;
+    if(!on){ctx.save();ctx.globalCompositeOperation='lighter';on=true;}
     const cx=f.x+f.w/2,cy=f.y+f.h+6,g=ctx.createRadialGradient(cx,cy,2,cx,cy,rad);
     g.addColorStop(0,'rgba('+col+','+(.22*fl).toFixed(3)+')');g.addColorStop(1,'rgba('+col+',0)');
     ctx.fillStyle=g;ctx.fillRect(cx-rad,cy-rad,rad*2,rad*2);
   }
-  ctx.restore();
+  if(on)ctx.restore();
 }
 
 /* ---------- mini-jogos ---------- */
@@ -361,5 +403,5 @@ function mines(){
 /* ---------- desenho dos lugares usados (assento ocupado nao precisa: o jogador ja e desenhado sentado) ---------- */
 window.interInstall=install;window.interPick=pick;window.interLabel=label;window.interUse=useSpot;window.interList=spotsNear;
 window.seatTick=seatTick;window.seatStand=seatStand;window.seatHurt=seatHurt;window.interGlow=glow;window.interMiniOpen=()=>miniOpen;
-window.interSeats=seatsOfDeco;window.interSeatsFurn=seatsOfFurn;window.interTvOn=tvOnFor;
+window.interSeats=seatsOfDeco;window.interSeatsFurn=seatsOfFurn;window.interTvOn=tvOnAny;window.interTick=interTick;window.seatLook=seatLook;window.seatLookRemote=seatLookRemote;window.interChairs=chairs;
 })();

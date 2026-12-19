@@ -1340,7 +1340,7 @@ window.camOrigin=camOrigin;
 /* aliado e o proprio jogador na ordem de profundidade (tambem usados por quem esta no alto do posto de vigia, arquivo 36) */
 function drawListRemote(rp){
   if(rp.alive!==false){
-    if(rp.sl)drawSleeper(rp.x,rp.y,rp.sl,remoteLook(rp));else human(rp.x,rp.y,rp.face||0,{...remoteLook(rp),vface:lookFace(rp),moving:rp.moving,sit:!!rp.st&&!rp.sta,anim:rp.anim||0,wpn:rp.kit?'kit':(rp.hold?null:(rp.weapon||'fists')),hold:rp.kit?null:(rp.hold||null),kit:rp.kit||null,swing:rp.swing||0,ph:punchHand(rp,rp.swing||0),flash:rp.flash||0});
+    if(rp.sl)drawSleeper(rp.x,rp.y,rp.sl,remoteLook(rp));else human(rp.x,rp.y,rp.face||0,{...remoteLook(rp),vface:lookFace(rp),moving:rp.moving,...seatLookRemote(rp),anim:rp.anim||0,wpn:rp.kit?'kit':(rp.hold?null:(rp.weapon||'fists')),hold:rp.kit?null:(rp.hold||null),kit:rp.kit||null,swing:rp.swing||0,ph:punchHand(rp,rp.swing||0),flash:rp.flash||0});
     const label=(rp.name||(rp.isHost?'HOST':'AMIGO')).toUpperCase().slice(0,12);
     ctx.font='bold 7px "Courier New",monospace';ctx.textAlign='center';
     ctx.fillStyle=ALLY_COL(rp);ctx.fillText(label,rp.x,rp.y-21);
@@ -1350,7 +1350,7 @@ function drawListRemote(rp){
   }
 }
 function drawListMe(){
-  if(P.sleeping)drawSleeper(P.x,P.y,P.sleeping,myLook());else human(P.x,P.y,P.face,{...myLook(),vface:lookFace(P),sprint:P.sprint,moving:P.moving,sit:!!P.sitting&&P.sitting.kind!=='arc',anim:P.walk,wpn:placeKit()?'kit':(P.hold?null:(P.tool||P.weapon)),hold:P.hold||null,kit:placeKit()||null,swing:P.swing,ph:punchHand(P,P.swing),flash:P.flash});drawEatBar();
+  if(P.sleeping)drawSleeper(P.x,P.y,P.sleeping,myLook());else human(P.x,P.y,P.face,{...myLook(),vface:lookFace(P),sprint:P.sprint,moving:P.moving,...seatLook(P),anim:P.walk,wpn:placeKit()?'kit':(P.hold?null:(P.tool||P.weapon)),hold:P.hold||null,kit:placeKit()||null,swing:P.swing,ph:punchHand(P,P.swing),flash:P.flash});drawEatBar();
   if(window.VOZREDE)VOZREDE.icone(null,P.x,P.y-21);
 }
 function drawTowerPerson(e){if(e.me)drawListMe();else drawListRemote(e.rp);}
@@ -1368,12 +1368,13 @@ function render(){
     ctx.setTransform(Z,0,0,Z,ox+sx,oy+sy);
     R(0,0,WW,WH,'#040604');
     drawInterior(b);
+    if(window.interChairs)interChairs(b);   // cadeira do computador (arquivo 72)
     // Draw remote players inside this building (skip if they are in a vehicle)
     for(const id in remotePlayers){
       const rp=remotePlayers[id];
       if(!rp || rp.alive===false || rp.inVehicle) continue;
       if(rp.x<b.x||rp.x>b.x+b.w||rp.y<b.y||rp.y>b.y+b.h||!seeIn(b,rp.x,rp.y)) continue;
-      if(rp.sl)drawSleeper(rp.x,rp.y,rp.sl,remoteLook(rp));else human(rp.x,rp.y,rp.face||0,{...remoteLook(rp),vface:lookFace(rp),moving:rp.moving,sit:!!rp.st&&!rp.sta,anim:rp.anim||0,wpn:rp.kit?'kit':(rp.hold?null:(rp.weapon||'fists')),hold:rp.kit?null:(rp.hold||null),kit:rp.kit||null,swing:rp.swing||0,ph:punchHand(rp,rp.swing||0),flash:rp.flash||0});
+      if(rp.sl)drawSleeper(rp.x,rp.y,rp.sl,remoteLook(rp));else human(rp.x,rp.y,rp.face||0,{...remoteLook(rp),vface:lookFace(rp),moving:rp.moving,...seatLookRemote(rp),anim:rp.anim||0,wpn:rp.kit?'kit':(rp.hold?null:(rp.weapon||'fists')),hold:rp.kit?null:(rp.hold||null),kit:rp.kit||null,swing:rp.swing||0,ph:punchHand(rp,rp.swing||0),flash:rp.flash||0});
       const label=(rp.name||(rp.isHost?'HOST':'AMIGO')).toUpperCase().slice(0,12);
       ctx.font='bold 7px "Courier New",monospace';ctx.textAlign='center';
       ctx.fillStyle=ALLY_COL(rp);ctx.fillText(label,rp.x,rp.y-21);
@@ -1383,7 +1384,7 @@ function render(){
     }
     for(const an of animals)if(!an.dead&&an.x>=b.x&&an.x<=b.x+b.w&&an.y>=b.y&&an.y<=b.y+b.h&&seeIn(b,an.x,an.y))drawAnimal(an);
     if(window.ghostLayer)ghostLayer(b,false);   // aparição atrás do jogador (arquivo 45)
-    if(P.sleeping)drawSleeper(P.x,P.y,P.sleeping,myLook());else human(P.x,P.y,P.face,{...myLook(),vface:lookFace(P),sprint:P.sprint,moving:P.moving,sit:!!P.sitting&&P.sitting.kind!=='arc',anim:P.walk,wpn:placeKit()?'kit':(P.hold?null:(P.tool||P.weapon)),hold:P.hold||null,kit:placeKit()||null,swing:P.swing,ph:punchHand(P,P.swing),flash:P.flash});drawEatBar();
+    if(P.sleeping)drawSleeper(P.x,P.y,P.sleeping,myLook());else human(P.x,P.y,P.face,{...myLook(),vface:lookFace(P),sprint:P.sprint,moving:P.moving,...seatLook(P),anim:P.walk,wpn:placeKit()?'kit':(P.hold?null:(P.tool||P.weapon)),hold:P.hold||null,kit:placeKit()||null,swing:P.swing,ph:punchHand(P,P.swing),flash:P.flash});drawEatBar();
     if(window.VOZREDE)VOZREDE.icone(null,P.x,P.y-21);
     for(const z of zombies)if(!z.dead&&z.x>=b.x&&z.x<=b.x+b.w&&z.y>=b.y&&z.y<=b.y+b.h&&seeIn(b,z.x,z.y)){
       human(z.x,z.y,z.face,{skin:z.hit>0?'#ffd0d0':z.skin,shirt:z.shirt,zv:z.si|0,moving:z.moving,anim:z.anim,zombie:true,gz:z,lunge:z.lunge>0,s:zombieScale(z),kind:z.kind,spitter:z.ranged,wind:z.windT>0,screamer:z.screams,crawler:z.crawler,brute:z.kind===2,boss:z.kind===3,yeti:z.kind===9,bloater:z.bloater||z.kind===7});
