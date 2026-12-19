@@ -13,7 +13,7 @@
    Modulo no padrao dos 18..24: IIFE + window.*  */
 (function(){
 const REACH=24,SIT_REGEN=40;
-const TYPES={bench:1,swing:1,seesaw:1,carousel:1,slide:1};
+const TYPES={bench:1};   // brinquedos das pracas (balanco, gangorra, carrossel, escorregador) ficaram de fora: o personagem atravessa o desenho (imagem unica)
 let deco=[],decoRef=null,decoLen=-1;
 const hsh=(a,b,c)=>{let x=(Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul(c|0,83492791))>>>0;x=Math.imul(x^(x>>>13),1274126177)>>>0;return((x^(x>>>16))>>>0)/4294967296;};
 
