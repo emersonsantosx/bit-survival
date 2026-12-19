@@ -874,7 +874,7 @@ function handleNetData(data,isHostSide,conn){
       if(!rp.sl){rp.slT=performance.now();if(P&&!P.sleeping&&!P.dead)toast(rp.name+' foi dormir. Deite-se também para passar a noite');}
       rp.sl={s:SLI[data.sl[0]|0]||'t',hx:clamp(data.sl[1],-20,20),hy:clamp(data.sl[2],-20,20),tent:!!data.sl[3]};
     }else rp.sl=null;
-    rp.st=data.st===1;
+    rp.st=data.st===1||data.st===2;rp.sta=data.st===2;
     rp.tw=data.tw===1||data.tw===2?data.tw:0;
     rp.dt=(Array.isArray(data.dt)&&data.dt.length===2&&data.dt.every(isFiniteNum))?[Math.round(data.dt[0]),Math.round(data.dt[1])]:null;   // no alto de uma torre de defesa (arquivo 70)
     rp.wp=(Array.isArray(data.wp)&&data.wp.length===2&&data.wp.every(isFiniteNum)&&data.wp[0]>=0&&data.wp[1]>=0&&data.wp[0]<=WW&&data.wp[1]<=WH)?data.wp:null;
@@ -1312,7 +1312,7 @@ function packMyPlayer(){
     hp:Math.round(P.hp),alive:!P.dead,inVehicle:!!P.inVehicle,skin:SKIN_SEL,pk:P.pack?1:0,lt:(P.torch&&P.flashOn&&!P.sleeping)?1:0,hold:P.hold||'',kt:placeKit(),fw:Object.keys(P.firearms||{}).filter(k=>P.firearms[k])};
   if(OBS.on&&!P.inside&&!P.inVehicle)p.ob=[Math.round(OBS.x),Math.round(OBS.y),OBS.glitch>0?1:0];
   if(GH.vis&&GH.b)p.gh=[GH.b.x|0,GH.b.y|0,Math.round(GH.x),Math.round(GH.y),GH.kill>0?1:0];
-  if(P.sitting)p.st=1;
+  if(P.sitting)p.st=P.sitting.kind==='arc'?2:1;   // 2 = de pe no fliperama
   if(P.tw)p.tw=P.tw;   // no alto do posto de vigia (arquivo 36)
   if(P.dt&&P._dtw)p.dt=[P._dtw.x,P._dtw.y];   // no alto de uma torre de defesa (arquivo 70)
   if(WP&&!WP.follow)p.wp=[Math.round(WP.x),Math.round(WP.y)];   // ponto marcado no mapa: os outros veem o simbolo

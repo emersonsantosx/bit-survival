@@ -444,6 +444,7 @@ function genWorld(seed) {
   if(window.shopsTheme)shopsTheme();   // lojas da cidade com interior do ramo (arquivo 37); gerador proprio, nao mexe no _rng
   if(window.homesTheme)homesTheme();   // casas, cabanas, celeiros, galpoes e bases com moveis por comodo (arquivo 38); gerador proprio
   if(window.civicTheme)civicTheme();   // igrejas e delegacias (arquivo 61); gerador proprio
+  if(window.interInstall)for(const b of blds)interInstall(b);   // algumas mesas viram computador e, na cidade, alguns armarios viram fliperama (arquivo 72); so um hash da posicao, nao mexe no _rng
   rebuildSolidGrid();
   try{gardensGen();}catch(e){console.warn('[hortas]',e);}
   try{wellsGen();}catch(e){console.warn('[pocos]',e);}

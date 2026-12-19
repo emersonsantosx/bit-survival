@@ -182,7 +182,7 @@ const FBREAK={
   fridge:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Geladeira'},stove:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Fogão'},fireplace:{tool:'pickaxe',hp:9,mat:[['stone',3,4]],n:'Lareira'},
   ksink:{tool:'pickaxe',hp:4,mat:[['stone',2,2]],n:'Pia'},sink:{tool:'pickaxe',hp:4,mat:[['stone',1,2]],n:'Pia'},
   toilet:{tool:'pickaxe',hp:4,mat:[['stone',2,2]],n:'Vaso'},tub:{tool:'pickaxe',hp:6,mat:[['stone',3,3]],n:'Banheira'},
-  desk:{tool:'axe',hp:5,mat:[['wood',2,3]],n:'Escrivaninha'},locker:{tool:'pickaxe',hp:4,mat:[['stone',2,2]],n:'Armário de aço'},
+  desk:{tool:'axe',hp:5,mat:[['wood',2,3]],n:'Escrivaninha'},pcdesk:{tool:'axe',hp:5,mat:[['wood',2,3]],n:'Computador'},arcade:{tool:'pickaxe',hp:6,mat:[['stone',2,3]],n:'Fliperama'},locker:{tool:'pickaxe',hp:4,mat:[['stone',2,2]],n:'Armário de aço'},
   medcab:{tool:'pickaxe',hp:4,mat:[['stone',2,2]],n:'Armário médico'},rack:{tool:'pickaxe',hp:5,mat:[['stone',2,3]],n:'Suporte de armas'},
   crate:{tool:'axe',hp:3,mat:[['wood',1,2]],n:'Caixote'},barrel:{tool:'axe',hp:3,mat:[['wood',1,2]],n:'Barril'},bench:{tool:'axe',hp:4,mat:[['wood',2,2]],n:'Banco'},
   workbench:{tool:'axe',hp:7,mat:[['wood',3,4]],n:'Bancada'},hay:{tool:'axe',hp:2,mat:[['cloth',1,1]],n:'Feno'},plant:{tool:'axe',hp:2,mat:[['wood',0,1]],n:'Planta'},
