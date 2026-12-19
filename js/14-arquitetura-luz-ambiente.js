@@ -597,6 +597,7 @@ function gradeRGB(h){
 const MAPTINT={forest:[226,246,216],snow:[220,234,255],desert:[255,234,196],city:[232,234,242]};
 const MAPWARM={forest:'255,160,70',snow:'255,170,160',desert:'255,115,45',city:'255,150,95'};
 function drawGrade(){
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   const c=gradeRGB(SUN.h);
   if(c[0]<251||c[1]<251||c[2]<251){
     ctx.globalCompositeOperation='multiply';
@@ -864,6 +865,7 @@ function drawFog(vx0,vx1,vy0,vy1){
       ctx.globalAlpha=Math.min(.7,fa*2.3*(.5+h*.5));ctx.drawImage(fogSp,cx-sz/2,cy-sz*.32,sz,sz*.64);
     }
   }
+  ctx.globalAlpha=1;
   if(city){   // veu fino em toda a tela: some a ponta da visao sem custo de iluminacao
     if(fa>.03){ctx.globalAlpha=Math.min(.22,fa*.2);ctx.fillStyle='#dfe6e6';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
     return;
