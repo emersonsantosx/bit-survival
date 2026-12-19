@@ -15,7 +15,7 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; SM-G990E) AppleWebKit/537.36 (KHTML,
   await pg.waitForTimeout(200);
   const uis = () => pg.evaluate(() => ({ UIS, css: +document.documentElement.style.getPropertyValue('--ui'), h: innerHeight }));
   const normal = await uis();
-  ok(normal.UIS > .95 && normal.UIS <= 1, 'sem teclado: escala ' + normal.UIS);
+  ok(normal.UIS === 1, 'sem teclado: escala ' + normal.UIS);
   await pg.evaluate(() => { document.getElementById('veh-hud').classList.remove('hide'); document.getElementById('chat-input').focus(); });
   await pg.setViewportSize({ width: 875, height: 190 }); await pg.waitForTimeout(300);
   const com = await uis();

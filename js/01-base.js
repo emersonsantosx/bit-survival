@@ -86,7 +86,8 @@ function applyUiScale(){
   if(digitando&&escalaBase&&vh<escalaBase.h*.8&&Math.abs(vw-escalaBase.w)<escalaBase.w*.1){ew=escalaBase.w;eh=escalaBase.h;tecladoAberto=true;}
   else escalaBase={w:vw,h:vh};
   document.body&&document.body.classList.toggle('teclado',tecladoAberto);
-  UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,Math.min(ew,eh)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
+  let rz=Math.min(ew,eh)/UI_REF;if(rz>=.98&&rz<1)rz=1;   // ate 2% abaixo da referencia (Samsung de 403 px): fica em 1, como era ate a 1.42.0; telas menores continuam encolhendo
+  UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,rz))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
   UIS=Math.round(UIS*CFG.ui*100)/100;   // ajuste do jogador (CONFIGURACOES > tamanho da interface)
   /* Teto pelo espaco visivel real: a referencia precisa de 700 px de largura e 308 de
      altura por unidade de escala; acima disso o ajuste do jogador e limitado para nada sair da tela. */
