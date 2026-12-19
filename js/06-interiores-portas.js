@@ -21,7 +21,7 @@ const WT=6, IWT=4, GAPW=26;
 const FURN={
   couch:[26,11,'along',0], tv:[14,8,'along',0], table:[20,13,'along',1], bed:[27,15,'perp',0], bed2:[27,28,'perp',0], wardrobe:[18,9,'along',1],
   nightstand:[9,9,'along',1], shelf:[24,8,'along',1], counter:[28,9,'along',1], fridge:[11,11,'along',1], stove:[11,11,'along',0], ksink:[26,10,'along',1],
-  desk:[22,12,'along',1], locker:[16,8,'along',1], crate:[11,11,'along',1], barrel:[9,9,'along',0], bench:[24,8,'along',0],
+  desk:[22,12,'along',1], pcdesk:[22,12,'along',1], arcade:[16,8,'along',0], locker:[16,8,'along',1], crate:[11,11,'along',1], barrel:[9,9,'along',0], bench:[24,8,'along',0],
   medbed:[26,14,'perp',0], medcab:[16,8,'along',1], bunk:[26,13,'perp',0], rack:[26,8,'along',1], workbench:[28,12,'along',1],
   hay:[14,12,'along',0], plant:[8,8,'along',0], toilet:[9,11,'along',0], sink:[12,9,'along',1], tub:[30,14,'along',0], bookcase:[24,8,'along',1], dresser:[20,9,'along',1], lamp:[6,6,'along',0], fireplace:[22,10,'along',0], pallet:[22,22,'free',1], aisle:[26,8,'free',1], meet:[44,16,'free',1]
 };
@@ -471,7 +471,7 @@ const FLOOT={
   bookcase:{cloth:1,food:1,water:1,bandage:1}, 'living:table':{food:3,water:4}, 'living:shelf':{food:2,water:3,bandage:1,seed:.8},
   'storage:crate':{wood:4,stone:3,food:3,water:2,ammo:1.5,arrows:1,seed:2}, 'storage:shelf':{food:5,water:5,bandage:1.5,medkit:.7,cloth:1,seed:1.8},
   'shop:shelf':{food:7,water:6,bandage:2,medkit:.5}, 'shop:aisle':{food:7,water:6,bandage:2}, 'shop:counter':{ammo:2,bandage:2,food:2,water:2,bat:.5}, 'shop:fridge':{water:8,food:3},
-  desk:{food:2,water:3,bandage:1.5,ammo:.25,cloth:1.5}, locker:{bandage:3,food:2,water:2,medkit:1,ammo:1.5,bat:1},
+  desk:{food:2,water:3,bandage:1.5,ammo:.25,cloth:1.5}, pcdesk:{food:2,water:3,bandage:1.5,ammo:.25,cloth:1.5,flashlight:.5,scrap:.5}, locker:{bandage:3,food:2,water:2,medkit:1,ammo:1.5,bat:1},
   'barracks:locker':{ammo:6,medkit:2.5,bandage:3.5,food:3,water:3,pistol:1},
   'armory:rack':{pistol:4,smg:3,shotgun:2.5,rifle:2,ammo:5}, 'armory:crate':{ammo:9,medkit:2,bandage:2,scrap:1.5,smg:.8,shotgun:.8}, 'armory:locker':{ammo:5,medkit:2,bandage:2,pistol:1.5},
   workbench:{axe:3,bat:2,scrap:3,stone:1,wood:3,ammo:1.5,arrows:1.5}, 'workshop:shelf':{wood:3,scrap:3,stone:1,ammo:1.5,bandage:1}, 'workshop:crate':{wood:2,scrap:3,stone:1,ammo:2,axe:1},

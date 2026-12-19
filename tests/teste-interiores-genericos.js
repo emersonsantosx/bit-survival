@@ -13,9 +13,9 @@ const { chromium } = require('playwright');
     window.requestAnimationFrame = () => 0; localStorage.clear();
     const TYPES = ['apartment', 'office', 'shop'];
     const SIG = { 'apartment:foyer': ['mailbox', 'stairs'], 'apartment:living': ['couch'], 'apartment:kitchen': ['stove'], 'apartment:bedroom': ['bed', 'bed2'], 'apartment:bathroom': ['toilet'], 'apartment:laundry': ['washer'],
-      'office:oreception': ['recdesk', 'seats'], 'office:openoffice': ['cubicle'], 'office:meeting': ['conftable', 'dinset', 'table', 'whiteboard'], 'office:boss': ['bossdesk', 'desk'], 'office:archive': ['filecab', 'server'], 'office:bathroom': ['toilet'],
+      'office:oreception': ['recdesk', 'seats'], 'office:openoffice': ['cubicle'], 'office:meeting': ['conftable', 'dinset', 'table', 'whiteboard'], 'office:boss': ['bossdesk', 'desk', 'pcdesk'], 'office:archive': ['filecab', 'server'], 'office:bathroom': ['toilet'],
       'shop:sh_grocery': ['checkout', 'drinks', 'produce'], 'shop:sh_hardware': ['toolwall', 'paint'], 'shop:sh_camping': ['huntrack', 'tentshow'], 'shop:sh_winter': ['skis', 'coatrack'], 'shop:sh_bazaar': ['shelf', 'bookcase', 'checkout'], 'shop:sh_emporium': ['waterjars', 'sacks'],
-      'shop:stock': ['shelf', 'boxstack', 'crate'], 'shop:shopoffice': ['desk', 'locker'] };
+      'shop:stock': ['shelf', 'boxstack', 'crate'], 'shop:shopoffice': ['desk', 'pcdesk', 'locker', 'arcade'] };
     const NEW = ['mailbox', 'stairs', 'cubicle', 'recdesk', 'conftable', 'bossdesk', 'printer', 'server', 'cooler', 'whiteboard', 'tentshow', 'paint', 'medbed'];
     const o = { sig: {}, vazios: 0, comodos: 0, passagem: 0, fora: 0, semFicha: [], inalcancavel: 0, itens: 0, predios: {}, quartos: 0, camas: 0, exames: 0, macas: 0, deLado: 0, ramos: {} };
     const go = (map, s) => { selectedMap = map; pendingSlot = 1; showScreen(null); newGame(); genWorld(s * 7919); };

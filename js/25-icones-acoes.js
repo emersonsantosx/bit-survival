@@ -53,6 +53,7 @@ function actionIcon(btnText,TG,P_){
       case'veh':return 'a_'+vk+'_in';
       case'pet':{const h=P_.hold;if(btnText==='ALIMENTAR'&&h&&ITEMS[h]&&ITEMS[h].e&&pxData(ITEMS[h].e))return ITEMS[h].e;return 'heart';}
       case'log':return 'a_log_sit';
+      case'spot':return TG.sp&&(TG.sp.kind==='tv'||TG.sp.kind==='pc'||TG.sp.kind==='arc')?'c_hand':'a_log_sit';
       case'bed':return 'a_bed_z';
       case'twf':return TG.f.k==='cot'?'a_bed_z':TG.f.k==='stove'?'c_flame':'a_chest_open';
       case'door':return TG.dr&&TG.dr.open?'a_door':'a_door_open';
@@ -65,6 +66,6 @@ function actionIcon(btnText,TG,P_){
   }
   return ({'ÁGUA':'drop',ASSAR:'c_flame'})[btnText]||'c_hand';
 }
-const ARIA={CARINHO:'Fazer carinho',ALIMENTAR:'Alimentar o bicho',ABRIR:'Abrir',SENTAR:'Sentar',LEVANTAR:'Levantar',ENTRAR:'Entrar no veículo',DORMIR:'Dormir',REVISTAR:'Revistar',PORTA:'Abrir porta','PORTÃO':'Abrir portão',FECHAR:'Fechar',COLHER:'Colher','ÁGUA':'Beber água',ASSAR:'Assar',RECOLHER:'Recolher a linha'};
+const ARIA={CARINHO:'Fazer carinho',ALIMENTAR:'Alimentar o bicho',ABRIR:'Abrir',SENTAR:'Sentar','BALANÇAR':'Balançar',BRINCAR:'Brincar',GIRAR:'Girar',ESCORREGAR:'Escorregar',ASSISTIR:'Assistir TV',USAR:'Usar o computador',JOGAR:'Jogar no fliperama',LEVANTAR:'Levantar',ENTRAR:'Entrar no veículo',DORMIR:'Dormir',REVISTAR:'Revistar',PORTA:'Abrir porta','PORTÃO':'Abrir portão',FECHAR:'Fechar',COLHER:'Colher','ÁGUA':'Beber água',ASSAR:'Assar',RECOLHER:'Recolher a linha'};
 window.actionIcon=actionIcon;window.ACTION_ARIA=ARIA;
 })();

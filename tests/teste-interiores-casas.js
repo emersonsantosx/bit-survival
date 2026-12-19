@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     const SIG = { 'house:living': ['couch'], 'house:kitchen': ['stove'], 'house:bedroom': ['bed', 'bed2'], 'house:bathroom': ['toilet'], 'house:laundry': ['washer', 'sink', 'shelf'], 'house:dining': ['dinset', 'table'],
       'cabin:living': ['couch', 'fireplace', 'huntrack'], 'cabin:kitchen': ['stove'], 'cabin:bedroom': ['bed', 'bed2'], 'cabin:bathroom': ['toilet'],
       'barn:barnhall': ['tractor', 'haystack'], 'barn:stall': ['trough', 'stallrail'], 'barn:hayroom': ['haystack'], 'barn:tack': ['toolwall', 'saddle'], 'barn:feed': ['sacks'],
-      'warehouse:dock': ['forklift', 'prack', 'boxstack'], 'warehouse:hall': ['prack'], 'warehouse:office': ['desk'], 'warehouse:bathroom': ['toilet'], 'warehouse:breakroom': ['locker', 'dinset', 'vending'],
+      'warehouse:dock': ['forklift', 'prack', 'boxstack'], 'warehouse:hall': ['prack'], 'warehouse:office': ['desk', 'pcdesk'], 'warehouse:bathroom': ['toilet'], 'warehouse:breakroom': ['locker', 'arcade', 'dinset', 'vending'],
       'mil:command': ['maptable', 'radio'], 'mil:barracks': ['bunk'], 'mil:armory': ['rack'], 'mil:mess': ['messtable', 'stove'], 'mil:infirmary': ['medbed', 'medcab'], 'mil:bathroom': ['toilet', 'shower'] };
     const NEW = ['dinset', 'ctable', 'armchair', 'washer', 'shower', 'toybox', 'coatrack', 'woodpile', 'heater', 'skis', 'trunk', 'huntrack', 'waterjars', 'lowtable', 'fan', 'bike', 'tractor', 'haystack', 'trough', 'stallrail', 'sacks', 'toolwall',
       'saddle', 'milkcans', 'wheelbarrow', 'prack', 'forklift', 'boxstack', 'drums', 'filecab', 'loadcart', 'footlocker', 'ammobox', 'maptable', 'radio', 'messtable', 'sandbags', 'generator'];
