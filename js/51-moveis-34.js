@@ -295,6 +295,27 @@ desk(K){
   screen(K,3,2,9,8,14);
 },
 meet(K){slabTable(K,8,'#6a4630','#3e281a',T=>{T(3,3,K.len-6,1,'#8a6248');for(let i=6;i<K.len-6;i+=10)T(i,(K.dep>>1)-1,5,4,'#e8e4d8');});},
+/* computador de mesa (js/72): mesa com torre bege, monitor de tela verde, teclado e mouse. Mesmo tamanho da mesa que ele substitui */
+pcdesk(K){
+  const L=K.len,D=K.dep;
+  K.box(1,1,3,D-2,0,6,'#5a4228');K.box(L-8,1,7,D-2,0,6,'#6a4e30',{face:F=>{if(F.kind==='front')drawers(1,2,'#d8b860')(F);}});
+  K.box(0,0,L,D,6,8,'#6a4e30',{top:'#8a6a46',t:T=>{T(4,D-4,8,2,'#c8ccd0');T(4,D-4,8,1,'#e8ecf0');T(14,D-4,2,2,'#d8d4c8');}});   // teclado e mouse
+  K.box(L-7,1,5,Math.max(3,D-4),8,17,'#cfc9b8',{top:'#e8e2d0',front:'#b8b2a0',face:F=>{if(F.kind==='front'){F(1,1,F.w-2,1,'#7a766a');F(F.w>>1,F.h-3,1,1,'#3ac060');}}});   // torre
+  K.box(6,1,3,2,8,10,'#4a4e54');
+  screen(K,2,0,11,9,18,'#1c2026','#1f7a52');
+},
+arcade(K){   // fliperama: gabinete azul-escuro com letreiro, tela, painel de botoes e moedeiro
+  const L=K.len,D=K.dep;
+  K.box(0,0,L,D,0,21,'#2a2f6a',{top:'#4a52a8',front:'#222658',face:F=>{
+    if(F.kind==='front'){
+      F(1,1,F.w-2,3,'#e8c040');F(2,2,F.w-4,1,'#fff0a0');                                   // letreiro
+      F(2,5,F.w-4,8,'#0c1018');F(3,6,F.w-6,6,'#2a6ab0');F(4,7,2,1,'#a8d8ff');F(F.w-6,9,2,2,'#e84a6a');F((F.w>>1)-1,10,3,1,'#60e890');   // tela com figuras
+      F(1,14,F.w-2,2,'#8a2a6a');F(3,14,1,1,'#fff');F(6,14,1,1,'#f0d040');F(F.w-5,14,1,1,'#60d0f0');F(F.w-3,14,1,1,'#f06a6a');         // painel de botoes
+      F(F.w-5,17,3,2,'#c8a040');F(2,17,F.w-9,3,'#181c44');                                 // moedeiro e porta
+    }else if(F.kind==='side'){F(2,2,F.w-4,3,'#e8c040');F(2,6,F.w-4,Math.max(1,F.h-8),'#c83a8a');F(3,8,F.w-6,2,'#f080c0');}
+    else F(2,2,F.w-4,F.h-4,'rgba(0,0,0,.25)');
+  }});
+},
 locker(K){
   const n=Math.max(2,Math.round(K.f.w/6));
   cabinet(K,16,'#5a7690',F=>{for(let i=1;i<n;i++)F(Math.round(F.w*i/n),0,1,F.h,'#2c3c50');for(let i=0;i<n;i++){const x=Math.round(F.w*(i+.5)/n);F(x-1,2,3,1,'#2c3c50');F(x-1,4,3,1,'#2c3c50');F(x+1,F.h>>1,1,2,'#c8ced4');}},

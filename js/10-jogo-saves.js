@@ -644,6 +644,7 @@ function pickTarget(){
   {const dn=window.defNear&&!P.inside&&defNear();if(dn)add({k:'deftw',d:dn.d,b:0,dn},dn.t.x,dn.t.y,'T'+dn.t.x+','+dn.t.y);}
   {const wl=window.wellNearby&&!P.inside&&wellNearby();if(wl)add({k:'well',d:Math.max(0,Math.hypot(wl.x-P.x,wl.y-P.y)-P.r-10),b:0,wl},wl.x,wl.y,'w'+wl.x+','+wl.y);}
   {const lg=window.logNearby&&!P.inside&&!P.sitting&&logNearby();if(lg)add({k:'log',d:Math.max(0,logDist(lg,P.x,P.y)-P.r),b:2,lg},lg.x,lg.y,'l'+lg.x+','+lg.y);}
+  {const sp=window.interPick&&interPick();if(sp)add({k:'spot',d:Math.max(0,sp.dist-P.r),b:sp.kind==='tv'?2:1,sp},sp.x,sp.y,'s'+sp.key);}
   for(const q of plotCands())add(q,q.px,q.py,q.key);
   for(const q of fruitCands())add(q,q.px,q.py,q.key);
   for(const q of doorCands())add({k:'door',d:q.ed,b:-3,dr:q.dr},q.px,q.py,'d'+q.dr.bi+'.'+q.dr.di);
@@ -889,6 +890,7 @@ function pickup(){
   if(TG&&TG.k==='deftw'){defUp(TG.dn.t);return;}
   if(TG&&TG.k==='well'){wellUse(TG.wl);return;}
   if(TG&&TG.k==='log'){logSit(TG.lg);return;}
+  if(TG&&TG.k==='spot'){interUse(TG.sp);return;}
   if(TG&&TG.k==='plot'){plotDo(TG);return;}
   if(TG&&TG.k==='fruit'){fruitPick(TG.o);return;}
   if(TG&&TG.k==='door'){setDoor(TG.dr,TG.dr.open?0:1);return;}
@@ -1046,6 +1048,7 @@ function hurt(n,bleedChance){
   if(P.inVehicle&&vehKind(P.inVehicle)==='car')return; // carro fechado protege; veiculo aberto expoe o motorista
   if(P._grace>0)return; // acabou de reconectar
   if(P.sleeping)wakeUp(true);
+  if(P.sitting&&window.seatHurt)seatHurt();   // levar dano levanta (banco, sofa, brinquedo, mini-jogo)
   if(EAT){EAT=null;eatLock=true;}
   P.hp-=n;flash=.45;shake=4;
   vibra(n>=25?[30,25,45]:n>=10?24:13);   // dano forte vibra mais

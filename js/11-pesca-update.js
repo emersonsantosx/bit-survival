@@ -1519,6 +1519,7 @@ function updateHud(force){
   else if(TG&&TG.k==='deftwd'){btnText='DESCER';}
   else if(TG&&TG.k==='well'){btnText='ÁGUA';}
   else if(TG&&TG.k==='log'){btnText='SENTAR';}
+  else if(TG&&TG.k==='spot'){btnText=interLabel(TG.sp);}
   else if(TG&&TG.k==='door'){btnText=TG.dr.open?'FECHAR':'PORTA';}
   else if(TG&&TG.k==='fgate'){btnText=TG.f.o?'FECHAR':TG.f.g===3?'PORTA':'PORTÃO';}
   else if(TG&&TG.k==='plot'){btnText=TG.act;}

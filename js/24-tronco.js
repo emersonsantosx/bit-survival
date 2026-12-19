@@ -101,6 +101,7 @@ function logSit(L){
 function standOk(x,y){return !solidPoint(x,y,P.r||5)&&!pointInLake(x,y)&&!(window.wallBlocks&&P.sitting&&wallBlocks(P.sitting.sx,P.sitting.sy,x,y));}
 function logStand(quiet){
   const st=P&&P.sitting;if(!st)return;
+  if(st.S){seatStand(quiet);return;}   // banco, sofa, brinquedo, computador, fliperama (js/72)
   const L=st.L;P.sitting=null;
   const o=L.a==='h'?[[st.sx,L.y+13],[st.sx,L.y-16],[L.x-HALF-12,L.y],[L.x+HALF+12,L.y]]:[[L.x+14,st.sy],[L.x-14,st.sy],[L.x,L.y-HALF-12],[L.x,L.y+HALF+14]];
   const front=L.a==='h'?(Math.sin(P.face)>=0?0:1):(Math.cos(P.face)>=0?0:1);   // levanta para o lado em que estava olhando
@@ -110,6 +111,7 @@ function logStand(quiet){
 }
 function sitTick(dt){
   P.moving=false;P.sprint=false;
+  if(P.sitting.S){seatTick(dt);return;}
   const st=P.sitting;st.t+=dt;
   if(!logs.includes(st.L)){P.sitting=null;return;}   // o tronco sumiu (mundo recarregado)
   survivalTick(dt);
