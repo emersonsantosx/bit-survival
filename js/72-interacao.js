@@ -83,6 +83,10 @@ function spotsNear(){
   if(!P.inside){
     for(const d of decoList()){
       if(Math.abs(d.x-P.x)>48||Math.abs(d.y-P.y)>48)continue;
+      if(d.type==='bench'){   // so senta pelo lado aberto do banco (o encosto fica atras): de costas para ele nao ha o que sentar
+        const f=seatsOfDeco(d)[0].face,px=P.x-d.x,py=P.y-(d.y-3);
+        if(px*Math.cos(f)+py*Math.sin(f)<-3)continue;
+      }
       for(const s of seatsOfDeco(d)){
         const dist=Math.hypot(s.x-P.x,s.y-P.y);
         if(dist>REACH)continue;

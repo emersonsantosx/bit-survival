@@ -43,6 +43,9 @@ const abre = async (b, mapa) => {
     try { render(); o.desenhaSentado = true; } catch (e) { o.desenhaSentado = false; o.renErr = e.message; }
     // o outro lugar do banco fica livre; o botao levanta
     pickup(); tick(10); o.levantou = !P.sitting; o.fora = !solidPoint(P.x, P.y, P.r || 5);
+    // pelas costas do banco (lado do encosto) nao ha o que sentar
+    P.sitting = null; P.x = bench.x; P.y = bench.y - 12; o.costasSemPonto = !interList().some(q => q.ref === bench);
+    P.x = bench.x - 6; P.y = bench.y + 10;
     // dano levanta
     use(); tick(10); o.sentou2 = !!P.sitting; hurt(3); o.danoLevanta = !P.sitting;
     // lugar ocupado por outro jogador
@@ -146,6 +149,7 @@ const abre = async (b, mapa) => {
   ok(r.folego, 'sentado o folego volta');
   ok(r.desenhaSentado && !r.updErr, 'desenho e atualizacao sentado sem erro (' + (r.renErr || r.updErr || '') + ')');
   ok(r.levantou && r.fora, 'o botao levanta e o jogador sai em lugar livre');
+  ok(r.costasSemPonto, 'banco: pelas costas (lado do encosto) nao oferece SENTAR');
   ok(r.sentou2 && r.danoLevanta, 'levar dano levanta');
   ok(r.ocupado, 'lugar ocupado por outro jogador e pulado');
   for (const ty of ['swing', 'seesaw', 'carousel', 'slide']) { const q = r.brinq[ty]; ok(q && q.ok1, ty + ': o jogador sobe no brinquedo' + (q && q.ok1 ? '' : ' (' + JSON.stringify(q) + ')')); }
