@@ -57,7 +57,7 @@ let mmDrawT=0;
    e os antigos @media de altura/largura viraram classes no <html> (land, hle520, wle560...) calculadas com a tela JA dividida por UIS,
    entao um aparelho maior cai no mesmo layout que o S21. HU = pixels de canvas por "px de referencia" (para marcadores desenhados no canvas). */
 const UI_REF=411,UI_MAX=1.6,MQ_H=[340,350,360,380,420,430,520],MQ_W=[420,560,700];
-let UIS=1,HU=1;
+let UIS=1,HU=1,escalaBase=null;
 function uiClasses(iw,ih,u){
   const eh=ih/u,ew=iw/u,c=[iw>ih?'land':'port'];
   for(const n of MQ_H)if(eh<=n)c.push('hle'+n);
@@ -79,11 +79,17 @@ function applyUiScale(){
   const vw=Math.min(vv&&vv.width>0?vv.width:iw,iw/vs),vh=Math.min(vv&&vv.height>0?vv.height:ih,ih/vs);
   const vl=vv?vv.offsetLeft||0:0,vt=vv?vv.offsetTop||0:0;
   let coarse=true;try{coarse=window.matchMedia('(pointer:coarse)').matches||window.matchMedia('(hover:none)').matches;}catch(e){}
-  UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,Math.min(vw,vh)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
+  /* Teclado aberto (campo de texto com foco e a area visivel bem mais baixa que a de antes): o tamanho da interface NAO acompanha a altura que sobrou.
+     Sem isso, abrir o chat derrubava a escala de 0,98 para 0,62 e tudo ficava minusculo (a escala proporcional da 1.43.x passou a ler a altura). */
+  const ae=document.activeElement,digitando=!!ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA');
+  let ew=vw,eh=vh;
+  if(digitando&&escalaBase&&vh<escalaBase.h*.8&&Math.abs(vw-escalaBase.w)<escalaBase.w*.1){ew=escalaBase.w;eh=escalaBase.h;}
+  else escalaBase={w:vw,h:vh};
+  UIS=coarse?Math.round(Math.max(.72,Math.min(UI_MAX,Math.min(ew,eh)/UI_REF))*100)/100:Math.round(Math.max(1,Math.min(1.5,ih/820))*100)/100;   // computador: cresce com a altura da janela (1080p = 1.3)
   UIS=Math.round(UIS*CFG.ui*100)/100;   // ajuste do jogador (CONFIGURACOES > tamanho da interface)
   /* Teto pelo espaco visivel real: a referencia precisa de 700 px de largura e 308 de
      altura por unidade de escala; acima disso o ajuste do jogador e limitado para nada sair da tela. */
-  if(coarse)UIS=Math.round(Math.min(UIS,vw/700,vh/308)*100)/100;
+  if(coarse)UIS=Math.round(Math.min(UIS,ew/700,eh/308)*100)/100;
   try{
     const el=document.documentElement,keep=el.className.split(/\s+/).filter(x=>x&&!/^(land|port|hle\d+|wle\d+)$/.test(x));
     el.className=keep.concat(uiClasses(vw,vh,UIS)).join(' ');
