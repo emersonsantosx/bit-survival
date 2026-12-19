@@ -797,3 +797,6 @@ body.kbm #pauseKeys{display:block}
 .screen .card>*,.news-card>*,.priv-card>*{min-width:0;max-width:100%}
 #bigmap .bmbox{max-width:100%;max-height:100%}
 #bmc{max-width:calc(var(--vvw,100vw) - calc(120px*var(--ui,1)));max-height:calc(var(--vvh,100vh) - calc(70px*var(--ui,1)))}
+
+/* teclado aberto no chat: a janela fica baixa demais para o HUD e os controles, entao somem enquanto digita */
+body.teclado #hud{visibility:hidden}
