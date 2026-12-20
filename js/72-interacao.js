@@ -63,16 +63,18 @@ function seatsOfFurn(f){
       out.push(hz?{x:f.x+u,y:s==='t'?f.y+dep:f.y+dep,face:AWAY[s],i}:{x:s==='l'?f.x+dep:f.x+dep,y:f.y+u,face:AWAY[s],i});
     }
   }else if(f.k==='pcdesk'||f.k==='arcade'){   // de pe/sentado na frente do movel, olhando para ele
-    const o=f.k==='pcdesk'?14:20;
-    if(s==='t')out.push({x:f.x+(f.k==='pcdesk'?f.w*.3:f.w/2),y:f.y+f.h+o-4,face:-HP,i:0});
-    else if(s==='b')out.push({x:f.x+(f.k==='pcdesk'?f.w*.3:f.w/2),y:f.y-o+3,face:HP,i:0});
-    else if(s==='l')out.push({x:f.x+f.w+o-4,y:f.y+(f.k==='pcdesk'?f.h*.3:f.h/2),face:Math.PI,i:0});
-    else out.push({x:f.x-o+4,y:f.y+(f.k==='pcdesk'?f.h*.3:f.h/2),face:0,i:0});
+    const o=f.k==='pcdesk'?14:20,fr=f.k==='pcdesk'?[.3]:[.3,.7];   // fliperama: dois lugares lado a lado (o Pong tem partida para dois)
+    fr.forEach((q,i)=>{
+      if(s==='t')out.push({x:f.x+f.w*q,y:f.y+f.h+o-4,face:-HP,i});
+      else if(s==='b')out.push({x:f.x+f.w*q,y:f.y-o+3,face:HP,i});
+      else if(s==='l')out.push({x:f.x+f.w+o-4,y:f.y+f.h*q,face:Math.PI,i});
+      else out.push({x:f.x-o+4,y:f.y+f.h*q,face:0,i});
+    });
   }
   return out;
 }
 function taken(x,y){
-  for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.st&&rp.alive!==false&&Math.hypot(rp.x-x,rp.y-y)<9)return true;}
+  for(const id in remotePlayers){const rp=remotePlayers[id];if(rp&&rp.st&&rp.alive!==false&&Math.hypot(rp.x-x,rp.y-y)<6)return true;}
   return false;
 }
 const rectDist=(f,x,y)=>Math.hypot(Math.max(f.x-x,0,x-f.x-f.w),Math.max(f.y-y,0,y-f.y-f.h));
@@ -295,7 +297,7 @@ function css(){
    +'#mini .mbox{background:#14171f;border:3px solid #4a5068;box-shadow:0 0 0 3px #0a0c12;padding:10px;max-width:96vw;max-height:96vh;display:flex;flex-direction:column;align-items:center;gap:8px}'
    +'#mini .mt{font-size:10px;color:#e8c040;letter-spacing:1px}#mini .ms{font-size:9px;min-height:12px}'
    +'#mini canvas{image-rendering:pixelated;background:#0c1018;border:2px solid #2a6ab0;touch-action:none}'
-   +'#mini .mrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#mini .mside{display:flex;gap:14px;align-items:center}#mini .dp{display:grid;grid-template-columns:repeat(3,42px);gap:4px}#mini .dp button{padding:0;height:42px;min-width:0}'
+   +'#mini .mrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#mini .pm{display:flex;flex-direction:column;gap:8px;min-width:200px}#mini .pv{display:flex;flex-direction:column;gap:10px}#mini .pv button{width:48px;height:70px}#mini .mside{display:flex;gap:14px;align-items:center}#mini .dp{display:grid;grid-template-columns:repeat(3,42px);gap:4px}#mini .dp button{padding:0;height:42px;min-width:0}'
    +'#mini button{font-family:inherit;font-size:9px;color:#e8e4d8;background:#2a2f44;border:2px solid #5a6080;padding:8px 10px;min-width:38px;touch-action:manipulation}'
    +'#mini button:active{background:#46506e}#mini .mg{display:grid;gap:2px}#mini .mg button{padding:0;width:24px;height:24px;min-width:0;font-size:9px;background:#3a4258}'
    +'#mini .mg button.o{background:#1a1e2a;border-color:#2a3040}#mini .mg button.m{background:#8a2a2a}';
@@ -318,9 +320,19 @@ function giveXp(){
 }
 function openMini(kind){
   if(miniOpen)return;miniOpen=true;
-  if(kind==='arc')snake();else mines();
+  if(kind==='arc')arcMenu();else mines();
+}
+function arcMenu(){   // o fliperama tem mais de um jogo
+  if(window.pongClose)pongClose();
+  box('FLIPERAMA','<div class="pm"><button id="ma1">COBRINHA</button><button id="ma2">PONG</button></div>');
+  if(keyH)window.removeEventListener('keydown',keyH,true);
+  keyH=e=>{if(e.code==='Escape'){closeMini();e.preventDefault();e.stopPropagation();}};
+  window.addEventListener('keydown',keyH,true);
+  ov.querySelector('#ma1').onclick=snake;
+  ov.querySelector('#ma2').onclick=()=>{if(window.pongOpen)pongOpen();};
 }
 function closeMini(silent){
+  if(window.pongClose)pongClose();
   if(rafId){cancelAnimationFrame(rafId);rafId=0;}
   if(keyH){window.removeEventListener('keydown',keyH,true);keyH=null;}
   gameEnd=null;
@@ -338,6 +350,7 @@ function snake(){
   const place=()=>{do{food=[Math.floor(Math.random()*N),Math.floor(Math.random()*N)];}while(body.some(s=>s[0]===food[0]&&s[1]===food[1]));};
   const turn=d=>{const v={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[d];if(v&&(v[0]!==-dir[0]||v[1]!==-dir[1])){nd=v;if(!started){started=true;say('PONTOS: 0');}}};
   ov.querySelectorAll('button[data-d]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();turn(b.dataset.d);};});
+  if(keyH)window.removeEventListener('keydown',keyH,true);
   keyH=e=>{
     const m={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',KeyW:'u',KeyS:'d',KeyA:'l',KeyD:'r'}[e.code];
     if(m){turn(m);e.preventDefault();e.stopPropagation();}
@@ -405,6 +418,7 @@ function mines(){
 }
 
 /* ---------- desenho dos lugares usados (assento ocupado nao precisa: o jogador ja e desenhado sentado) ---------- */
+window.miniApi={box:(t,h)=>box(t,h),say,xp:giveXp,close:()=>closeMini(),menu:arcMenu};
 window.interInstall=install;window.interPick=pick;window.interLabel=label;window.interUse=useSpot;window.interList=spotsNear;
 window.seatTick=seatTick;window.seatStand=seatStand;window.seatHurt=seatHurt;window.interGlow=glow;window.interMiniOpen=()=>miniOpen;
 window.interSeats=seatsOfDeco;window.interSeatsFurn=seatsOfFurn;window.interTvOn=tvOnAny;window.interTick=interTick;window.seatLook=seatLook;window.seatLookRemote=seatLookRemote;window.interChairs=chairs;
