@@ -33,7 +33,7 @@ for(const k in SHOPFL)FLOORS['sh_'+k]=FLOORS['sh_'+k+'2']=SHOPFL[k];
 
 /* ---------- apartamento ---------- */
 ROOMS.foyer=({r,put,beside,A,B,C,D,corners,map})=>{
-  const st_=put(r,'stairs',['t','l','r'],0)||put(r,'stairs',['t','l','r','b'],0,22);
+  const st_=null;   // sem escada: nao levava a lugar nenhum
   const m=put(r,'mailbox',[st_&&st_.s==='l'?'r':'l','t','r'],.3)||put(r,'mailbox',['r','t','b'],.5,16);mat(r,m,8,1,'mat');
   put(r,'recdesk',['r','t','l'],.7,24);put(r,'bench',['b',A,B],.9);
   if(map==='city')put(r,'bike',['b',C,D],.05);

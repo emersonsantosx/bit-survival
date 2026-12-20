@@ -32,52 +32,13 @@ const abre = async (b, mapa) => {
     const tick = (n, dt = .05) => { for (let i = 0; i < n; i++) { try { update(dt); } catch (e) { o.updErr = e.message; return; } } };
     const near = (d) => { P.x = d.x; P.y = d.y + 16; P.face = -Math.PI / 2; P.inside = null; P.sitting = null; };
     const use = () => { const t = pickTarget(); o.last = t && t.k; if (t && t.k === 'spot') { pickup(); return t; } return null; };
-    // ---------- banco ----------
-    const bench = decorations.find(d => d.type === 'bench' && (!d.dir || d.dir === 's'));
-    o.temBanco = !!bench; if (!bench) return o;
-    near(bench); P.x = bench.x - 6; P.y = bench.y + 10;
-    zombies.length = 0; rebuildSolidGrid();
-    let t = pickTarget(); o.alvo = t && t.k; o.botao = t && t.k === 'spot' ? interLabel(t.sp) : null;
-    use(); tick(10); o.sentou = !!(P.sitting && P.sitting.S); o.noBanco = P.sitting && Math.hypot(P.x - (bench.x - 6), P.y - (bench.y - 3)) < 2;
-    const s0 = P.stam; tick(20); o.folego = P.stam > s0 + 10; o.parado = P.sitting && Math.hypot(P.x - (bench.x - 6), P.y - (bench.y - 3)) < 2;
-    try { render(); o.desenhaSentado = true; } catch (e) { o.desenhaSentado = false; o.renErr = e.message; }
-    // o outro lugar do banco fica livre; o botao levanta
-    pickup(); tick(10); o.levantou = !P.sitting; o.fora = !solidPoint(P.x, P.y, P.r || 5);
-    // pelas costas do banco (lado do encosto) nao ha o que sentar
-    P.sitting = null; P.x = bench.x; P.y = bench.y - 12; o.costasSemPonto = !interList().some(q => q.ref === bench);
-    P.x = bench.x - 6; P.y = bench.y + 10;
-    // dano levanta
-    use(); tick(10); o.sentou2 = !!P.sitting; hurt(3); o.danoLevanta = !P.sitting;
-    // lugar ocupado por outro jogador
-    remotePlayers.zz = { id: 'zz', x: bench.x - 6, y: bench.y - 3, st: 1, alive: true, hp: 100 };
-    near(bench); P.x = bench.x - 6; P.y = bench.y + 10; tick(1);
-    const l = interList(); o.ocupado = interPick() && interPick().i === 1; o.listaSem = l.length >= 1;
-    delete remotePlayers.zz;
-    // brinquedos das pracas nao tem interacao (o personagem atravessaria o desenho)
-    o.semBrinquedo = ['swing', 'seesaw', 'carousel', 'slide'].every(ty => { const d = decorations.find(q => q.type === ty); if (!d) return true; P.sitting = null; P.inside = null; P.x = d.x; P.y = d.y + 6; return !interList().some(q => q.ref === d); });
+    // ---------- ao ar livre: banco e brinquedos nao tem interacao ----------
+    o.semFora = ['bench', 'swing', 'seesaw', 'carousel', 'slide'].every(ty => { const d = decorations.find(q => q.type === ty); if (!d) return true; P.sitting = null; P.inside = null; P.x = d.x; P.y = d.y + 8; return !interList().length && !(pickTarget() && pickTarget().k === 'spot'); });
     // ---------- dentro de casa: sofa, TV, computador, fliperama ----------
     P.sitting = null;
     const achar = k => { for (const q of blds) { const f = q.furn.find(z => z.k === k); if (f) return { b: q, f }; } return null; };
-    const sofa = achar('couch'); o.temSofa = !!sofa;
-    if (sofa) {
-      const { b: bl, f } = sofa; P.inside = bl; const ss = interSeatsFurn(f); o.sofaLugares = ss.length;
-      P.x = ss[0].x; P.y = ss[0].y + (f.s === 't' ? 10 : f.s === 'b' ? -10 : 0); P.x += f.s === 'l' ? 10 : f.s === 'r' ? -10 : 0;
-      const c = interList().find(q => q.ref === f); o.sofaPonto = !!c;
-      if (c) { interUse(c); tick(10); o.sentouSofa = !!P.sitting; try { render(); o.desenhaSofa = true; } catch (e) { o.desenhaSofa = false; o.renErr2 = e.message; } if (P.sitting) pickup(); tick(10); o.levantouSofa = !P.sitting; }
-      // TV de frente para o sofa
-      const tv = { k: 'tv', x: 0, y: 0, w: 14, h: 8, s: f.s };
-      const s0 = ss[0], dist = 50; tv.x = s0.x + Math.cos(s0.face) * dist - 7; tv.y = s0.y + Math.sin(s0.face) * dist - 4;
-      bl.furn.push(tv); P.sitting = null; P.x = tv.x + 7; P.y = tv.y + 14;
-      const ct = interList().find(q => q.ref === tv); o.tvPonto = !!ct && interLabel(ct) === 'LIGAR';
-      if (ct) {
-        interUse(ct); o.tvLigou = !!interTvOn() && !P.sitting && interLabel(interList().find(q => q.ref === tv)) === 'DESLIGAR';
-        tick(5); try { render(); o.tvDesenha = true; } catch (e) { o.tvDesenha = false; o.renErr3 = e.message; }
-        interUse(interList().find(q => q.ref === tv)); o.tvDesligou = !interTvOn();
-        interUse(interList().find(q => q.ref === tv)); P.inside = null; tick(2); o.tvSaiu = !interTvOn() && !tv.on;
-        P.inside = bl;
-      }
-      bl.furn.splice(bl.furn.indexOf(tv), 1);
-    }
+    // sofa e TV tambem nao tem interacao
+    o.semSofaTv = ['couch', 'tv'].every(k => { const a = achar(k); if (!a) return true; P.inside = a.b; P.sitting = null; P.x = a.f.x + a.f.w / 2; P.y = a.f.y + a.f.h + 6; return !interList().length; });
     for (const k of ['pcdesk', 'arcade']) {
       const a = achar(k); if (!a) { o[k] = null; continue; }
       const { b: bl, f } = a; P.inside = bl; P.sitting = null; zombies.length = 0; remotePlayers = remotePlayers;
@@ -130,18 +91,8 @@ const abre = async (b, mapa) => {
     return o;
   });
   console.log(JSON.stringify(r));
-  ok(r.temBanco, 'a cidade tem banco de praca');
-  ok(r.alvo === 'spot' && r.botao === 'SENTAR', 'perto do banco o botao mostra SENTAR');
-  ok(r.sentou && r.noBanco && r.parado, 'sentar no banco: fica no lugar certo e parado');
-  ok(r.folego, 'sentado o folego volta');
-  ok(r.desenhaSentado && !r.updErr, 'desenho e atualizacao sentado sem erro (' + (r.renErr || r.updErr || '') + ')');
-  ok(r.levantou && r.fora, 'o botao levanta e o jogador sai em lugar livre');
-  ok(r.costasSemPonto, 'banco: pelas costas (lado do encosto) nao oferece SENTAR');
-  ok(r.sentou2 && r.danoLevanta, 'levar dano levanta');
-  ok(r.ocupado, 'lugar ocupado por outro jogador e pulado');
-  ok(r.semBrinquedo, 'brinquedos das pracas nao oferecem interacao');
-  ok(r.temSofa && r.sofaPonto && r.sentouSofa && r.levantouSofa && r.desenhaSofa, 'sofa: sentar, desenhar e levantar (' + (r.renErr2 || '') + ')');
-  ok(r.tvPonto && r.tvLigou && r.tvDesligou && r.tvDesenha && r.tvSaiu, 'TV: LIGAR/DESLIGAR sem sentar, e desliga ao sair da casa (' + (r.renErr3 || '') + ')');
+  ok(r.semFora, 'banco e brinquedos da praca nao oferecem interacao');
+  ok(r.semSofaTv, 'sofa e TV nao oferecem interacao');
   for (const k of ['pcdesk', 'arcade']) {
     const q = r[k];
     ok(q && q.ponto && q.rotulo === (k === 'pcdesk' ? 'USAR' : 'JOGAR'), k + ': botao ' + (k === 'pcdesk' ? 'USAR' : 'JOGAR'));
