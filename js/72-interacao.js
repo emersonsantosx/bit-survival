@@ -13,7 +13,7 @@
    Modulo no padrao dos 18..24: IIFE + window.*  */
 (function(){
 const REACH=24,SIT_REGEN=40;
-const TYPES={bench:1,swing:1,seesaw:1,carousel:1,slide:1};
+const TYPES={bench:1};   // brinquedos das pracas (balanco, gangorra, carrossel, escorregador) ficaram de fora: o personagem atravessa o desenho (imagem unica)
 let deco=[],decoRef=null,decoLen=-1;
 const hsh=(a,b,c)=>{let x=(Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul(c|0,83492791))>>>0;x=Math.imul(x^(x>>>13),1274126177)>>>0;return((x^(x>>>16))>>>0)/4294967296;};
 
@@ -83,6 +83,10 @@ function spotsNear(){
   if(!P.inside){
     for(const d of decoList()){
       if(Math.abs(d.x-P.x)>48||Math.abs(d.y-P.y)>48)continue;
+      if(d.type==='bench'){   // so senta pelo lado aberto do banco (o encosto fica atras): de costas para ele nao ha o que sentar
+        const f=seatsOfDeco(d)[0].face,px=P.x-d.x,py=P.y-(d.y-3);
+        if(px*Math.cos(f)+py*Math.sin(f)<-3)continue;
+      }
       for(const s of seatsOfDeco(d)){
         const dist=Math.hypot(s.x-P.x,s.y-P.y);
         if(dist>REACH)continue;

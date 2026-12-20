@@ -1,4 +1,4 @@
-/* Interacao com o ambiente: sentar em banco e sofa, brincar (balanco, gangorra, carrossel, escorregador), ver TV,
+/* Interacao com o ambiente: sentar em banco e sofa, ligar a TV,
    usar computador (campo minado) e fliperama (cobrinha). Computadores em todos os mapas, fliperamas so na cidade.
    Uso: node tests/teste-interacao.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
 const path = require('path');
@@ -43,6 +43,9 @@ const abre = async (b, mapa) => {
     try { render(); o.desenhaSentado = true; } catch (e) { o.desenhaSentado = false; o.renErr = e.message; }
     // o outro lugar do banco fica livre; o botao levanta
     pickup(); tick(10); o.levantou = !P.sitting; o.fora = !solidPoint(P.x, P.y, P.r || 5);
+    // pelas costas do banco (lado do encosto) nao ha o que sentar
+    P.sitting = null; P.x = bench.x; P.y = bench.y - 12; o.costasSemPonto = !interList().some(q => q.ref === bench);
+    P.x = bench.x - 6; P.y = bench.y + 10;
     // dano levanta
     use(); tick(10); o.sentou2 = !!P.sitting; hurt(3); o.danoLevanta = !P.sitting;
     // lugar ocupado por outro jogador
@@ -50,23 +53,8 @@ const abre = async (b, mapa) => {
     near(bench); P.x = bench.x - 6; P.y = bench.y + 10; tick(1);
     const l = interList(); o.ocupado = interPick() && interPick().i === 1; o.listaSem = l.length >= 1;
     delete remotePlayers.zz;
-    // ---------- brinquedos ----------
-    const brinq = {};
-    for (const ty of ['swing', 'seesaw', 'carousel', 'slide']) {
-      const d = decorations.find(q => q.type === ty); if (!d) { brinq[ty] = null; continue; }
-      const sp = interSeats(d)[0]; P.sitting = null; P.inside = null; P.x = sp.x; P.y = sp.y + 6; P.face = -Math.PI / 2;
-      const mudou = [];
-      const c = interList().find(q => q.ref === d); if (!c) { brinq[ty] = 'sem ponto'; continue; }
-      interUse(c); const ok1 = !!P.sitting; tick(10);
-      let min = 1e9, max = -1e9, y0 = P.y; for (let i = 0; i < 130 && P.sitting; i++) { tick(1, .05); min = Math.min(min, P.y); max = Math.max(max, P.y); }
-      try { render(); } catch (e) { brinq[ty] = 'erro ' + e.message; continue; }
-      brinq[ty] = { ok1, mov: +(max - min).toFixed(1), aindaSentado: !!P.sitting };
-      if (P.sitting) pickup();
-    }
-    o.brinq = brinq;
-    // escorregador termina de pe, fora do brinquedo
-    const sl = decorations.find(q => q.type === 'slide');
-    if (sl) { const sp = interSeats(sl)[0]; P.sitting = null; P.x = sp.x; P.y = sp.y + 6; const c = interList().find(q => q.ref === sl); interUse(c); tick(70, .05); o.slideFim = !P.sitting && !solidPoint(P.x, P.y, P.r || 5) && P.x > sl.x; }
+    // brinquedos das pracas nao tem interacao (o personagem atravessaria o desenho)
+    o.semBrinquedo = ['swing', 'seesaw', 'carousel', 'slide'].every(ty => { const d = decorations.find(q => q.type === ty); if (!d) return true; P.sitting = null; P.inside = null; P.x = d.x; P.y = d.y + 6; return !interList().some(q => q.ref === d); });
     // ---------- dentro de casa: sofa, TV, computador, fliperama ----------
     P.sitting = null;
     const achar = k => { for (const q of blds) { const f = q.furn.find(z => z.k === k); if (f) return { b: q, f }; } return null; };
@@ -146,14 +134,10 @@ const abre = async (b, mapa) => {
   ok(r.folego, 'sentado o folego volta');
   ok(r.desenhaSentado && !r.updErr, 'desenho e atualizacao sentado sem erro (' + (r.renErr || r.updErr || '') + ')');
   ok(r.levantou && r.fora, 'o botao levanta e o jogador sai em lugar livre');
+  ok(r.costasSemPonto, 'banco: pelas costas (lado do encosto) nao oferece SENTAR');
   ok(r.sentou2 && r.danoLevanta, 'levar dano levanta');
   ok(r.ocupado, 'lugar ocupado por outro jogador e pulado');
-  for (const ty of ['swing', 'seesaw', 'carousel', 'slide']) { const q = r.brinq[ty]; ok(q && q.ok1, ty + ': o jogador sobe no brinquedo' + (q && q.ok1 ? '' : ' (' + JSON.stringify(q) + ')')); }
-  ok(r.brinq.swing && r.brinq.swing.mov > 2, 'balanco: o jogador vai e volta');
-  ok(r.brinq.seesaw && r.brinq.seesaw.mov > 2, 'gangorra: o jogador sobe e desce');
-  ok(r.brinq.carousel && r.brinq.carousel.mov > 4, 'carrossel: o jogador gira');
-  ok(r.brinq.slide && !r.brinq.slide.aindaSentado, 'escorregador: desce e levanta sozinho');
-  ok(r.slideFim, 'escorregador termina de pe, em lugar livre');
+  ok(r.semBrinquedo, 'brinquedos das pracas nao oferecem interacao');
   ok(r.temSofa && r.sofaPonto && r.sentouSofa && r.levantouSofa && r.desenhaSofa, 'sofa: sentar, desenhar e levantar (' + (r.renErr2 || '') + ')');
   ok(r.tvPonto && r.tvLigou && r.tvDesligou && r.tvDesenha && r.tvSaiu, 'TV: LIGAR/DESLIGAR sem sentar, e desliga ao sair da casa (' + (r.renErr3 || '') + ')');
   for (const k of ['pcdesk', 'arcade']) {
