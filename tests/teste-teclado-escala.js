@@ -21,6 +21,8 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; SM-G990E) AppleWebKit/537.36 (KHTML,
   const com = await uis();
   ok(com.h < 200 && com.UIS === normal.UIS && com.css === normal.UIS, 'teclado aberto (janela de ' + com.h + ' px): a escala continua ' + com.UIS + ' e nao cai para ' + (190 / 411).toFixed(2));
   ok(await pg.evaluate(() => getComputedStyle(document.getElementById('hud')).visibility !== 'hidden'), 'teclado aberto: o HUD continua visivel, como antes da 1.42.1');
+  ok(await pg.evaluate(() => ['bpack','atk','pick','run','inv'].every(i => getComputedStyle(document.getElementById(i)).visibility === 'hidden')), 'teclado aberto: mochila e botoes de baixo saem (seriam cortados)');
+  ok(await pg.evaluate(() => getComputedStyle(document.getElementById('hpb').parentNode).visibility !== 'hidden'), 'teclado aberto: as barras de vida continuam');
   ok(await pg.evaluate(() => getComputedStyle(document.getElementById('v-left')).visibility === 'hidden'), 'teclado aberto: os botoes do carro saem da frente do HUD');
   await pg.evaluate(() => document.getElementById('chat-input').blur());
   await pg.setViewportSize({ width: 875, height: 403 }); await pg.waitForTimeout(300);
