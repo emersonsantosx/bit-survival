@@ -797,9 +797,3 @@ body.kbm #pauseKeys{display:block}
 .screen .card>*,.news-card>*,.priv-card>*{min-width:0;max-width:100%}
 #bigmap .bmbox{max-width:100%;max-height:100%}
 #bmc{max-width:calc(var(--vvw,100vw) - calc(120px*var(--ui,1)));max-height:calc(var(--vvh,100vh) - calc(70px*var(--ui,1)))}
-/* teclado aberto no chat: ninguem dirige digitando, entao os botoes do veiculo saem de cima do HUD (voltam ao fechar o teclado) */
-body.teclado #veh-hud{visibility:hidden}
-/* teclado aberto: o jogo NAO e redesenhado menor; a imagem so sobe para o personagem ficar na faixa que sobra acima do teclado (--kbs vem de applyUiScale) */
-body.teclado #game{transform:translateY(calc(var(--kbs,0px)*-1))}
-/* a janela fica com ~150 px: o que fica embaixo (mochila, hotbar, botoes de acao, arma) seria cortado pelo teclado, entao some enquanto digita; barras de vida e topo ficam */
-body.teclado #inv,body.teclado #bpack,body.teclado #wpn,body.teclado #twn,body.teclado #pickx,body.teclado #hud .btn{visibility:hidden}

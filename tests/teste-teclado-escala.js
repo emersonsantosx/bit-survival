@@ -16,22 +16,18 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; SM-G990E) AppleWebKit/537.36 (KHTML,
   const uis = () => pg.evaluate(() => ({ UIS, css: +document.documentElement.style.getPropertyValue('--ui'), h: innerHeight }));
   const normal = await uis();
   ok(normal.UIS === 1, 'sem teclado: escala ' + normal.UIS);
-  await pg.evaluate(() => { document.getElementById('veh-hud').classList.remove('hide'); document.getElementById('chat-input').focus(); });
+  await pg.evaluate(() => { document.getElementById('chat-input').focus(); });
   await pg.setViewportSize({ width: 875, height: 190 }); await pg.waitForTimeout(300);
   const com = await uis();
   ok(com.h < 200 && com.UIS === normal.UIS && com.css === normal.UIS, 'teclado aberto (janela de ' + com.h + ' px): a escala continua ' + com.UIS + ' e nao cai para ' + (190 / 411).toFixed(2));
   ok(await pg.evaluate(() => getComputedStyle(document.getElementById('hud')).visibility !== 'hidden'), 'teclado aberto: o HUD continua visivel, como antes da 1.42.1');
-  ok(await pg.evaluate(() => ['bpack','atk','pick','run','inv'].every(i => getComputedStyle(document.getElementById(i)).visibility === 'hidden')), 'teclado aberto: mochila e botoes de baixo saem (seriam cortados)');
-  ok(await pg.evaluate(() => getComputedStyle(document.getElementById('hpb').parentNode).visibility !== 'hidden'), 'teclado aberto: as barras de vida continuam');
-  ok(await pg.evaluate(() => getComputedStyle(document.getElementById('v-left')).visibility === 'hidden'), 'teclado aberto: os botoes do carro saem da frente do HUD');
-  const cv = await pg.evaluate(() => { const g = document.getElementById('game'); return { h: g.getBoundingClientRect().height, bh: g.height, up: getComputedStyle(g).transform }; });
-  ok(cv.h > 380 && cv.bh >= 160, 'teclado aberto: o jogo nao se espreme (canvas ' + Math.round(cv.h) + ' px de altura, desenho ' + cv.bh + ')');
-  ok(cv.up !== 'none', 'teclado aberto: a imagem sobe para o personagem ficar na faixa visivel');
+  const est = await pg.evaluate(() => { const g = document.getElementById('game').getBoundingClientRect(), h = document.getElementById('hud').getBoundingClientRect(), p = document.getElementById('chat-panel').getBoundingClientRect(); return { gh: g.height, gtop: g.top, hh: h.height, ph: p.height, ptop: p.top, bpack: getComputedStyle(document.getElementById('bpack')).visibility, tf: getComputedStyle(document.getElementById('game')).transform }; });
+  ok(est.gh > 400 && est.gtop === 0 && est.tf === 'none' && est.hh > 400 && est.bpack !== 'hidden', 'teclado aberto: jogo e HUD ficam como estao (canvas ' + Math.round(est.gh) + ' px, sem deslocar, sem esconder nada)');
+  ok(est.ph < 200 && est.ptop === 0, 'teclado aberto: so o painel do chat se ajusta a faixa acima do teclado (' + Math.round(est.ph) + ' px)');
   await pg.evaluate(() => document.getElementById('chat-input').blur());
   await pg.setViewportSize({ width: 875, height: 403 }); await pg.waitForTimeout(300);
   const volta = await uis();
   ok(volta.UIS === normal.UIS, 'teclado fechado: a escala volta ao normal (' + volta.UIS + ')');
-  ok(await pg.evaluate(() => getComputedStyle(document.getElementById('v-left')).visibility !== 'hidden'), 'teclado fechado: os botoes do carro voltam');
   // sem campo de texto, uma janela baixa continua escalando junto (telas pequenas de verdade)
   await pg.evaluate(() => { openChat && closeChat && closeChat(); document.activeElement && document.activeElement.blur(); });
   await pg.setViewportSize({ width: 780, height: 300 }); await pg.waitForTimeout(300);

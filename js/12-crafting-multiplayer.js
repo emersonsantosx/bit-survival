@@ -319,7 +319,8 @@ function joinErrMsg(type){
   if(type==='webrtc')return 'Falha na conexão direta com o host. Tente trocar de rede (Wi-Fi ou 4G).';
   return 'Não foi possível entrar ('+(type||'conexão')+'). Tente de novo.';
 }
-/* Reentrada rápida: o código da última sala em que entrou fica guardado e já vem preenchido em ENTRAR EM SALA (some se o host encerrar a sala) */
+/* Reentrada rápida: o código da sala fica guardado e já vem preenchido em ENTRAR EM SALA SÓ quando o convidado foi removido pelo host ou saiu da sala (lobby).
+   Entrar numa sala, sair no meio da partida ou o host encerrar a sala não guardam nada (e apagam o que havia). */
 function lastRoomGet(){try{return sanitizeRoomCode(localStorage.getItem('minisurv_last_room')||'');}catch(e){return '';}}
 function lastRoomSet(c){try{localStorage.setItem('minisurv_last_room',sanitizeRoomCode(c));}catch(e){}}
 function lastRoomForget(){try{localStorage.removeItem('minisurv_last_room');}catch(e){}}
@@ -965,7 +966,7 @@ function guestRoomMsg(data){
   }
   if(data.type==='welcome'){
     if(typeof data.id==='string'&&MP_IDS.indexOf(data.id)>0){ MP.netId=data.id; MP.slotIdx=MP_IDS.indexOf(data.id); }
-    if(MP.roomCode)lastRoomSet(MP.roomCode.replace(/^MINISURV-/,''));   // entrou: guarda o código para a próxima vez
+    lastRoomForget();   // entrou na sala: o código guardado de antes (removido ou saiu) ja cumpriu o papel
     if(!data.ig&&state==='menu'&&!MP.gameStarted){ MP.lobbyOn=true; MP.players=[]; MP._lobErr=false; try{lobbyShow();}catch(e){} }
   } else if(data.type==='lobby'){
     if(!Array.isArray(data.players)) return;
@@ -984,7 +985,8 @@ function guestRoomMsg(data){
   } else if(data.type==='full'){
     guestRoomClosed(data.why==='iniciada'?'A partida já começou. Peça ao host para criar outra sala.':'Sala cheia (máximo de '+MP_MAX+' jogadores). Peça ao host para liberar uma vaga.');
   } else if(data.type==='kick'){
-    if(data.why!=='kick')lastRoomForget();
+    if(data.why==='kick'&&MP.roomCode)lastRoomSet(MP.roomCode.replace(/^MINISURV-/,''));   // removido pelo host: guarda o código para voltar
+    else lastRoomForget();
     guestRoomClosed(data.why==='kick'?'Você foi removido da sala pelo host.':'O host encerrou a sala.');
   }
 }

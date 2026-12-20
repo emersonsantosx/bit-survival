@@ -56,6 +56,7 @@ function lobbyRender(){
 }
 function lobbyLeave(){
   const wasHost=MP.isHost;
+  if(!wasHost&&!MP.gameStarted&&MP.roomCode)lastRoomSet(MP.roomCode.replace(/^MINISURV-/,''));   // convidado saiu da sala: guarda o código para voltar
   try{
     if(wasHost){ mpSend({type:'kick',why:'closed'}); }
     else if(MP.conn&&MP.conn.open){ MP.conn.send({type:'leave'}); }
