@@ -30,16 +30,8 @@ PXG.a_bed_up=compose(ARR_UP,BED);
 PXG.a_bed_z=padTo(['.......YYYY','.........Y.','........Y..','.......YYYY'],W).concat(['.'.repeat(W)],padTo(BED,W));
 
 /* ---- sentar, brinquedos, TV, computador e fliperama (arquivo 72) ---- */
-PXG.a_bench=['.kkkkkkkkkkk.','kNNNNNNNNNNNk','kNnnnnnnnnnNk','.kkkkkkkkkkk.','kNNNNNNNNNNNk','kNnnnnnnnnnNk','.kkkkkkkkkkk.','.kk.......kk.','.kk.......kk.'];
-PXG.a_couch=['..kkkkkkkkk..','.kRRRRRRRRRk.','kRRrRRRRRrRRk','kRRrRRRRRrRRk','kRRRRRRRRRRRk','kRRRRRRRRRRRk','.kkkkkkkkkkk.','.kk.......kk.'];
-PXG.a_tv=['..k.......k..','...k.....k...','....k...k....','kkkkkkkkkkkkk','kHHHHHHHHHkSk','kHbbbbbbbHkSk','kHbBBBBBbHkSk','kHbBBBBBbHkSk','kHbbbbbbbHkSk','kHHHHHHHHHkSk','kkkkkkkkkkkkk','.kk.......kk.'];
-PXG.a_tv_off=PXG.a_tv.map(r=>r.replace(/b/g,'h').replace(/B/g,'j'));
 PXG.a_pc=['.kkkkkkkkkkk.','kSSSSSSSSSSSk','kSKbbbbbbbKSk','kSKbBBbbbbKSk','kSKbbbBBbbKSk','kSKbbbbbbbKSk','kSSSSSSSSSSSk','.kkkkkSkkkkk.','....kkSkk....','kHhHhHhHhHhHk','.kkkkkkkkkkk.'];
 PXG.a_arcade=['...kkkkkkk...','..kBBBBBBBk..','..kYYYYYYYk..','..kKbbbbbKk..','..kKbRbGbKk..','..kKbbbbbKk..','..kBBBBBBBk..','.kBBRBBBYBBk.','.kBBBBBBBBBk.','..kBBBBBBBk..','..kkkkkkkkk..'];
-PXG.a_swing=['kkkkkkkkkkkkk','k...........k','k...k...k...k','k...k...k...k','k...k...k...k','k..kkkkkkk..k','k..kYYYYYk..k','k...kkkkk...k'];
-PXG.a_seesaw=['...........kk','.........kkYk','.......kkYYk.','.....kkYYk...','...kkYYk.....','.kYYkk.kSk...','.kkk..kSSSk..','.....kkkkkkk.'];
-PXG.a_carousel=['.....kYk.....','....kYYYk....','...kRRRRRk...','..kRRkWkRRk..','.kRRRRkRRRRk.','kBBBBBBBBBBBk','kbbbbbbbbbbbk','.kkkkkkkkkkk.'];
-PXG.a_slide=['.kk..........','.kYk.........','.kYYk........','.kYkkk.......','.kYk.kSk.....','.kk...kSSk...','.k.....kSSk..','.k.......kSSk','kkk.......kkk'];
 
 /* ---- portas, portao e bau (mostram o resultado da acao) ---- */
 PXG.a_door=['.kkkkkkkkk.','kNNNNNNNNNk','kNnnnnnnnNk','kNnNNNNNnNk','kNnNnnnNnNk','kNnNnnnNnNk','kNnNNNNNnNk','kNnnnnnnYNk','kNnnnnnnnNk','kNnnnnnnnNk','kNnnnnnnnNk','kkkkkkkkkkk'];
@@ -66,10 +58,8 @@ function actionIcon(btnText,TG,P_){
       case'pet':{const h=P_.hold;if(btnText==='ALIMENTAR'&&h&&ITEMS[h]&&ITEMS[h].e&&pxData(ITEMS[h].e))return ITEMS[h].e;return 'heart';}
       case'log':return 'a_log_sit';
       case'spot':{const sp=TG.sp||{};
-        if(sp.kind==='tv')return sp.ref&&sp.ref.on?'a_tv':'a_tv_off';
         if(sp.kind==='pc')return 'a_pc';if(sp.kind==='arc')return 'a_arcade';
-        if(sp.kind==='sit')return sp.ref&&sp.ref.k==='couch'?'a_couch':'a_bench';
-        return {swing:'a_swing',seesaw:'a_seesaw',carousel:'a_carousel',slide:'a_slide'}[sp.kind]||'a_bench';}
+        return 'c_hand';}
       case'bed':return 'a_bed_z';
       case'twf':return TG.f.k==='cot'?'a_bed_z':TG.f.k==='stove'?'c_flame':'a_chest_open';
       case'door':return TG.dr&&TG.dr.open?'a_door':'a_door_open';
@@ -82,6 +72,6 @@ function actionIcon(btnText,TG,P_){
   }
   return ({'ÁGUA':'drop',ASSAR:'c_flame'})[btnText]||'c_hand';
 }
-const ARIA={CARINHO:'Fazer carinho',ALIMENTAR:'Alimentar o bicho',ABRIR:'Abrir',SENTAR:'Sentar','BALANÇAR':'Balançar',BRINCAR:'Brincar',GIRAR:'Girar',ESCORREGAR:'Escorregar',ASSISTIR:'Assistir TV',LIGAR:'Ligar a TV',DESLIGAR:'Desligar a TV',USAR:'Usar o computador',JOGAR:'Jogar no fliperama',LEVANTAR:'Levantar',ENTRAR:'Entrar no veículo',DORMIR:'Dormir',REVISTAR:'Revistar',PORTA:'Abrir porta','PORTÃO':'Abrir portão',FECHAR:'Fechar',COLHER:'Colher','ÁGUA':'Beber água',ASSAR:'Assar',RECOLHER:'Recolher a linha'};
+const ARIA={CARINHO:'Fazer carinho',ALIMENTAR:'Alimentar o bicho',ABRIR:'Abrir',SENTAR:'Sentar',USAR:'Usar o computador',JOGAR:'Jogar no fliperama',LEVANTAR:'Levantar',ENTRAR:'Entrar no veículo',DORMIR:'Dormir',REVISTAR:'Revistar',PORTA:'Abrir porta','PORTÃO':'Abrir portão',FECHAR:'Fechar',COLHER:'Colher','ÁGUA':'Beber água',ASSAR:'Assar',RECOLHER:'Recolher a linha'};
 window.actionIcon=actionIcon;window.ACTION_ARIA=ARIA;
 })();

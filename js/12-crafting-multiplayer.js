@@ -42,7 +42,7 @@ let craftReadyAt=0; // ignora toques logo apos abrir o crafting (o mesmo toque d
 function openCraft(){if(state!=='play')return;if(window.placeCancel)placeCancel();state='craft';craftReadyAt=performance.now()+450;const e=$('craftscr');if(e)e.classList.remove('hide');refreshCraft();}
 function closeCraft(){if(state!=='craft')return;if(window.stashIsOpen&&stashIsOpen()){closeStash();return;}const e=$('craftscr');if(e)e.classList.add('hide');const iv=$('invscr');if(iv)iv.classList.add('hide');state='play';}
 function refreshCraft(){
-  const cw=$('cw'),cs=$('cs'),cc=$('cc');if(cw)cw.textContent=countInv('wood');if(cs)cs.textContent=countInv('stone');if(cc)cc.textContent=countInv('cloth');
+  const cw=$('cw'),cs=$('cs'),cc=$('cc'),cx=$('cx');if(cx)cx.textContent=countInv('scrap');if(cw)cw.textContent=countInv('wood');if(cs)cs.textContent=countInv('stone');if(cc)cc.textContent=countInv('cloth');
   const el=$('craftlist');if(!el)return;
   el.innerHTML='';
   for(const pass of [0,1])for(const r of RECIPES){   // passo 0: liberadas; passo 1: trancadas pelo Oficio (no fim da lista)

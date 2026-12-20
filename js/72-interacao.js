@@ -1,20 +1,14 @@
-/* ============ INTERACAO COM O AMBIENTE: SENTAR, BRINCAR, ASSISTIR TV, USAR O COMPUTADOR E JOGAR NO FLIPERAMA ============
-   Tudo parte de "pontos" (spots) que nascem dos objetos que ja existem, sem estado salvo e sem mudar o sorteio dos mundos:
-   - fora: bancos de praca (2 lugares), balanco (2), gangorra (2), carrossel, escorregador (decoracoes de js/62 e js/08);
-   - dentro (so do predio onde o jogador esta): sofa (1 ou 2 lugares), banco de espera, TV, computador (mesa com monitor) e fliperama.
-   O botao de interagir mostra SENTAR, BALANCAR, BRINCAR, GIRAR, ESCORREGAR, ASSISTIR, USAR ou JOGAR. Sentado: P.sitting = {S, sx, sy, t, ...} (o mesmo estado do tronco, js/24:
-   fica parado, o folego volta mais rapido, o analogico, o botao ou levar dano levantam). Os outros jogadores veem pela posicao e pela pose (p.st).
-   BRINCADEIRAS mexem na posicao do jogador a cada quadro (balanco vai e vem, gangorra sobe e desce junto com o desenho, carrossel gira, escorregador sobe, desce e levanta).
-   TV: ASSISTIR leva ao sofa livre de frente para ela; sentado de frente para a TV ela liga (luz azul no chao, de noite aparece) e faz barulho que atrai zumbi.
-   COMPUTADOR e FLIPERAMA: sentado em frente, abre um mini-jogo de verdade (campo minado no computador, cobrinha no fliperama). Gera barulho, zumbi perto ou dano fecham.
+/* ============ INTERACAO COM O AMBIENTE: USAR O COMPUTADOR E JOGAR NO FLIPERAMA ============
+   Pontos (spots) nascem dos moveis do predio onde o jogador esta: computador (mesa com monitor e cadeira) e fliperama (2 lugares).
+   O botao de interagir mostra USAR ou JOGAR. Sentado: P.sitting = {S, sx, sy, t, ...} (o mesmo estado do tronco, js/24): o personagem desliza ate o lugar,
+   o folego volta mais rapido, o analogico, o botao ou levar dano levantam. Os outros jogadores veem pela posicao e pela pose (p.st).
+   COMPUTADOR abre um campo minado; FLIPERAMA abre um menu com cobrinha e Pong (js/73). Gera barulho; zumbi perto ou dano fecham.
    Vencer rende um pouco de XP de exploracao, no maximo 3 vezes por dia.
-   Computadores e fliperamas nao sao moveis novos no sorteio: algumas mesas e armarios ja existentes viram computador (mesa de escritorio, de sala) e fliperama (armario do
-   refeitorio e da sala de funcionarios, so na cidade), escolhidos por um hash da posicao (nada de sorteio, o interior continua igual para quem ja jogou). Desenhos em js/51.
-   Modulo no padrao dos 18..24: IIFE + window.*  */
+   Computadores e fliperamas nao sao moveis novos no sorteio: algumas mesas e armarios ja existentes viram computador (mesa de escritorio, de sala) e fliperama
+   (armario do refeitorio e da sala de funcionarios, so na cidade), escolhidos por um hash da posicao. Desenhos em js/51.
+   Banco, sofa, TV e brinquedos das pracas NAO tem interacao (removidos na 1.46.1). Sentar em tronco continua no js/24. */
 (function(){
 const REACH=24,SIT_REGEN=40;
-const TYPES={bench:1};   // brinquedos das pracas (balanco, gangorra, carrossel, escorregador) ficaram de fora: o personagem atravessa o desenho (imagem unica)
-let deco=[],decoRef=null,decoLen=-1;
 const hsh=(a,b,c)=>{let x=(Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul(c|0,83492791))>>>0;x=Math.imul(x^(x>>>13),1274126177)>>>0;return((x^(x>>>16))>>>0)/4294967296;};
 
 /* ---------- computador e fliperama nascem de moveis que ja existem ---------- */
@@ -31,38 +25,12 @@ function install(b){
 
 /* ---------- lugares ---------- */
 const HP=Math.PI/2;
-function decoList(){
-  if(decorations!==decoRef||decorations.length!==decoLen){decoRef=decorations;decoLen=decorations.length;deco=decorations.filter(d=>TYPES[d.type]);}
-  return deco;
-}
-function seatsOfDeco(d){
-  const x=d.x,y=d.y,t=d.type,id=t+':'+Math.round(x)+','+Math.round(y);
-  if(t==='bench'){
-    const dir=d.dir||'s';
-    if(dir==='e')return [{x:x,y:y-12,face:0},{x:x,y:y-5,face:0}].map((s,i)=>({...s,i,so:16}));
-    if(dir==='w')return [{x:x,y:y-12,face:Math.PI},{x:x,y:y-5,face:Math.PI}].map((s,i)=>({...s,i,so:16}));
-    const fy=dir==='n'?-HP:HP;
-    return [{x:x-6,y:y-3,face:fy,i:0,so:8},{x:x+6,y:y-3,face:fy,i:1,so:8}];
-  }
-  if(t==='swing')return [{x:x-8,y:y-7,face:HP,i:0,sg:-1},{x:x+8,y:y-7,face:HP,i:1,sg:1}];
-  if(t==='seesaw')return [{x:x-14,y:y-8,face:HP,i:0,sg:-1},{x:x+14,y:y-8,face:HP,i:1,sg:1}];
-  if(t==='carousel')return [{x:x+9,y:y-5,face:HP,i:0},{x:x-9,y:y-9,face:HP,i:1},{x:x,y:y-12,face:HP,i:2},{x:x,y:y-2,face:HP,i:3}];
-  if(t==='slide')return [{x:x-8,y:y-4,face:HP,i:0}];
-  return [];
-}
-const MODE={bench:'sit',swing:'swing',seesaw:'seesaw',carousel:'carousel',slide:'slide'};
-const LABEL={sit:'SENTAR',swing:'BALANÇAR',seesaw:'BRINCAR',carousel:'GIRAR',slide:'ESCORREGAR',tv:'ASSISTIR',pc:'USAR',arc:'JOGAR'};
+const LABEL={pc:'USAR',arc:'JOGAR'};   // so computador e fliperama
 /* dentro: de onde o movel olha (a parede em que esta encostado fica atras) */
 const AWAY={t:HP,b:-HP,l:0,r:Math.PI};
 function seatsOfFurn(f){
   const s=f.s||'t',hz=s==='t'||s==='b',L=hz?f.w:f.h,D=hz?f.h:f.w,out=[];
-  if(f.k==='couch'||f.k==='bench'){
-    const n=L>=22?2:1,dep=f.k==='couch'?(s==='t'||s==='l'?D*.6:D*.4):D*.5;
-    for(let i=0;i<n;i++){
-      const u=n===1?L/2:(i?L*.72:L*.28);
-      out.push(hz?{x:f.x+u,y:s==='t'?f.y+dep:f.y+dep,face:AWAY[s],i}:{x:s==='l'?f.x+dep:f.x+dep,y:f.y+u,face:AWAY[s],i});
-    }
-  }else if(f.k==='pcdesk'||f.k==='arcade'){   // de pe/sentado na frente do movel, olhando para ele
+  if(f.k==='pcdesk'||f.k==='arcade'){   // de pe/sentado na frente do movel, olhando para ele
     const o=f.k==='pcdesk'?14:20,fr=f.k==='pcdesk'?[.3]:[.3,.7];   // fliperama: dois lugares lado a lado (o Pong tem partida para dois)
     fr.forEach((q,i)=>{
       if(s==='t')out.push({x:f.x+f.w*q,y:f.y+f.h+o-4,face:-HP,i});
@@ -82,29 +50,15 @@ const rectDist=(f,x,y)=>Math.hypot(Math.max(f.x-x,0,x-f.x-f.w),Math.max(f.y-y,0,
 function spotsNear(){
   const out=[];
   if(!P||P.dead||P.inVehicle||P.sleeping||P.sitting||P.dt||P.tw)return out;
-  if(!P.inside){
-    for(const d of decoList()){
-      if(Math.abs(d.x-P.x)>48||Math.abs(d.y-P.y)>48)continue;
-      if(d.type==='bench'){   // so senta pelo lado aberto do banco (o encosto fica atras): de costas para ele nao ha o que sentar
-        const f=seatsOfDeco(d)[0].face,px=P.x-d.x,py=P.y-(d.y-3);
-        if(px*Math.cos(f)+py*Math.sin(f)<-3)continue;
-      }
-      for(const s of seatsOfDeco(d)){
-        const dist=Math.hypot(s.x-P.x,s.y-P.y);
-        if(dist>REACH)continue;
-        out.push({kind:d.type==='bench'?'sit':MODE[d.type],mode:MODE[d.type],x:s.x,y:s.y,face:s.face,sg:s.sg||0,so:s.so||0,ref:d,i:s.i,dist,key:d.type+Math.round(d.x)+','+Math.round(d.y)+'#'+s.i});
-      }
-    }
-  }else if(P.inside.furn){
+  if(P.inside&&P.inside.furn){
     const b=P.inside;
     for(const f of b.furn){
       if(rectDist(f,P.x,P.y)>REACH+8)continue;
-      if(f.k==='tv'){const dist=rectDist(f,P.x,P.y);out.push({kind:'tv',mode:'tv',ref:f,dist,x:f.x+f.w/2,y:f.y+f.h/2,face:0,key:'tv'+Math.round(f.x)+','+Math.round(f.y)});continue;}
-      const kind=f.k==='couch'||f.k==='bench'?'sit':f.k==='pcdesk'?'pc':f.k==='arcade'?'arc':null;
+      const kind=f.k==='pcdesk'?'pc':f.k==='arcade'?'arc':null;
       if(!kind)continue;
       for(const s of seatsOfFurn(f)){
-        const dist=kind==='sit'?Math.max(0,rectDist(f,P.x,P.y)-2):Math.hypot(s.x-P.x,s.y-P.y);
-        if(dist>(kind==='sit'?REACH-6:REACH))continue;
+        const dist=Math.hypot(s.x-P.x,s.y-P.y);
+        if(dist>REACH)continue;
         if(window.wallBlocks&&wallBlocks(P.x,P.y,s.x,s.y))continue;
         out.push({kind,mode:kind,x:s.x,y:s.y,face:s.face,ref:f,i:s.i,dist,key:f.k+Math.round(f.x)+','+Math.round(f.y)+'#'+s.i});
       }
@@ -113,28 +67,22 @@ function spotsNear(){
   out.sort((a,c)=>a.dist-c.dist);
   return out;
 }
-/* o melhor ponto livre; o do tipo certo (tv: o sofa de frente) */
+/* o melhor ponto livre */
 function pick(){
   const l=spotsNear();
   for(const sp of l){
-    if(sp.kind==='tv')return sp;
     if(!taken(sp.x,sp.y))return sp;
   }
   return l[0]||null;
 }
-const label=sp=>sp&&(sp.kind==='tv'?(sp.ref.on?'DESLIGAR':'LIGAR'):LABEL[sp.kind])||'SENTAR';
+const label=sp=>sp&&LABEL[sp.kind]||'USAR';
 
 /* ---------- sentar, brincar, usar ---------- */
-let miniOpen=false,noiseT=0,xpDay=-1,xpN=0,prevB=null;
+let miniOpen=false,noiseT=0,xpDay=-1,xpN=0;
 const EN=.4,LV=.3;   // segundos para sentar e para levantar (o personagem desliza ate o lugar, em vez de pular)
 const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-function tvToggle(f){
-  f.on=!f.on;f.onT=0;beep(f.on?520:300,.06,'square',.03);
-  toast(f.on?'TV ligada':'TV desligada');
-}
 function useSpot(sp){
   if(!sp||!P||P.dead||P.inVehicle||P.sleeping||P.sitting)return;
-  if(sp.kind==='tv'){tvToggle(sp.ref);return;}
   if(taken(sp.x,sp.y)){toast('Esse lugar está ocupado');beep(150,.08,'square',.04);return;}
   if(P.fish)cancelFishing();
   if(P.hold&&window.putAwayHold)putAwayHold(true);
@@ -240,7 +188,7 @@ function seatLookRemote(rp){
   if(!rp.st)return {};
   return rp.sta?{pose:'type'}:{sit:true,pose:'rest'};
 }
-/* ---------- cadeira do computador; TV ligada (barulho e desliga sozinha ao sair da casa) ---------- */
+/* ---------- cadeira do computador ---------- */
 function chairs(b){
   if(!b||!b.furn)return;
   for(const f of b.furn){
@@ -254,20 +202,7 @@ function chairs(b){
     R(x-5,y-2,10,5,'#2e3440');R(x-5,y-2,10,2,'#4a5566');
   }
 }
-function interTick(dt){
-  const b=P&&P.inside||null;
-  if(prevB&&prevB!==b&&prevB.furn)for(const f of prevB.furn)if(f.on)f.on=false;   // saiu da casa: a TV desliga
-  prevB=b;
-  if(!b||!b.furn)return;
-  for(const f of b.furn){
-    if(f.k!=='tv'||!f.on)continue;
-    f.onT=(f.onT||0)-dt;
-    if(f.onT<=0){f.onT=7;makeNoise(f.x+f.w/2,f.y+f.h/2,90);}
-  }
-}
-const tvOnAny=()=>!!(P&&P.inside&&P.inside.furn&&P.inside.furn.some(f=>f.k==='tv'&&f.on));
-
-/* ---------- brilho dos aparelhos ligados (TV ligada, computador e fliperama em uso; de noite aparece mais) ---------- */
+/* ---------- brilho dos aparelhos ligados (computador e fliperama em uso; de noite aparece mais) ---------- */
 function glow(b){
   if(!b||!b.furn)return;
   const ps=[];
@@ -277,8 +212,7 @@ function glow(b){
   let on=false;
   for(const f of b.furn){
     let col=null,rad=0;
-    if(f.k==='tv'&&f.on){col='70,130,220';rad=34;}
-    else if((f.k==='pcdesk'||f.k==='arcade')&&ps.some(p=>rectDist(f,p.x,p.y)<24)){col=f.k==='arcade'?'220,90,180':'60,200,130';rad=f.k==='arcade'?26:22;}
+    if((f.k==='pcdesk'||f.k==='arcade')&&ps.some(p=>rectDist(f,p.x,p.y)<24)){col=f.k==='arcade'?'220,90,180':'60,200,130';rad=f.k==='arcade'?26:22;}
     if(!col)continue;
     if(!on){ctx.save();ctx.globalCompositeOperation='lighter';on=true;}
     const cx=f.x+f.w/2,cy=f.y+f.h+6,g=ctx.createRadialGradient(cx,cy,2,cx,cy,rad);
@@ -297,7 +231,7 @@ function css(){
    +'#mini .mbox{background:#14171f;border:3px solid #4a5068;box-shadow:0 0 0 3px #0a0c12;padding:10px;max-width:96vw;max-height:96vh;display:flex;flex-direction:column;align-items:center;gap:8px}'
    +'#mini .mt{font-size:10px;color:#e8c040;letter-spacing:1px}#mini .ms{font-size:9px;min-height:12px}'
    +'#mini canvas{image-rendering:pixelated;background:#0c1018;border:2px solid #2a6ab0;touch-action:none}'
-   +'#mini .mrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#mini .pm{display:flex;flex-direction:column;gap:8px;min-width:200px}#mini .pv{display:flex;flex-direction:column;gap:10px}#mini .pv button{width:48px;height:70px}#mini .mside{display:flex;gap:14px;align-items:center}#mini .dp{display:grid;grid-template-columns:repeat(3,42px);gap:4px}#mini .dp button{padding:0;height:42px;min-width:0}'
+   +'#mini .mrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#mini .pm{display:flex;flex-direction:column;gap:8px;min-width:200px}#mini .pv{display:flex;flex-direction:column;gap:10px}#mini .pv button{width:48px;height:70px}#mini .mside{display:flex;gap:14px;align-items:center}#mini .dp{align-self:flex-end;display:grid;grid-template-columns:repeat(3,42px);gap:4px}#mini .dp button{padding:0;height:42px;min-width:0}'
    +'#mini button{font-family:inherit;font-size:9px;color:#e8e4d8;background:#2a2f44;border:2px solid #5a6080;padding:8px 10px;min-width:38px;touch-action:manipulation}'
    +'#mini button:active{background:#46506e}#mini .mg{display:grid;gap:2px}#mini .mg button{padding:0;width:24px;height:24px;min-width:0;font-size:9px;background:#3a4258}'
    +'#mini .mg button.o{background:#1a1e2a;border-color:#2a3040}#mini .mg button.m{background:#8a2a2a}';
@@ -421,5 +355,5 @@ function mines(){
 window.miniApi={box:(t,h)=>box(t,h),say,xp:giveXp,close:()=>closeMini(),menu:arcMenu};
 window.interInstall=install;window.interPick=pick;window.interLabel=label;window.interUse=useSpot;window.interList=spotsNear;
 window.seatTick=seatTick;window.seatStand=seatStand;window.seatHurt=seatHurt;window.interGlow=glow;window.interMiniOpen=()=>miniOpen;
-window.interSeats=seatsOfDeco;window.interSeatsFurn=seatsOfFurn;window.interTvOn=tvOnAny;window.interTick=interTick;window.seatLook=seatLook;window.seatLookRemote=seatLookRemote;window.interChairs=chairs;
+window.interSeatsFurn=seatsOfFurn;window.seatLook=seatLook;window.seatLookRemote=seatLookRemote;window.interChairs=chairs;
 })();
