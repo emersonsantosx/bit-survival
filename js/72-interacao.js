@@ -354,6 +354,6 @@ function mines(){
 /* ---------- desenho dos lugares usados (assento ocupado nao precisa: o jogador ja e desenhado sentado) ---------- */
 window.miniApi={box:(t,h)=>box(t,h),say,xp:giveXp,close:()=>closeMini(),menu:arcMenu};
 window.interInstall=install;window.interPick=pick;window.interLabel=label;window.interUse=useSpot;window.interList=spotsNear;
-window.seatTick=seatTick;window.seatStand=seatStand;window.seatHurt=seatHurt;window.interGlow=glow;window.interMiniOpen=()=>miniOpen;
+window.seatTick=seatTick;window.seatStand=seatStand;window.seatHurt=seatHurt;window.interGlow=glow;window.interMiniOpen=()=>miniOpen;window.interMiniClose=()=>closeMini();
 window.interSeatsFurn=seatsOfFurn;window.seatLook=seatLook;window.seatLookRemote=seatLookRemote;window.interChairs=chairs;
 })();

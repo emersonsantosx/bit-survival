@@ -71,7 +71,7 @@ function canSave(){
 function saveGame(){
   if(!canSave()) return false;
   try{
-    const ps=JSON.parse(JSON.stringify(P,(k,v)=>(k==='inside'||k==='inVehicle'||k==='fish'||k==='sleeping'||k[0]==='_')?undefined:v));
+    const ps=JSON.parse(JSON.stringify(P,(k,v)=>(k==='inside'||k==='inVehicle'||k==='fish'||k==='sleeping'||k==='sitting'||k[0]==='_')?undefined:v));
     const data={
       v:SAVE_VER, ws:WW, il:window.INT_LAYOUT, cl:selectedMap==='city'?cityLayoutGet():undefined, at:Date.now(), map:selectedMap, seed:worldSeed, sk:SKIN_SEL,
       T:_q(T,2), ds:DAY_SECONDS, day, kills, weather, weatherTimer:_q(weatherTimer,1), wk:_q(weatherK,2), wf:_q(wxF,2), spawnTimer:_q(spawnTimer,1),
@@ -215,7 +215,7 @@ function normalizeLoadout(){
 }
 /* ===== Convidado do multiplayer: o mundo e do host, mas o que o convidado conquistou fica guardado NO APARELHO DELE, por mundo (mapa + semente).
    Ao entrar de novo no mesmo mundo, volta com mochila, armas, vida, fome e sede; a posicao e sempre perto do host ===== */
-const GUEST_SKIP={x:1,y:1,r:1,face:1,moving:1,sprint:1,exhausted:1,cd:1,swing:1,flash:1,dead:1,inside:1,inVehicle:1,hold:1,walk:1,sleeping:1,fish:1};
+const GUEST_SKIP={x:1,y:1,r:1,face:1,moving:1,sprint:1,exhausted:1,cd:1,swing:1,flash:1,dead:1,inside:1,inVehicle:1,hold:1,walk:1,sleeping:1,fish:1,sitting:1};
 function guestKey(){return 'minisurv_guest_'+selectedMap+'_'+worldSeed;}
 function guestSave(){
   if(!(P&&worldSeed&&MP.active&&!MP.isHost&&MP.gameStarted&&!P.dead&&(state==='play'||state==='pause'||state==='craft'||state==='reward')))return false;
@@ -1111,7 +1111,7 @@ function showDeathScreen(canRespawn){
 function die(){
   if(!P || P.dead) return;
   if(window.ghScaring&&ghScaring()) return;   // durante o susto do fantasma a morte espera ele terminar (arquivo 46)
-  closeWeaponWheel();closeChat();
+  closeWeaponWheel();closeChat();if(window.interMiniClose)interMiniClose();   // morreu: fecha o mini-jogo (sangramento, fome e sede nao passam pelo dano que levanta)
   try{const _rw=document.getElementById('rewardscr');if(_rw)_rw.classList.add('hide');if(typeof MS_REWARD_Q!=='undefined')MS_REWARD_Q.length=0;}catch(e){}   // morreu: fecha a escolha de recompensa
   vibra([60,45,110]);
   statBump('deaths');

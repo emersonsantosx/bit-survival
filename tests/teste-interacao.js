@@ -88,6 +88,19 @@ const abre = async (b, mapa) => {
       o.cobrinhaFim = document.getElementById('mscore').textContent.startsWith('FIM');
       document.getElementById('mquit').click(); tick(20);
     }
+    // ---------- morrer sangrando com o Pong aberto fecha o mini-jogo ----------
+    const f3 = achar('arcade');
+    if (f3) {
+      const { b: bl, f } = f3; P.inside = bl; P.sitting = null; P.dead = false; zombies.length = 0; P.hp = 100;
+      const ss = interSeatsFurn(f)[0]; P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); tick(14); await new Promise(r => setTimeout(r, 100));
+      document.getElementById('ma2').click(); await new Promise(r => setTimeout(r, 100));
+      o.pongAbriu = interMiniOpen();
+      // save sentado nao carrega o lugar velho
+      o.saveSemSentado = saveGame() && !JSON.parse(localStorage.getItem('minisurv_save_' + curSlot)).P.sitting;
+      P.hp = 1; P.bleed = 99; tick(40);
+      const ov = document.getElementById('mini');
+      o.morreuFechaMini = P.dead && !interMiniOpen() && (!ov || ov.style.display !== 'flex');
+    }
     return o;
   });
   console.log(JSON.stringify(r));
@@ -103,6 +116,8 @@ const abre = async (b, mapa) => {
   ok(r.minaCelulas === 64 && r.primeiroSeguro && r.sair, 'campo minado: 64 casas, o primeiro toque e seguro e SAIR fecha');
   ok(r.arcMenu, 'fliperama abre um menu com COBRINHA e PONG');
   ok(r.cobrinhaCanvas && r.cobrinhaEspera && r.cobrinhaFim, 'cobrinha: espera o primeiro movimento, bate na parede e termina');
+  ok(r.pongAbriu && r.morreuFechaMini, 'morrer sangrando com o Pong aberto fecha o mini-jogo');
+  ok(r.saveSemSentado, 'save feito sentado nao guarda o estado sentado');
   ok(pg.errs.length === 0, 'sem erros de pagina (' + pg.errs.join('; ') + ')');
   await b.close();
   console.log(bad ? bad + ' FALHAS' : 'TODOS OK');
