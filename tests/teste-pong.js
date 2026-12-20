@@ -26,7 +26,7 @@ const abre = async (b, id) => {
 
   // ---------- menu do fliperama e solo ----------
   await A.evaluate(() => miniApi.menu());
-  ok(await A.evaluate(() => !!document.getElementById('ma1') && !!document.getElementById('ma2')), 'fliperama mostra COBRINHA e PONG');
+  ok(await A.evaluate(() => !!document.getElementById('ma1') && !!document.getElementById('ma2')), 'fliperama mostra SNAKE e PONG');
   await abrePong(A);
   ok(await A.evaluate(() => !!document.getElementById('pm1') && !!document.getElementById('pm2')), 'menu do Pong: 1 jogador e MULTIPLAYER (so online)');
   await clica(A, '#pm1');

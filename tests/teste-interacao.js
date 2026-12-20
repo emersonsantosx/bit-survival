@@ -1,5 +1,5 @@
 /* Interacao com o ambiente: sentar em banco e sofa, ligar a TV,
-   usar computador (campo minado) e fliperama (cobrinha). Computadores em todos os mapas, fliperamas so na cidade.
+   usar computador (campo minado) e fliperama (snake). Computadores em todos os mapas, fliperamas so na cidade.
    Uso: node tests/teste-interacao.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
 const path = require('path');
 const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
@@ -73,19 +73,19 @@ const abre = async (b, mapa) => {
       // botao SAIR
       document.getElementById('mquit') && document.getElementById('mquit').click(); tick(20); o.sair = !interMiniOpen() && !P.sitting;
     }
-    // ---------- cobrinha: regras ----------
+    // ---------- snake: regras ----------
     const f2 = achar('arcade');
     if (f2) {
       window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
       const { b: bl, f } = f2; P.inside = bl; P.sitting = null; zombies.length = 0; P.hp = 100;
       const ss = interSeatsFurn(f)[0]; P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); tick(14); await new Promise(r => setTimeout(r, 100));
       document.getElementById('ma1').click();
-      const cv = document.getElementById('mc'); o.cobrinhaCanvas = !!cv;
+      const cv = document.getElementById('mc'); o.snakeCanvas = !!cv;
       await new Promise(r => setTimeout(r, 1800));
-      o.cobrinhaEspera = document.getElementById('mscore').textContent.startsWith('USE');   // parada ate o primeiro movimento
+      o.snakeEspera = document.getElementById('mscore').textContent.startsWith('USE');   // parada ate o primeiro movimento
       window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', bubbles: true }));
-      await new Promise(r => setTimeout(r, 3500));   // sem virar, a cobrinha bate na parede e acaba
-      o.cobrinhaFim = document.getElementById('mscore').textContent.startsWith('FIM');
+      await new Promise(r => setTimeout(r, 3500));   // sem virar, a snake bate na parede e acaba
+      o.snakeFim = document.getElementById('mscore').textContent.startsWith('FIM');
       document.getElementById('mquit').click(); tick(20);
     }
     // ---------- morrer sangrando com o Pong aberto fecha o mini-jogo ----------
@@ -114,8 +114,8 @@ const abre = async (b, mapa) => {
     ok(q && q.zumbiFecha && q.danoFecha, k + ': zumbi perto e dano fecham o mini-jogo');
   }
   ok(r.minaCelulas === 64 && r.primeiroSeguro && r.sair, 'campo minado: 64 casas, o primeiro toque e seguro e SAIR fecha');
-  ok(r.arcMenu, 'fliperama abre um menu com COBRINHA e PONG');
-  ok(r.cobrinhaCanvas && r.cobrinhaEspera && r.cobrinhaFim, 'cobrinha: espera o primeiro movimento, bate na parede e termina');
+  ok(r.arcMenu, 'fliperama abre um menu com SNAKE e PONG');
+  ok(r.snakeCanvas && r.snakeEspera && r.snakeFim, 'snake: espera o primeiro movimento, bate na parede e termina');
   ok(r.pongAbriu && r.morreuFechaMini, 'morrer sangrando com o Pong aberto fecha o mini-jogo');
   ok(r.saveSemSentado, 'save feito sentado nao guarda o estado sentado');
   ok(pg.errs.length === 0, 'sem erros de pagina (' + pg.errs.join('; ') + ')');

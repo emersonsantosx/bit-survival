@@ -797,3 +797,17 @@ body.kbm #pauseKeys{display:block}
 .screen .card>*,.news-card>*,.priv-card>*{min-width:0;max-width:100%}
 #bigmap .bmbox{max-width:100%;max-height:100%}
 #bmc{max-width:calc(var(--vvw,100vw) - calc(120px*var(--ui,1)));max-height:calc(var(--vvh,100vh) - calc(70px*var(--ui,1)))}
+
+/* Tela de RECONECTANDO (convidado sem conexao em partida): mesmo visual das telas do jogo (painel plano, borda quadrada de 3 px, sombra dura, fonte pixel) */
+#reconn{--c-bg:#171A20;--c-panel:#1f242c;--c-cream:#E8E0CC;--c-moss:#8DA568;--c-amber:#C79A54;--c-edge:#3f4652;--c-deep:#0c0e12;--c-red:#C0634A;--c-dim:#a9a493;--f-px:"Press Start 2P","Courier New",monospace;
+  position:fixed;left:var(--vvl,0px);top:var(--vvt,0px);width:var(--vvw,100%);height:var(--vvh,100%);z-index:9999;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(8px*var(--ui,1));background:rgba(12,14,18,.9);color:var(--c-cream);touch-action:manipulation}
+#reconn .rc-card{display:flex;flex-direction:column;align-items:center;gap:calc(8px*var(--ui,1));width:100%;max-width:calc(340px*var(--ui,1));max-height:100%;box-sizing:border-box;background:var(--c-bg);border:calc(3px*var(--ui,1)) solid var(--c-edge);box-shadow:0 calc(4px*var(--ui,1)) 0 var(--c-deep);padding:calc(12px*var(--ui,1));text-align:center}
+#reconn .rc-ic{line-height:0;opacity:.95}
+#reconn h2{margin:0;color:var(--c-red);font:calc(11px*var(--ui,1))/1.4 var(--f-px);letter-spacing:1px;text-shadow:2px 2px 0 var(--c-deep)}
+#reconn h2::after{content:'';display:block;width:calc(36px*var(--ui,1));height:calc(3px*var(--ui,1));background:var(--c-amber);margin:calc(6px*var(--ui,1)) auto 0}
+#reconn .rc-msg{font:calc(8px*var(--ui,1))/1.7 var(--f-px);color:var(--c-cream);white-space:pre-line}
+#reconn .rc-bar{width:100%;height:calc(10px*var(--ui,1));background:var(--c-deep);border:calc(2px*var(--ui,1)) solid var(--c-edge);box-sizing:border-box}
+#reconn .rc-bar b{display:block;height:100%;width:100%;background:var(--c-moss)}
+#reconn .rc-tempo{font:calc(7px*var(--ui,1))/1.4 var(--f-px);color:var(--c-dim)}
+#reconn #reconnQuit{margin-top:calc(2px*var(--ui,1));min-width:calc(190px*var(--ui,1));min-height:calc(36px*var(--ui,1));background:var(--c-bg);border:calc(3px*var(--ui,1)) solid #8a8672;border-radius:0;box-shadow:0 calc(3px*var(--ui,1)) 0 var(--c-deep);color:var(--c-cream);font:calc(9px*var(--ui,1))/1.4 var(--f-px);letter-spacing:1px;cursor:pointer}
+#reconn #reconnQuit:active{transform:translateY(calc(3px*var(--ui,1)));box-shadow:none}
