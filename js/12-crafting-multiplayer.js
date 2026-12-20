@@ -279,6 +279,8 @@ function handleEvt(kind, data){
     if(best) damageAnimal(best, Number.isFinite(data.dmg)?data.dmg:3, true);
   } else if(kind==='pong'){
     if(window.pongNet)pongNet(data);   // Pong do fliperama (arquivo 73)
+  } else if(kind==='chk'){
+    if(window.chkNet)chkNet(data);   // Checkers do fliperama (arquivo 74)
   } else if(kind==='petA'){
     // convidado fez carinho: o anfitriao e quem manda no bicho (ele para e o coracao sobe nos dois aparelhos)
     if(!MP.isHost || !Number.isFinite(data.x)) return;

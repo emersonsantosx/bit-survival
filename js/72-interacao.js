@@ -2,7 +2,7 @@
    Pontos (spots) nascem dos moveis do predio onde o jogador esta: computador (mesa com monitor e cadeira) e fliperama (2 lugares).
    O botao de interagir mostra USAR ou JOGAR. Sentado: P.sitting = {S, sx, sy, t, ...} (o mesmo estado do tronco, js/24): o personagem desliza ate o lugar,
    o folego volta mais rapido, o analogico, o botao ou levar dano levantam. Os outros jogadores veem pela posicao e pela pose (p.st).
-   COMPUTADOR abre um campo minado; FLIPERAMA abre um menu com Snake e Pong (js/73). Gera barulho; zumbi perto ou dano fecham.
+   COMPUTADOR abre um campo minado; FLIPERAMA abre um menu com Snake, Pong (js/73) e Checkers (js/74). Gera barulho; zumbi perto ou dano fecham.
    Vencer rende um pouco de XP de exploracao, no maximo 3 vezes por dia.
    Computadores e fliperamas nao sao moveis novos no sorteio: algumas mesas e armarios ja existentes viram computador (mesa de escritorio, de sala) e fliperama
    (armario do refeitorio e da sala de funcionarios, so na cidade), escolhidos por um hash da posicao. Desenhos em js/51.
@@ -258,15 +258,18 @@ function openMini(kind){
 }
 function arcMenu(){   // o fliperama tem mais de um jogo
   if(window.pongClose)pongClose();
-  box('FLIPERAMA','<div class="pm"><button id="ma1">SNAKE</button><button id="ma2">PONG</button></div>');
+  if(window.chkClose)chkClose();
+  box('FLIPERAMA','<div class="pm"><button id="ma1">SNAKE</button><button id="ma2">PONG</button><button id="ma3">CHECKERS</button></div>');
   if(keyH)window.removeEventListener('keydown',keyH,true);
   keyH=e=>{if(e.code==='Escape'){closeMini();e.preventDefault();e.stopPropagation();}};
   window.addEventListener('keydown',keyH,true);
   ov.querySelector('#ma1').onclick=snake;
   ov.querySelector('#ma2').onclick=()=>{if(window.pongOpen)pongOpen();};
+  ov.querySelector('#ma3').onclick=()=>{if(window.chkOpen)chkOpen();};
 }
 function closeMini(silent){
   if(window.pongClose)pongClose();
+  if(window.chkClose)chkClose();
   if(rafId){cancelAnimationFrame(rafId);rafId=0;}
   if(keyH){window.removeEventListener('keydown',keyH,true);keyH=null;}
   gameEnd=null;
