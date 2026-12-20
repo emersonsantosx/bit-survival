@@ -24,15 +24,20 @@ const { chromium } = require('playwright');
     setStatus('joinStatus', 'Conectando à sala...'); o.busy = { dis: $('btnJoinConnect').disabled, txt: $('btnJoinConnect').textContent };
     setStatus('joinStatus', joinErrMsg('peer-unavailable'), true, true); o.free = { dis: $('btnJoinConnect').disabled, txt: $('btnJoinConnect').textContent, bad: $('joinCode').classList.contains('bad') };
     o.msgs = ['peer-unavailable', 'network', 'socket-closed', 'webrtc', 'xyz'].map(joinErrMsg);
-    // 4. entrou numa sala: guarda o codigo; ENTRAR EM SALA ja vem preenchido
+    // 4. entrar numa sala NAO guarda o codigo; so guarda quem sai da sala (lobby) ou e removido pelo host
+    localStorage.removeItem('minisurv_last_room');
     MP.roomCode = 'MINISURV-K7QX2M'; MP.isHost = false; MP.active = true; state = 'menu';
     guestRoomMsg({ type: 'welcome', ver: GAME_VERSION, id: 'g1' });
     o.salvo = localStorage.getItem('minisurv_last_room');
+    MP.gameStarted = true; lobbyLeave(); o.aposSairPartida = localStorage.getItem('minisurv_last_room'); MP.gameStarted = false;   // saiu no meio da partida: nada guardado
+    MP.roomCode = 'MINISURV-K7QX2M'; MP.isHost = false; MP.active = true; MP.lobbyOn = true; MP.gameStarted = false;
+    lobbyLeave(); o.aposSairSala = localStorage.getItem('minisurv_last_room');   // saiu da sala: guarda
     MP.lobbyOn = false; MP.active = false; showScreen('mpscreen'); abrir();
     o.pre = { v: $('joinCode').value, hint: $('joinHint').textContent, bad: $('joinCode').classList.contains('bad') };
     $('joinCode').value = 'ZZZ'; $('joinCode').dispatchEvent(new Event('input', { bubbles: true })); o.hintSome = $('joinHint').textContent === '';
-    // 5. sala cheia / removido: codigo continua guardado; host encerra: some
-    MP.active = true; MP.lobbyOn = true; showScreen('mplobby'); handleNetData({ type: 'kick', why: 'kick' }, false); o.aposKick = localStorage.getItem('minisurv_last_room');
+    // 5. entrou de novo: some; removido pelo host: guarda; sala cheia: nao mexe; host encerra: some
+    MP.roomCode = 'MINISURV-K7QX2M'; MP.active = true; guestRoomMsg({ type: 'welcome', ver: GAME_VERSION, id: 'g1' }); o.aposReentrar = localStorage.getItem('minisurv_last_room');
+    MP.roomCode = 'MINISURV-K7QX2M'; MP.active = true; MP.lobbyOn = true; showScreen('mplobby'); handleNetData({ type: 'kick', why: 'kick' }, false); o.aposKick = localStorage.getItem('minisurv_last_room');
     MP.active = true; MP.lobbyOn = true; showScreen('mplobby'); handleNetData({ type: 'full', why: 'cheia' }, false); o.cheia = $('joinStatus').textContent; o.aposCheia = localStorage.getItem('minisurv_last_room');
     MP.active = true; MP.lobbyOn = true; showScreen('mplobby'); handleNetData({ type: 'kick', why: 'closed' }, false); o.aposFechar = localStorage.getItem('minisurv_last_room');
     abrir(); o.depois = $('joinCode').value;
@@ -49,10 +54,11 @@ const { chromium } = require('playwright');
   ok(R.busy.dis && R.busy.txt === 'CONECTANDO...', 'enquanto conecta o botao fica bloqueado (CONECTANDO...)');
   ok(!R.free.dis && R.free.txt === 'CONECTAR' && R.free.bad, 'erro libera o botao e marca o campo quando o problema e o codigo');
   ok(/não encontrada.*host/.test(R.msgs[0]) && /internet/.test(R.msgs[1]) && /internet/.test(R.msgs[2]) && /Wi-Fi/.test(R.msgs[3]) && /xyz/.test(R.msgs[4]), 'cada erro de rede diz o que houve e o que fazer');
-  ok(R.salvo === 'K7QX2M', 'entrar numa sala guarda o codigo (sem o prefixo)');
+  ok(R.salvo === null && R.aposSairPartida === null, 'entrar na sala ou sair no meio da partida nao guarda o codigo');
+  ok(R.aposSairSala === 'K7QX2M' && R.aposReentrar === null, 'sair da sala guarda o codigo (sem o prefixo) e entrar de novo apaga');
   ok(R.pre.v === 'K7QX2M' && /última sala/.test(R.pre.hint) && !R.pre.bad, 'ENTRAR EM SALA ja vem com o codigo da ultima sala e a dica');
   ok(R.hintSome, 'a dica some quando o codigo e trocado');
-  ok(R.aposKick === 'K7QX2M' && R.aposCheia === 'K7QX2M', 'removido pelo host ou sala cheia: o codigo continua guardado');
+  ok(R.aposKick === 'K7QX2M' && R.aposCheia === 'K7QX2M', 'removido pelo host guarda o codigo; sala cheia nao mexe nele');
   ok(/cheia/.test(R.cheia) && /vaga/.test(R.cheia), 'sala cheia diz o que fazer');
   ok(R.aposFechar === null && R.depois === '', 'host encerrou a sala: o codigo some e o campo volta vazio');
   ok(/P2P/.test(R.p2p.msg) && /internet/.test(R.p2p.msg) && !R.p2p.dis, 'falha ao carregar o P2P avisa na tela e libera o botao');

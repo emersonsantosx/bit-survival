@@ -96,12 +96,10 @@ function applyUiScale(){
     const el=document.documentElement,keep=el.className.split(/\s+/).filter(x=>x&&!/^(land|port|hle\d+|wle\d+)$/.test(x));
     el.className=keep.concat(uiClasses(vw,vh,UIS)).join(' ');
     el.style.setProperty('--ui',String(UIS));
-    /* Teclado aberto: jogo e HUD ficam no tamanho de antes (nao se espremem na faixa baixa); a imagem so sobe (--kbs) para o personagem aparecer acima do teclado.
-       O painel do chat se ajusta sozinho pela area visivel real (fitChatPanel). */
+    /* Teclado aberto: jogo e HUD ficam EXATAMENTE como estao (o teclado so cobre a tela por cima); so o painel do chat sobe para ficar acima do teclado (fitChatPanel, pela area visivel real). */
     const bw=tecladoAberto?escalaBase.w:vw,bh=tecladoAberto?escalaBase.h:vh;
     el.style.setProperty('--vvw',bw+'px');el.style.setProperty('--vvh',bh+'px');
     el.style.setProperty('--vvl',(tecladoAberto?0:vl)+'px');el.style.setProperty('--vvt',(tecladoAberto?0:vt)+'px');
-    el.style.setProperty('--kbs',(tecladoAberto?Math.max(0,Math.round((bh-vh)/2)):0)+'px');
     tecladoBase=tecladoAberto?{w:bw,h:bh}:null;
     {const dpr=window.devicePixelRatio||1;   // pixel da HUD pixel art (css/hud-pixel.css): sempre um numero inteiro de pixels fisicos, para as molduras e o texto ficarem nitidos
       el.style.setProperty('--hu',(Math.max(1,Math.round(2*UIS*dpr))/dpr)+'px');el.style.setProperty('--tu',(Math.max(1,Math.round(1.5*UIS*dpr))/dpr)+'px');el.style.setProperty('--su',(Math.max(1,Math.round(1.2*UIS*dpr))/dpr)+'px');}
