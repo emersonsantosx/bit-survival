@@ -24,6 +24,9 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; SM-G990E) AppleWebKit/537.36 (KHTML,
   ok(await pg.evaluate(() => ['bpack','atk','pick','run','inv'].every(i => getComputedStyle(document.getElementById(i)).visibility === 'hidden')), 'teclado aberto: mochila e botoes de baixo saem (seriam cortados)');
   ok(await pg.evaluate(() => getComputedStyle(document.getElementById('hpb').parentNode).visibility !== 'hidden'), 'teclado aberto: as barras de vida continuam');
   ok(await pg.evaluate(() => getComputedStyle(document.getElementById('v-left')).visibility === 'hidden'), 'teclado aberto: os botoes do carro saem da frente do HUD');
+  const cv = await pg.evaluate(() => { const g = document.getElementById('game'); return { h: g.getBoundingClientRect().height, bh: g.height, up: getComputedStyle(g).transform }; });
+  ok(cv.h > 380 && cv.bh >= 160, 'teclado aberto: o jogo nao se espreme (canvas ' + Math.round(cv.h) + ' px de altura, desenho ' + cv.bh + ')');
+  ok(cv.up !== 'none', 'teclado aberto: a imagem sobe para o personagem ficar na faixa visivel');
   await pg.evaluate(() => document.getElementById('chat-input').blur());
   await pg.setViewportSize({ width: 875, height: 403 }); await pg.waitForTimeout(300);
   const volta = await uis();

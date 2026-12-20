@@ -57,7 +57,7 @@ let mmDrawT=0;
    e os antigos @media de altura/largura viraram classes no <html> (land, hle520, wle560...) calculadas com a tela JA dividida por UIS,
    entao um aparelho maior cai no mesmo layout que o S21. HU = pixels de canvas por "px de referencia" (para marcadores desenhados no canvas). */
 const UI_REF=411,UI_MAX=1.6,MQ_H=[340,350,360,380,420,430,520],MQ_W=[420,560,700];
-let UIS=1,HU=1,escalaBase=null;
+let UIS=1,HU=1,escalaBase=null,tecladoBase=null;
 function uiClasses(iw,ih,u){
   const eh=ih/u,ew=iw/u,c=[iw>ih?'land':'port'];
   for(const n of MQ_H)if(eh<=n)c.push('hle'+n);
@@ -96,8 +96,13 @@ function applyUiScale(){
     const el=document.documentElement,keep=el.className.split(/\s+/).filter(x=>x&&!/^(land|port|hle\d+|wle\d+)$/.test(x));
     el.className=keep.concat(uiClasses(vw,vh,UIS)).join(' ');
     el.style.setProperty('--ui',String(UIS));
-    el.style.setProperty('--vvw',vw+'px');el.style.setProperty('--vvh',vh+'px');
-    el.style.setProperty('--vvl',vl+'px');el.style.setProperty('--vvt',vt+'px');
+    /* Teclado aberto: jogo e HUD ficam no tamanho de antes (nao se espremem na faixa baixa); a imagem so sobe (--kbs) para o personagem aparecer acima do teclado.
+       O painel do chat se ajusta sozinho pela area visivel real (fitChatPanel). */
+    const bw=tecladoAberto?escalaBase.w:vw,bh=tecladoAberto?escalaBase.h:vh;
+    el.style.setProperty('--vvw',bw+'px');el.style.setProperty('--vvh',bh+'px');
+    el.style.setProperty('--vvl',(tecladoAberto?0:vl)+'px');el.style.setProperty('--vvt',(tecladoAberto?0:vt)+'px');
+    el.style.setProperty('--kbs',(tecladoAberto?Math.max(0,Math.round((bh-vh)/2)):0)+'px');
+    tecladoBase=tecladoAberto?{w:bw,h:bh}:null;
     {const dpr=window.devicePixelRatio||1;   // pixel da HUD pixel art (css/hud-pixel.css): sempre um numero inteiro de pixels fisicos, para as molduras e o texto ficarem nitidos
       el.style.setProperty('--hu',(Math.max(1,Math.round(2*UIS*dpr))/dpr)+'px');el.style.setProperty('--tu',(Math.max(1,Math.round(1.5*UIS*dpr))/dpr)+'px');el.style.setProperty('--su',(Math.max(1,Math.round(1.2*UIS*dpr))/dpr)+'px');}
   }catch(e){}
@@ -125,6 +130,7 @@ function perf(){
 function resize(){
   dispW=window.innerWidth||800; dispH=window.innerHeight||360;
   applyUiScale();
+  if(tecladoBase){dispW=tecladoBase.w;dispH=tecladoBase.h;}   // teclado aberto: o canvas continua do tamanho de antes
   // Zoom escolhido pelo tamanho REAL da tela. Reduzir resolução divide canvas e zoom pelo mesmo
   // número inteiro (d), então o campo de visão em unidades de mundo NÃO muda.
   const zDisp=Math.max(2,Math.floor(Math.min(dispW,dispH)/150));
