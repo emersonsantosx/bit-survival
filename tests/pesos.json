@@ -160,5 +160,6 @@
  "teste-audio-pausa.js": 6,
  "teste-interacao.js": 6,
  "teste-pong.js": 6,
- "teste-checkers.js": 8
+ "teste-checkers.js": 8,
+ "teste-computador.js": 4
 }
