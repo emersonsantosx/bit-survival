@@ -464,8 +464,8 @@ function showReconnectUI(){
   let el=document.getElementById('reconn');
   if(!el){
     el=document.createElement('div');el.id='reconn';
-    el.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.62);color:#fff;font-family:inherit;text-align:center;padding:20px';
-    el.innerHTML='<div>'+pxIcon('wifioff',5)+'</div><div style="font-size:calc(16px*var(--ui,1));font-weight:700">Conexão perdida</div><div id="reconnMsg" style="font-size:calc(13px*var(--ui,1));opacity:.85;max-width:calc(260px*var(--ui,1))"></div><button id="reconnQuit" style="margin-top:calc(8px*var(--ui,1));padding:calc(8px*var(--ui,1)) calc(18px*var(--ui,1));border-radius:calc(8px*var(--ui,1));border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:calc(13px*var(--ui,1))">Sair da partida</button>';
+    el.setAttribute('role','alertdialog');el.setAttribute('aria-label','Conexão perdida');
+    el.innerHTML='<div class="rc-card"><div class="rc-ic">'+pxIcon('wifioff',4)+'</div><h2>CONEXÃO PERDIDA</h2><div id="reconnMsg" class="rc-msg"></div><div class="rc-bar"><b id="reconnBar"></b></div><div id="reconnTempo" class="rc-tempo"></div><button type="button" id="reconnQuit">SAIR DA PARTIDA</button></div>';
     document.body.appendChild(el);
     el.querySelector('#reconnQuit').addEventListener('click',()=>{MP.reconnecting=false;quitToMenu();});
   }
@@ -473,8 +473,10 @@ function showReconnectUI(){
 }
 function updateReconnectUI(){
   const m=document.getElementById('reconnMsg');if(!m)return;
-  const left=Math.max(0,Math.ceil((RECONN_MAX_MS-(performance.now()-MP.reconnStart))/1000));
-  m.textContent='Tentando reconectar… (tentativa '+MP.reconnTries+'): o jogo está pausado. Tempo restante: '+left+'s';
+  const gasto=performance.now()-MP.reconnStart,left=Math.max(0,Math.ceil((RECONN_MAX_MS-gasto)/1000));
+  m.textContent='Tentando reconectar... (tentativa '+MP.reconnTries+')\nO jogo está pausado.';
+  const b=document.getElementById('reconnBar');if(b)b.style.width=Math.max(0,Math.min(100,100-gasto/RECONN_MAX_MS*100))+'%';
+  const tp=document.getElementById('reconnTempo');if(tp)tp.textContent='Tempo restante: '+left+'s';
 }
 function hideReconnectUI(){const el=document.getElementById('reconn');if(el)el.style.display='none';}
 function mpResetReconnect(){

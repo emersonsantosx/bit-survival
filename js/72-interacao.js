@@ -2,7 +2,7 @@
    Pontos (spots) nascem dos moveis do predio onde o jogador esta: computador (mesa com monitor e cadeira) e fliperama (2 lugares).
    O botao de interagir mostra USAR ou JOGAR. Sentado: P.sitting = {S, sx, sy, t, ...} (o mesmo estado do tronco, js/24): o personagem desliza ate o lugar,
    o folego volta mais rapido, o analogico, o botao ou levar dano levantam. Os outros jogadores veem pela posicao e pela pose (p.st).
-   COMPUTADOR abre um campo minado; FLIPERAMA abre um menu com cobrinha e Pong (js/73). Gera barulho; zumbi perto ou dano fecham.
+   COMPUTADOR abre um campo minado; FLIPERAMA abre um menu com Snake e Pong (js/73). Gera barulho; zumbi perto ou dano fecham.
    Vencer rende um pouco de XP de exploracao, no maximo 3 vezes por dia.
    Computadores e fliperamas nao sao moveis novos no sorteio: algumas mesas e armarios ja existentes viram computador (mesa de escritorio, de sala) e fliperama
    (armario do refeitorio e da sala de funcionarios, so na cidade), escolhidos por um hash da posicao. Desenhos em js/51.
@@ -258,7 +258,7 @@ function openMini(kind){
 }
 function arcMenu(){   // o fliperama tem mais de um jogo
   if(window.pongClose)pongClose();
-  box('FLIPERAMA','<div class="pm"><button id="ma1">COBRINHA</button><button id="ma2">PONG</button></div>');
+  box('FLIPERAMA','<div class="pm"><button id="ma1">SNAKE</button><button id="ma2">PONG</button></div>');
   if(keyH)window.removeEventListener('keydown',keyH,true);
   keyH=e=>{if(e.code==='Escape'){closeMini();e.preventDefault();e.stopPropagation();}};
   window.addEventListener('keydown',keyH,true);
@@ -274,10 +274,10 @@ function closeMini(silent){
   miniOpen=false;
 }
 
-/* cobrinha (fliperama): setas, WASD, deslizar o dedo no quadro ou os botoes */
+/* snake (fliperama): setas, WASD, deslizar o dedo no quadro ou os botoes */
 function snake(){
   const N=14,C=14;
-  box('COBRINHA','<div class="mside"><canvas id="mc" width="'+N*C+'" height="'+N*C+'"></canvas><div class="dp"><button data-d="u" style="grid-column:2">▲</button><button data-d="l" style="grid-row:2">◀</button><button data-d="d" style="grid-row:2">▼</button><button data-d="r" style="grid-row:2">▶</button></div></div>');
+  box('SNAKE','<div class="mside"><canvas id="mc" width="'+N*C+'" height="'+N*C+'"></canvas><div class="dp"><button data-d="u" style="grid-column:2">▲</button><button data-d="l" style="grid-row:2">◀</button><button data-d="d" style="grid-row:2">▼</button><button data-d="r" style="grid-row:2">▶</button></div></div>');
   const cv=ov.querySelector('#mc'),g=cv.getContext('2d');
   let body,dir,nd,food,score,alive,acc,speed,over,started;
   const reset=()=>{body=[[6,7],[5,7],[4,7]];dir=[1,0];nd=[1,0];score=0;alive=true;acc=0;speed=6;over=false;started=false;place();say('USE AS SETAS PARA COMEÇAR');};
