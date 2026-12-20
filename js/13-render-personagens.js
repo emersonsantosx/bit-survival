@@ -1737,7 +1737,7 @@ function drawItem(it,near){
   const x=Math.round(it.x),y=Math.round(it.y),b=Math.round(Math.sin(T*3+it.x));
   const _ic=ITEMS[it.t]&&ITEMS[it.t].e?pxCanvasLit(ITEMS[it.t].e):null;
   { const w=_ic?Math.min(_ic.width,14):8;boxShadow(x-(w>>1),y-1,w,2,4); }   // sombra do sol com o tamanho do icone (antes: elipse fixa de 8x4)
-  if(_ic){ctx.imageSmoothingEnabled=false;const _s=Math.min(1,14/_ic.height),_w=Math.round(_ic.width*_s),_h=Math.round(_ic.height*_s);ctx.drawImage(_ic,x-(_w>>1),y-_h+1+b,_w,_h);}
+  if(_ic){ctx.imageSmoothingEnabled=false;const _s=Math.min(1,(it.t==='water'?11:14)/_ic.height),_w=Math.round(_ic.width*_s),_h=Math.round(_ic.height*_s);ctx.drawImage(_ic,x-(_w>>1),y-_h+1+b,_w,_h);}
   else switch(it.t){
     case'food':R(x-3,y-6+b,6,6,'#c9772b');R(x-3,y-6+b,6,2,'#e8e8e8');break;
     case'fish':R(x-5,y-4+b,10,5,'#40a0e0');R(x+2,y-3+b,2,3,'#206090');break;
