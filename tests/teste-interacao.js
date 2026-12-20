@@ -88,6 +88,7 @@ const abre = async (b, mapa) => {
       interUse(c); tick(14); await new Promise(r => setTimeout(r, 100));
       const ov = document.getElementById('mini');
       o[k].sentou = !!P.sitting; o[k].mini = !!ov && ov.style.display === 'flex' && interMiniOpen();
+      if (k === 'arcade') { o.arcMenu = !!document.getElementById('ma1') && !!document.getElementById('ma2'); document.getElementById('ma1').click(); }
       o[k].titulo = ov && ov.querySelector('.mt') && ov.querySelector('.mt').textContent;
       tick(10); o[k].segue = !!P.sitting;
       try { render(); o[k].desenha = true; } catch (e) { o[k].desenha = false; o.renErr4 = e.message; }
@@ -117,6 +118,7 @@ const abre = async (b, mapa) => {
       window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
       const { b: bl, f } = f2; P.inside = bl; P.sitting = null; zombies.length = 0; P.hp = 100;
       const ss = interSeatsFurn(f)[0]; P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); tick(14); await new Promise(r => setTimeout(r, 100));
+      document.getElementById('ma1').click();
       const cv = document.getElementById('mc'); o.cobrinhaCanvas = !!cv;
       await new Promise(r => setTimeout(r, 1800));
       o.cobrinhaEspera = document.getElementById('mscore').textContent.startsWith('USE');   // parada ate o primeiro movimento
@@ -148,6 +150,7 @@ const abre = async (b, mapa) => {
     ok(q && q.zumbiFecha && q.danoFecha, k + ': zumbi perto e dano fecham o mini-jogo');
   }
   ok(r.minaCelulas === 64 && r.primeiroSeguro && r.sair, 'campo minado: 64 casas, o primeiro toque e seguro e SAIR fecha');
+  ok(r.arcMenu, 'fliperama abre um menu com COBRINHA e PONG');
   ok(r.cobrinhaCanvas && r.cobrinhaEspera && r.cobrinhaFim, 'cobrinha: espera o primeiro movimento, bate na parede e termina');
   ok(pg.errs.length === 0, 'sem erros de pagina (' + pg.errs.join('; ') + ')');
   await b.close();
