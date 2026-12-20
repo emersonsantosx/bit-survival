@@ -799,3 +799,5 @@ body.kbm #pauseKeys{display:block}
 #bmc{max-width:calc(var(--vvw,100vw) - calc(120px*var(--ui,1)));max-height:calc(var(--vvh,100vh) - calc(70px*var(--ui,1)))}
 /* teclado aberto no chat: ninguem dirige digitando, entao os botoes do veiculo saem de cima do HUD (voltam ao fechar o teclado) */
 body.teclado #veh-hud{visibility:hidden}
+/* a janela fica com ~150 px: o que fica embaixo (mochila, hotbar, botoes de acao, arma) seria cortado pelo teclado, entao some enquanto digita; barras de vida e topo ficam */
+body.teclado #inv,body.teclado #bpack,body.teclado #wpn,body.teclado #twn,body.teclado #pickx,body.teclado #hud .btn{visibility:hidden}
