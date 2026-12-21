@@ -981,18 +981,10 @@ function drawIceCracks(l){
     ctx.stroke();
   }
 }
-/* carcaças de carro no deserto e outdoors na cidade: colocados depois da geração, com gerador próprio (não mexem no sorteio do mundo) */
+/* outdoors na cidade (as carcaças de carro do deserto foram removidas): colocados depois da geração, com gerador próprio (não mexem no sorteio do mundo) */
 function genAmbientProps(seed){
   const r=mkRng(fracHash(seed*.000013+3.1));
   const add=(type,x,y,solid,extra)=>decorations.push(Object.assign({x:Math.round(x),y:Math.round(y),type:type,solid:!!solid,seed:r()},extra||{}));
-  if(selectedMap==='desert'){
-    const n=Math.round(10*WAREA);
-    for(let i=0,g=0;i<n&&g<500;g++){
-      const x=90+r()*(WW-180),y=90+r()*(WH-180);
-      if(solidPoint(x,y,30)||bldAt(x,y)||pointInLake(x,y))continue;
-      add('wreck',x,y,true);add('pt',x-9,y,true);add('pt',x+9,y,true);i++;
-    }
-  }
   if(selectedMap==='city'&&roads.length){
     const n=Math.round(9*WAREA);
     for(let i=0,g=0;i<n&&g<700;g++){

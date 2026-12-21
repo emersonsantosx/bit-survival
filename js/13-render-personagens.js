@@ -1930,7 +1930,6 @@ function drawInterior(b){
   drawDoors(b);
   drawHearthFlames(b);
   if(window.goreInteriorGround)goreInteriorGround(b);   // sangue e pedaços no piso, embaixo dos itens (arquivo 40)
-  if(window.ghFloor)ghFloor(b);   // rastros que o espírito deixa até o cômodo dele (arquivo 47)
   const near=nearestItem(),mine=[];roomsAt(b,P.x,P.y-2,mine);   // item so aparece no comodo do proprio jogador (o comodo de outro jogador mostra os moveis, nao o chao)
   for(const it of items)if(it.x>=b.x&&it.x<=b.x+b.w&&it.y>=b.y&&it.y<=b.y+b.h&&mine.some(r=>it.x>=r.x-3&&it.x<=r.x+r.w+3&&it.y>=r.y-3&&it.y<=r.y+r.h+3))drawItem(it,it===near);
 }

@@ -39,12 +39,13 @@ const { chromium } = require('playwright');
     o.escondida = (() => { const antes = ctx.getImageData(0, 0, 1, 1); return !GH.vis; })();
     const h = hauntOf(casa);
     o.noComodo = ghInRoom(h.room, GH.spot.x, GH.spot.y, -7) && !emMovel(casa, GH.spot.x, GH.spot.y, 2);
-    o.rastro = GH.rastro.length > 4 && GH.rastro.every(p => !emMovel(casa, p.x, p.y, 0));
+    o.rastro = !GH.rastro && typeof ghFloor === 'undefined';   // sem rastros no chao
     o.pacoteEscondida = !('gh' in packMyPlayer());
+    // presságio sem pistas: parado na casa nada toca, a lanterna nao falha, a luz nao muda e o ambiente continua
+    P.torch = true; P.flashOn = true; P.moving = false;
     for (let i = 0; i < 90; i++) passo();
-    o.hush = ambHush > .9;
-    // o ambiente de verdade fica quase mudo: a conta usada pelo som
-    o.ambMudo = (1 - .96 * ambHush) < .1;
+    o.semPistas = GH.fase === 'pressagio' && sons().filter(s => s !== 'luz').length === 0 && ambHush < .05 && P.flashOn === true && GH.lan < 0 && GH.dim < 0;   // so a falha de luz da primeira vez (e seu estalo) existe
+    o.ambienteNormal = (1 - .96 * ambHush) > .9;
 
     /* ---- falha de luz: so a primeira vez, so escurece, no maximo 3 por segundo ---- */
     o.marca = localStorage.getItem('minisurv_fantasma_luz') === '1';
@@ -68,24 +69,11 @@ const { chromium } = require('playwright');
     o.falhaEscurece = emFalha < semFalha - 20;
     GH.flk = -1;
 
-    /* ---- presságios: lanterna, passos, alarme falso, voz (cada um forcado a acontecer logo) ---- */
+    /* ---- sem presságios: parado por bastante tempo (ate antes do limite da demora) nada acontece ---- */
     casa = novo('forest'); naPorta(casa); P.torch = true; P.flashOn = true; GH_SONS.length = 0; passo();
-    GH.om.lanterna = .4; GH.om.passos = 0; GH.om.alarme = 0;
-    let falhou = false, apagou = false;
-    for (let i = 0; i < 120 && !apagou; i++) { passo(); if (GH.lan >= 0) falhou = true; if (falhou && !P.flashOn) apagou = true; }
-    o.lanternaFalha = falhou && apagou && sons().includes('lanterna');
-    P.flashOn = true; for (let i = 0; i < 600; i++) passo();
-    o.lanternaReliga = P.flashOn === true;   // so uma vez: dá para ligar de novo e ela nao apaga outra vez
-    casa = novo('forest'); naPorta(casa); GH_SONS.length = 0; passo(); P.moving = false; GH.om.passos = .3; GH.om.alarme = 0; GH.om.lanterna = 0;
-    for (let i = 0; i < 90; i++) passo();
-    o.passos = sons().includes('passos');
-    casa = novo('forest'); naPorta(casa); GH_SONS.length = 0; passo(); GH.om.alarme = .3; GH.om.passos = 0; GH.om.lanterna = 0;
     const internas = casa.doors.filter(d => !d.front); for (const d of internas) d.open = 1;
-    for (let i = 0; i < 40; i++) passo();
-    o.alarme = sons().includes('pancada') && internas.some(d => d.open === 0);
-    casa = novo('forest'); naPorta(casa); GH_SONS.length = 0; passo(); GH.somT = .1; GH.om.alarme = 0; GH.om.passos = 0; GH.om.lanterna = 0;
-    for (let i = 0; i < 20; i++) passo();
-    o.vozes = sons().includes(GH_VOZ[ghKind(casa)]);
+    for (let i = 0; i < 60 * 60; i++) { passo(); if (GH.ft > GH_DEMORA - 3) break; }
+    o.nadaAcontece = GH.fase === 'pressagio' && sons().length === 0 && P.flashOn === true && internas.every(d => d.open === 1) && ambHush < .05;
 
     /* ---- sair antes de ve-la: ela some, o ambiente volta, pode acontecer de novo logo ---- */
     P.inside = null; passo();
@@ -93,10 +81,13 @@ const { chromium } = require('playwright');
     for (let i = 0; i < 60; i++) passo();
     o.hushVolta = ambHush < .05;
 
+
     /* ---- vislumbre ---- */
     casa = novo('forest'); naPorta(casa); passo(); andarAteEla();
     o.dbgVis = { fase: GH.fase, vis: GH.vis, on: GH.on, hd: P.hd, d: Math.round(dist()), inside: P.inside === casa };
     o.vislumbre = GH.fase === 'vislumbre' && GH.vis;
+    o.sonsSoDepois = sons().includes('susto');
+
     o.noChao = !emMovel(casa, GH.x, GH.y, 2);
     o.pacoteVisivel = Array.isArray(packMyPlayer().gh) && packMyPlayer().gh.length === 5;
     o.cooldown = GH.cd === GH_COOLDOWN && P.hd.length === 1;
@@ -107,6 +98,8 @@ const { chromium } = require('playwright');
     /* ---- caça: nasce fora da vista, nunca sobre móvel ou parede, só avança sem ser olhada ---- */
     ate('caca', 400); const d0 = dist();
     o.dbg = { d0: Math.round(d0), fase: GH.fase, mesmo: ghMesmoComodo() };
+    o.hush = ambHush > .9;   // o ambiente some so depois que ela aparece
+    o.ambMudo = (1 - .96 * ambHush) < .1;
     o.cacaAparece = GH.fase === 'caca' && d0 >= 30;
     o.foraDaVista = (() => { let a = Math.atan2(GH.y - P.y, GH.x - P.x) - P.face; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); return !ghMesmoComodo() || a > GH_CONE; })();
     // de frente para ela, no mesmo comodo (o jogador vai ate uma celula livre de onde a ve): ela nao se mexe
@@ -204,17 +197,16 @@ const { chromium } = require('playwright');
     return o;
   });
   ok(r.comeca, 'ao entrar na casa assombrada o presságio comeca, sem tirar vida');
-  ok(r.noComodo && r.rastro, 'ela fica no comodo dela, fora dos moveis, e ha rastros no piso ate la');
+  ok(r.noComodo && r.rastro, 'ela fica no comodo dela, fora dos moveis, e nao ha rastros no piso');
   ok(r.pacoteEscondida && r.escondida, 'escondida, nao aparece nem no pacote do multiplayer');
-  ok(r.hush && r.ambMudo, 'o ambiente some durante o encontro');
+  ok(r.semPistas && r.ambienteNormal, 'presságio sem pistas: nenhum som, lanterna normal, ambiente normal');
+  ok(r.hush && r.ambMudo && r.sonsSoDepois, 'o ambiente some e os sons comecam so depois que ela aparece');
   ok(r.marca, 'a marca da primeira vez fica guardada no aparelho');
   ok(r.falhaSoEscurece && r.falhaRitmo, 'a falha de luz so escurece e nao passa de 3 quedas por segundo');
   ok(r.falhaEscurece, 'a falha de luz escurece a tela de verdade');
   ok(r.primeiraComFalha, 'na primeira vez de todas a luz da casa falha');
   ok(r.segundaSemFalha, 'depois da primeira vez, nunca mais');
-  ok(r.lanternaFalha, 'a lanterna falha e apaga, com som');
-  ok(r.lanternaReliga, 'da para religar a lanterna (so falha uma vez)');
-  ok(r.passos && r.alarme && r.vozes, 'passos quando o jogador para, alarme falso e a voz propria dela');
+  ok(r.nadaAcontece, 'parado na casa nao ha voz, passos, alarme falso nem lanterna falhando');
   ok(r.fugiuAntes && r.hushVolta, 'sair antes de ve-la acaba o encontro, o ambiente volta e pode acontecer logo de novo');
   if (!(r.vislumbre && r.noChao)) console.log('  dbg', JSON.stringify(r.dbgVis));
   ok(r.vislumbre && r.noChao, 'ao chegar no comodo ela e vista parada no chao');
