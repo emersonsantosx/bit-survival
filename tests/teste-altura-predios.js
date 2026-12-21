@@ -1,5 +1,5 @@
 /* Altura dos prédios (3/4): cada tipo tem uma altura de parede (bldFH). A faixa da porta (13 px) fica igual; andares e parede extra sobem por cima,
-   o telhado sobe junto, e quem está atrás de um prédio alto aparece por um buraco no telhado.
+   o telhado sobe junto, e quem está atrás de um prédio alto aparece pelo telhado translúcido. Fase 2: equipamentos de telhado em 3/4, parapeito, sacadas, escada de incêndio.
    Uso: node tests/teste-altura-predios.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
 const path = require('path');
 const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
@@ -26,12 +26,19 @@ const { chromium } = require('playwright');
     o.casa = cabanaOuCasa ? bldFH(cabanaOuCasa) : null;
     const q = ap[0]; P.inside = null; P.x = q.x + q.w / 2; P.y = q.y + q.h + 40; for (let i = 0; i < 6; i++) update(.05); render();
     o.upAlto = q._fup ? q._fup.height : -1;
-    o.telhadoSobe = q._ry === q.y - 6 - 12 - (bldFH(q) - 13);
+    o.telhadoSobe = q._ry === q.y - 6 - 12 - (q._topX || 0) - (bldFH(q) - 13);
     /* buraco: alguém atrás do prédio alto fica visível */
     P.inside = null; P.x = q.x + q.w / 2; P.y = q.y - 8; const comP = bldAtras(q).length; o.atrasP = comP;
     o.atrasLonge = (() => { const px = P.x, py = P.y; P.y = q.y + q.h + 60; const n = bldAtras(q).length; P.x = px; P.y = py; return n; })();
-    /* sem buraco: o jogador some atrás do telhado? com buraco ele aparece */
-    drawBldTop(q);   // nao deve lancar
+    /* translucido: o fade sobe com alguem atras e desce quando sai (sem circulo) */
+    P.x = q.x + q.w / 2; P.y = q.y - 8; for (let i = 0; i < 12; i++) update(.05);
+    o.ocultoSobe = (q.roofOcc || 0) > .95;
+    drawBldTop(q); drawBldBase(q); render();   // nao deve lancar
+    P.y = q.y + q.h + 80; for (let i = 0; i < 12; i++) update(.05);
+    o.ocultoDesce = (q.roofOcc || 0) < .02;
+    /* fase 2: equipamentos de telhado em 3/4 e parede de cima com detalhes */
+    o.altoTemTopo = q._look._tall === true && q._topX === 24;
+    o.casaSemTopo = blds.filter(x => bldFH(x) === 13).every(x => !x._look || x._look._tall !== true);
     o.casaSemBuraco = blds.filter(x => bldFH(x) === 13).every(x => bldAtras(x).length === 0);
     /* dentro do prédio o telhado some e a parede de cima também */
     P.inside = q; P.x = q.x + q.w / 2; P.y = q.y + q.h / 2; for (let i = 0; i < 60; i++) update(.05);
@@ -47,8 +54,10 @@ const { chromium } = require('playwright');
   ok(r.casa === 13, 'casa comum continua com 13 px');
   ok(r.upAlto === r.apartamento.fh - 13, 'a parede de cima tem a altura que falta (' + r.upAlto + ')');
   ok(r.telhadoSobe, 'o telhado sobe junto com a parede');
-  ok(r.atrasP === 1 && r.atrasLonge === 0, 'quem esta atras do prédio alto recebe buraco; longe, nao');
-  ok(r.casaSemBuraco, 'prédio baixo (13 px) nunca abre buraco');
+  ok(r.atrasP === 1 && r.atrasLonge === 0, 'quem esta atras do prédio alto e detectado; longe, nao');
+  ok(r.ocultoSobe && r.ocultoDesce, 'prédio alto fica translucido com alguem atras e volta ao normal depois');
+  ok(r.altoTemTopo && r.casaSemTopo, 'prédio alto ganha espaco para tanque, antena e chamine; casa comum nao');
+  ok(r.casaSemBuraco, 'prédio baixo (13 px) nunca tem alguem atras escondido');
   ok(r.dentroSemTopo, 'dentro do prédio o telhado e a parede de cima somem');
   ok(errs.length === 0, 'sem erros na pagina ' + errs.join('|'));
   await b.close(); process.exit(bad ? 1 : 0);
