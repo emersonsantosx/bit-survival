@@ -15,13 +15,13 @@ const { chromium } = require('playwright');
       localStorage.clear(); selectedMap = map; pendingSlot = 1; showScreen(null); newGame(); state = 'play'; weather = 'none'; weatherTimer = 99999;
       T = ((12 - START_HOUR + 24) % 24) / 24 * DAY_SECONDS; zombies.length = 0; animals.length = 0;
       const por = {}; for (const q of blds) { (por[q.type] = por[q.type] || []).push(bldFH(q)); }
-      o.mapas.push({ map, por });
+      o.mapas.push({ map, por, n: new Set(blds.map(q => bldFH(q))).size });
     }
     /* cidade: alturas por tipo */
     localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null); newGame(); state = 'play'; weather = 'none'; weatherTimer = 99999; zombies.length = 0; animals.length = 0;
     T = ((12 - START_HOUR + 24) % 24) / 24 * DAY_SECONDS;
     const ap = blds.filter(q => q.type === 'apartment').sort((a, c) => c.floors - a.floors);
-    const cabanaOuCasa = blds.find(q => q.type === 'house' && bldFH(q) === 13);
+    const cabanaOuCasa = blds.find(q => q.type === 'house' && bldFH(q) <= 16);
     o.apartamento = ap.length ? { fh: bldFH(ap[0]), fl: ap[0].floors, pequeno: bldFH(ap[ap.length - 1]), flp: ap[ap.length - 1].floors } : null;
     o.casa = cabanaOuCasa ? bldFH(cabanaOuCasa) : null;
     const q = ap[0]; P.inside = null; P.x = q.x + q.w / 2; P.y = q.y + q.h + 40; for (let i = 0; i < 6; i++) update(.05); render();
@@ -38,8 +38,8 @@ const { chromium } = require('playwright');
     o.ocultoDesce = (q.roofOcc || 0) < .02;
     /* fase 2: equipamentos de telhado em 3/4 e parede de cima com detalhes */
     o.altoTemTopo = q._look._tall === true && q._topX === 24;
-    o.casaSemTopo = blds.filter(x => bldFH(x) === 13).every(x => !x._look || x._look._tall !== true);
-    o.casaSemBuraco = blds.filter(x => bldFH(x) === 13).every(x => bldAtras(x).length === 0);
+    o.casaSemTopo = blds.filter(x => bldFH(x) <= 16).every(x => !x._look || x._look._tall !== true);
+    o.casaSemBuraco = blds.filter(x => bldFH(x) <= 13).every(x => bldAtras(x).length === 0);
     /* dentro do prédio o telhado some e a parede de cima também */
     P.inside = q; P.x = q.x + q.w / 2; P.y = q.y + q.h / 2; for (let i = 0; i < 60; i++) update(.05);
     o.dentroSemTopo = q.roofA < .05;
@@ -51,7 +51,8 @@ const { chromium } = require('playwright');
     ok(todos, m.map + ': todas as alturas entre 13 e 61 (' + Object.entries(m.por).map(([t, hs]) => t + ':' + Math.min(...hs) + '-' + Math.max(...hs)).join(' ') + ')');
   }
   ok(r.apartamento && r.apartamento.fh === 13 + 12 * (r.apartamento.fl - 1) && r.apartamento.fh > r.apartamento.pequeno || r.apartamento.fl === r.apartamento.flp, 'apartamento: 12 px por andar (' + JSON.stringify(r.apartamento) + ')');
-  ok(r.casa === 13, 'casa comum continua com 13 px');
+  ok(r.casa >= 13 && r.casa <= 16, 'casa comum fica entre 13 e 16 px (' + r.casa + ')');
+  ok(r.mapas.every(m => m.n >= 8), 'cada mapa tem pelo menos 8 alturas diferentes (' + r.mapas.map(m => m.n).join('/') + ')');
   ok(r.upAlto === r.apartamento.fh - 13, 'a parede de cima tem a altura que falta (' + r.upAlto + ')');
   ok(r.telhadoSobe, 'o telhado sobe junto com a parede');
   ok(r.atrasP === 1 && r.atrasLonge === 0, 'quem esta atras do prédio alto e detectado; longe, nao');

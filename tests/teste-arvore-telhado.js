@@ -29,13 +29,14 @@ const { chromium } = require('playwright');
       };
       const mk = (x, y) => ({ x: Math.round(x), y: Math.round(y), k: map === 'snow' ? 2 : map === 'desert' ? 6 : 1, hp: 4, seed: .3 });
       return {
-        frente: roofDiff(mk(h.x + h.w / 2, h.y + h.h + 20)),
+        info: h.type + ' fh' + bldFH(h) + ' ' + h.w + 'x' + h.h,
+        frente: roofDiff(mk(h.x + h.w / 2, h.y + h.h + 6)),
         lado: roofDiff(mk(h.x + h.w + 6, h.y + h.h - 8)),
         atras: roofDiff(mk(h.x + h.w / 2, h.y - 4)),
       };
     }, map);
     if (r.none) { console.log('SKIP', map, '(sem casa livre)'); continue; }
-    ok(r.frente > 100, map + ': copa da arvore na frente aparece sobre o telhado (' + r.frente + ' px)');
+    ok(r.frente > 100, map + ': copa da arvore na frente aparece sobre o telhado (' + r.frente + ' px; ' + r.info + ')');
     ok(r.lado > 50, map + ': copa da arvore ao lado nao e cortada (' + r.lado + ' px)');
     ok(r.atras === 0, map + ': arvore atras da casa continua coberta pelo telhado (' + r.atras + ' px)');
   }

@@ -308,13 +308,22 @@ function bldRoofBuild(b,snowNow){
 const FLOOR_PX=12;
 function bldFH(b){
   if(b._fh!==undefined)return b._fh;
-  const t=b.type,f=Math.max(1,b.floors||1);
-  let h=13;
+  const t=b.type,f=Math.max(1,b.floors||1),m=selectedMap,j=bHash(b,97),v=Math.round(bHash(b,98)*100)/100;   // j: variacao de altura; v: sorteio de sobrado
+  let h=13+(t==='house'?Math.round(j*3):t==='cabin'?Math.round(j*2):0);   // casas e cabanas: 13 a 16 (pe direito varia um pouco)
   if(t==='apartment'||t==='office')h=13+FLOOR_PX*(Math.max(2,f)-1);
-  else if(t==='church')h=24;else if(t==='clinic')h=22;else if(t==='police')h=20;
-  else if(t==='warehouse'||t==='barn')h=21;else if(t==='mil')h=19;
-  else if(t==='shop')h=17;else if(t==='gas')h=15;else if(t==='garage')h=14;
-  else if(t==='house'&&selectedMap==='city'&&bHash(b,96)<.3)h=25;   // alguns sobrados na cidade
+  else if(t==='church')h=22+Math.round(j*4);                  // 22 a 26
+  else if(t==='clinic')h=20+Math.round(j*4);                  // 20 a 24
+  else if(t==='police')h=19+Math.round(j*3);                  // 19 a 22
+  else if(t==='warehouse'||t==='barn')h=18+Math.round(j*6);   // 18 a 24
+  else if(t==='mil')h=17+Math.round(j*5);                     // 17 a 22
+  else if(t==='shop')h=15+Math.round(j*4);                    // 15 a 19
+  else if(t==='gas')h=14+Math.round(j*2);                     // 14 a 16
+  else if(t==='garage')h=13+Math.round(j*2);                  // 13 a 15
+  else if(t==='house'){   // sobrados: cidade 30%, floresta 22%, deserto 32%, neve 20% (A-frame fica baixo)
+    const p=m==='city'?.3:m==='desert'?.32:m==='snow'?.2:.22;
+    if(v<p&&(b._look||(b._look=bldLook(b))).shape!=='aframe')h=bHash(b,96)<.5?25:26;
+  }
+  else if(t==='cabin'&&v<.25)h=17;                            // cabana com sotao
   b._fh=h;return h;
 }
 /* alguem (jogador, aliado ou zumbi) atras de um prédio alto: abre um buraco no telhado e na parede de cima so em volta dele, para nao esconder ninguem */
