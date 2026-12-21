@@ -60,6 +60,8 @@ const { chromium } = require('playwright');
   ok(V.vence, 'velha: detecta vitoria e empate');
   ok(V.ganha && V.bloqueia && V.centro, 'velha: CPU ganha se puder, bloqueia, e prefere o centro');
   await pg.evaluate(() => document.querySelector('#mini .pm button[data-g="1"]').click());
+  ok(await pg.evaluate(() => !!document.getElementById('vm1') && !document.getElementById('vm2')), 'velha: menu com 1 JOGADOR (MULTIPLAYER so online)');
+  await pg.evaluate(() => document.getElementById('vm1').click());
   const U = await pg.evaluate(async () => {
     const o = {}; const bt = [...document.querySelectorAll('#gv button')]; o.nove = bt.length === 9;
     bt[0].click(); o.x = bt[0].textContent === 'X';

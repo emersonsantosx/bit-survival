@@ -161,5 +161,6 @@
  "teste-interacao.js": 6,
  "teste-pong.js": 6,
  "teste-checkers.js": 8,
- "teste-computador.js": 4
+ "teste-computador.js": 4,
+ "teste-velha-rede.js": 4
 }

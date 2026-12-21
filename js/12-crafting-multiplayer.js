@@ -281,6 +281,8 @@ function handleEvt(kind, data){
     if(window.pongNet)pongNet(data);   // Pong do fliperama (arquivo 73)
   } else if(kind==='chk'){
     if(window.chkNet)chkNet(data);   // Checkers do fliperama (arquivo 74)
+  } else if(kind==='ttt'){
+    if(window.velhaNet)velhaNet(data);   // Jogo da velha do computador (arquivo 75)
   } else if(kind==='petA'){
     // convidado fez carinho: o anfitriao e quem manda no bicho (ele para e o coracao sobe nos dois aparelhos)
     if(!MP.isHost || !Number.isFinite(data.x)) return;

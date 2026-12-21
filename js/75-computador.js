@@ -97,7 +97,10 @@ function open2048(){
   raf2=requestAnimationFrame(loop2048);
 }
 
-/* ---------- jogo da velha ---------- */
+/* ---------- jogo da velha (contra a CPU ou em rede) ----------
+   MULTIPLAYER igual ao Checkers (js/74): quem escolhe MULTIPLAYER joga contra a CPU enquanto espera e avisa os jogadores do MESMO predio;
+   outro jogador toca DESAFIAR. Quem esperava joga de X (e comeca); o desafiante joga de O. A cada rodada nova quem comeca se alterna.
+   Eventos 'ttt': w espera {n,b} | x parou de esperar | j desafio {to,n} | s aceitou {to} | m jogada {to,n,c} | r nova rodada {to,rd} | h presenca {to} | q saiu {to}. */
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function winner(b){for(const [x,y,z] of LINES)if(b[x]&&b[x]===b[y]&&b[y]===b[z])return b[x];return b.every(v=>v)?'d':null;}
 function cpuMove(b,rnd){   // O = CPU
@@ -111,44 +114,180 @@ function cpuMove(b,rnd){   // O = CPU
   const cant=[0,2,6,8].filter(i=>!b[i]);if(cant.length)return cant[Math.floor(r()*cant.length)];
   return free[Math.floor(r()*free.length)];
 }
-let V=null,tally={v:0,e:0,d:0},vTimer=0;
-function openVelha(){
-  stop2048();
-  miniApi.box('JOGO DA VELHA','<div class="mg" id="gv" style="grid-template-columns:repeat(3,44px);gap:4px"></div><div class="mrow"><button id="gvn">NOVA</button></div>',true);
-  const ov=document.getElementById('mini'),grid=ov.querySelector('#gv'),btn=[];
-  for(let i=0;i<9;i++){const b=document.createElement('button');b.style.cssText='width:44px;height:44px;font-size:18px;padding:0';b.onclick=()=>tapV(i);grid.appendChild(b);btn.push(b);}
-  V={b:new Array(9).fill(null),turn:'X',over:false,btn,xp:false};
-  ov.querySelector('#gvn').onclick=()=>{clearTimeout(vTimer);V.b=new Array(9).fill(null);V.turn='X';V.over=false;drawV();};
-  drawV();
+let V=null,tally={v:0,e:0,d:0},vTimer=0,vTick=0,vMenuT=0,vHb=0,wait={};
+const wnow=()=>performance.now();
+const me=()=>window.myNetId?myNetId():'host';
+const online=()=>typeof MP!=='undefined'&&!!(MP.active&&MP.connected&&MP.gameStarted);
+const bIdx=()=>P&&P.inside?blds.indexOf(P.inside):-1;
+const net=o=>{if(online()&&typeof sendEvt==='function'){o.f=me();sendEvt('ttt',o);}};
+const nameOf=id=>{const rp=remotePlayers[id];return rp&&rp.name||'Jogador';};
+const myName=()=>(typeof MP!=='undefined'&&MP.playerName)||'Jogador';
+const pvpV=()=>V&&(V.mode==='host'||V.mode==='guest');
+function waiters(){
+  const t=wnow(),b=bIdx(),o=[];
+  for(const id in wait){
+    const w=wait[id];
+    if(t-w.t>5000){delete wait[id];continue;}
+    const rp=remotePlayers[id];
+    if(id===me()||w.b!==b||!rp||rp.alive===false)continue;
+    o.push({id,n:w.n});
+  }
+  return o;
+}
+function newV(mode,opp,my){
+  return {b:new Array(9).fill(null),turn:'X',my:my||'X',mode,opp:opp||null,matched:false,over:false,xp:false,rd:0,n:0,btn:[],lastIn:wnow(),lastOut:wnow(),tally:false};
+}
+function vSay(){
+  if(!V||!window.miniApi)return;
+  const w=winner(V.b);
+  if(V.mode==='join'){miniApi.say('DESAFIANDO '+nameOf(V.opp).toUpperCase());return;}
+  if(V.mode==='none'){miniApi.say('SEM RESPOSTA. VOLTE AO MENU');return;}
+  const op=pvpV()?nameOf(V.opp).toUpperCase():'CPU';
+  if(w)miniApi.say(w==='d'?'EMPATE':w===V.my?'VOCÊ VENCEU!':(pvpV()?op:'A CPU')+' VENCEU');
+  else miniApi.say((V.turn===V.my?'SUA VEZ ('+V.my+')':'VEZ DE '+op+' ('+V.turn+')')+(pvpV()?'':'  V '+tally.v+'  E '+tally.e+'  D '+tally.d));
 }
 function drawV(){
   if(!V)return;
   V.btn.forEach((e,i)=>{e.textContent=V.b[i]||'';e.style.color=V.b[i]==='X'?'#e8e0cc':'#c0634a';});
-  const w=winner(V.b);
-  miniApi.say(w==='X'?'VOCÊ VENCEU!':w==='O'?'A CPU VENCEU':w==='d'?'EMPATE':'SUA VEZ (X)  V '+tally.v+'  E '+tally.e+'  D '+tally.d);
+  vSay();
 }
 function endV(w){
   V.over=true;
-  if(w==='X'){tally.v++;if(!V.xp){V.xp=true;miniApi.xp();}}else if(w==='O')tally.d++;else tally.e++;
+  if(w===V.my){if(!V.xp){V.xp=true;miniApi.xp();}if(!pvpV())tally.v++;}
+  else if(w==='d'){if(!pvpV())tally.e++;}
+  else if(!pvpV())tally.d++;
+}
+function placeV(i,mark){
+  V.b[i]=mark;V.n++;
+  const w=winner(V.b);
+  if(w){endV(w);}else V.turn=mark==='X'?'O':'X';
+  drawV();
 }
 function tapV(i){
-  if(!V||V.over||V.turn!=='X'||V.b[i])return;
-  V.b[i]='X';const w=winner(V.b);
-  if(w){endV(w);drawV();return;}
-  V.turn='O';drawV();
-  vTimer=setTimeout(()=>{
-    if(!V||V.over)return;
-    V.b[cpuMove(V.b)]='O';V.turn='X';
-    const w2=winner(V.b);if(w2)endV(w2);
-    drawV();
+  if(!V||V.over||V.turn!==V.my||V.b[i]||V.mode==='join'||V.mode==='none')return;
+  const n=V.n;placeV(i,V.my);
+  if(pvpV())net({t:'m',to:V.opp,n,c:i});
+  else if(!V.over)vTimer=setTimeout(()=>{
+    if(!V||V.over||V.turn===V.my)return;
+    placeV(cpuMove(V.b),V.turn);
   },450);
 }
-function closeAll(){stop2048();clearTimeout(vTimer);V=null;}
+function newRound(rd){
+  clearTimeout(vTimer);
+  V.b=new Array(9).fill(null);V.n=0;V.over=false;V.rd=rd;
+  V.turn=pvpV()?(rd%2===0?'X':'O'):'X';
+  drawV();
+  if(!pvpV()&&V.turn!==V.my)vTimer=setTimeout(()=>placeV(cpuMove(V.b),V.turn),450);
+}
+function extraV(){
+  const e=document.getElementById('gvx');if(!e||!V)return;
+  const w=V.mode==='wait'?waiters():[];
+  const key=w.map(q=>q.id).join(',');
+  if(e.dataset.k===key)return;e.dataset.k=key;e.innerHTML='';
+  for(const q of w){const b=document.createElement('button');b.textContent='DESAFIAR '+q.n.toUpperCase();b.onclick=()=>challengeV(q.id);e.appendChild(b);}
+}
+function tickV(){   // a cada 250 ms: avisos, presenca e tempo esgotado
+  const s=V;if(!s)return;
+  const t=wnow();
+  if(s.mode==='wait'){vHb-=.25;if(vHb<=0){vHb=2;net({t:'w',n:myName(),b:bIdx()});}extraV();}
+  else if(s.mode==='join'){if(t-s.lastOut>4500){s.mode='none';vSay();}}
+  else if(pvpV()){
+    if(t-s.lastOut>2000){s.lastOut=t;net({t:'h',to:s.opp});}
+    if(!s.over&&t-s.lastIn>9000){
+      if(s.mode==='host'){net({t:'q',to:s.opp});toWaitV('O oponente saiu');}
+      else{s.over=true;s.xp=true;miniApi.say('CONEXÃO PERDIDA');}
+    }
+  }
+}
+function haltV(){   // para a partida sem fechar o computador
+  clearTimeout(vTimer);clearInterval(vTick);vTick=0;clearInterval(vMenuT);vMenuT=0;
+  if(V){
+    if(V.matched&&V.opp)net({t:'q',to:V.opp});
+    if(V.mode==='wait'||V.mode==='host')net({t:'x'});
+  }
+  V=null;
+}
+function board(title,mode,opp,my){
+  haltV();
+  miniApi.box(title,'<div class="mg" id="gv" style="grid-template-columns:repeat(3,44px);gap:4px"></div><div class="mrow" id="gvx"></div><div class="mrow"><button id="gvn">NOVA</button></div>',true);
+  const ov=document.getElementById('mini'),grid=ov.querySelector('#gv');
+  V=newV(mode,opp,my);
+  for(let i=0;i<9;i++){const b=document.createElement('button');b.style.cssText='width:44px;height:44px;font-size:18px;padding:0';b.onclick=()=>tapV(i);grid.appendChild(b);V.btn.push(b);}
+  ov.querySelector('#gvn').onclick=()=>{
+    if(V.mode==='join'||V.mode==='none')return;
+    if(pvpV()){if(!V.over)return;net({t:'r',to:V.opp,rd:V.rd+1});}
+    newRound(V.rd+1);
+  };
+  vTick=setInterval(tickV,250);
+  drawV();
+}
+function startSoloV(){board('JOGO DA VELHA','solo');}
+function startWaitV(){board('JOGO DA VELHA  MULTIPLAYER','wait');vHb=0;}
+function challengeV(id){board('JOGO DA VELHA  MULTIPLAYER','join',id,'O');net({t:'j',to:id,n:myName()});}
+function toWaitV(msg){
+  const ov=document.getElementById('mini');
+  haltV();board('JOGO DA VELHA  MULTIPLAYER','wait');vHb=0;
+  if(ov&&window.miniApi)miniApi.say('AGUARDANDO OPONENTE'+(msg?' ('+msg+')':''));
+}
+function openVelha(){
+  stop2048();haltV();
+  const draw=()=>{
+    const w=online()?waiters():[];
+    miniApi.box('JOGO DA VELHA','<div class="pm"><button id="vm1">1 JOGADOR (CPU)</button>'+(online()?'<button id="vm2">MULTIPLAYER</button>':'')+w.map(q=>'<button data-c="'+q.id+'">DESAFIAR '+q.n.toUpperCase()+'</button>').join('')+'</div>',true);
+    const ov=document.getElementById('mini');
+    ov.querySelector('#vm1').onclick=startSoloV;
+    const m2=ov.querySelector('#vm2');if(m2)m2.onclick=startWaitV;
+    ov.querySelectorAll('[data-c]').forEach(b=>{b.onclick=()=>challengeV(b.dataset.c);});
+    miniApi.say(online()?'MULTIPLAYER: JOGA CONTRA A CPU ATÉ ALGUÉM DESAFIAR':'');
+    return w.map(q=>q.id).join(',');
+  };
+  let key=draw();
+  vMenuT=setInterval(()=>{const w=(online()?waiters():[]).map(q=>q.id).join(',');if(w!==key)key=draw();},1000);
+}
+window.velhaNet=function(d){
+  if(!d||typeof d.f!=='string'||d.f.length>12||d.f===me())return;
+  const t=wnow();
+  switch(d.t){
+    case 'w':if(typeof d.n==='string'&&Number.isFinite(d.b))wait[d.f]={n:String(d.n).replace(/[^a-zA-Z0-9À-ÿ\s\-_.]/g,'').slice(0,12)||'Jogador',b:d.b|0,t};break;
+    case 'x':delete wait[d.f];break;
+    case 'j':
+      if(V&&V.mode==='wait'&&d.to===me()){
+        clearTimeout(vTimer);V.mode='host';V.opp=d.f;V.my='X';V.matched=true;V.lastIn=t;V.lastOut=t;
+        V.b=new Array(9).fill(null);V.n=0;V.over=false;V.rd=0;V.turn='X';
+        net({t:'s',to:d.f});delete wait[d.f];
+        const e=document.getElementById('gvx');if(e){e.innerHTML='';delete e.dataset.k;}
+        drawV();
+      }
+      break;
+    case 's':
+      if(V&&V.mode==='join'&&V.opp===d.f&&d.to===me()){V.mode='guest';V.my='O';V.matched=true;V.lastIn=t;V.lastOut=t;drawV();}
+      break;
+    case 'h':if(V&&V.opp===d.f&&d.to===me())V.lastIn=t;break;
+    case 'm':
+      if(V&&pvpV()&&V.opp===d.f&&d.to===me()&&!V.over){
+        V.lastIn=t;
+        if(V.turn===V.my||d.n!==V.n||!Number.isInteger(d.c)||d.c<0||d.c>8||V.b[d.c])break;
+        placeV(d.c,V.turn);
+      }
+      break;
+    case 'r':
+      if(V&&pvpV()&&V.opp===d.f&&d.to===me()){V.lastIn=t;if(V.over&&d.rd===V.rd+1)newRound(d.rd);}
+      break;
+    case 'q':
+      if(V&&V.opp===d.f&&d.to===me()){
+        if(V.mode==='host')toWaitV('O oponente saiu');
+        else if(V.mode==='guest'&&!V.over){V.over=true;V.xp=true;miniApi.say('O OPONENTE SAIU');}
+        else if(V.mode==='join'){V.mode='none';vSay();}
+      }
+      break;
+  }
+};
+function closeAll(){stop2048();haltV();}
 
 if(window.miniApi){
   miniApi.register({k:'pc',n:'2048',open:open2048,close:closeAll});
   miniApi.register({k:'pc',n:'JOGO DA VELHA',open:openVelha,close:closeAll});
 }
 window.g2048={slide,slideLine,canMove,addTile,state:()=>K,move:move2048,newK};
-window.velha={winner,cpuMove,state:()=>V,tap:tapV};
+window.velha={winner,cpuMove,state:()=>V,tap:tapV,waiters,wait:()=>wait};
 })();
