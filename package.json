@@ -1,6 +1,6 @@
 {
   "name": "bit-survival",
-  "version": "1.50.2",
+  "version": "1.50.3",
   "private": true,
   "description": "Bit Survival: jogo de sobrevivencia 2D em pixel art (HTML, CSS e JS puros)",
   "scripts": {
@@ -9,6 +9,6 @@
     "test:saves": "node tests/teste-saves.js"
   },
   "devDependencies": {
-    "playwright": "^1.50.2"
+    "playwright": "^1.50.3"
   }
 }
