@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
       const roofDiff = (t) => {   // quantos pixels dentro do telhado mudam quando a arvore e colocada
         const shot = () => { render();
           const cv = ctx.canvas, ox = camX, oy = camY, z = cv.width / (W / Z);
-          const X = Math.ceil((h.x - 3 - ox) * z) + 2, Y = Math.ceil((h.y - 6 - (bldFH(h) - 13) - oy) * z) + 2, ww = Math.floor((h.w + 6) * z) - 4, hh = Math.floor((h.h - 7) * z) - 4;
+          const X = Math.ceil((h.x - 3 - ox) * z) + 2, Y = Math.ceil((h.y - 6 - (bldFH(h) - 13) - oy) * z) + 2, ww = Math.floor((h.w + 6) * z) - 4, hh = Math.floor((h.h - 7 + (bldFH(h) - 13)) * z) - 4;   // telhado + parede de cima (prédio alto)
           return cv.getContext('2d').getImageData(Math.max(0, X), Math.max(0, Y), ww, hh).data; };
         trees = []; const a = shot(); trees = [t]; const c = shot(); trees = [];
         let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - c[i]) + Math.abs(a[i + 1] - c[i + 1]) + Math.abs(a[i + 2] - c[i + 2]) > 24) n++;
