@@ -29,6 +29,12 @@ const { chromium } = require('playwright');
     o.telhadoSobe = q._ry === q.y - 6 - 12 - (q._topX || 0) - (bldFH(q) - 13);
     /* buraco: alguém atrás do prédio alto fica visível */
     P.inside = null; P.x = q.x + q.w / 2; P.y = q.y - 8; const comP = bldAtras(q).length; o.atrasP = comP;
+    /* animal atras tambem ativa a translucidez (antes so jogador, aliado e zumbi) */
+    P.y = q.y + q.h + 80; animals.length = 0; animals.push({ x: q.x + q.w / 2, y: q.y - 8, dead: false, kind: 'dog' });
+    o.atrasAnimal = bldAtras(q).length;
+    for (let i = 0; i < 12; i++) update(.05);
+    o.ocultoAnimal = (q.roofOcc || 0) > .95;
+    animals.length = 0; for (let i = 0; i < 12; i++) update(.05);
     o.atrasLonge = (() => { const px = P.x, py = P.y; P.y = q.y + q.h + 60; const n = bldAtras(q).length; P.x = px; P.y = py; return n; })();
     /* translucido: o fade sobe com alguem atras e desce quando sai (sem circulo) */
     P.x = q.x + q.w / 2; P.y = q.y - 8; for (let i = 0; i < 12; i++) update(.05);
@@ -56,6 +62,7 @@ const { chromium } = require('playwright');
   ok(r.upAlto === r.apartamento.fh - 13, 'a parede de cima tem a altura que falta (' + r.upAlto + ')');
   ok(r.telhadoSobe, 'o telhado sobe junto com a parede');
   ok(r.atrasP === 1 && r.atrasLonge === 0, 'quem esta atras do prédio alto e detectado; longe, nao');
+  ok(r.atrasAnimal === 1 && r.ocultoAnimal, 'animal atras do prédio alto ativa a translucidez');
   ok(r.ocultoSobe && r.ocultoDesce, 'prédio alto fica translucido com alguem atras e volta ao normal depois');
   ok(r.altoTemTopo && r.casaSemTopo, 'prédio alto ganha espaco para tanque, antena e chamine; casa comum nao');
   ok(r.casaSemBuraco, 'prédio baixo (13 px) nunca tem alguem atras escondido');

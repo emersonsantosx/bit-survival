@@ -334,6 +334,7 @@ function bldAtras(b){
   if(P&&P.inside!==b&&hit(P))out.push(P);
   for(const id in remotePlayers){const r=remotePlayers[id];if(hit(r))out.push(r);}
   for(const z of zombies)if(hit(z)){out.push(z);if(out.length>12)break;}
+  for(const a of animals)if(hit(a)){out.push(a);if(out.length>12)break;}
   return out;
 }
 /* Prédio alto com alguém atrás: o telhado e a parede de cima ficam translúcidos (o fade é suave, em b.roofOcc, calculado no update).
