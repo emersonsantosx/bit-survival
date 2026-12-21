@@ -13,7 +13,7 @@ window.applyBolt=applyBolt;
 window.drawAmbProp=drawAmbProp;
 window.drawIceCracks=drawIceCracks;
 window.lakeGlints=lakeGlints;
-window.render=render;window.bldRoofBuild=bldRoofBuild;
+window.render=render;window.bldRoofBuild=bldRoofBuild;window.bldFH=bldFH;window.bldAtras=bldAtras;window.drawBldTop=drawBldTop;
 /* ============ ARQUITETURA POR MAPA ============
    Cada prédio tem um visual próprio: formato do telhado, material da fachada, janelas, porta, varanda e enfeites.
    O visual sai de uma tabela por mapa e por tipo de prédio, sorteada por um hash da posição do prédio (sem gastar o
@@ -288,7 +288,55 @@ function bldRoofBuild(b,snowNow){
   rfExtras(q,w,h,L,H,snowNow);
   /* cantos chanfrados do deserto: os extras e a neve nao podem pintar de volta o canto que foi recortado */
   if(selectedMap==='desert'&&(L.shape==='flat'||L.shape==='flatStep'||L.shape==='dome')){cut(0,0,2,2);cut(w-2,0,2,2);cut(0,h-2,2,2);cut(w-2,h-2,2,2);}
-  b._rc=cv;b._rx=b.x-3-M;b._ry=b.y-6-M;b._rcS=snowNow;
+  b._rc=cv;b._rx=b.x-3-M;b._ry=b.y-6-M-(bldFH(b)-13);b._rcS=snowNow;   // o telhado sobe junto com a parede (altura por tipo: bldFH)
+}
+/* ---- altura das paredes por tipo (3/4): a faixa de baixo (13 px, porta e janelas) continua igual; andares e parede extra sobem por cima ---- */
+const FLOOR_PX=12;
+function bldFH(b){
+  if(b._fh!==undefined)return b._fh;
+  const t=b.type,f=Math.max(1,b.floors||1);
+  let h=13;
+  if(t==='apartment'||t==='office')h=13+FLOOR_PX*(Math.max(2,f)-1);
+  else if(t==='church')h=24;else if(t==='clinic')h=22;else if(t==='police')h=20;
+  else if(t==='warehouse'||t==='barn')h=21;else if(t==='mil')h=19;
+  else if(t==='shop')h=17;else if(t==='gas')h=15;else if(t==='garage')h=14;
+  else if(t==='house'&&selectedMap==='city'&&bHash(b,96)<.3)h=25;   // alguns sobrados na cidade
+  b._fh=h;return h;
+}
+/* alguem (jogador, aliado ou zumbi) atras de um prédio alto: abre um buraco no telhado e na parede de cima so em volta dele, para nao esconder ninguem */
+function bldAtras(b){
+  const fh=bldFH(b),out=[];if(fh<=13)return out;
+  const top=b.y+7-fh,bot=b.y+1,x0=b.x-9,x1=b.x+b.w+9;
+  const hit=e=>e&&!e.dead&&e.x>x0&&e.x<x1&&e.y>top&&e.y<bot;
+  if(P&&P.inside!==b&&hit(P))out.push(P);
+  for(const id in remotePlayers){const r=remotePlayers[id];if(hit(r))out.push(r);}
+  for(const z of zombies)if(hit(z)){out.push(z);if(out.length>12)break;}
+  return out;
+}
+const occC=document.createElement('canvas'),occX=occC.getContext('2d');
+function drawBldTop(b){   // parede de cima + telhado, com buracos onde alguem esta atras
+  const fh=bldFH(b),holes=b.roofA>.5?bldAtras(b):[];
+  if(!holes.length){drawFacadeUp(b);drawRoof(b);return;}
+  const sn=snowOn()?1:0;if(!b._rc||b._rcS!==sn)bldRoofBuild(b,sn);
+  const bx=Math.floor(Math.min(b._rx,b.x)),by=Math.floor(Math.min(b._ry,b.y+b.h-fh)),bw=Math.ceil(b.w+40),bh=Math.ceil(b.y+b.h-13-by+4);
+  if(occC.width<bw||occC.height<bh){occC.width=Math.max(occC.width,bw);occC.height=Math.max(occC.height,bh);}
+  occX.globalCompositeOperation='source-over';occX.clearRect(0,0,occC.width,occC.height);
+  if(b._fup)occX.drawImage(b._fup,b.x-bx,b.y+b.h-fh-by);
+  occX.drawImage(b._rc,b._rx-bx,b._ry-by);
+  occX.globalCompositeOperation='destination-out';occX.fillStyle='#000';
+  for(const e of holes){   // elipse em degraus (pixel art), nunca abaixo do pe de quem esta atras
+    const cx=Math.round(e.x-bx),cy=Math.round(e.y-10-by),rx=14,ry=14;
+    for(let dy=-ry;dy<=ry;dy++){const yy=cy+dy;if(yy+by>b.y+1)continue;const hw=Math.round(rx*Math.sqrt(1-(dy*dy)/((ry+.5)*(ry+.5))));occX.fillRect(cx-hw,yy,hw*2+1,1);}
+  }
+  const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
+  ctx.globalAlpha=b.roofA;ctx.drawImage(occC,0,0,bw,bh,bx,by,bw,bh);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=sm;
+}
+function drawFacadeUp(b){
+  if(!b._fup)return;
+  const a=b.roofA;if(a<.02)return;
+  const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
+  ctx.globalAlpha=a;ctx.drawImage(b._fup,b.x,b.y+b.h-bldFH(b));ctx.globalAlpha=1;
+  ctx.imageSmoothingEnabled=sm;
 }
 function drawRoof(b){
   const sn=snowOn()?1:0;
@@ -302,7 +350,7 @@ function drawRoof(b){
    Assim a ponta não some e a ordem com personagens e bichos fora do telhado não muda. Árvores atrás da casa continuam cobertas. */
 function treesOverRoof(b,list){
   if(P&&P.inside===b)return;
-  const x=b.x-3,y=b.y-6,w=b.w+6,h=b.h-7;
+  const x=b.x-3,y=b.y-6-(bldFH(b)-13),w=b.w+6,h=b.h-7;
   for(const e of list){
     if(e.k!==0||e.y<=b.y||e.y>b.y+b.h)continue;
     const t=e.o;
@@ -367,6 +415,62 @@ function drawBldGround(b){
   ctx.imageSmoothingEnabled=sm;
 }
 
+/* ---- parede de cima: andares e parede alta acima da faixa da porta (so os tipos com altura maior que 13 px) ---- */
+function bldUpperBuild(b,night,L){
+  const up=bldFH(b)-13;if(up<=0)return null;
+  const w=b.w,wc=L.wall,r=mkRng(bHash(b,310));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=up;
+  const c=cv.getContext('2d');
+  const q=(x,y,ww,hh,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(ww),Math.round(hh));};
+  const n=Math.max(1,Math.round(up/FLOOR_PX)),bh=Math.floor(up/n),tp=b.type;
+  for(let i=0;i<n;i++){
+    const y0=i*bh+(i===0?0:0),hh=(i===n-1)?up-y0:bh;   // a faixa de baixo absorve o resto
+    q(0,y0,w,hh,wc);
+    switch(L.mat){
+      case 'plank':for(let x=3;x<w;x+=4){q(x,y0,1,hh,'rgba(0,0,0,.2)');if(r()<.3)q(x-3,y0,3,hh,'rgba(255,255,255,.07)');}break;
+      case 'siding':for(let y=y0+3;y<y0+hh;y+=3){q(0,y,w,1,'rgba(0,0,0,.15)');q(0,y+1,w,1,'rgba(255,255,255,.07)');}break;
+      case 'log':for(let y=y0+2;y<y0+hh;y+=3){q(0,y,w,1,'rgba(0,0,0,.3)');q(0,y+1,w,1,'rgba(255,255,255,.1)');}break;
+      case 'brick':for(let y=y0+2,row=0;y<y0+hh;y+=3,row++){q(0,y,w,1,'rgba(235,225,205,.22)');for(let x=(row%2)*3;x<w;x+=6)q(x,y+1,1,2,'rgba(235,225,205,.18)');}break;
+      case 'stucco':for(let k=0,m=Math.round(w*hh/9);k<m;k++)q(r()*w,y0+r()*hh,1,1,r()<.5?'rgba(255,255,255,.14)':'rgba(0,0,0,.1)');break;
+      case 'adobe':for(let k=0,m=Math.round(w*hh/8);k<m;k++)q(r()*w,y0+r()*hh,1,1,r()<.5?'rgba(255,240,200,.16)':'rgba(80,40,10,.12)');break;
+      case 'stone':for(let y=y0+1;y<y0+hh;y+=4){for(let x=-Math.floor(r()*4);x<w;){const sw=4+Math.floor(r()*5);q(x,y,sw,3,shadeCol(wc,r()*.3-.15));q(x+sw-1,y,1,3,'rgba(0,0,0,.28)');x+=sw;}q(0,y+3,w,1,'rgba(0,0,0,.25)');}break;
+      case 'concrete':for(let x=15;x<w;x+=16)q(x,y0,1,hh,'rgba(0,0,0,.2)');for(let k=0;k<w/14;k++)q(r()*w,y0+r()*hh,3+r()*5,1+r()*2,'rgba(0,0,0,.07)');break;
+      case 'metal':for(let x=2;x<w;x+=3){q(x,y0,1,hh,'rgba(0,0,0,.2)');q(x+1,y0,1,hh,'rgba(255,255,255,.08)');}break;
+      case 'glass':q(0,y0,w,hh,shadeCol(wc,-.35));break;
+    }
+    const lit=()=>night?(r()<.45?'#ffd070':'#1c2838'):'#6a90b0';
+    if(hh>=9){   // andar com janelas
+      const wy=y0+Math.floor((hh-5)/2);
+      if(L.win==='glass'){
+        q(3,y0+2,w-6,hh-5,night?'#ffd890':'#8ab4c8');q(3,y0+2,w-6,1,'rgba(255,255,255,.4)');
+        for(let x=12;x<w-3;x+=10)q(x,y0+2,1,hh-5,shadeCol(wc,-.4));
+        if(night)for(let x=3;x<w-3;x+=10)if(r()<.5)q(x,y0+2,10,hh-5,'#1c2838');
+      }else if(L.win==='slit'||L.win==='highslit'){
+        for(let x=5;x<w-9;x+=9){q(x,wy,6,2,'#14181a');q(x,wy,6,1,'#2a3236');}
+      }else{
+        const cnt=Math.max(1,Math.floor((w-6)/14)),gap=(w-6-cnt*8)/(cnt+1);
+        for(let k=0;k<cnt;k++){
+          const x=Math.round(3+gap*(k+1)+k*8);
+          q(x-1,wy-1,10,7,L.trim);q(x,wy,8,5,lit());q(x,wy,8,1,'rgba(255,255,255,.3)');q(x+4,wy,1,5,'rgba(0,0,0,.25)');
+          if(L.win==='shutter'){q(x-3,wy-1,2,7,L.acc);q(x+9,wy-1,2,7,L.acc);}
+          q(x-1,wy+6,10,1,'rgba(0,0,0,.25)');
+        }
+      }
+    }else if(tp==='warehouse'||tp==='mil'||tp==='clinic'){   // faixa baixa: respiros
+      for(let x=7;x<w-9;x+=12){q(x,y0+2,6,2,'#14181a');q(x,y0+2,6,1,'#2a3236');}
+    }else if(tp==='barn'){   // porta do palheiro
+      const cx=Math.round(w/2);q(cx-4,y0+1,9,hh-2,'#e8dcc0');q(cx-3,y0+2,7,hh-4,shadeCol(L.door,-.2));
+      for(let k=0;k<hh-4;k++){q(cx-3+Math.floor(k*6/(hh-4)),y0+2+k,1,1,'#e8dcc0');q(cx+3-Math.floor(k*6/(hh-4)),y0+2+k,1,1,'#e8dcc0');}
+    }else if(tp==='shop'){q(0,y0+hh-3,w,2,L.acc);}
+    // divisoria entre andares e cornija no alto
+    q(0,y0+hh-1,w,1,'rgba(0,0,0,.28)');
+    if(i>0)q(0,y0,w,1,'rgba(255,255,255,.1)');
+  }
+  q(0,0,w,2,shadeCol(wc,.14));q(0,2,w,1,'rgba(0,0,0,.3)');   // cornija sob o telhado
+  q(0,0,1,up,'rgba(0,0,0,.3)');q(w-1,0,1,up,'rgba(0,0,0,.4)');
+  if(L.snow)for(let x=0;x<w;x+=3)if(r()<.7)q(x,0,3,2,'#f2f8fc');
+  return cv;
+}
 /* ---- fachada (parede sul, onde ficam porta e janelas) ---- */
 function bldFacadeBuild(b,night){
   const L=b._look||(b._look=bldLook(b)),H=k=>bHash(b,k+300),r=mkRng(H(1));
@@ -457,6 +561,7 @@ function bldFacadeBuild(b,night){
   q(0,fh-1,w,1,'rgba(0,0,0,.35)');
   if((tp==='church'||tp==='police')&&window.civicFacade)civicFacade(b,q,night);   // fachada propria (js/61)
   b._fcd=cv;b._fcN=night;
+  b._fup=bldUpperBuild(b,night,L);
 }
 function drawFacade(b){
   const nt=dark>.4?1:0;
@@ -536,7 +641,7 @@ function hullPts(pts){
   lo.pop();up.pop();return lo.concat(up);
 }
 function bldShadow(b){
-  const H=b.type==='apartment'?44:b.type==='office'?50:b.type==='warehouse'||b.type==='barn'?30:b.type==='shop'||b.type==='gas'?26:22;
+  const H=Math.min(70,Math.max(22,Math.round(bldFH(b)*1.2+6)));   // a sombra acompanha a altura da parede
   const tx=SUN.dx*H*SUN.len*.55,ty=SUN.dy*H*SUN.len*.45;
   const x=b.x,y=b.y,w=b.w,h=b.h;
   const hp=hullPts([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x+tx,y+ty],[x+w+tx,y+ty],[x+w+tx,y+h+ty],[x+tx,y+h+ty]]);
@@ -922,7 +1027,7 @@ function buildSigns(){
   for(const b of blds){
     const txt=signWord(b);if(!txt)continue;
     const ci=Math.floor(bHash(b,92)*SIGN_COL.length),bw=txt.length*4+3;
-    const bx=Math.round(Math.max(b.x+2,Math.min(b.x+b.w-bw-2,b.doorX+b.door/2-bw/2))),by=b.y+b.h-21;
+    const bx=Math.round(Math.max(b.x+2,Math.min(b.x+b.w-bw-2,b.doorX+b.door/2-bw/2))),by=b.y+b.h-21-(bldFH(b)-13);
     citySigns.push({b,txt,ci,bx,by,bw,cx:bx+bw/2,cy:by+4,ph:bHash(b,93)*9});
   }
 }
@@ -1657,7 +1762,7 @@ function render(){
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
     if(e.k===0){drawTree(e.o);fruitOver(e.o);}
-    else if(e.k===20){drawRoof(e.o);bldTopFx(e.o);if(window.civicRoofTop)civicRoofTop(e.o);treesOverRoof(e.o,list);}
+    else if(e.k===20){drawBldTop(e.o);bldTopFx(e.o);if(window.civicRoofTop)civicRoofTop(e.o);treesOverRoof(e.o,list);}
     else if(e.k===3)drawRock(e.o);
     else if(e.k===25){
       const v=e.o;drawVehicleBody(v);

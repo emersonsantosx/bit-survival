@@ -391,7 +391,7 @@ function civicRoofTop(b){
     const t=towerBox(b),sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
     ctx.drawImage(towerSprite(b,snowOn()?1:0),t.x,t.base-TOWER_H);ctx.imageSmoothingEnabled=sm;
   }else{   // giroflex em cima do telhado
-    const x=Math.round(b.x+b.w/2-13),y=b.y+b.h-38,on=Math.floor(T*2+b.x*.01)&1;
+    const x=Math.round(b.x+b.w/2-13),y=b.y+b.h-38-((window.bldFH?bldFH(b):13)-13),on=Math.floor(T*2+b.x*.01)&1;
     R(x+2,y+3,26,6,'rgba(0,0,0,.25)');R(x,y,26,7,'#2a2e34');R(x+1,y+1,11,5,on?'#ff5040':'#8a2a22');R(x+14,y+1,11,5,on?'#2a3a8a':'#50a0ff');R(x+1,y+1,11,1,'rgba(255,255,255,.4)');R(x+14,y+1,11,1,'rgba(255,255,255,.4)');
   }
   ctx.globalAlpha=a;
