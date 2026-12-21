@@ -67,7 +67,7 @@ const abre = async (b, mapa) => {
     if (a) {
       const { b: bl, f } = a; P.inside = bl; P.sitting = null; zombies.length = 0; P.hp = 100;
       const ss = interSeatsFurn(f)[0]; P.x = ss.x; P.y = ss.y; interUse(interList().find(q => q.ref === f)); tick(14); await new Promise(r => setTimeout(r, 100));
-      const bt = [...document.querySelectorAll('#mg button')]; o.minaCelulas = bt.length;
+      o.menuPc = !!document.getElementById('mp1'); document.getElementById('mp1').click(); const bt = [...document.querySelectorAll('#mg button')]; o.minaCelulas = bt.length;
       bt[0].click(); const abertas = [...document.querySelectorAll('#mg button')].filter(x => x.className === 'o').length; o.primeiroSeguro = abertas >= 1 && !document.getElementById('mscore').textContent.startsWith('BUM');
       pickup(); o.fechaComBotao = true;
       // botao SAIR
