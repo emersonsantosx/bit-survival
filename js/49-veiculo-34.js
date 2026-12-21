@@ -336,12 +336,11 @@ const LAMPS={car:[18,6.2,5.8],atv:[13.6,0,8.8],sled:[13.2,0,6.5],buggy:[17.4,4.7
 function lampAt(a,u,v,z){const c=Math.cos(a),s=Math.sin(a);return[u*c-v*s,3+(u*s+v*c)*KY-z];}
 const lampsOf=k=>{const l=LAMPS[k],S=sizeOf(k);return[l[0]*S[0],l[1]*S[1],l[2]*S[2]];};
 function nose(v){const l=lampsOf(vehKind(v));return lampAt(yawOf(v.face),l[0],0,l[2]);}
-function lampDots(v){   // so os farois que a camera enxerga: de costas nenhum, de lado so o do lado de ca
+function lampDots(v){   // os dois farois sempre que a frente aparece (leste e oeste inclusive); de costas nenhum
   const l=lampsOf(vehKind(v)),a=yawOf(v.face),c=Math.cos(a),s=Math.sin(a);
   if(s<-.3)return[];
   if(!l[1])return[lampAt(a,l[0],0,l[2])];
-  const both=[lampAt(a,l[0],-l[1],l[2]),lampAt(a,l[0],l[1],l[2])];
-  return s<.3?[both[c>0?1:0]]:both;
+  return[lampAt(a,l[0],-l[1],l[2]),lampAt(a,l[0],l[1],l[2])];
 }
 
 window.SOLID34={raster,fit,hex,mix,prism,box,KY};   // o desenhista, para os objetos do cenario (js/50)

@@ -2,9 +2,10 @@
    O visual (três entidades, uma por construção) fica no arquivo 45; o susto de quando ela pega o jogador, no 46.
    Só em algumas casas (sorteio fixo pela semente do mundo: os dois jogadores têm as mesmas casas assombradas). Ela fica num cômodo dos fundos.
    Fases de um encontro:
-     1 presságio  o jogador entra na casa: o ambiente some, há rastros no chão, sons dela, passos, a lanterna falha e há um alarme falso.
-                  Na primeira vez de todas (marca no aparelho, fora do save) a luz da casa ainda dá uma falhada.
-     2 vislumbre  ao chegar no cômodo dela, ele a vê parada por um instante; a luz baixa e ela some.
+     1 presságio  o jogador entra na casa e nada denuncia a presença dela: sem rastros, sem sons, sem penumbra. Ela espera no cômodo.
+                  Só na primeira vez de todas (marca no aparelho, fora do save) a luz da casa dá uma falhada. Depois nem isso.
+     2 vislumbre  ao abrir a porta do cômodo dela, o jogador a vê parada por um instante (pego de surpresa); só então o ambiente some
+                  e os sons dela começam. A luz baixa e ela some.
      3 caça       depois de um silêncio ela reaparece fora da vista e avança só quando não é olhada. Olhar a segura, mas não para sempre:
                   quem fica encarando perde a luz por um instante e ela surge mais perto. Porta fechada a atrasa.
                   Se alcançar o jogador, vem o susto (morte). Sair da casa é a única fuga.
@@ -192,7 +193,7 @@ function ghPrimeiraVez(){
   ghMarcaMem=true;return true;
 }
 function ghFim(){
-  GH.on=false;GH.vis=false;GH.fase='';GH.kill=0;GH.dim=-1;GH.dimFim=null;GH.flk=-1;GH.lan=-1;GH.om=null;GH.rastro=null;GH.nav=null;
+  GH.on=false;GH.vis=false;GH.fase='';GH.kill=0;GH.dim=-1;GH.dimFim=null;GH.flk=-1;GH.lan=-1;GH.om=null;GH.nav=null;
 }
 function ghReset(){if(window.ghScareCancel)ghScareCancel();ghFim();GH.b=null;GH.casa=null;GH.cd=150;ambHush=0;ghMarcaMem=false;}
 /* o jogador entrou na casa assombrada: ela já está no cômodo dela, e começam os presságios */
@@ -202,8 +203,6 @@ function ghComecar(b,h){
   const sp=ghLugar(GH.nav,h.room,porta);
   GH.on=true;GH.vis=false;GH.fase='pressagio';GH.b=b;GH.r=h.room;GH.key=h.key;GH.spot=sp;GH.x=sp.x;GH.y=sp.y;
   GH.t=0;GH.ft=0;GH.kill=0;GH.dim=-1;GH.flk=-1;GH.lan=-1;GH.olhar=0;GH.somT=2.8;GH.hbT=1;GH.porta=0;
-  GH.om={alarme:ghEntre(7,11),lanterna:ghEntre(4.5,7),passos:ghEntre(5,8),parado:0};
-  GH.rastro=ghRastro(GH.nav,porta,sp);
   if(ghPrimeiraVez()){GH.flk=0;ghSom('luz',1);}
   if(window.ghScarePrepare)ghScarePrepare(ghKind(b));
 }
@@ -219,21 +218,7 @@ function ghOlhando(){
 }
 /* presságios: o aviso. Quem prestar atenção ainda pode ir embora. */
 function ghPressagio(dt){
-  const b=GH.b,k=ghKind(b),om=GH.om,perto=1-clamp((Math.hypot(P.x-GH.spot.x,P.y-GH.spot.y)-30)/170,0,1);
-  GH.somT-=dt;
-  if(GH.somT<=0){GH.somT=ghEntre(5.5,7)-3.2*perto;ghSom(GH_VOZ[k],.35+.65*perto,GH.spot.x);}
-  if(perto>.6){GH.hbT-=dt;if(GH.hbT<=0){GH.hbT=1.15;heartbeat();}}
-  // a lanterna falha e apaga (dá para religar)
-  if(om.lanterna>0&&GH.ft>=om.lanterna&&P.torch&&P.flashOn&&GH.flk<0){om.lanterna=0;GH.lan=0;ghSom('lanterna',1);}
-  if(GH.lan>=0){
-    GH.lan+=dt;
-    if(GH.lan>=1.4){GH.lan=-1;if(P.flashOn){P.flashOn=false;updateFlashBtn();}}
-  }
-  // passos quando o jogador para para ouvir
-  om.parado=P.moving?0:om.parado+dt;
-  if(om.passos>0&&GH.ft>=om.passos&&om.parado>1){om.passos=0;ghSom('passos',.9,GH.spot.x);}
-  // alarme falso: uma porta de dentro bate sozinha (ou algo cai)
-  if(om.alarme>0&&GH.ft>=om.alarme){om.alarme=0;ghAlarme();}
+  /* sem pistas: nenhum som, rastro, penumbra, lanterna falhando ou alarme. O jogador so descobre ao abrir a porta do comodo dela. */
   if(ghInRoom(GH.r,P.x,P.y,-6)){ghVislumbre();return;}
   if(GH.ft>=GH_DEMORA&&GH.dim<0){                      // quem fica na casa sem ir até ela: ela vem (sem vislumbre, direto à caça)
     ghMarcar();ghSom('sumiu',.8,GH.spot.x);
@@ -241,18 +226,6 @@ function ghPressagio(dt){
   }
 }
 function ghMarcar(){P.hd=P.hd||[];if(!P.hd.includes(GH.key))P.hd.push(GH.key);GH.cd=GH_COOLDOWN;}
-function ghAlarme(){
-  const meus=ghComodos(P.x,P.y);
-  const livre=d=>![P,...Object.values(remotePlayers),...zombies].some(e=>e&&!e.dead&&Math.abs(e.x-(d.r.x+d.r.w/2))<d.r.w/2+10&&Math.abs(e.y-(d.r.y+d.r.h/2))<d.r.h/2+10);
-  const abertas=(GH.b.doors||[]).filter(d=>d.open===1&&!d.front&&livre(d));
-  const longe=d=>Math.hypot(d.r.x+d.r.w/2-P.x,d.r.y+d.r.h/2-P.y);
-  abertas.sort((a,c)=>longe(c)-longe(a));
-  const d=abertas[0];
-  let x;
-  if(d){setDoor(d,0);x=d.r.x+d.r.w/2;}
-  else{const o=GH.b.rooms.filter(r=>!meus.includes(r));const r=o.length?o[Math.floor(Math.random()*o.length)]:GH.r;x=r.x+r.w/2;}
-  ghSom('pancada',1,x);shake=Math.max(shake,2.5);
-}
 function ghVislumbre(){
   if(Math.hypot(P.x-GH.spot.x,P.y-GH.spot.y)<30)GH.spot=ghLugar(GH.nav,GH.r,P);
   GH.x=GH.spot.x;GH.y=GH.spot.y;GH.fase='vislumbre';GH.vis=true;GH.ft=0;GH.viu=0;GH.lan=-1;
@@ -350,7 +323,7 @@ function updateGhost(dt){
   if(GH._t>T+.5)ghReset();GH._t=T;
   if(!P||P.dead){if(GH.on)ghFim();ambHush=0;return;}
   if(state!=='play')return;
-  ambHush=clamp(ambHush+(GH.on?dt/2.2:-dt/1.5),0,1);                          // o ambiente some durante o encontro e volta depois
+  ambHush=clamp(ambHush+(GH.on&&GH.fase!=='pressagio'?dt/2.2:-dt/1.5),0,1);                          // o ambiente some durante o encontro e volta depois
   const dentro=P.inside||null,entrou=dentro&&dentro!==GH.casa;
   GH.casa=dentro;
   if(!GH.on){
@@ -386,45 +359,9 @@ function ghCatch(){
   ghScare(ghKind(GH.b),()=>{limpa();P._ghostKill=true;die();},limpa);
 }
 
-/* ---------- rastros no chão (do hall até o cômodo dela) ---------- */
-function ghRastro(g,de,ate){
-  const campo=ghCampo(g,ate.x,ate.y),i=ghCel(g,de.x,de.y),out=[];
-  if(i<0||campo[i]<0)return out;
-  const cam=ghDescida(g,campo,i,600);
-  for(let k=3;k<cam.length-3;k+=2){
-    const p=ghPonto(g,cam[k]),q=ghPonto(g,cam[k+2]);
-    out.push({x:p.x,y:p.y,a:Math.atan2(q.y-p.y,q.x-p.x),s:(out.length%2)?1:-1,n:(k*37+((p.x*13+p.y*7)|0))%100});
-  }
-  return out;
-}
-/* desenhado sobre o piso, só nos cômodos à vista (chamado pelo drawInterior) */
-function ghFloor(b){
-  if(!GH.on||GH.b!==b||!GH.rastro)return;
-  const k=ghKind(b),pts=GH.rastro;
-  const sa=ctx.globalAlpha;ctx.globalAlpha=sa*clamp(GH.t/1.2,0,1);
-  for(let i=0;i<pts.length;i++){
-    const p=pts[i];if(!seeIn(b,p.x,p.y))continue;
-    const nx=-Math.sin(p.a),ny=Math.cos(p.a);
-    if(k===0){                                                     // pingos de cera
-      if(i%2===0){const x=p.x+nx*((p.n%5)-2),y=p.y+ny*((p.n%3)-1);R(x,y,2,1,'#d8cfa8');R(x,y+1,2,1,'rgba(60,48,30,.45)');if(p.n%3===0){R(x+2,y-1,1,1,'#f4ecc8');}}
-    }else if(k===1){                                               // linha vermelha solta pelo chão
-      const q=pts[i+1];if(!q||!seeIn(b,q.x,q.y))continue;
-      const w=(j,r)=>({x:r.x-Math.sin(r.a)*Math.sin(j*1.7)*2.4,y:r.y+Math.cos(r.a)*Math.sin(j*1.7)*2.4});
-      const u=w(i,p),v=w(i+1,q),n=Math.ceil(Math.hypot(v.x-u.x,v.y-u.y))||1;
-      for(let j=0;j<n;j++){const x=u.x+(v.x-u.x)*j/n,y=u.y+(v.y-u.y)*j/n;R(x,y+1,1,1,'rgba(0,0,0,.3)');R(x,y,1,1,'#b02a2e');}
-      if(p.n%11===0){R(p.x+nx*3,p.y+ny*3,2,1,'#c8d0d4');}              // uma agulha
-    }else if(i%2===0){                                             // pegadas de cinza, pé esquerdo e direito
-      const x=p.x+nx*2.5*(i%4?1:-1),y=p.y+ny*2.5*(i%4?1:-1),h=Math.abs(Math.cos(p.a))>.7;
-      R(x-1,y-1,h?4:2,h?2:4,'rgba(18,14,12,.75)');R(x+(h?3:-1),y+(h?-1:3),h?1:2,h?2:1,'rgba(150,142,134,.55)');
-      if(p.n%4===0)R(x,y,1,1,'#e0580c');
-    }
-  }
-  ctx.globalAlpha=sa;
-}
 /* ---------- tela: penumbra do encontro (a lanterna abre mais a visão), falha de luz e o apagão ---------- */
 function ghTensao(){
   if(GH.fase==='caca')return .55+.45*(1-clamp((Math.hypot(P.x-GH.x,P.y-GH.y)-15)/110,0,1));
-  if(GH.fase==='pressagio')return .2+.3*(1-clamp((Math.hypot(P.x-GH.spot.x,P.y-GH.spot.y)-30)/170,0,1));
   return .65;
 }
 /* quanto a lanterna está iluminando agora (1 acesa, 0 apagada; falhando oscila devagar) */

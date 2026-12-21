@@ -2,7 +2,7 @@
    - o desenho cabe no quadro em todas as direcoes e quem esta dentro aparece (motorista e passageiro), inclusive no carro fechado;
    - o destruido fica mais escuro; o sprite guardado nao e gerado de novo e as direcoes vizinhas sao adiantadas aos poucos;
    - na ordem de profundidade: quem esta atras (norte) fica coberto, quem esta na frente (sul) aparece, e item na frente nunca some;
-   - farois: de costas para a camera nao aparecem; colisao, vida e save nao mudam.
+   - farois: os dois aparecem de lado e de frente, de costas para a camera nao aparecem; colisao, vida e save nao mudam.
    Uso: node tests/teste-veiculo-34.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
 const path = require('path');
 const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
@@ -75,7 +75,7 @@ const { chromium } = require('playwright');
   }
   ok(r.cache, 'sprite guardado nao e gerado de novo');
   ok(r.aquecidos === 64 && r.semGerar === 0, 'as 64 direcoes sao adiantadas aos poucos (' + r.aquecidos + ')');
-  ok(r.farois[0] === 1 && r.farois[1] === 2 && r.farois[2] === 0, 'farois: de lado 1, de frente 2, de costas nenhum (' + r.farois.join('/') + ')');
+  ok(r.farois[0] === 2 && r.farois[1] === 2 && r.farois[2] === 0, 'farois: de lado (leste/oeste) 2, de frente 2, de costas nenhum (' + r.farois.join('/') + ')');
   for (const m of r.mapas) {
     ok(m.atras === 'jogador,veiculo', m.map + ': quem esta atras do veiculo e desenhado antes dele (' + m.atras + ')');
     ok(m.frente === 'veiculo,jogador', m.map + ': quem esta na frente aparece por cima (' + m.frente + ')');
