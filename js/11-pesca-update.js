@@ -1274,6 +1274,7 @@ function update(dt){
     let target=P.inside===b?0:1;
     // o telhado só abre quando o jogador está dentro da casa; de carro ou parado no canto, nada aparece
     b.roofA+=(target-b.roofA)*Math.min(1,dt*8);
+    if(window.bldFH&&bldFH(b)>13){const alvo=b.roofA>.5&&bldAtras(b).length?1:0,o=b.roofOcc||0;b.roofOcc=alvo?Math.min(1,o+dt*5):Math.max(0,o-dt*4);}   // prédio alto fica translúcido com alguém atrás
   }
   for(const c of campfires){
     c.flicker=(c.flicker||0)+dt*8;

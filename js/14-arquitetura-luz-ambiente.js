@@ -13,7 +13,7 @@ window.applyBolt=applyBolt;
 window.drawAmbProp=drawAmbProp;
 window.drawIceCracks=drawIceCracks;
 window.lakeGlints=lakeGlints;
-window.render=render;window.bldRoofBuild=bldRoofBuild;window.bldFH=bldFH;window.bldAtras=bldAtras;window.drawBldTop=drawBldTop;
+window.render=render;window.bldRoofBuild=bldRoofBuild;window.bldFH=bldFH;window.bldAtras=bldAtras;window.drawBldTop=drawBldTop;window.drawBldBase=drawBldBase;
 /* ============ ARQUITETURA POR MAPA ============
    Cada prédio tem um visual próprio: formato do telhado, material da fachada, janelas, porta, varanda e enfeites.
    O visual sai de uma tabela por mapa e por tipo de prédio, sorteada por um hash da posição do prédio (sem gastar o
@@ -59,7 +59,7 @@ const ARCH={
     apartment:{shape:['flat'],tex:['gravel'],roof:['#4a5560','#3a4550','#555a68','#4a4a58'],mat:['brick','concrete','stucco'],wall:['#a8553a','#8a4a3a','#b86a48','#a09a90','#b8b0a0','#9a8878'],win:['plain'],porch:['steps'],ext:[['bulkhead',.9],['ac',.9],['tank',.4],['antenna',.4],['vent',.7]]},
     office:{shape:['flat','flatStep'],tex:['gravel'],roof:['#4a5560','#555a68','#3a4550'],mat:['glass','concrete'],wall:['#5a7a96','#4a6a86','#6a8aa6','#8a8d92'],win:['glass'],porch:['steps'],ext:[['helipad',.3],['ac',.9],['antenna',.7],['vent',.6],['solar',.3]]},
     shop:{shape:['flat','flat','shed'],tex:['gravel','metal'],roof:['#7a3030','#8a4040','#6a2828','#5a606a'],mat:['brick','stucco','plank'],wall:['#b86a48','#c8b8a0','#a8825a','#9aa8b4'],win:['awning','glass'],porch:['steps'],ext:[['sign',1],['ac',.6],['vent',.5]]},
-    warehouse:{shape:['sawtooth','gableH','flat'],tex:['metal'],roof:['#6a7480','#7a8490','#586470','#8a8f94'],mat:['metal','concrete'],wall:['#7a8490','#8a9098','#6a747e','#9a9a90'],win:['highslit'],porch:['dock'],ext:[['vent',1],['ac',.4],['skylight',.5]]},
+    warehouse:{shape:['sawtooth','gableH','flat'],tex:['metal'],roof:['#6a7480','#7a8490','#586470','#8a8f94'],mat:['metal','concrete'],wall:['#7a8490','#8a9098','#6a747e','#9a9a90'],win:['highslit'],porch:['dock'],ext:[['vent',1],['ac',.4],['skylight',.5],['stack',.35]]},
     garage:{shape:['shed','flat','gableH'],tex:['metal','gravel'],roof:['#6a7480','#5a606a','#7a4a40'],mat:['metal','concrete','brick'],wall:['#7a8490','#a09a90','#a8553a','#8a9098'],win:['highslit','plain'],porch:['none'],ext:[['vent',.8],['ac',.3]]},
     clinic:{shape:['flat'],tex:['gravel'],roof:['#c8d0d8','#b8c4cc'],mat:['stucco'],wall:['#e8ecee','#dfe6ea','#d8e4e8'],win:['plain'],porch:['ramp'],door:['#3a6aa0'],ext:[['cross',1],['ac',.7],['helipad',.15],['vent',.4]]},
     gas:{shape:['flat'],tex:['gravel'],roof:['#c8a030','#a03030','#d0d0d0'],mat:['stucco','concrete'],wall:['#e8e0c8','#d8d8d8'],win:['glass'],porch:['canopy'],ext:[['stripe',1],['sign',.6],['vent',.5]]},
@@ -205,6 +205,14 @@ function rfSnow(q,w,h,L,H,lite){
   for(let i=0;i<(lite?3:hv?5:16);i++){const pw=lite?4+Math.floor(r()*7):6+Math.floor(r()*13);const px=2+r()*(w-pw-4),py=Math.round(h*.3+r()*h*.55),ph=2+Math.floor(r()*(lite?2:3));q(px,py,pw,ph,sn);q(px,py+ph,pw,1,sh);}
 }
 function rfDisc(q,cx,cy,rd,col){for(let y=-rd;y<=rd;y++){const hf=Math.floor(Math.sqrt(rd*rd-y*y+.5));q(cx-hf,cy+y,hf*2+1,1,col);}}
+/* equipamentos de telhado em 3/4 (so prédio alto): base no telhado e corpo subindo, com face de cima clara e frente escura */
+const rfT={
+  ac(q,p){const x=p[0],y=p[1];q(x+2,y+9,11,2,'rgba(0,0,0,.28)');q(x,y+3,11,6,'#7e868e');q(x,y+3,11,1,'#a8afb6');for(let i=5;i<9;i+=2)q(x+1,y+i,9,1,'#5a6068');q(x,y,11,3,'#b4bac0');rfDisc(q,x+5,y+1,1,'#3a3e44');q(x+10,y+3,1,6,'#5a6068');},
+  bulkhead(q,p){const x=p[0],y=p[1];q(x+3,y+11,14,3,'rgba(0,0,0,.26)');q(x,y+5,14,8,'#8e8e8a');q(x,y,14,5,'#c0c0bc');q(x,y,14,1,'#dcdcd8');q(x+5,y+7,4,6,'#26262a');q(x+13,y+5,1,8,'#6a6a66');q(x,y+12,14,1,'rgba(0,0,0,.3)');},
+  tank(q,p){const x=p[0],y=p[1];q(x+5,y+22,12,3,'rgba(0,0,0,.26)');q(x+1,y+16,2,7,'#3a2e24');q(x+11,y+16,2,7,'#3a2e24');q(x+2,y+19,10,1,'#4a3a2c');q(x,y+7,14,10,'#8a5a3a');q(x,y+7,5,10,'#b07448');q(x+10,y+7,4,10,'#6a4228');for(const j of [10,14])q(x,y+j,14,1,'#3a2418');q(x+2,y+3,10,4,'#a06a44');q(x+4,y,6,3,'#b07448');q(x+6,y-1,2,1,'#3a2418');},
+  antenna(q,p){const x=p[0],y=p[1];q(x+3,y+25,5,2,'rgba(0,0,0,.25)');q(x+2,y,1,26,'#3a3e44');q(x,y+6,5,1,'#3a3e44');q(x+1,y+11,3,1,'#3a3e44');q(x-1,y+16,7,1,'#3a3e44');q(x+1,y-1,3,1,'#e04040');q(x+2,y-2,1,1,'#ff8a80');q(x,y+24,5,2,'#5a6068');},
+  stack(q,p,L){const x=p[0],y=p[1],c=shadeCol(L.wall,-.1);q(x+4,y+8,12,3,'rgba(0,0,0,.28)');q(x,y-26,9,35,c);q(x,y-26,3,35,shadeCol(c,.2));q(x+6,y-26,3,35,shadeCol(c,-.25));for(const j of [-18,-8,2])q(x,y+j,9,1,'rgba(0,0,0,.28)');q(x-1,y-28,11,3,shadeCol(c,.3));q(x+1,y-27,7,1,'#1a1a1e');q(x,y+8,9,1,'rgba(0,0,0,.35)');}
+};
 function rfExtras(q,w,h,L,H,snowNow){
   const used=L._blk?[L._blk.slice()]:[];let sd=0;
   /* nada de equipamento em cima da cumeeira ou das diagonais do telhado: cada peca fica inteira numa agua so (telhados de duas aguas e de quatro aguas) */
@@ -245,12 +253,13 @@ function rfExtras(q,w,h,L,H,snowNow){
         break;}
       case 'skylight':{p=spot(9,6,4,h-8);if(!p)break;q(p[0]-1,p[1]-1,11,8,shadeCol(L.roof,-.35));q(p[0],p[1],9,6,'#8ab4c8');q(p[0],p[1],9,1,'rgba(255,255,255,.5)');q(p[0]+4,p[1],1,6,'rgba(0,0,0,.25)');break;}
       case 'vent':{p=spot(5,5,4,h-8);if(!p)break;q(p[0]+1,p[1]+4,5,2,'rgba(0,0,0,.25)');rfDisc(q,p[0]+2,p[1]+2,2,'#8a9098');q(p[0]+1,p[1]+1,2,2,'#262a2e');break;}
-      case 'ac':{p=spot(11,8,4,h-10);if(!p)break;q(p[0]+1,p[1]+7,11,2,'rgba(0,0,0,.28)');q(p[0],p[1],11,8,'#8a9098');q(p[0],p[1],11,1,'#b4bac0');rfDisc(q,p[0]+5,p[1]+4,2,'#3a3e44');q(p[0]+4,p[1]+3,2,2,'#6a7078');break;}
+      case 'ac':{if(L._tall){p=spot(11,10,5,h-12);if(p)rfT.ac(q,p);break;}p=spot(11,8,4,h-10);if(!p)break;q(p[0]+1,p[1]+7,11,2,'rgba(0,0,0,.28)');q(p[0],p[1],11,8,'#8a9098');q(p[0],p[1],11,1,'#b4bac0');rfDisc(q,p[0]+5,p[1]+4,2,'#3a3e44');q(p[0]+4,p[1]+3,2,2,'#6a7078');break;}
       case 'solar':{p=spot(18,10,4,h-12);if(!p)break;q(p[0]+1,p[1]+2,18,10,'rgba(0,0,0,.22)');q(p[0],p[1],18,10,'#2a3f6a');for(let i=3;i<18;i+=4)q(p[0]+i,p[1],1,10,'#5a7ab0');for(let j=3;j<10;j+=3)q(p[0],p[1]+j,18,1,'#5a7ab0');q(p[0],p[1],18,1,'#aab6c8');break;}
       case 'dish':{p=spot(8,8,4,h-10);if(!p)break;q(p[0]+2,p[1]+7,8,2,'rgba(0,0,0,.25)');rfDisc(q,p[0]+3,p[1]+3,3,'#d8dce0');q(p[0]+2,p[1]+2,2,2,'#8a9098');q(p[0]+3,p[1]+3,5,1,'#5a6068');break;}
-      case 'antenna':{p=spot(5,12,4,h-14);if(!p)break;q(p[0]+3,p[1]+10,5,2,'rgba(0,0,0,.25)');q(p[0]+2,p[1],1,12,'#3a3e44');q(p[0],p[1]+2,5,1,'#3a3e44');q(p[0]+1,p[1]+5,3,1,'#3a3e44');q(p[0]+2,p[1]-1,1,1,'#e04040');break;}
-      case 'tank':{p=spot(14,15,4,h-16);if(!p)break;q(p[0]+3,p[1]+4,13,13,'rgba(0,0,0,.22)');rfDisc(q,p[0]+6,p[1]+6,6,'#7a8288');rfDisc(q,p[0]+5,p[1]+5,4,'#9aa2a8');q(p[0]+2,p[1]+3,3,1,'rgba(255,255,255,.5)');q(p[0]+1,p[1]+6,11,1,'rgba(0,0,0,.2)');break;}
-      case 'bulkhead':{p=spot(14,11,4,h-14);if(!p)break;q(p[0]+2,p[1]+3,14,11,'rgba(0,0,0,.25)');q(p[0],p[1],14,11,'#9a9a96');q(p[0],p[1],14,2,'#bcbcb8');q(p[0]+5,p[1]+6,4,5,'#2a2a2c');q(p[0],p[1]+10,14,1,'rgba(0,0,0,.3)');break;}
+      case 'antenna':{if(L._tall){p=spot(5,6,-2,8);if(p)rfT.antenna(q,p);break;}p=spot(5,12,4,h-14);if(!p)break;q(p[0]+3,p[1]+10,5,2,'rgba(0,0,0,.25)');q(p[0]+2,p[1],1,12,'#3a3e44');q(p[0],p[1]+2,5,1,'#3a3e44');q(p[0]+1,p[1]+5,3,1,'#3a3e44');q(p[0]+2,p[1]-1,1,1,'#e04040');break;}
+      case 'tank':{if(L._tall){p=spot(14,8,-2,10);if(p)rfT.tank(q,p);break;}p=spot(14,15,4,h-16);if(!p)break;q(p[0]+3,p[1]+4,13,13,'rgba(0,0,0,.22)');rfDisc(q,p[0]+6,p[1]+6,6,'#7a8288');rfDisc(q,p[0]+5,p[1]+5,4,'#9aa2a8');q(p[0]+2,p[1]+3,3,1,'rgba(255,255,255,.5)');q(p[0]+1,p[1]+6,11,1,'rgba(0,0,0,.2)');break;}
+      case 'bulkhead':{if(L._tall){p=spot(14,14,6,h-16);if(p)rfT.bulkhead(q,p);break;}p=spot(14,11,4,h-14);if(!p)break;q(p[0]+2,p[1]+3,14,11,'rgba(0,0,0,.25)');q(p[0],p[1],14,11,'#9a9a96');q(p[0],p[1],14,2,'#bcbcb8');q(p[0]+5,p[1]+6,4,5,'#2a2a2c');q(p[0],p[1]+10,14,1,'rgba(0,0,0,.3)');break;}
+      case 'stack':{p=spot(9,8,2,Math.round(h*.4));if(p)rfT.stack(q,p,L);break;}
       case 'helipad':{if(w<80||h<64)break;p=spot(22,22,6,h-24);if(!p)break;q(p[0],p[1],22,22,'#3a3e44');q(p[0],p[1],22,1,'#e8e8e0');q(p[0],p[1]+21,22,1,'#e8e8e0');q(p[0],p[1],1,22,'#e8e8e0');q(p[0]+21,p[1],1,22,'#e8e8e0');q(p[0]+6,p[1]+5,2,12,'#e8e8e0');q(p[0]+14,p[1]+5,2,12,'#e8e8e0');q(p[0]+6,p[1]+10,10,2,'#e8e8e0');break;}
       case 'camo':{
         const r=mkRng(H(70)),cols=selectedMap==='desert'?['#a08850','#6a6a3a','#8a7040']:['#3e5030','#6a6a3a','#4a4030'];
@@ -272,7 +281,9 @@ function rfExtras(q,w,h,L,H,snowNow){
 }
 function bldRoofBuild(b,snowNow){
   const L=b._look||(b._look=bldLook(b)),H=k=>bHash(b,k+100);
-  const M=12,w=b.w+6,h=b.h-7;
+  L._tall=bldFH(b)>=22;   // prédio alto: equipamentos de telhado em 3/4 (sobem acima da borda de tras)
+  const M=(L._tall||L.ext.includes('stack'))?36:12,w=b.w+6,h=b.h-7;
+  b._topX=M-12;
   const cv=document.createElement('canvas');cv.width=w+2*M;cv.height=h+M+4;
   const c=cv.getContext('2d');
   const q=(x,y,ww,hh,col)=>{c.fillStyle=col;c.fillRect(Math.round(x)+M,Math.round(y)+M,Math.round(ww),Math.round(hh));};
@@ -283,6 +294,9 @@ function bldRoofBuild(b,snowNow){
   c.save();c.beginPath();c.rect(M,M,w,h);c.clip();
   (RF[L.shape]||RF.gableH)(q,w,h,L,H,cut);
   rfOverlay(q,w,h,L,H);
+  if(L._tall&&(L.shape==='flat'||L.shape==='flatStep')){   // parapeito: a face de dentro do muro de tras e a borda dos lados
+    const wc=L.wall;q(0,0,w,3,shadeCol(wc,.12));q(0,3,w,1,'rgba(0,0,0,.38)');q(0,0,w,1,shadeCol(wc,.38));q(0,0,2,h,shadeCol(wc,.22));q(w-2,0,2,h,shadeCol(wc,-.2));
+  }
   if(snowNow)rfSnow(q,w,h,L,H,!L.snow);
   c.restore();
   rfExtras(q,w,h,L,H,snowNow);
@@ -306,30 +320,31 @@ function bldFH(b){
 /* alguem (jogador, aliado ou zumbi) atras de um prédio alto: abre um buraco no telhado e na parede de cima so em volta dele, para nao esconder ninguem */
 function bldAtras(b){
   const fh=bldFH(b),out=[];if(fh<=13)return out;
-  const top=b.y+7-fh,bot=b.y+1,x0=b.x-9,x1=b.x+b.w+9;
+  const top=b.y+7-fh-(b._topX||0),bot=b.y+1,x0=b.x-9,x1=b.x+b.w+9;
   const hit=e=>e&&!e.dead&&e.x>x0&&e.x<x1&&e.y>top&&e.y<bot;
   if(P&&P.inside!==b&&hit(P))out.push(P);
   for(const id in remotePlayers){const r=remotePlayers[id];if(hit(r))out.push(r);}
   for(const z of zombies)if(hit(z)){out.push(z);if(out.length>12)break;}
   return out;
 }
-const occC=document.createElement('canvas'),occX=occC.getContext('2d');
-function drawBldTop(b){   // parede de cima + telhado, com buracos onde alguem esta atras
-  const fh=bldFH(b),holes=b.roofA>.5?bldAtras(b):[];
-  if(!holes.length){drawFacadeUp(b);drawRoof(b);return;}
+/* Prédio alto com alguém atrás: o telhado e a parede de cima ficam translúcidos (o fade é suave, em b.roofOcc, calculado no update).
+   Por baixo das entidades vai uma cópia opaca do telhado (desenhada junto das fachadas), assim o chão do prédio não aparece através dele:
+   só quem está atrás fica visível, com o telhado por cima. */
+const OCC_A=.42;   // opacidade do telhado quando tem alguém atrás
+function drawBldBase(b){
+  if(!(b.roofOcc>.01)||b.roofA<.5)return;
   const sn=snowOn()?1:0;if(!b._rc||b._rcS!==sn)bldRoofBuild(b,sn);
-  const bx=Math.floor(Math.min(b._rx,b.x)),by=Math.floor(Math.min(b._ry,b.y+b.h-fh)),bw=Math.ceil(b.w+40),bh=Math.ceil(b.y+b.h-13-by+4);
-  if(occC.width<bw||occC.height<bh){occC.width=Math.max(occC.width,bw);occC.height=Math.max(occC.height,bh);}
-  occX.globalCompositeOperation='source-over';occX.clearRect(0,0,occC.width,occC.height);
-  if(b._fup)occX.drawImage(b._fup,b.x-bx,b.y+b.h-fh-by);
-  occX.drawImage(b._rc,b._rx-bx,b._ry-by);
-  occX.globalCompositeOperation='destination-out';occX.fillStyle='#000';
-  for(const e of holes){   // elipse em degraus (pixel art), nunca abaixo do pe de quem esta atras
-    const cx=Math.round(e.x-bx),cy=Math.round(e.y-10-by),rx=14,ry=14;
-    for(let dy=-ry;dy<=ry;dy++){const yy=cy+dy;if(yy+by>b.y+1)continue;const hw=Math.round(rx*Math.sqrt(1-(dy*dy)/((ry+.5)*(ry+.5))));occX.fillRect(cx-hw,yy,hw*2+1,1);}
-  }
   const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
-  ctx.globalAlpha=b.roofA;ctx.drawImage(occC,0,0,bw,bh,bx,by,bw,bh);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=sm;
+  ctx.globalAlpha=b.roofA;
+  if(b._fup)ctx.drawImage(b._fup,b.x,b.y+b.h-bldFH(b));
+  ctx.drawImage(b._rc,b._rx,b._ry);
+  ctx.globalAlpha=1;ctx.imageSmoothingEnabled=sm;
+}
+function drawBldTop(b){
+  const k=1-(1-OCC_A)*(b.roofOcc||0);   // 1 normal, OCC_A com alguém atrás
+  const ra=b.roofA;b.roofA=ra*k;
+  drawFacadeUp(b);drawRoof(b);
+  b.roofA=ra;
 }
 function drawFacadeUp(b){
   if(!b._fup)return;
@@ -451,6 +466,11 @@ function bldUpperBuild(b,night,L){
         const cnt=Math.max(1,Math.floor((w-6)/14)),gap=(w-6-cnt*8)/(cnt+1);
         for(let k=0;k<cnt;k++){
           const x=Math.round(3+gap*(k+1)+k*8);
+          if(tp==='apartment'||tp==='office'){   // detalhes por janela: sacada, ar-condicionado de parede, ou nada
+            const sd=bHash(b,320+i*13+k);
+            if(sd<.24&&hh>=11){q(x-3,wy+5,14,2,'#9a9a94');q(x-3,wy+5,14,1,'#c4c4be');q(x-3,wy+7,14,1,'rgba(0,0,0,.3)');q(x-3,wy+1,1,5,'#2a2a30');q(x+10,wy+1,1,5,'#2a2a30');q(x-3,wy+1,14,1,'#2a2a30');for(let s=-1;s<10;s+=3)q(x+s,wy+2,1,3,'#3a3a42');}
+            else if(sd<.4){q(x+1,wy+6,6,3,'#b8bcc0');q(x+1,wy+6,6,1,'#dadde0');q(x+2,wy+8,4,1,'#6a7078');}
+          }
           q(x-1,wy-1,10,7,L.trim);q(x,wy,8,5,lit());q(x,wy,8,1,'rgba(255,255,255,.3)');q(x+4,wy,1,5,'rgba(0,0,0,.25)');
           if(L.win==='shutter'){q(x-3,wy-1,2,7,L.acc);q(x+9,wy-1,2,7,L.acc);}
           q(x-1,wy+6,10,1,'rgba(0,0,0,.25)');
@@ -465,6 +485,23 @@ function bldUpperBuild(b,night,L){
     // divisoria entre andares e cornija no alto
     q(0,y0+hh-1,w,1,'rgba(0,0,0,.28)');
     if(i>0)q(0,y0,w,1,'rgba(255,255,255,.1)');
+  }
+  if(L.win==='glass'&&!night)for(let x=14;x<w-6;x+=37)for(let i=0;i<n;i++){const y0=i*bh;q(x,y0+3,2,Math.max(2,bh-7),'rgba(255,255,255,.2)');q(x+3,y0+3,1,Math.max(2,bh-7),'rgba(255,255,255,.1)');}   // reflexos no vidro
+  if((tp==='apartment'||tp==='office'||tp==='house')&&(L.mat==='brick'||L.mat==='concrete'||L.mat==='stone'||L.mat==='stucco')&&w>60){   // pilastras nos cantos
+    q(0,0,4,up,shadeCol(wc,.14));q(4,0,1,up,'rgba(0,0,0,.25)');q(w-4,0,4,up,shadeCol(wc,-.14));q(w-5,0,1,up,'rgba(255,255,255,.1)');
+  }
+  if(tp==='apartment'&&L.mat==='brick'&&bHash(b,330)<.65&&n>=2){   // escada de incendio
+    const fx=Math.round(w*(.18+.64*bHash(b,331))),ink='#1c1c22',cl='#2c2c34';
+    for(let i=0;i<n;i++){
+      const y0=i*bh,hh=(i===n-1)?up-y0:bh,yb=y0+hh-3;
+      q(fx-1,yb,13,1,ink);q(fx-1,yb+1,13,1,cl);q(fx-1,yb-4,1,4,cl);q(fx+11,yb-4,1,4,cl);q(fx-1,yb-4,13,1,cl);
+      if(i>0){for(let s=0;s<9;s++){const yy=y0-1+Math.round(s*(hh-2)/8);q(fx+10-s,yy,1,2,ink);}q(fx+1,y0,1,hh-4,'rgba(0,0,0,.22)');}
+    }
+  }
+  if(tp==='house'){   // sobrado: porta de sacada e sacada sobre a porta de baixo
+    const dl=b.doorX-b.x,dw=b.door,y0=0,hh=up;
+    q(dl+3,y0+2,dw-6,hh-5,'#2a2018');q(dl+4,y0+3,dw-8,hh-7,night?'#ffd070':'#6a90b0');q(dl+3+((dw-6)>>1),y0+3,1,hh-7,'#2a2018');
+    q(dl-3,y0+hh-3,dw+6,2,'#8a8a84');q(dl-3,y0+hh-3,dw+6,1,'#b8b8b2');q(dl-3,y0+hh-8,dw+6,1,'#2a2a30');for(let s=-2;s<dw+4;s+=3)q(dl+s,y0+hh-7,1,4,'#3a3a42');q(dl-3,y0+hh-8,1,6,'#2a2a30');q(dl+dw+2,y0+hh-8,1,6,'#2a2a30');
   }
   q(0,0,w,2,shadeCol(wc,.14));q(0,2,w,1,'rgba(0,0,0,.3)');   // cornija sob o telhado
   q(0,0,1,up,'rgba(0,0,0,.3)');q(w-1,0,1,up,'rgba(0,0,0,.4)');
@@ -1719,7 +1756,7 @@ function render(){
     if(w.x>vx1||w.x+w.w<vx0||w.y>vy1||w.y+w.h<vy0)continue;
     R(w.x,w.y,w.w,w.h,wallCol);
   }
-  for(const b of blds)if(vis(b))drawFacade(b);   // fachada sul: material da parede, janelas e porta de cada prédio
+  for(const b of blds)if(vis(b)){drawFacade(b);if(b.roofOcc)drawBldBase(b);}   // fachada sul: material da parede, janelas e porta de cada prédio
   const list=[];
   for(const t of trees)if(t.x>vx0-36&&t.x<vx1+36&&t.y>vy0&&t.y<vy1+80)list.push({y:t.y,k:0,o:t});
   for(const d of decorations){const m=d.big?44:0;if(d.x>vx0-m&&d.x<vx1+m&&d.y>vy0-m&&d.y<vy1+24+m)list.push({y:d.y,k:6,o:d});}
