@@ -28,16 +28,30 @@ const HP=Math.PI/2;
 const LABEL={pc:'USAR',arc:'JOGAR'};   // so computador e fliperama
 /* dentro: de onde o movel olha (a parede em que esta encostado fica atras) */
 const AWAY={t:HP,b:-HP,l:0,r:Math.PI};
+/* ponto na frente do movel, na fracao q da largura dele */
+function frontAt(f,q,o){
+  const s=f.s||'t';
+  if(s==='t')return {x:f.x+f.w*q,y:f.y+f.h+o-4,face:-HP};
+  if(s==='b')return {x:f.x+f.w*q,y:f.y-o+3,face:HP};
+  if(s==='l')return {x:f.x+f.w+o-4,y:f.y+f.h*q,face:Math.PI};
+  return {x:f.x-o+4,y:f.y+f.h*q,face:0};
+}
+/* onde vai a segunda cadeira do computador: do lado direito da mesa; se ali for parede ou outro movel, do outro lado */
+function pairSeat(f,o){
+  const b=blds.find(q=>q.furn&&q.furn.includes(f));
+  if(!b)return .78;
+  const a=frontAt(f,.27,o),livre=q=>{
+    const c=frontAt(f,q,o);
+    return c.x>b.x+8&&c.x<b.x+b.w-8&&c.y>b.y+8&&c.y<b.y+b.h-8&&!(window.wallBlocks&&wallBlocks(a.x,a.y,c.x,c.y))
+      &&!b.furn.some(g=>g!==f&&c.x>g.x-2&&c.x<g.x+g.w+2&&c.y>g.y-2&&c.y<g.y+g.h+2);
+  };
+  return [.78,-.24,1.3].find(livre)??.78;
+}
 function seatsOfFurn(f){
   const s=f.s||'t',hz=s==='t'||s==='b',L=hz?f.w:f.h,D=hz?f.h:f.w,out=[];
   if(f.k==='pcdesk'||f.k==='arcade'){   // de pe/sentado na frente do movel, olhando para ele
-    const o=f.k==='pcdesk'?14:20,fr=f.k==='pcdesk'?[.3]:[.3,.7];   // fliperama: dois lugares lado a lado (o Pong tem partida para dois)
-    fr.forEach((q,i)=>{
-      if(s==='t')out.push({x:f.x+f.w*q,y:f.y+f.h+o-4,face:-HP,i});
-      else if(s==='b')out.push({x:f.x+f.w*q,y:f.y-o+3,face:HP,i});
-      else if(s==='l')out.push({x:f.x+f.w+o-4,y:f.y+f.h*q,face:Math.PI,i});
-      else out.push({x:f.x-o+4,y:f.y+f.h*q,face:0,i});
-    });
+    const o=f.k==='pcdesk'?14:20,fr=f.k!=='pcdesk'?[.3,.7]:(typeof MP!=='undefined'&&MP.active)?[.27,pairSeat(f,o)]:[.3];   // dois lugares lado a lado para as partidas em dupla (no computador, so no multiplayer)
+    fr.forEach((q,i)=>{out.push({...frontAt(f,q,o),i});});
   }
   return out;
 }
@@ -193,13 +207,15 @@ function chairs(b){
   if(!b||!b.furn)return;
   for(const f of b.furn){
     if(f.k!=='pcdesk')continue;
-    const s=seatsOfFurn(f)[0];if(!s)continue;
-    const x=Math.round(s.x),y=Math.round(s.y)+1,sd=f.s||'t';
+    const sd=f.s||'t';
+    for(const s of seatsOfFurn(f)){
+    const x=Math.round(s.x),y=Math.round(s.y)+1;
     R(x-5,y+5,10,1,'#15181e');R(x-1,y+3,2,3,'#3a4048');   // rodinhas e coluna
     if(sd==='b')R(x-5,y-9,10,8,'#2a303a');
     else if(sd==='l')R(x+3,y-8,3,8,'#2a303a');
     else if(sd==='r')R(x-6,y-8,3,8,'#2a303a');
     R(x-5,y-2,10,5,'#2e3440');R(x-5,y-2,10,2,'#4a5566');
+    }
   }
 }
 /* ---------- brilho dos aparelhos ligados (computador e fliperama em uso; de noite aparece mais) ---------- */

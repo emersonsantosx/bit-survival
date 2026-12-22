@@ -988,6 +988,30 @@ function lampK(l){
   const v=fracHash(Math.floor(T*11+h*300)+h*100);
   return v>.5?1:(v>.2?.35:.05);
 }
+/* para onde o poste aponta (n, s, l, o): sempre para a rua ao lado. Sai so da posicao, entao vale tambem em mundo salvo */
+function lampDir(l){
+  if(l._dir)return l._dir;
+  let dir='s',best=13;
+  for(const r of roads){
+    if(r.vert){
+      if(l.y<r.y||l.y>r.y+r.h)continue;
+      if(Math.abs(r.x-l.x)<best){best=Math.abs(r.x-l.x);dir='e';}
+      if(Math.abs(l.x-r.x-r.w)<best){best=Math.abs(l.x-r.x-r.w);dir='w';}
+    }else{
+      if(l.x<r.x||l.x>r.x+r.w)continue;
+      if(Math.abs(r.y-l.y)<best){best=Math.abs(r.y-l.y);dir='s';}
+      if(Math.abs(l.y-r.y-r.h)<best){best=Math.abs(l.y-r.y-r.h);dir='n';}
+    }
+  }
+  return l._dir=dir;
+}
+/* centro da mancha de luz no chao (em cima da rua) e posicao da lampada no alto do poste */
+function lampSpot(l){
+  if(l._sp)return l._sp;
+  const d=lampDir(l);
+  const g={e:[30,0],w:[-30,0],s:[0,28],n:[0,-30]}[d],h={e:[10,-22],w:[-10,-22],s:[0,-21],n:[0,-30]}[d];
+  return l._sp={x:l.x+g[0],y:l.y+g[1],hx:l.x+h[0],hy:l.y+h[1]};
+}
 /* ---- neblina (floresta e cidade) ---- */
 const fogSp=mkSprite(128,[[0,'rgba(240,246,244,.85)'],[.5,'rgba(240,246,244,.4)'],[1,'rgba(240,246,244,0)']]);
 /* cidade: alguns dias amanhecem com neblina (sorteio fixo por mundo e dia, igual para todos no multiplayer); mais forte de madrugada, fraca ao anoitecer, mais densa com chuva */
@@ -1177,7 +1201,7 @@ function puddleGlow(sp,beams,headlit){
       if(f>0)put(c.spr,f*1.25,.85);
     }
     for(const cf of campfires){const ax=p.x-cf.x,ay=p.y-cf.y;if(ax>92||ax<-92||ay>92||ay<-92)continue;const dd=Math.hypot(ax,ay);if(dd<92)put(fireSprite,(1-dd/92)*1.2,.7);}
-    for(const l of lampList){const ax=p.x-l.x,ay=p.y-l.y;if(ax>72||ax<-72||ay>72||ay<-72)continue;const dd=Math.hypot(ax,ay);if(dd<72)put(lampSprite,(1-dd/72)*1.1*lampK(l),.65);}   // na cidade sao centenas de postes: descarta os longe antes da raiz
+    for(const l of lampList){const q=lampSpot(l),ax=p.x-q.x,ay=p.y-q.y;if(ax>72||ax<-72||ay>72||ay<-72)continue;const dd=Math.hypot(ax,ay);if(dd<72)put(lampSprite,(1-dd/72)*1.1*lampK(l),.65);}   // na cidade sao centenas de postes: descarta os longe antes da raiz
   }
   ctx.globalAlpha=1;
 }
@@ -1205,10 +1229,11 @@ function drawLighting(sx,sy){
     }
     {const hf=hearthOf(P&&P.inside);if(hf&&hearthLit()){const [hx,hy]=sp(hf.x+hf.w/2,hf.y+hf.h/2),hr=(70+Math.sin(T*7)*3)*Z;punch(hx,hy,hr);}}
     for(const l of lampList){
-      const [lx,ly]=sp(l.x,l.y-8),lr=74*Z;
+      const q=lampSpot(l),[lx,ly]=sp(q.x,q.y),lr=74*Z;
       if(lx<-lr||ly<-lr||lx>W+lr||ly>H+lr)continue;
       const lk=lampK(l);if(lk<.02)continue;
       punch(lx,ly,lr,lk<1?lk:undefined);
+      const [hx,hy]=sp(q.hx,q.hy);punch(hx,hy,22*Z,.75*lk);   // em volta da propria lampada
     }
     if(selectedMap==='city')for(const sg of citySignsList()){   // letreiros: iluminam a calçada em frente
       if(sg.b.roofA<.3)continue;
@@ -1265,10 +1290,11 @@ function drawLighting(sx,sy){
     {const hf=hearthOf(P&&P.inside);if(hf&&hearthLit()){const [hx,hy]=sp(hf.x+hf.w/2,hf.y+hf.h/2),hr=(66+Math.sin(T*7)*3)*Z;ctx.globalAlpha=Math.min(1,dark*1.15)*.5*GL;ctx.drawImage(fireSprite,hx-hr,hy-hr,2*hr,2*hr);}}
     ctx.globalAlpha=Math.min(1,dark*1.1)*GL;
     for(const l of lampList){
-      const [lx,ly]=sp(l.x,l.y-8),lr=64*Z;
+      const q=lampSpot(l),[lx,ly]=sp(q.x,q.y),lr=64*Z;
       if(lx<-lr||ly<-lr||lx>W+lr||ly>H+lr)continue;
       const lk=lampK(l);if(lk<.02)continue;
       ctx.globalAlpha=Math.min(1,dark*1.1)*GL*lk;ctx.drawImage(lampSprite,lx-lr,ly-lr,2*lr,2*lr);
+      const [hx,hy]=sp(q.hx,q.hy),hr=13*Z;ctx.drawImage(lampSprite,hx-hr,hy-hr,2*hr,2*hr);
     }
     if(selectedMap==='city')for(const sg of citySignsList()){   // brilho colorido dos letreiros
       if(sg.b.roofA<.3)continue;
@@ -1906,7 +1932,7 @@ function render(){
 }
 
 // constantes e variaveis (expostas depois de criadas)
-window.fracHash=fracHash;window.lampK=lampK;window.cityFogK=cityFogK;window.fogAmount=fogAmount;window.drawFog=drawFog;
+window.fracHash=fracHash;window.lampK=lampK;window.lampDir=lampDir;window.lampSpot=lampSpot;window.cityFogK=cityFogK;window.fogAmount=fogAmount;window.drawFog=drawFog;
 window.SUN=SUN;
 window.lightBeams=()=>drawLighting._beams||[];   // lanternas acesas desenhadas no ultimo quadro (para os testes)
 Object.defineProperty(window,'blizzK',{get:()=>blizzK,set:v=>{blizzK=v;},configurable:true});   // variavel que muda: os outros arquivos sempre leem o valor atual
