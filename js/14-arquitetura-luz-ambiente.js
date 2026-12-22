@@ -1150,20 +1150,10 @@ function drawIceCracks(l){
     ctx.stroke();
   }
 }
-/* outdoors na cidade (as carcaças de carro do deserto foram removidas): colocados depois da geração, com gerador próprio (não mexem no sorteio do mundo) */
+/* (sem carcaças no deserto; os totens do comércio da cidade ficam no js/81) */
 function genAmbientProps(seed){
   const r=mkRng(fracHash(seed*.000013+3.1));
   const add=(type,x,y,solid,extra)=>decorations.push(Object.assign({x:Math.round(x),y:Math.round(y),type:type,solid:!!solid,seed:r()},extra||{}));
-  if(selectedMap==='city'&&roads.length){
-    const n=Math.round(9*WAREA);
-    for(let i=0,g=0;i<n&&g<700;g++){
-      const rd=roads[Math.floor(r()*roads.length)];let x,y;
-      if(!rd.vert){x=rd.x+160+r()*Math.max(1,rd.w-320);y=r()<.5?rd.y-26:rd.y+rd.h+26;}
-      else{x=r()<.5?rd.x-26:rd.x+rd.w+26;y=rd.y+160+r()*Math.max(1,rd.h-320);}
-      if(x<80||y<80||x>WW-80||y>WH-80||!cityFree(x,y,24,14)||(ORLA&&y>ORLA.yb-50)||solidPoint(x,y,26))continue;
-      add('billboard',x,y,true,{ad:Math.floor(r()*4)});add('pt',x-12,y,true);add('pt',x+12,y,true);i++;
-    }
-  }
 }
 function drawAmbProp(d){
   const x=d.x,y=d.y;
@@ -1172,13 +1162,15 @@ function drawAmbProp(d){
     shadowCar({x:x,y:y,face:0},22,12,VEH34.KY);
     VEH34.drawWreck(x,y,d.seed>.5);
   }else if(d.type==='billboard'){
-    shadow(x,y+2,17,3);
-    const AD=[['HOTEL','#1c2a5a','#ffd24a'],['PIZZA','#7a1c1c','#ffe8b0'],['BANCO','#1c4a2c','#e8f0c0'],['CAFE','#4a2a1c','#ffd8a0']][d.ad|0];
-    R(x-12,y-14,3,16,'#4a4038');R(x+9,y-14,3,16,'#4a4038');
-    R(x-17,y-31,34,19,'#2a2a32');R(x-16,y-30,32,17,AD[1]);
-    glyphs(R,AD[0],Math.round(x-(AD[0].length*4-1)/2),y-27,AD[2]);
-    R(x-12,y-19,24,1,AD[2]);R(x-9,y-17,18,1,'rgba(255,255,255,.35)');R(x-6,y-15,12,1,'rgba(255,255,255,.2)');
-    R(x-15,y-33,3,2,'#ffe8a0');R(x+12,y-33,3,2,'#ffe8a0');
+    /* totem do comercio em 3/4: topo, frente e a lateral aparente, sobre uma base de concreto */
+    shadow(x+1,y+1,10,3);
+    const C={HOTEL:['#1c2a5a','#ffd24a'],PIZZA:['#7a1c1c','#ffe8b0'],BANCO:['#1c4a2c','#e8f0c0'],CAFE:['#4a2a1c','#ffd8a0'],FARMA:['#1c6a3a','#ffffff'],POSTO:['#8a5a10','#fff0c0']}[d.ad]||['#1c2a5a','#ffd24a'];
+    R(x-9,y-3,18,4,'#8a867c');R(x-9,y-4,18,1,'#c8c4b8');
+    R(x-6,y-14,3,11,'#4a4a52');R(x+3,y-14,3,11,'#4a4a52');R(x-6,y-14,1,11,'#7a7a84');R(x+3,y-14,1,11,'#7a7a84');
+    R(x-12,y-32,23,19,'#2a2a32');R(x+11,y-31,3,18,'#16161c');R(x-11,y-34,23,2,'#6a6a74');   // moldura, lateral e topo
+    R(x-11,y-31,21,17,C[0]);R(x-11,y-31,21,1,'rgba(255,255,255,.25)');
+    glyphs(R,d.ad,Math.round(x-.5-(d.ad.length*4-1)/2),y-26,C[1]);
+    R(x-8,y-19,15,1,C[1]);R(x-5,y-17,9,1,'rgba(255,255,255,.3)');
   }
 }
 
@@ -1647,6 +1639,12 @@ function render(){
         R(q.x,q.y,q.w,q.h,'rgba(30,32,38,.38)');   // asfalto das vagas
         for(let xx=q.x;xx<=q.x+q.w;xx+=q.step)R(xx,q.y,2,q.h,'rgba(228,228,214,.78)');   // divisorias das vagas
         R(q.x,q.y,q.w+2,1,'rgba(228,228,214,.5)');
+      }else if(q.k==='largo'){   // largo de concreto da estatua (js/81): placas, borda clara e meio-fio ao sul (3/4)
+        R(q.x,q.y,q.w,q.h,'#aaa69c');
+        for(let xx=q.x+13;xx<q.x+q.w;xx+=13)R(xx,q.y,1,q.h,'#918d84');
+        R(q.x,q.y+Math.round(q.h/2),q.w,1,'#918d84');
+        R(q.x,q.y,q.w,1,'#d0ccc0');R(q.x,q.y,1,q.h,'#c4c0b4');R(q.x+q.w-1,q.y,1,q.h,'#7e7a72');
+        R(q.x,q.y+q.h,q.w,2,'#6a665e');
       }else{   // patio: piso mais escuro, borda amarela tracejada, manchas de oleo por hash da posicao
         R(q.x,q.y,q.w,q.h,'rgba(32,34,40,.42)');
         for(let xx=q.x;xx<q.x+q.w-6;xx+=12){R(xx,q.y,7,1,'#b89a28');R(xx,q.y+q.h-1,7,1,'#b89a28');}

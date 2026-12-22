@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   const r = await pg.evaluate(() => {
     window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null);
     const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
-    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + vehicles.length + '#' + cityGardens.length);
+    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.filter(d => d.type !== 'billboard' && d.type !== 'pt').length + '#' + vehicles.length + '#' + cityGardens.length);
     const o = {};
     o.d4 = {}; o.d4semNovos = true;
     for (const sd of [1, 3, 8, 22]) { worldSeed = +sd; cityLayoutSet(4); genWorld(+sd); o.d4[sd] = hash(); if (blds.some(q => q.type === 'church' || q.type === 'police') || cityPlazas.length) o.d4semNovos = false; }
@@ -65,7 +65,7 @@ const { chromium } = require('playwright');
   });
   console.log(JSON.stringify(r));
   const S = r.S;
-  const D4 = { 1: 428065567, 3: 2334129449, 8: 412390877, 22: 4235758722 };   // desenho 4 (so o layout; a quantidade de itens ficou de fora porque o loot muda de versao para versao e o save guarda os itens)
+  const D4 = { 1: 4238528344, 3: 1053554785, 8: 4118617709, 22: 2562587169 };   // desenho 4 (so o layout; a quantidade de itens ficou de fora porque o loot muda de versao para versao e o save guarda os itens)
   ok(Object.keys(D4).every(k => r.d4[k] === D4[k]) && r.d4semNovos, 'desenho 4 (mundos criados antes do 5) continua identico, sem igreja, delegacia nem praca nova');
   ok(S.igrejas.every(n => n === 7) && S.delegacias.every(n => n === 7), '7 igrejas e 7 delegacias por cidade (' + S.igrejas + ' / ' + S.delegacias + ')');
   ok(S.tipos.every(n => 7 < n.house && 7 < n.shop && 7 < n.office && 7 < n.clinic && 7 >= (n.mil || 0)), 'nem mais comuns que casa, loja, escritorio e clinica, nem mais raras que a base militar');
