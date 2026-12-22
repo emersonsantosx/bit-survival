@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
     /* translucido: o fade sobe com alguem atras e desce quando sai (sem circulo) */
     P.x = q.x + q.w / 2; P.y = q.y - 8; for (let i = 0; i < 12; i++) update(.05);
     o.ocultoSobe = (q.roofOcc || 0) > .95;
-    drawBldTop(q); drawBldBase(q); render();   // nao deve lancar
+    q.roofOcc=.6; drawBldTop(q); render();   // nao deve lancar
     P.y = q.y + q.h + 80; for (let i = 0; i < 12; i++) update(.05);
     o.ocultoDesce = (q.roofOcc || 0) < .02;
     /* fase 2: equipamentos de telhado em 3/4 e parede de cima com detalhes */
