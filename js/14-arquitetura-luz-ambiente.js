@@ -13,7 +13,7 @@ window.applyBolt=applyBolt;
 window.drawAmbProp=drawAmbProp;
 window.drawIceCracks=drawIceCracks;
 window.lakeGlints=lakeGlints;
-window.render=render;window.bldRoofBuild=bldRoofBuild;window.bldFH=bldFH;window.bldAtras=bldAtras;window.drawBldTop=drawBldTop;window.drawBldBase=drawBldBase;
+window.render=render;window.bldRoofBuild=bldRoofBuild;window.bldFH=bldFH;window.bldAtras=bldAtras;window.drawBldTop=drawBldTop;window.bldFade=bldFade;
 /* ============ ARQUITETURA POR MAPA ============
    Cada prédio tem um visual próprio: formato do telhado, material da fachada, janelas, porta, varanda e enfeites.
    O visual sai de uma tabela por mapa e por tipo de prédio, sorteada por um hash da posição do prédio (sem gastar o
@@ -337,22 +337,15 @@ function bldAtras(b){
   for(const a of animals)if(hit(a)){out.push(a);if(out.length>12)break;}
   return out;
 }
-/* Prédio alto com alguém atrás: o telhado e a parede de cima ficam translúcidos (o fade é suave, em b.roofOcc, calculado no update).
-   Por baixo das entidades vai uma cópia opaca do telhado (desenhada junto das fachadas), assim o chão do prédio não aparece através dele:
-   só quem está atrás fica visível, com o telhado por cima. */
-const OCC_A=.42;   // opacidade do telhado quando tem alguém atrás
-function drawBldBase(b){
-  if(!(b.roofOcc>.01)||b.roofA<.5)return;
-  const sn=snowOn()?1:0;if(!b._rc||b._rcS!==sn)bldRoofBuild(b,sn);
-  const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
-  ctx.globalAlpha=b.roofA;
-  if(b._fup)ctx.drawImage(b._fup,b.x,b.y+b.h-bldFH(b));
-  ctx.drawImage(b._rc,b._rx,b._ry);
-  ctx.globalAlpha=1;ctx.imageSmoothingEnabled=sm;
-}
+/* Prédio alto com alguém atrás: o prédio inteiro (fachada sul, parede de cima e telhado) desvanece junto, na mesma opacidade (o fade é suave, em b.roofOcc, calculado no update).
+   Enquanto desvanece, o prédio sai do passe do chão e é desenhado inteiro na ordem de profundidade, por cima de quem está atrás; o piso interno também não é desenhado, então o terreno aparece através dele. */
+const OCC_A=.42;   // opacidade do prédio quando tem alguém atrás
+function bldFade(b){return b.roofOcc>.001&&b.roofA>.5;}
 function drawBldTop(b){
+  const fade=bldFade(b);
   const k=1-(1-OCC_A)*(b.roofOcc||0);   // 1 normal, OCC_A com alguém atrás
   const ra=b.roofA;b.roofA=ra*k;
+  if(fade){const ga=ctx.globalAlpha;ctx.globalAlpha=ga*b.roofA;drawFacade(b);ctx.globalAlpha=ga;}
   drawFacadeUp(b);drawRoof(b);
   b.roofA=ra;
 }
@@ -1693,6 +1686,7 @@ function render(){
   for(const b of blds){
     if(!vis(b))continue;
     bldShadow(b);
+    if(bldFade(b))continue;   // desvanecendo: o prédio todo vai na ordem de profundidade, sem piso por baixo
     const style=b.style||0;
     const flBase=
       b.type==='church'?'#c8b890':
@@ -1761,12 +1755,14 @@ function render(){
     if(it.x<vx0||it.x>vx1||it.y<vy0||it.y>vy1||itemIndoor(it))continue;
     drawItem(it,it===nearIt);
   }
+  const fadeBl=blds.filter(b=>vis(b)&&bldFade(b));
   const wallCol=selectedMap==='snow'?'#4a5a6a':selectedMap==='desert'?'#7a5a3a':selectedMap==='city'?'#3a3a42':'#5a4636';
   for(const w of walls){
     if(w.x>vx1||w.x+w.w<vx0||w.y>vy1||w.y+w.h<vy0)continue;
+    if(fadeBl.length&&fadeBl.some(b=>w.x>=b.x-2&&w.x+w.w<=b.x+b.w+2&&w.y>=b.y-2&&w.y+w.h<=b.y+b.h+2))continue;   // parede interna de prédio desvanecendo: não aparece através dele
     R(w.x,w.y,w.w,w.h,wallCol);
   }
-  for(const b of blds)if(vis(b)){drawFacade(b);if(b.roofOcc)drawBldBase(b);}   // fachada sul: material da parede, janelas e porta de cada prédio
+  for(const b of blds)if(vis(b)){if(!bldFade(b))drawFacade(b);}   // fachada sul: material da parede, janelas e porta de cada prédio
   const list=[];
   for(const t of trees)if(t.x>vx0-36&&t.x<vx1+36&&t.y>vy0&&t.y<vy1+80)list.push({y:t.y,k:0,o:t});
   for(const d of decorations){const m=d.big?44:0;if(d.x>vx0-m&&d.x<vx1+m&&d.y>vy0-m&&d.y<vy1+24+m)list.push({y:d.y,k:6,o:d});}
