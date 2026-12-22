@@ -1089,11 +1089,21 @@ function drawDecoration0(d){
     case'bench':   // d.dir = para onde o banco olha (praca): s (padrao), n, e ou w
       FURN34.deco(d.dir==='n'?'bench_n':d.dir==='e'?'bench_e':d.dir==='w'?'bench_w':'bench',x,y);
       break;
-    case'lamp':
-      R(x-1,y-22,3,22,'#3a3a3a');R(x-1,y-22,1,22,'#5a5a5a');
-      R(x-4,y-26,10,5,'#4a4a4a');R(x-4,y-26,10,1,'#6a6a6a');R(x+5,y-26,1,5,'#2a2a2a');
-      R(x-2,y-22,5,2,dark>.2?'#fff0b0':'#6a6a62'); // lâmpada
-      break;
+    case'lamp':{   // o braco e a lampada apontam para a rua ao lado (lampDir, js/14)
+      const dir=lampDir(d),lit=dark>.2&&lampK(d)>.3,lens=lit?'#fff0b0':'#6a6a62';
+      R(x-2,y-2,5,3,'#2e2e2e');R(x-1,y-24,3,23,'#3a3a3a');R(x-1,y-24,1,23,'#5a5a5a');
+      if(dir==='e'||dir==='w'){const m=dir==='e'?1:-1,at=(a,w)=>m>0?x+a:x+1-a-w;   // de lado: braco e cabeca de perfil
+        R(at(0,9),y-26,9,2,'#4a4a4a');R(at(0,9),y-26,9,1,'#6a6a6a');
+        R(at(7,8),y-27,8,4,'#4a4a4a');R(at(7,8),y-27,8,1,'#7a7a7a');R(at(14,1),y-27,1,4,'#2a2a2a');
+        R(at(8,6),y-23,6,2,lens);
+      }else if(dir==='n'){   // de costas: o braco vai para o fundo e so aparece o topo da cabeca
+        R(x-1,y-30,3,7,'#4a4a4a');R(x-1,y-30,1,7,'#6a6a6a');
+        R(x-3,y-33,7,1,lens);R(x-4,y-32,9,4,'#4a4a4a');R(x-4,y-32,9,1,'#7a7a7a');
+      }else{   // de frente: a cabeca avanca na direcao de quem olha, com a lampada a mostra
+        R(x-4,y-28,9,5,'#4a4a4a');R(x-4,y-28,9,2,'#7a7a7a');R(x+4,y-28,1,5,'#2a2a2a');
+        R(x-3,y-23,7,3,lens);R(x-3,y-20,7,1,'#2a2a2a');
+      }
+      break;}
     case'palmorla':{
       const ln=d.seed<.5?-1:1,sw=Math.sin(T*1.2+d.seed*9)*1.5;
       for(let i=0;i<13;i++){const q=i/12;R(x+ln*Math.sin(q*1.5)*9-2.5,y-i*4.6-4,5-(q>.75?1:0),5,i%2?'#85653f':'#9a7a52');}

@@ -162,6 +162,7 @@
  "teste-pong.js": 6,
  "teste-checkers.js": 8,
  "teste-computador.js": 4,
+ "teste-computador-dupla.js": 20,
  "teste-fliperama-jogos.js": 8,
  "teste-velha-rede.js": 4,
  "teste-altura-predios.js": 4

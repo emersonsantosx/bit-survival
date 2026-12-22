@@ -21,6 +21,9 @@ const { chromium } = require('playwright');
     o.n = n; o.off = off; o.pisca = pisca; o.normal = normal; T = t0;
     const l0 = lampList[0]; const a1 = lampK(l0); delete l0._fk; o.det = a1 === lampK(l0);
     selectedMap = 'forest'; o.fora = lampList.every(l => lampK(l) === 1); selectedMap = 'city';
+    // para onde cada poste aponta: a mancha de luz e sempre em cima de uma rua (ou do chao ao sul, nos da orla)
+    const naRua = q => roads.some(r => q.x > r.x && q.x < r.x + r.w && q.y > r.y && q.y < r.y + r.h);
+    o.dirs = new Set(lampList.map(lampDir)).size; o.rua = lampList.filter(l => naRua(lampSpot(l))).length / lampList.length;
     // neblina por hora e por dia
     const em = (dia, h) => { T = ((dia * 24 + h - START_HOUR) / 24) * DAY_SECONDS; return cityFogK(); };
     let dias0 = 0, diasN = 0, madr = 0, tarde = 0;
@@ -41,6 +44,7 @@ const { chromium } = require('playwright');
   ok(r.pisca / r.n > .1 && r.pisca / r.n < .35, 'alguns postes piscam (' + r.pisca + ')');
   ok(r.normal / r.n > .55, 'a maioria acende normal (' + r.normal + ')');
   ok(r.det, 'o sorteio do poste e fixo');
+  ok(r.dirs === 4 && r.rua > .97, 'os postes apontam para os 4 lados e iluminam a rua (' + (r.rua * 100).toFixed(1) + '%)');
   ok(r.fora, 'fora da cidade nenhum poste falha');
   ok(r.dias0 >= 6 && r.diasN >= 6, 'em 30 dias, ' + r.diasN + ' com neblina e ' + r.dias0 + ' sem');
   ok(r.madr > .35 && r.max <= 1, 'neblina forte de madrugada (' + r.madr.toFixed(2) + ')');
