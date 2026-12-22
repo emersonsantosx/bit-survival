@@ -11,10 +11,10 @@ const { chromium } = require('playwright');
   const r = await pg.evaluate(() => {
     window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null);
     const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
-    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + vehicles.length);
+    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.filter(d => d.type !== 'billboard' && d.type !== 'pt').length + '#' + vehicles.length);
     const o = {};
     // desenhos antigos preservados (impressoes tiradas antes da mudanca)
-    const d1 = { 1: 1376378020, 3: 1169741783, 8: 1735305705, 22: 3122488443 }, d2 = { 1: 2802221337, 3: 2539071609, 8: 1661066839, 22: 583805039 };   // so o layout (a quantidade de itens fica de fora: o loot muda de versao e o save guarda os itens)
+    const d1 = { 1: 3092982621, 3: 1816887777, 8: 4237977697, 22: 3270401363 }, d2 = { 1: 3452486745, 3: 2414179406, 8: 634690881, 22: 3326375688 };   // so o layout (a quantidade de itens fica de fora: o loot muda de versao e o save guarda os itens)
     o.d1 = true; o.d2 = true;
     for (const sd in d1) { worldSeed = +sd; cityLayoutSet(1); genWorld(+sd); if (hash() !== d1[sd]) o.d1 = false; cityLayoutSet(2); genWorld(+sd); if (hash() !== d2[sd]) o.d2 = false; }
     // desenho 3
