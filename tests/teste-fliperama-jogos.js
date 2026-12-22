@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => { localStorage.clear(); selectedMap = 'forest'; pendingSlot = 1; startGame(); });
   await pg.waitForTimeout(400);
   await pg.evaluate(() => { zombies.length = 0; miniApi.menuFor('arc'); });
-  ok(await pg.evaluate(() => [...document.querySelectorAll('#mini .pm button')].map(x => x.textContent).join('|') === 'SNAKE|PONG|CHECKERS|BREAKOUT|TETRIS|SPACE INVADERS|CORRIDA INFINITA'), 'menu do fliperama lista os 4 jogos novos');
+  ok(await pg.evaluate(() => [...document.querySelectorAll('#mini .pm button')].map(x => x.textContent).join('|') === 'SNAKE|PONG|CHECKERS|BREAKOUT|TETRIS|SPACE INVADERS|CORRIDA INFINITA|TRAVESSIA'), 'menu do fliperama lista os 4 jogos novos');
   const abre = i => pg.evaluate(i => { miniApi.menuFor('arc'); document.querySelector('#mini .pm button[data-g="' + i + '"]').click(); }, i);
 
   // ---------- BREAKOUT ----------
@@ -103,7 +103,7 @@ const { chromium } = require('playwright');
   ok(C.bate && C.passaPorCima && C.xp, 'corrida: bater termina, pular por cima passa e 300 m dao experiencia');
 
   // ---------- voltar e sair ----------
-  ok(await pg.evaluate(() => { document.getElementById('mback').click(); return document.querySelectorAll('#mini .pm button').length === 7 && !corrida.state(); }), 'VOLTAR leva ao menu e para o jogo');
+  ok(await pg.evaluate(() => { document.getElementById('mback').click(); return document.querySelectorAll('#mini .pm button').length === 8 && !corrida.state(); }), 'VOLTAR leva ao menu e para o jogo');
   await pg.evaluate(() => { document.querySelector('#mini .pm button[data-g="1"]').click(); });
   await pg.evaluate(() => miniApi.close());
   ok(await pg.evaluate(() => !tetris.state() && !breakout.state() && !invaders.state() && !corrida.state() && getComputedStyle(document.getElementById('mini')).display === 'none'), 'SAIR fecha tudo e para os jogos');
