@@ -445,6 +445,7 @@ function genWorld(seed) {
   if(window.homesTheme)homesTheme();   // casas, cabanas, celeiros, galpoes e bases com moveis por comodo (arquivo 38); gerador proprio
   if(window.civicTheme)civicTheme();   // igrejas e delegacias (arquivo 61); gerador proprio
   if(window.schoolTheme)schoolTheme();   // escolas (arquivo 82); gerador proprio
+  if(window.marketTheme)marketTheme();   // mercados (arquivo 83); gerador proprio
   if(window.cityEnfeites)cityEnfeites();   // totens ao lado do comercio e estatuas em largos (arquivo 81); sem sorteio
   if(window.interInstall)for(const b of blds)interInstall(b);   // algumas mesas viram computador e, na cidade, alguns armarios viram fliperama (arquivo 72); so um hash da posicao, nao mexe no _rng
   rebuildSolidGrid();
@@ -520,6 +521,7 @@ function paintMapBase(g,s){
       b.type==='church'?'#e8c860':
       b.type==='police'?'#2a6ae8':
       b.type==='school'?'#f09a2a':
+      b.type==='market'?'#3ac06a':
       b.type==='mil'?'#7f9a3a':
       b.type==='shop'||b.type==='gas'?'#ec6a6a':
       b.type==='warehouse'?'#8a9aaa':
