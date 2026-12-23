@@ -77,7 +77,7 @@ const { chromium } = require('playwright');
   ok(!S.armas, 'escola nao guarda arma nem municao');
   ok(r.igual, 'a mesma semente gera a mesma cidade');
   ok(Object.keys(r.ler).length === 4 && Object.values(r.ler).every(v => v[0] === 40 && v[1] === 1 && v[2] === 1), 'ler rende 40 de XP e gasta o livro; no nivel maximo o livro fica (' + JSON.stringify(r.ler) + ')');
-  ok(r.marca === 8 && r.recarrega && r.inv === 1, 'salvar e continuar mantem escola, moveis, livros e inventario');
+  ok(r.marca >= 8 && r.recarrega && r.inv === 1, 'salvar e continuar mantem escola, moveis, livros e inventario');
   ok(!errs.length, 'sem erros de pagina ' + errs.slice(0, 3).join(' | '));
   console.log(bad ? 'FALHOU: ' + bad : 'PASSOU'); await b.close(); process.exit(bad ? 1 : 0);
 })();

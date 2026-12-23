@@ -427,7 +427,7 @@ function lootStateLoad(a){
   }
 }
 function addBuilding(x,y,w,h,type){
-  const t=6,door=type==='garage'?34:type==='church'||type==='school'?32:26,doorX=x+Math.floor(w/2-door/2);
+  const t=6,door=type==='garage'?34:type==='church'||type==='school'||type==='market'?32:26,doorX=x+Math.floor(w/2-door/2);
   let roof;
   if(selectedMap==='snow'){
     roof = type==='cabin'?'#5a3a2a':(type==='mil'?'#3a4a3a':'#405566');
@@ -456,7 +456,7 @@ function addBuilding(x,y,w,h,type){
   const lootKey = LOOT[type] ? type : (type==='mil'?'mil':type==='shop'||type==='gas'?'shop':'house');
   // Menos loot: chance de casa quase vazia + poucas unidades (prédios com mais cômodos têm um pouco mais)
   let n;
-  if(type==='church'||type==='police'||type==='school'){ n=type==='church'?rint(1,3):type==='school'?rint(2,4):rint(4,6); }   // igreja: loot leve; delegacia: bem abastecida (+ municao do js/61)
+  if(type==='church'||type==='police'||type==='school'||type==='market'){ n=type==='church'?rint(1,3):type==='school'?rint(2,4):type==='market'?rint(9,12):rint(4,6); }   // igreja: loot leve; delegacia: bem abastecida (+ municao do js/61)
   else {
   if(_rng()<0.18) n=0; // 18% vazia
   else if(type==='mil') n=rint(2,4);
