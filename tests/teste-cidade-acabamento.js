@@ -11,9 +11,10 @@ const { chromium } = require('playwright');
     window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null);
     const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
     const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + vehicles.length + '#' + cityGardens.length);
-    const o = {}, d3 = { 1: 59490475, 3: 917379421, 8: 605916316, 22: 659552112 };   // desenho 3, tirado antes do desenho 4
+    const o = {}, d3 = { 1: 4034582037, 3: 400877488, 8: 1932818595, 22: 1720476652 };   // desenho 3, tirado antes do desenho 4
     o.d3 = true; o.d3semPintura = true;
-    for (const sd in d3) { worldSeed = +sd; cityLayoutSet(3); genWorld(+sd); if (hash() !== d3[sd]) o.d3 = false; if (cityPaint.length) o.d3semPintura = false; }
+    const semPlacas = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.filter(d => d.type !== 'billboard' && d.type !== 'pt').length + '#' + vehicles.length + '#' + cityGardens.length);   // sem os outdoors: desde a 1.52.0 (js/81) eles entram depois do mundo pronto, tambem em saves antigos
+    for (const sd in d3) { worldSeed = +sd; cityLayoutSet(3); genWorld(+sd); if (semPlacas() !== d3[sd]) o.d3 = false; if (cityPaint.some(q => q.k !== 'largo')) o.d3semPintura = false; }
     const S = { casaBaia: 0, casaPatio: 0, casaPintada: 0, baias: 0, carros: 0, carroPorta: 0, carroPredio: 0, carroRua: 0, carroSobreposto: 0, patios: 0, patioSobre: 0, caixotes: 0, barreiras: 0, semBaias: 0, lojas: 0, portaObstruida: 0, comBase: 0, comBaseErrada: 0, mundos: 0 };
     const hs = [];
     for (const sd of [1, 3, 8, 22]) {

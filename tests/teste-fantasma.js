@@ -56,7 +56,7 @@ const { chromium } = require('playwright');
     GH.x = P.x + 9; GH.y = P.y; GH.kill = 1; const k1 = cena().find(e => e.g); o.ataque = !!k1 && frente(k1.f, Math.PI); GH.kill = 0;
     /* pacote do multiplayer e aparicao do aliado: mesma entidade, olhando para o aliado */
     const pac = packMyPlayer(); o.pacote = Array.isArray(pac.gh) && pac.gh.length === 5;
-    GH.on = false; GH.vis = false; const gx = Math.round(P.x + 20), gy = Math.round(P.y - 10);
+    GH.on = false; GH.vis = false; const gx = Math.round(P.x + Math.min(20, rm.w / 2 - 6)), gy = Math.round(P.y - 10);   // dentro do comodo, mesmo quando ele e estreito
     remotePlayers = { g: { id: 'g', name: 'Ana', x: gx, y: gy + 30, face: 0, alive: true, skin: 4, gh: [casa.x | 0, casa.y | 0, gx, gy, 0] } };
     const c2 = cena().filter(e => e.g); o.aliado = c2.length === 1 && c2[0].k === ghKind(casa) && frente(c2[0].f, Math.PI / 2);
     /* comodo fora de vista: a parede esconde */
