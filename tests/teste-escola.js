@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   const r = await pg.evaluate(() => {
     window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = 'city'; pendingSlot = 1; showScreen(null);
     const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
-    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + vehicles.length + '#' + cityGardens.length + '#' + cityPaint.length);
+    const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.filter(d => !['estatua', 'santo', 'billboard', 'pt'].includes(d.type)).length + '#' + vehicles.length + '#' + cityGardens.length + '#' + cityPaint.filter(q => q.k !== 'largo' && q.k !== 'bay').length);
     const livro = t => String(t).startsWith('book_');
     const o = { d7: {}, d7limpo: true };
     for (const sd of [1, 8, 22]) {
@@ -66,7 +66,7 @@ const { chromium } = require('playwright');
   });
   console.log(JSON.stringify(r));
   const S = r.S;
-  const D7 = { 1: 2411231553, 8: 2894231549, 22: 2148190028 };
+  const D7 = { 1: 1842608796, 8: 543658861, 22: 1168054300 };   // sem contar estatuas, placas e largos (teto da 1.53.1 vale em todo desenho)
   ok(Object.keys(D7).every(k => r.d7[k] === D7[k]) && r.d7limpo, 'desenho 7 (mundos criados antes) continua identico, sem escola, quadra nem livro');
   ok(S.escolas.every(n => n === 6), '6 escolas por cidade (' + S.escolas + ')');
   ok(!S.semSalas && !S.semMoveis, 'toda escola tem 2 salas de aula (quadro, mesa e carteiras), biblioteca e corredor com armarios');
