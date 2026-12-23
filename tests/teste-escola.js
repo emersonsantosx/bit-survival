@@ -1,4 +1,4 @@
-/* Cidade, desenho 8: escolas (js/82) com salas de aula, biblioteca, corredor e quadra ao lado; livros de habilidade so nelas.
+/* Cidade, desenho 8: escolas (js/82) com salas de aula, biblioteca e corredor, predio centralizado, sem quadra nem mastro; livros de habilidade so nelas.
    O desenho 7 (mundos criados antes) continua identico.
    Uso: node tests/teste-escola.js [caminho/index.html]. Sai com codigo 1 se algo falhar. */
 const path = require('path');
@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
       worldSeed = sd; cityLayoutSet(7); genWorld(sd); o.d7[sd] = hash();
       if (blds.some(q => q.type === 'school') || items.some(i => livro(i.t)) || cityPaint.some(q => q.k === 'court')) o.d7limpo = false;
     }
-    const S = { escolas: [], semSalas: 0, semMoveis: 0, semLigacao: 0, semQuadra: 0, traves: 0, arvQuadra: 0, posteNaPorta: 0, livrosFora: 0, semDoisLivros: 0, armas: 0, assuntos: {}, livros: [] };
+    const S = { escolas: [], semSalas: 0, semMoveis: 0, semLigacao: 0, quadras: 0, traves: 0, mastros: 0, foraCentro: 0, posteNaPorta: 0, livrosFora: 0, semDoisLivros: 0, armas: 0, assuntos: {}, livros: [] };
     let hs;
     for (const sd of [1, 3, 8, 22]) {
       worldSeed = sd; cityLayoutSet(8); genWorld(sd); if (sd === 8) hs = hash();
@@ -38,11 +38,11 @@ const { chromium } = require('playwright');
         S.armas += its.filter(i => ['pistol', 'shotgun', 'smg', 'rifle', 'ammo', 'axe', 'katana', 'arrows'].includes(i.t)).length;
         const dc = q.doorX + q.door / 2, f = q.y + q.h;
         S.posteNaPorta += decorations.filter(d => d.type === 'lamp' && Math.abs(d.x - dc) < 34 && d.y > f && d.y < f + 48).length;
-        const c = cityPaint.filter(p => p.k === 'court' && Math.abs(p.x + p.w / 2 - (q.x + q.w / 2)) < 200 && Math.abs(p.y + p.h - (f + 8)) < 12)[0];
-        if (!c) { S.semQuadra++; continue; }
-        const em = d => d.x > c.x && d.x < c.x + c.w && d.y > c.y && d.y < c.y + c.h;
-        S.traves += decorations.filter(d => (d.type === 'goal_n' || d.type === 'goal_s') && em(d)).length;
-        S.arvQuadra += trees.filter(em).length + rocks.filter(em).length;
+        S.quadras += cityPaint.filter(p => p.k === 'court').length;
+        S.traves += decorations.filter(d => d.type === 'goal_n' || d.type === 'goal_s' || d.type === 'ball').length;
+        S.mastros += decorations.filter(d => d.type === 'mastro').length;
+        const bloco = cityBlocks.find(b => q.x >= b.bx && q.x + q.w <= b.bx + b.bw && q.y >= b.by && q.y + q.h <= b.by + b.bh);
+        if (!bloco || Math.abs((q.x + q.w / 2) - (bloco.bx + bloco.bw / 2)) > 2) S.foraCentro++;
       }
     }
     worldSeed = 8; cityLayoutSet(8); genWorld(8); o.igual = hash() === hs;
@@ -71,7 +71,7 @@ const { chromium } = require('playwright');
   ok(S.escolas.every(n => n === 6), '6 escolas por cidade (' + S.escolas + ')');
   ok(!S.semSalas && !S.semMoveis, 'toda escola tem 2 salas de aula (quadro, mesa e carteiras), biblioteca e corredor com armarios');
   ok(!S.semLigacao, 'da porta se chega a todas as salas');
-  ok(!S.semQuadra && S.traves === 6 * 4 * 2 && !S.arvQuadra, 'toda escola tem quadra ao lado com 2 traves, sem arvore nem pedra no meio');
+  ok(!S.quadras && !S.traves && !S.mastros && !S.foraCentro, 'escola sem quadra, traves, bola nem mastro, predio centralizado no quarteirao');
   ok(!S.posteNaPorta, 'nenhum poste na frente da porta');
   ok(!S.livrosFora && !S.semDoisLivros && Object.keys(S.assuntos).length === 4, 'livros dos 4 assuntos, so dentro das escolas, pelo menos 2 em cada (' + S.livros + ' por cidade)');
   ok(!S.armas, 'escola nao guarda arma nem municao');

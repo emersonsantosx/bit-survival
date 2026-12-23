@@ -242,7 +242,7 @@ function rfExtras(q,w,h,L,H,snowNow){
         const st=e==='chimneyStone',col=st?'#8a8a86':'#7a4a3a';L._chimP=[p[0],p[1]];
         q(p[0]+1,p[1]+8,7,2,'rgba(0,0,0,.28)');q(p[0],p[1],7,9,col);q(p[0],p[1],7,2,shadeCol(col,.25));q(p[0]+1,p[1]+2,5,2,'#241810');q(p[0],p[1]+8,7,1,shadeCol(col,-.3));
         if(st){q(p[0]+2,p[1]+5,2,1,shadeCol(col,-.2));q(p[0]+4,p[1]+6,2,1,shadeCol(col,.15));}else{q(p[0]+3,p[1]+4,1,4,'rgba(0,0,0,.18)');}
-        if(sn){q(p[0],p[1]-1,7,2,sn);}
+        if(sn){q(p[0],Math.max(-3,p[1]-1),7,2,sn);}   // neve da chamine nao passa do topo do telhado
         break;}
       case 'dormer':{
         if(L.shape==='flat'||L.shape==='shed'||L.shape==='dome'||L.shape==='flatStep'||L.shape==='gableV')break;
@@ -1643,7 +1643,6 @@ function render(){
         for(let xx=q.x;xx<=q.x+q.w;xx+=q.step)R(xx,q.y,2,q.h,'rgba(228,228,214,.78)');   // divisorias das vagas
         R(q.x,q.y,q.w+2,1,'rgba(228,228,214,.5)');
       }else if(q.k==='court'){   // quadra da escola (js/82)
-        if(window.courtDraw)courtDraw(R,q);
       }else if(q.k==='largo'){   // largo de concreto da estatua (js/81): placas, borda clara e meio-fio ao sul (3/4)
         R(q.x,q.y,q.w,q.h,'#aaa69c');
         for(let xx=q.x+13;xx<q.x+q.w;xx+=13)R(xx,q.y,1,q.h,'#918d84');
