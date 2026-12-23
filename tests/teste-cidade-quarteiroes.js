@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
         const bl = blds.filter(q => q.x >= bx && q.x + q.w <= bx + bw && q.y >= by && q.y + q.h <= by + bh);
         if (!bl.length) continue; blocos++;
         const base = by + bh - Math.max(...bl.map(q => q.y + q.h)), topo = Math.min(...bl.map(q => q.y)) - by;
-        if (!bl.some(q => q.type === 'market') && Math.abs(base - 28) > 1 && Math.abs(base - 46) > 1 && Math.abs(base - 72) > 1) baseErrada++;   // mercado recua para o estacionamento (js/83)
+        if (!bl.some(q => q.type === 'market' || q.type === 'hospital') && Math.abs(base - 28) > 1 && Math.abs(base - 46) > 1 && Math.abs(base - 72) > 1) baseErrada++;   // mercado e hospital recuam para o estacionamento e a emergencia (js/83 e js/84)
           // comercio/industria: 28; residencial: 72 (gramado da frente)
         if (topo > 110) topoGrande++; if (base > 110) baseGrande++;
         if (bl.length === 1) {   // na escola quem fica centralizado e o conjunto predio + quadra ao lado

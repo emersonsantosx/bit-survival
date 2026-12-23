@@ -445,6 +445,7 @@ function genWorld(seed) {
   if(window.homesTheme)homesTheme();   // casas, cabanas, celeiros, galpoes e bases com moveis por comodo (arquivo 38); gerador proprio
   if(window.civicTheme)civicTheme();   // igrejas e delegacias (arquivo 61); gerador proprio
   if(window.schoolTheme)schoolTheme();   // escolas (arquivo 82); gerador proprio
+  if(window.hospitalTheme)hospitalTheme();   // hospitais (arquivo 84); gerador proprio
   if(window.marketTheme)marketTheme();   // mercados (arquivo 83); gerador proprio
   if(window.cityEnfeites)cityEnfeites();   // totens ao lado do comercio e estatuas em largos (arquivo 81); sem sorteio
   if(window.interInstall)for(const b of blds)interInstall(b);   // algumas mesas viram computador e, na cidade, alguns armarios viram fliperama (arquivo 72); so um hash da posicao, nao mexe no _rng
@@ -522,6 +523,7 @@ function paintMapBase(g,s){
       b.type==='police'?'#2a6ae8':
       b.type==='school'?'#f09a2a':
       b.type==='market'?'#3ac06a':
+      b.type==='hospital'?'#ffffff':
       b.type==='mil'?'#7f9a3a':
       b.type==='shop'||b.type==='gas'?'#ec6a6a':
       b.type==='warehouse'?'#8a9aaa':
@@ -534,6 +536,7 @@ function paintMapBase(g,s){
     const bx=Math.floor(b.x*s),by=Math.floor(b.y*s),bw=Math.max(2,Math.ceil(b.w*s)),bh=Math.max(2,Math.ceil(b.h*s));
     g.fillRect(bx,by,bw,bh);
     if(bw>=4&&bh>=4){g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=1;g.strokeRect(bx+.5,by+.5,bw-1,bh-1);}
+    if(b.type==='hospital'){const mx=bx+bw/2,my=by+bh/2,a=Math.max(3,Math.min(bw,bh)*.7),t=Math.max(1,a/3);g.fillStyle='#e0241c';g.fillRect(mx-a/2,my-t/2,a,t);g.fillRect(mx-t/2,my-a/2,t,a);}   // cruz vermelha no mapa
     g.strokeStyle=C.edge;
   }
 }

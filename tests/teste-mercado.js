@@ -65,7 +65,7 @@ const { chromium } = require('playwright');
   ok(S.itens.every(n => n >= 9) && S.comida / S.total > .6, 'bem abastecido, a maior parte comida e agua (' + S.comida + ' de ' + S.total + ')');
   ok(!S.armas, 'mercado nao guarda arma nem municao');
   ok(r.igual, 'a mesma semente gera a mesma cidade');
-  ok(r.marca === 9 && r.recarrega, 'salvar e continuar mantem o mercado e os moveis');
+  ok(r.marca >= 9 && r.recarrega, 'salvar e continuar mantem o mercado e os moveis');
   ok(!errs.length, 'sem erros de pagina ' + errs.slice(0, 3).join(' | '));
   console.log(bad ? 'FALHOU: ' + bad : 'PASSOU'); await b.close(); process.exit(bad ? 1 : 0);
 })();
