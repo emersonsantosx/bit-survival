@@ -961,7 +961,6 @@ function decoShadow(d){
 function drawDecoration0(d){
   const x=d.x,y=d.y;
   if(d.type==='wreck'||d.type==='billboard'){drawAmbProp(d);return;}
-  if(window.escolaDeco&&escolaDeco(d))return;   // traves, bola e mastro da escola (js/82)
   if(window.plazaDeco&&plazaDeco(d))return;   // coreto e brinquedos das pracas (js/62)
   decoShadow(d);
   if(window.estrutura34&&estrutura34(d.type,x,y))return;   // quiosque, posto de salva-vidas, bicicleta e gelo em 3/4 (js/69)

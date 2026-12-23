@@ -1,6 +1,6 @@
 /* ============ ESCOLAS (cidade, desenho 8) ============
-   6 por cidade, cada uma num quarteirao inteiro: o predio (porta ao sul) e a quadra poliesportiva ao lado.
-   Onde ficam: schoolPlan escolhe quarteiroes largos e bem espalhados; schoolBlock (chamado no genCity, js/08) levanta predio, quadra e entrada.
+   6 por cidade, cada uma num quarteirao inteiro: o predio centralizado (porta ao sul), sem quadra nem mastro.
+   Onde ficam: schoolPlan escolhe quarteiroes largos e bem espalhados; schoolBlock (chamado no genCity, js/08) levanta predio e entrada.
    Interior: schoolTheme roda DEPOIS que o mundo inteiro nasceu (como igrejas e delegacias), so com gerador proprio: nao consome o _rng.
    Planta: duas salas de aula nos fundos; na frente o corredor de entrada e a biblioteca. Os livros de habilidade so existem aqui. */
 (function(){
@@ -67,23 +67,16 @@ function schoolPlan(blocks,crash){
   }
 }
 
-/* ---------- o quarteirao: predio, quadra e entrada ---------- */
+/* ---------- o quarteirao: predio e entrada ---------- */
 function schoolBlock(b){
-  const m=8,lado=14,CW=Math.round(clamp(b.bw-2*lado-m-188,96,112)),SW=Math.round(clamp(b.bw-2*lado-m-CW,172,196)),   // lado: folga ate a calcada lateral, a mesma dos outros predios
+  const lado=14,SW=Math.round(clamp(b.bw-2*lado-120,172,196)),   // lado: folga ate a calcada lateral, a mesma dos outros predios
        SH=Math.round(clamp(b.bh-44,160,176));
-  const left=hsh(b.bx,b.by,73)<.5,x0=b.bx+Math.round((b.bw-SW-CW-m)/2);   // left: quadra a oeste
-  const sx=left?x0+CW+m:x0,qx=left?x0:x0+SW+m,yf=b.by+b.bh-28;
+  const sx=b.bx+Math.round((b.bw-SW)/2),yf=b.by+b.bh-28;   // predio centralizado no quarteirao
   addBuilding(sx,yf-SH,SW,SH,'school');
-  const h=blds[blds.length-1],dc=Math.round(h.doorX+h.door/2),qh=Math.min(216,yf+8-(b.by+12)),qy=yf+8-qh,qc=Math.round(qx+CW/2);
-  cityPaint.push({k:'court',x:qx,y:qy,w:CW,h:qh});
+  const h=blds[blds.length-1],dc=Math.round(h.doorX+h.door/2);
   const deco=(type,x,y,o)=>decorations.push(Object.assign({x:Math.round(x),y:Math.round(y),type,solid:true,seed:hsh(Math.round(x),Math.round(y),21)},o||{}));
-  deco('goal_n',qc,qy+22);                       // trave do norte, de frente
-  deco('goal_s',qc,qy+qh-5);                     // trave do sul, vista por tras
-  deco('ball',qc+Math.round((hsh(qx,qy,74)-.5)*40),qy+Math.round(qh*(.4+hsh(qx,qy,75)*.25)),{solid:false});
-  /* entrada: caminho de pedra ate a calcada, mastro, bancos e canteiros */
+  /* entrada: caminho de pedra ate a calcada, bancos e canteiros */
   cityPaths.push({x:dc-13,y:yf,w:26,h:b.by+b.bh-yf});
-  const fl=left?1:-1;                            // mastro do lado oposto a quadra
-  deco('mastro',dc+fl*26,yf+14);
   for(const s of [-1,1]){
     deco('bench',dc+s*52,yf+14,{dir:'s'});
     for(let i=0;i<5;i++)cityDecor.push({x:dc+s*(18+i*4),y:yf+22+((i&1)*3),t:'flower',c:(i+(s>0?2:0))%4});
@@ -135,11 +128,6 @@ function bookBonus(b,lr){
 }
 function schoolTheme(){
   if(selectedMap!=='city')return;
-  const courts=cityPaint.filter(q=>q.k==='court');
-  if(courts.length){   // nada no meio da quadra (so filtra, nao sorteia)
-    const out=o=>!courts.some(q=>o.x>q.x-6&&o.x<q.x+q.w+6&&o.y>q.y-4&&o.y<q.y+q.h+6);
-    trees=trees.filter(out);rocks=rocks.filter(out);
-  }
   /* poste de rua nao fica na frente da porta da escola */
   for(const q of blds)if(q.type==='school'){const dc=q.doorX+q.door/2,f=q.y+q.h;decorations=decorations.filter(d=>!(d.type==='lamp'&&Math.abs(d.x-dc)<34&&d.y>f&&d.y<f+48));}
   for(let bi=0;bi<blds.length;bi++){
@@ -198,84 +186,6 @@ Object.assign(PEC,{
 });
 }
 
-/* ====================== QUADRA, TRAVES, BOLA E MASTRO ====================== */
-/* piso da quadra, pintado junto do chao da cidade (js/14). R desenha um retangulo no mundo */
-function courtDraw(R,q){
-  const x=q.x+5,y=q.y+5,w=q.w-10,h=q.h-10,cx=Math.round(q.x+q.w/2),cy=Math.round(q.y+q.h/2),L='#e8e6da';
-  R(q.x,q.y,q.w,q.h,'#9a968c');R(q.x,q.y,q.w,1,'#c4c0b4');R(q.x,q.y+q.h,q.w,2,'#6a665e');
-  R(x,y,w,h,'#3c7a62');
-  const ar=Math.min(32,(w>>1)-8),ah=28;
-  for(let j=0;j<ah;j++){   // areas das duas traves: meia elipse, com a linha na borda
-    const k=Math.round(ar*Math.sqrt(1-(j*j)/(ah*ah))),n=Math.round(ar*Math.sqrt(1-((j+1)*(j+1))/(ah*ah)));
-    for(const yy of [y+j,y+h-1-j]){R(cx-k,yy,2*k,1,'#b4683e');const e=Math.max(2,k-n+1);R(cx-k,yy,e,1,L);R(cx+k-e,yy,e,1,L);}
-  }
-  R(x,y,w,2,L);R(x,y+h-2,w,2,L);R(x,y,2,h,L);R(x+w-2,y,2,h,L);
-  R(x,cy-1,w,2,L);
-  const rx=19,ry=16;for(let a=0;a<64;a++){const t=a/64*6.2832;R(Math.round(cx+Math.cos(t)*rx)-1,Math.round(cy+Math.sin(t)*ry)-1,2,2,L);}
-  R(cx-2,cy-2,4,4,L);
-  for(let i=0;i<14;i++){   // desgaste: rachaduras e falhas na tinta (so hash da posicao)
-    const px=x+3+Math.floor(hsh(q.x,q.y,90+i)*(w-14)),py=y+3+Math.floor(hsh(q.x,q.y,120+i)*(h-8));
-    if(i&1){R(px,py,4,1,'rgba(10,20,14,.4)');R(px+3,py+1,5,1,'rgba(10,20,14,.4)');R(px+7,py+2,2,1,'rgba(10,20,14,.4)');}
-    else R(px,py,3+(i%4),2+(i%3),'rgba(154,150,140,.45)');
-  }
-}
-/* rede: fios claros e meio transparentes entre quatro cantos (linhas de cima e de baixo, da esquerda para a direita) */
-function net(x0,x1,yt0,yt1,yb0,yb1){
-  const col='rgba(232,236,240,.5)';
-  for(let x=x0;x<=x1;x+=4)R(x,yt0,1,Math.max(1,yb0-yt0),col);
-  const n=Math.max(1,Math.floor((yb0-yt0)/4));
-  for(let i=0;i<=n;i++)R(x0,Math.round(yt0+i*(yb0-yt0)/n),x1-x0+1,1,col);
-}
-const post=(x,y0,y1)=>{R(x,y0,2,y1-y0,'#f0f2f4');R(x+1,y0,1,y1-y0,'#b8bec4');for(let y=y0+5;y<y1-3;y+=8)R(x,y,2,3,'#c83a2a');};
-const bar=(x,y,w)=>{R(x,y,w,2,'#f0f2f4');R(x,y+2,w,1,'#8a9098');for(let i=4;i<w-4;i+=10)R(x+i,y,4,2,'#c83a2a');};
-const DRAW={
-  goal_n(x,y){   // de frente: rede atras (ao norte), traves na frente, tabela de basquete acima
-    R(x-1,y-40,3,24,'#5a626a');R(x-1,y-40,1,24,'#9aa2ac');
-    R(x-10,y-49,20,13,'#8a9098');R(x-9,y-48,18,11,'#f4f4ee');R(x-4,y-45,8,6,'#c83a2a');R(x-3,y-44,6,4,'#f4f4ee');
-    net(x-17,x+16,y-27,0,y-9,0);
-    R(x-17,y-28,34,1,'#c8ced4');R(x-18,y-27,1,18,'#c8ced4');R(x+17,y-27,1,18,'#c8ced4');R(x-17,y-9,34,1,'#8a9098');
-    post(x-20,y-24,y);post(x+18,y-24,y);bar(x-20,y-25,40);
-    for(const s of [-1,1]){R(x+s*19,y-26,1,2,'#e0e4e8');R(x+s*18,y-28,1,2,'#e0e4e8');}
-    R(x-5,y-39,10,2,'#e86a20');R(x-5,y-37,2,2,'#e86a20');R(x+3,y-37,2,2,'#e86a20');R(x-3,y-36,6,1,'#ffa040');   // aro
-    for(let i=0;i<4;i++){R(x-4+i*2+(i>1?1:0),y-35,1,5,'rgba(244,244,238,.8)');}
-  },
-  goal_s(x,y){   // vista por tras: as traves ficam do lado de la (ao norte) e a rede vem para a frente
-    post(x-20,y-33,y-9);post(x+18,y-33,y-9);bar(x-20,y-34,40);
-    R(x-6,y-52,2,2,'#e86a20');R(x+4,y-52,2,2,'#e86a20');R(x-6,y-51,12,1,'#e86a20');                              // aro, atras da tabela
-    R(x-1,y-40,3,24,'#4a525a');
-    R(x-10,y-50,20,13,'#8a9098');R(x-9,y-49,18,11,'#aab0b6');R(x-9,y-49,18,1,'#d8dde2');R(x-7,y-47,1,7,'#7a828a');R(x+6,y-47,1,7,'#7a828a');
-    net(x-18,x+17,y-30,0,y-17,0);net(x-17,x+16,y-17,0,y,0);
-    R(x-18,y-18,36,2,'#c8ced4');R(x-18,y-17,2,17,'#c8ced4');R(x+16,y-17,2,17,'#c8ced4');R(x-18,y-1,36,1,'#8a9098');
-  },
-  ball(x,y){
-    R(x-3,y-1,7,2,'rgba(0,0,0,.3)');R(x-2,y-6,4,6,'#f0f0ec');R(x-3,y-5,6,4,'#f0f0ec');R(x-1,y-4,2,2,'#22242a');R(x-3,y-3,1,1,'#22242a');R(x+2,y-5,1,1,'#22242a');R(x,y-6,1,1,'#22242a');R(x+1,y-1,1,1,'#8a8e94');
-  },
-  mastro(x,y){
-    R(x-4,y-3,9,3,'#9a968c');R(x-4,y-3,9,1,'#c4c0b4');
-    R(x-1,y-50,2,47,'#b8bec4');R(x,y-50,1,47,'#6a727a');R(x-2,y-52,4,3,'#e0b840');
-    const w=Math.sin(T*2.2+x*.1);
-    for(let i=0;i<18;i++){
-      const oy=Math.round(Math.sin(T*3-i*.45)*1.2*(i/18)+w*.2);
-      R(x+1+i,y-48+oy,1,12,'#2a8a48');
-      const d=Math.round(5-Math.abs(i-8.5)*.62);if(d>0)R(x+1+i,y-42-d+oy,1,d*2,'#f0c830');
-      if(i>=6&&i<=11)R(x+1+i,y-44+oy+(i===6||i===11?1:0),1,i===6||i===11?3:5,'#2a3a8a');
-    }
-  }
-};
-if(typeof DECO_CAIXA!=='undefined')Object.assign(DECO_CAIXA,{goal_n:[-20,-9,40,9,16],goal_s:[-20,-9,40,9,16]});
-if(typeof DECO_POLO!=='undefined')DECO_POLO.mastro=[50,2,16,.3,.8];
-function escolaDeco(d){
-  const fn=DRAW[d.type];if(!fn)return false;
-  if(d.type!=='ball')decoShadow(d);
-  fn(Math.round(d.x),Math.round(d.y));return true;
-}
-function escolaSolid(d,put){
-  if(d.type==='goal_n'){put(d.x-19,d.y-2,'decor',d);put(d.x+19,d.y-2,'decor',d);for(const k of [-14,-5,5,14])put(d.x+k,d.y-9,'decor',d);}
-  else if(d.type==='goal_s'){put(d.x-19,d.y-9,'decor',d);put(d.x+19,d.y-9,'decor',d);for(const k of [-14,-5,5,14])put(d.x+k,d.y-3,'decor',d);}
-  else return false;
-  return true;
-}
-
 /* ====================== POR FORA ====================== */
 /* faixa de baixo do predio (13 px): barrado azul, janelas grandes e a porta dupla */
 function schoolFacade(b,q,night){
@@ -301,5 +211,5 @@ function schoolRoofTop(b){
   ctx.globalAlpha=a;
 }
 
-Object.assign(window,{schoolPlan,schoolBlock,schoolTheme,bookRead,courtDraw,escolaDeco,escolaSolid,schoolFacade,schoolRoofTop,SCHOOL_N,BOOK_XP});
+Object.assign(window,{schoolPlan,schoolBlock,schoolTheme,bookRead,schoolFacade,schoolRoofTop,SCHOOL_N,BOOK_XP});
 })();

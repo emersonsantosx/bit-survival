@@ -1643,7 +1643,6 @@ function render(){
         for(let xx=q.x;xx<=q.x+q.w;xx+=q.step)R(xx,q.y,2,q.h,'rgba(228,228,214,.78)');   // divisorias das vagas
         R(q.x,q.y,q.w+2,1,'rgba(228,228,214,.5)');
       }else if(q.k==='court'){   // quadra da escola (js/82)
-        if(window.courtDraw)courtDraw(R,q);
       }else if(q.k==='largo'){   // largo de concreto da estatua (js/81): placas, borda clara e meio-fio ao sul (3/4)
         R(q.x,q.y,q.w,q.h,'#aaa69c');
         for(let xx=q.x+13;xx<q.x+q.w;xx+=13)R(xx,q.y,1,q.h,'#918d84');
