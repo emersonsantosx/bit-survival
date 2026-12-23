@@ -59,8 +59,9 @@ function cityPickType(zone){
    7 = desenho 6 + rua de cidade abandonada (js/68): asfalto gasto, mato, lixo, filas de carros parados e acidentes.
    8 = desenho 7 + escolas com quadra ao lado (js/82), um quarteirao para cada uma.
    9 = desenho 8 + mercados com estacionamento na frente (js/83), um quarteirao de comercio para cada um.
+   10 = desenho 9 + hospitais grandes com ambulancia na frente (js/84), um quarteirao inteiro para cada um.
    Mudar o desenho de novo = aumentar CITY_LAYOUT e conferir o save antigo. */
-const CITY_LAYOUT=9;
+const CITY_LAYOUT=10;
 let cityLayout=CITY_LAYOUT, cityBlocks=[];
 window.CITY_LAYOUT=CITY_LAYOUT;
 window.cityLayoutSet=n=>{cityLayout=n>=1&&n<=CITY_LAYOUT?n|0:CITY_LAYOUT;};
@@ -233,6 +234,7 @@ function genCity(){
     else b.zone=_rng()<.55?'res':'ind';
   }
   if(cityLayout>=5&&window.civicPlan)civicPlan(blocks,crash);   // quais quarteiroes tem igreja ou delegacia (js/61)
+  if(cityLayout>=10&&window.hospitalPlan)hospitalPlan(blocks,crash);   // quais quarteiroes viram hospital (js/84)
   if(cityLayout>=8&&window.schoolPlan)schoolPlan(blocks,crash);   // quais quarteiroes viram escola (js/82)
   if(cityLayout>=9&&window.marketPlan)marketPlan(blocks,crash);   // quais quarteiroes viram mercado (js/83)
   const praca=cityLayout>=5&&window.plazaBuild;                  // pracas variadas (js/62); antes: so a cruz
@@ -242,6 +244,7 @@ function genCity(){
     if(b.zone==='crash'){cityPark(b.bx,b.by,b.bw,b.bh,b.cx,b.cy,95);if(praca)plazaBuild(b,blocks);else cityPlaza(b,true);}
     else if(b.zone==='park'){cityPark(b.bx,b.by,b.bw,b.bh);if(praca)plazaBuild(b,blocks);else cityPlaza(b,false);}
     else if(b.zone==='empty') cityRubble(b,rint(5,8));                       // lote vazio com entulho
+    else if(b.hospital){b.lots=[];hospitalBlock(b);}
     else if(b.school){b.lots=[];schoolBlock(b);}
     else if(b.market){b.lots=[];marketBlock(b);}
     else {

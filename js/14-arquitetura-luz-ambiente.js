@@ -66,6 +66,7 @@ const ARCH={
     mil:{shape:['flat'],tex:['concrete'],roof:['#56683f','#4e5e3a'],mat:['concrete'],wall:['#6a7258','#5e6850'],win:['slit'],porch:['sandbag'],ext:[['camo',1],['antenna',1],['dish',.5],['vent',.5]]},
     church:{shape:['gableV'],tex:['slate','shingle'],roof:['#6a3a34','#4a4e60','#7a4636'],mat:['stucco'],wall:['#e4dcc8','#d8ccb0','#cfc6b8'],win:['plain'],porch:['steps'],ext:[]},
     market:{shape:['flat'],tex:['gravel'],roof:['#8a9490','#949a98','#848e92'],mat:['concrete'],wall:['#e8e4d8'],win:['plain'],porch:['steps'],ext:[['ac',1],['vent',1],['solar',.4]]},
+    hospital:{shape:['flat'],tex:['gravel'],roof:['#aab4ba','#b4bec4'],mat:['concrete'],wall:['#e8ecee'],win:['plain'],porch:['steps'],ext:[]},
     school:{shape:['hip','gableH'],tex:['shingle'],roof:['#a04a36','#98503a','#8a4434'],mat:['stucco'],wall:['#e8c878','#e0bc6a','#dcc88e'],win:['plain'],porch:['steps'],ext:[]},
     police:{shape:['flat'],tex:['gravel'],roof:['#3a4a66','#42526e'],mat:['concrete'],wall:['#c8ccd2','#b0b8c4','#9aa8b8'],win:['plain'],porch:['steps'],ext:[['antenna',1],['ac',.8],['vent',.5]]}
   }
@@ -317,6 +318,7 @@ function bldFH(b){
   else if(t==='clinic')h=20+Math.round(j*4);                  // 20 a 24
   else if(t==='police')h=19+Math.round(j*3);                  // 19 a 22
   else if(t==='market')h=30;                                  // letreiro MERCADO acima das vitrines
+  else if(t==='hospital')h=40;                                // dois andares com o letreiro HOSPITAL
   else if(t==='school')h=23+Math.round(j*3);                  // 23 a 26 (cabe a placa acima da porta)
   else if(t==='warehouse'||t==='barn')h=18+Math.round(j*6);   // 18 a 24
   else if(t==='mil')h=17+Math.round(j*5);                     // 17 a 22
@@ -606,8 +608,9 @@ function bldFacadeBuild(b,night){
   if((tp==='church'||tp==='police')&&window.civicFacade)civicFacade(b,q,night);   // fachada propria (js/61)
   if(tp==='school'&&window.schoolFacade)schoolFacade(b,q,night);   // fachada da escola (js/82)
   if(tp==='market'&&window.marketFacade)marketFacade(b,q,night);   // fachada do mercado (js/83)
+  if(tp==='hospital'&&window.hospitalFacade)hospitalFacade(b,q,night);   // fachada do hospital (js/84)
   b._fcd=cv;b._fcN=night;
-  b._fup=tp==='market'&&window.marketUpper?marketUpper(b,night):bldUpperBuild(b,night,L);
+  b._fup=tp==='market'&&window.marketUpper?marketUpper(b,night):tp==='hospital'&&window.hospitalUpper?hospitalUpper(b,night):bldUpperBuild(b,night,L);
 }
 function drawFacade(b){
   const nt=dark>.4?1:0;
@@ -1724,6 +1727,7 @@ function render(){
       b.type==='police'?'#3a5a9a':
       b.type==='market'?'#c8ccc4':
       b.type==='school'?'#c8b888':
+      b.type==='hospital'?'#d4dadd':
       b.type==='mil'?'#5a6250':
       b.type==='shop'||b.type==='gas'?'#a09a90':
       b.type==='warehouse'?'#5a5a62':
@@ -1838,7 +1842,7 @@ function render(){
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
     if(e.k===0){drawTree(e.o);fruitOver(e.o);}
-    else if(e.k===20){drawBldTop(e.o);bldTopFx(e.o);if(window.civicRoofTop)civicRoofTop(e.o);if(window.schoolRoofTop)schoolRoofTop(e.o);treesOverRoof(e.o,list);}
+    else if(e.k===20){drawBldTop(e.o);bldTopFx(e.o);if(window.civicRoofTop)civicRoofTop(e.o);if(window.schoolRoofTop)schoolRoofTop(e.o);if(window.hospitalRoofTop)hospitalRoofTop(e.o);treesOverRoof(e.o,list);}
     else if(e.k===3)drawRock(e.o);
     else if(e.k===25){
       const v=e.o;drawVehicleBody(v);

@@ -53,7 +53,7 @@ Object.assign(FLOOT,{
 /* ---------- onde ficam ---------- */
 function schoolPlan(blocks,crash){
   const lr=mkRng(hsh(Math.round(crash.cx),Math.round(crash.cy),71)*.999);
-  const cand=blocks.filter(b=>!b.civic&&(b.zone==='res'||b.zone==='com')&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>500);
+  const cand=blocks.filter(b=>!b.civic&&!b.hospital&&(b.zone==='res'||b.zone==='com')&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>500);
   const picked=[];
   for(let i=0;i<SCHOOL_N;i++){
     let best=null,bs=-1;
