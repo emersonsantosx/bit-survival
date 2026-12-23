@@ -6,6 +6,7 @@
 (function(){
 const hsh=(x,y,k)=>(((x*73856093)^(y*19349663)^((k||0)*83492791))>>>0)%1000/1000;
 const BRAND=['HOTEL','PIZZA','CAFE','BANCO','FARMA','POSTO'];
+const TETO_PLACA={HOTEL:2,PIZZA:2,CAFE:2,FARMA:2,BANCO:1,POSTO:1};   // no maximo 10 placas na cidade, para cada uma ser lida uma vez
 const PUBLIC={police:0,office:0,clinic:1,apartment:2,shop:3};   // prioridade: predio publico antes de comercio
 const inRect=(q,x0,y0,x1,y1)=>x1>q.x&&x0<q.x+q.w&&y1>q.y&&y0<q.y+q.h;
 const near=(a,x,y,r)=>a.some(o=>Math.abs(o.x-x)<r&&Math.abs(o.y-y)<r);
@@ -31,12 +32,12 @@ function totems(){
   const list=blds.map(b=>({b,w:window.shopSignWord(b)})).filter(o=>BRAND.includes(o.w))
     .sort((a,c)=>hsh(a.b.x,a.b.y,5)-hsh(c.b.x,c.b.y,5));
   for(const {b,w} of list){
-    if((made[w]||0)>=(w==='HOTEL'?5:3))continue;
+    if((made[w]||0)>=TETO_PLACA[w])continue;
     const f=b.y+b.h,left=hsh(b.x,b.y,6)<.5,sides=left?[b.x-14,b.x+b.w+14]:[b.x+b.w+14,b.x-14];
     let done=false;
     for(const x of sides){
       for(const y of [f+2,f+12,f-10]){
-        if(near(all,x,y,150)||!freeSpot(Math.round(x),Math.round(y),12,6,4,30,false))continue;
+        if(near(all,x,y,150)||all.some(t=>t.ad===w&&Math.hypot(t.x-x,t.y-y)<500)||!freeSpot(Math.round(x),Math.round(y),12,6,4,30,false))continue;
         const t={x:Math.round(x),y:Math.round(y),type:'billboard',solid:true,seed:hsh(b.x,b.y,7),ad:w};
         decorations.push(t,{x:t.x-6,y:t.y,type:'pt',solid:true,seed:0},{x:t.x+6,y:t.y,type:'pt',solid:true,seed:0});
         all.push(t);made[w]=(made[w]||0)+1;done=true;break;
@@ -70,16 +71,28 @@ function statues(){
     }
   }
   cand.sort((a,c)=>a.d-c.d||a.x-c.x);
-  const put=[],used=new Set();
-  for(const gap of [330,200,120])for(const c of cand){
-    if(put.length>=old.length)break;
-    if(used.has(c.b)||near(put,c.x,c.y,gap)||!freeSpot(c.x,c.y,26,14,10,44,true))continue;
+  const put=[],used=new Set(),teto=Math.min(10,old.length),v0=Math.floor(hsh(WW/2,WH/2,9)*(window.ESTATUA_N||8));
+  for(const c of cand){
+    if(put.length>=teto)break;
+    if(used.has(c.b)||put.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<600)||!freeSpot(c.x,c.y,26,14,10,44,true))continue;
     const d=old[put.length];
-    decorations.push(Object.assign(d,{x:c.x,y:c.y}));
+    decorations.push(Object.assign(d,{x:c.x,y:c.y,v:(v0+put.length)%(window.ESTATUA_N||8)}));   // tipos sem repetir enquanto houver tipo livre
     cutBays(c.x-26,c.y-18,c.x+26,c.y+10);
     cityPaint.push({k:'largo',x:c.x-26,y:c.y-18,w:52,h:28});
     put.push(c);used.add(c.b);
   }
 }
-window.cityEnfeites=function(){if(selectedMap!=='city'||!cityBlocks.length)return;statues();totems();};
+/* grandes religiosas: no maximo 3, tipos diferentes, as mais centrais */
+function santos(){
+  const old=decorations.filter(d=>d.type==='santo');
+  if(old.length<=3)return;
+  const keep=[],vs=new Set();
+  for(const d of old.slice().sort((a,c)=>Math.hypot(a.x-WW/2,a.y-WH/2)-Math.hypot(c.x-WW/2,c.y-WH/2))){
+    if(keep.length>=3)break;
+    if(vs.has(d.v))continue;
+    keep.push(d);vs.add(d.v);
+  }
+  decorations=decorations.filter(d=>d.type!=='santo'||keep.includes(d));
+}
+window.cityEnfeites=function(){if(selectedMap!=='city'||!cityBlocks.length)return;statues();santos();totems();};
 })();
