@@ -372,6 +372,7 @@ function applyUse(it){
   else if(it==='water'){if(P.water<95){P.water=Math.min(100,P.water+40);ok=true;say('Você bebeu água');somAgua('garrafa');}}
   else if(it==='bandage'){if(P.bleed||P.hp<95){P.bleed=false;P.hp=Math.min(100,P.hp+10);ok=true;say('Bandagem usada');somCurativo('bandagem');track('use_bandage');}}
   else if(it==='medkit'){if(P.bleed||P.hp<90||P.sick>0){P.bleed=false;P.sick=0;P.hp=Math.min(100,P.hp+50);ok=true;say('Kit médico usado');somCurativo('kit');}}
+  else if(it.startsWith('book_')){ok=!!(window.bookRead&&bookRead(it));}
   seedGain=(ok&&SEED_OF[it])||null;   // entregue depois que o item sai do inventario (abre vaga)
   return ok;
 }
@@ -649,7 +650,7 @@ function pickTarget(){
   for(const q of fruitCands())add(q,q.px,q.py,q.key);
   for(const q of doorCands())add({k:'door',d:q.ed,b:-3,dr:q.dr},q.px,q.py,'d'+q.dr.bi+'.'+q.dr.di);
   for(const q of fenceGateCands())add({k:'fgate',d:q.ed,b:-3,f:q.f},q.px,q.py,'g'+q.f.d+q.f.x+','+q.f.y);
-  const tap=nearestFurn(['ksink','sink'],14);
+  const tap=nearestFurn(['ksink','sink','bebedouro'],14);
   if(tap){const r=rectD(tap.x,tap.y,tap.w,tap.h);add({k:'tap',d:r.d,b:0,tap},r.px,r.py,'t'+tap.x+','+tap.y);}
   if(P.inside&&P.inside.furn)for(const f of P.inside.furn){
     if(!SLEEP_BED[f.k])continue;

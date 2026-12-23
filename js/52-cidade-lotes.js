@@ -13,12 +13,13 @@ const onPath=(x,y,pd)=>cityPaths.some(q=>cityPathHit(q,x,y,pd));
 const inYard=(x,y,pd)=>cityYards.some(q=>x>q.x-pd&&x<q.x+q.w+pd&&y>q.y-pd&&y<q.y+q.h+pd);
 const deco=(x,y,type)=>decorations.push({x:Math.round(x),y:Math.round(y),type,solid:SOLID.includes(type),seed:_rng()});
 const nearDeco=(x,y,r)=>decorations.some(d=>Math.abs(d.x-x)<r&&Math.abs(d.y-y)<r&&Math.hypot(d.x-x,d.y-y)<r);
+const inCourt=(x,y,pd)=>cityPaint.some(q=>q.k==='court'&&dist2rect(x,y,q)<pd);   // quadra da escola (js/82)
 const nearInter=(x,y,m)=>cityInter.some(q=>x>q.x-m&&x<q.x+q.w+m&&y>q.y-m&&y<q.y+q.h+m);
 /* arvore aceita num ponto? (b = quarteirao: so dentro dele) */
 function canTree(x,y,b,o){
   o=o||{};
   if(x<b.bx+14||x>b.bx+b.bw-14||y<b.by+14||y>b.by+b.bh-14)return false;
-  if(nearInter(x,y,o.inter===undefined?36:o.inter))return false;
+  if(nearInter(x,y,o.inter===undefined?36:o.inter)||inCourt(x,y,12))return false;
   if(onCityRoad(x,y,14))return false;
   for(const q of blds){
     if(dist2rect(x,y,q)<(o.bld||26))return false;
@@ -102,7 +103,7 @@ function lotTrees(b){
 /* adereços: hidrante, lixeira e placa na faixa da calçada; lixeira e caixote no vao ao lado dos predios comerciais e industriais */
 function props(b){
   const sy=b.by+b.bh-10,ny=b.by+10;
-  const okP=(x,y)=>!nearInter(x,y,34)&&!nearDeco(x,y,34)&&!onPath(x,y,8)&&!inYard(x,y,4)&&!blds.some(q=>Math.abs(x-(q.doorX+q.door/2))<26&&y>q.y+q.h-8&&y<q.y+q.h+120);   // e nunca na faixa da porta
+  const okP=(x,y)=>!inCourt(x,y,8)&&!nearInter(x,y,34)&&!nearDeco(x,y,34)&&!onPath(x,y,8)&&!inYard(x,y,4)&&!blds.some(q=>Math.abs(x-(q.doorX+q.door/2))<26&&y>q.y+q.h-8&&y<q.y+q.h+120);   // e nunca na faixa da porta
   if(b.zone!=='crash'&&_rng()<.55){   // hidrante num canto
     const x=_rng()<.5?b.bx+44:b.bx+b.bw-44,y=_rng()<.5?sy:ny;
     if(okP(x,y))deco(x,y,'hydrant');

@@ -444,6 +444,7 @@ function genWorld(seed) {
   if(window.shopsTheme)shopsTheme();   // lojas da cidade com interior do ramo (arquivo 37); gerador proprio, nao mexe no _rng
   if(window.homesTheme)homesTheme();   // casas, cabanas, celeiros, galpoes e bases com moveis por comodo (arquivo 38); gerador proprio
   if(window.civicTheme)civicTheme();   // igrejas e delegacias (arquivo 61); gerador proprio
+  if(window.schoolTheme)schoolTheme();   // escolas (arquivo 82); gerador proprio
   if(window.cityEnfeites)cityEnfeites();   // totens ao lado do comercio e estatuas em largos (arquivo 81); sem sorteio
   if(window.interInstall)for(const b of blds)interInstall(b);   // algumas mesas viram computador e, na cidade, alguns armarios viram fliperama (arquivo 72); so um hash da posicao, nao mexe no _rng
   rebuildSolidGrid();
@@ -509,6 +510,7 @@ function paintMapBase(g,s){
   if(FIELD){g.fillStyle='#d9b84a';g.fillRect(FIELD.x*s,FIELD.y*s,Math.max(2,FIELD.w*s),Math.max(2,FIELD.h*s));}
   if(LM){g.fillStyle=LM.kind==='temple'?'#f0c830':'#9fe4ff';g.fillRect(LM.cx*s-2,LM.cy*s-2,5,5);g.fillStyle='#000';g.fillRect(LM.cx*s-1,LM.cy*s-1,3,3);g.fillStyle=LM.kind==='temple'?'#f0c830':'#9fe4ff';g.fillRect(LM.cx*s-.5,LM.cy*s-.5,1.5,1.5);}
   if(window.towerMapMark)towerMapMark(g,s);
+  if(M==='city'){g.fillStyle='#4aa882';for(const q of cityPaint)if(q.k==='court')g.fillRect(Math.floor(q.x*s),Math.floor(q.y*s),Math.max(2,Math.ceil(q.w*s)),Math.max(2,Math.ceil(q.h*s)));}   // quadra das escolas
   g.fillStyle=C.lake;g.strokeStyle=C.edge;g.lineWidth=1.2;g.lineJoin='round';
   for(const l of lakes){
     lakeShorePath(l,1,g,s,0,0); g.fill(); g.stroke();
@@ -517,6 +519,7 @@ function paintMapBase(g,s){
     g.fillStyle=
       b.type==='church'?'#e8c860':
       b.type==='police'?'#2a6ae8':
+      b.type==='school'?'#f09a2a':
       b.type==='mil'?'#7f9a3a':
       b.type==='shop'||b.type==='gas'?'#ec6a6a':
       b.type==='warehouse'?'#8a9aaa':

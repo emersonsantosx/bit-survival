@@ -30,7 +30,10 @@ const { chromium } = require('playwright');
         const base = by + bh - Math.max(...bl.map(q => q.y + q.h)), topo = Math.min(...bl.map(q => q.y)) - by;
         if (Math.abs(base - 28) > 1 && Math.abs(base - 46) > 1 && Math.abs(base - 72) > 1) baseErrada++;   // comercio/industria: 28; residencial: 72 (gramado da frente)
         if (topo > 110) topoGrande++; if (base > 110) baseGrande++;
-        if (bl.length === 1) { uns++; const q = bl[0]; if (Math.abs((q.x - bx) - (bx + bw - q.x - q.w)) > 1) descentra++; }
+        if (bl.length === 1) {   // na escola quem fica centralizado e o conjunto predio + quadra ao lado
+          uns++; const q = bl[0], c = q.type === 'school' && cityPaint.find(p => p.k === 'court' && p.x >= bx && p.x < bx + bw && p.y >= by && p.y < by + bh);
+          const e = c ? Math.min(q.x, c.x) : q.x, d = c ? Math.max(q.x + q.w, c.x + c.w) : q.x + q.w;
+          if (Math.abs((e - bx) - (bx + bw - d)) > 1) descentra++; }
         for (const q of bl) if (q.x < bx + 14 || q.x + q.w > bx + bw - 14 || q.y < by + 14) foraDoBloco++;
         for (let a = 0; a < bl.length; a++) for (let c = a + 1; c < bl.length; c++) {
           const A = bl[a], B = bl[c], dx = Math.max(B.x - (A.x + A.w), A.x - (B.x + B.w)), dy = Math.max(B.y - (A.y + A.h), A.y - (B.y + B.h));
