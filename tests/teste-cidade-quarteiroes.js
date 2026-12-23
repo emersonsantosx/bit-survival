@@ -13,10 +13,11 @@ const { chromium } = require('playwright');
     const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
     const hash = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.length + '#' + vehicles.length);
     const o = {};
+    const semPlacas = () => h(blds.map(q => q.type + q.x + ',' + q.y + ',' + q.w + ',' + q.h).join('|') + '#' + trees.length + '#' + rocks.length + '#' + decorations.filter(d => d.type !== 'billboard' && d.type !== 'pt').length + '#' + vehicles.length);   // sem os outdoors: desde a 1.52.0 (js/81) eles entram depois do mundo pronto, tambem em saves antigos
     // 1. desenho antigo preservado (impressoes tiradas antes da mudanca, na versao 1.13.6)
-    const dourado = { 1: 1376378020, 3: 1169741783, 8: 1735305705, 22: 3122488443 };   // so o layout (itens de fora: o loot muda de versao)
+    const dourado = { 1: 3092982621, 3: 1816887777, 8: 4237977697, 22: 3270401363 };   // so o layout (itens de fora: o loot muda de versao)
     o.antigoIgual = true;
-    for (const sd in dourado) { worldSeed = +sd; cityLegacySet(true); genWorld(+sd); if (hash() !== dourado[sd]) o.antigoIgual = false; }
+    for (const sd in dourado) { worldSeed = +sd; cityLegacySet(true); genWorld(+sd); if (semPlacas() !== dourado[sd]) o.antigoIgual = false; }
     // 2. desenho novo: estrutura dos quarteiroes
     let blocos = 0, baseErrada = 0, topoGrande = 0, baseGrande = 0, descentra = 0, colados = 0, foraDoBloco = 0, uns = 0;
     const hashes = [];
@@ -30,7 +31,10 @@ const { chromium } = require('playwright');
         const base = by + bh - Math.max(...bl.map(q => q.y + q.h)), topo = Math.min(...bl.map(q => q.y)) - by;
         if (Math.abs(base - 28) > 1 && Math.abs(base - 46) > 1 && Math.abs(base - 72) > 1) baseErrada++;   // comercio/industria: 28; residencial: 72 (gramado da frente)
         if (topo > 110) topoGrande++; if (base > 110) baseGrande++;
-        if (bl.length === 1) { uns++; const q = bl[0]; if (Math.abs((q.x - bx) - (bx + bw - q.x - q.w)) > 1) descentra++; }
+        if (bl.length === 1) {   // na escola quem fica centralizado e o conjunto predio + quadra ao lado
+          uns++; const q = bl[0], c = q.type === 'school' && cityPaint.find(p => p.k === 'court' && p.x >= bx && p.x < bx + bw && p.y >= by && p.y < by + bh);
+          const e = c ? Math.min(q.x, c.x) : q.x, d = c ? Math.max(q.x + q.w, c.x + c.w) : q.x + q.w;
+          if (Math.abs((e - bx) - (bx + bw - d)) > 1) descentra++; }
         for (const q of bl) if (q.x < bx + 14 || q.x + q.w > bx + bw - 14 || q.y < by + 14) foraDoBloco++;
         for (let a = 0; a < bl.length; a++) for (let c = a + 1; c < bl.length; c++) {
           const A = bl[a], B = bl[c], dx = Math.max(B.x - (A.x + A.w), A.x - (B.x + B.w)), dy = Math.max(B.y - (A.y + A.h), A.y - (B.y + B.h));

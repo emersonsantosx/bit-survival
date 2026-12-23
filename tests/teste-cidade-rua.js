@@ -69,7 +69,7 @@ const { chromium } = require('playwright');
   ok(r.mundos.every(m => m.sobre === 0 && m.ids), 'nenhum carro de cena em cima de outro e os ids dos veiculos sao unicos');
   ok(r.mundos.every(m => m.det), 'o sorteio das cenas e o mesmo ao gerar de novo');
   ok(r.ms < 40, 'pintar um bloco de rua custa pouco (' + r.ms.toFixed(1) + ' ms, uma vez por bloco gracas ao cache)');
-  ok(r.layout === 7 && !r.erro, 'desenho 7 e o atual e o render com cena na tela roda sem erro ' + r.erro);
+  ok(r.layout >= 7 && !r.erro, 'cenas de rua continuam do desenho 7 em diante e o render com cena na tela roda sem erro ' + r.erro);
   ok(errs.length === 0, 'sem erros de JS (' + errs.join(' | ') + ')');
   await b.close(); console.log(bad ? '\n' + bad + ' falha(s)' : '\nTodos os testes passaram'); process.exit(bad ? 1 : 0);
 })();

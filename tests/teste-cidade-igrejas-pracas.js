@@ -60,7 +60,7 @@ const { chromium } = require('playwright');
     // desenha cada lugar novo sem erro
     for (const t of ['church', 'police']) { const q = blds.find(q => q.type === t); P.x = q.doorX + q.door / 2; P.y = q.y + q.h + 30; P.inside = null; update(.016); render(); P.y = q.y + q.h - 30; update(.016); render(); }
     for (const p of cityPlazas.slice(0, 8)) { P.x = p.cx; P.y = p.cy + 70; P.inside = null; update(.016); render(); }
-    o.S = S;
+    o.S = S; o.atual = CITY_LAYOUT;
     return o;
   });
   console.log(JSON.stringify(r));
@@ -82,7 +82,7 @@ const { chromium } = require('playwright');
   ok(S.coreto === S.pracas.gazebo && S.brinquedos === S.pracas.play, 'coreto e parquinho completos');
   ok(S.arvCaminho === 0, 'nenhuma arvore em cima de caminho de praca (' + S.arvCaminho + ')');
   ok(r.igual, 'mesma semente gera o mesmo mundo');
-  ok(S.marca === 7 && r.recarrega, 'mundo novo salva o desenho atual (7) e recarrega igual');
+  ok(S.marca === r.atual && r.recarrega, 'mundo novo salva o desenho atual e recarrega igual');
   ok(errs.length === 0, 'sem erros de JS (' + errs.join('|') + ')');
   await b.close(); console.log(bad ? '\n' + bad + ' falha(s)' : '\nTodos os testes passaram'); process.exit(bad ? 1 : 0);
 })();

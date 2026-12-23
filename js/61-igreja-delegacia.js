@@ -414,5 +414,6 @@ function igrejaAfasta(z,b,dt){
     z._leaveT=4;
   }
 }
+window.civicKit={clearPlan,gapH,gapV,linkNav,put,fixed,moveLoot};   // mesmas ferramentas de planta usadas pela escola (js/82)
 Object.assign(window,{igrejaDe,igrejaRefugio,igrejaExpulsa,igrejaAfasta,civicPlan,civicTheme,civicZombies,policeHorde,civicBars,civicDoor,civicFacade,civicRoofTop,civicSide,CIVIC_N,CIVIC_SIZE});
 })();

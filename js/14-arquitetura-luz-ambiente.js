@@ -65,6 +65,7 @@ const ARCH={
     gas:{shape:['flat'],tex:['gravel'],roof:['#c8a030','#a03030','#d0d0d0'],mat:['stucco','concrete'],wall:['#e8e0c8','#d8d8d8'],win:['glass'],porch:['canopy'],ext:[['stripe',1],['sign',.6],['vent',.5]]},
     mil:{shape:['flat'],tex:['concrete'],roof:['#56683f','#4e5e3a'],mat:['concrete'],wall:['#6a7258','#5e6850'],win:['slit'],porch:['sandbag'],ext:[['camo',1],['antenna',1],['dish',.5],['vent',.5]]},
     church:{shape:['gableV'],tex:['slate','shingle'],roof:['#6a3a34','#4a4e60','#7a4636'],mat:['stucco'],wall:['#e4dcc8','#d8ccb0','#cfc6b8'],win:['plain'],porch:['steps'],ext:[]},
+    school:{shape:['hip','gableH'],tex:['shingle'],roof:['#a04a36','#98503a','#8a4434'],mat:['stucco'],wall:['#e8c878','#e0bc6a','#dcc88e'],win:['plain'],porch:['steps'],ext:[]},
     police:{shape:['flat'],tex:['gravel'],roof:['#3a4a66','#42526e'],mat:['concrete'],wall:['#c8ccd2','#b0b8c4','#9aa8b8'],win:['plain'],porch:['steps'],ext:[['antenna',1],['ac',.8],['vent',.5]]}
   }
 };
@@ -314,6 +315,7 @@ function bldFH(b){
   else if(t==='church')h=22+Math.round(j*4);                  // 22 a 26
   else if(t==='clinic')h=20+Math.round(j*4);                  // 20 a 24
   else if(t==='police')h=19+Math.round(j*3);                  // 19 a 22
+  else if(t==='school')h=23+Math.round(j*3);                  // 23 a 26 (cabe a placa acima da porta)
   else if(t==='warehouse'||t==='barn')h=18+Math.round(j*6);   // 18 a 24
   else if(t==='mil')h=17+Math.round(j*5);                     // 17 a 22
   else if(t==='shop')h=15+Math.round(j*4);                    // 15 a 19
@@ -600,6 +602,7 @@ function bldFacadeBuild(b,night){
   q(0,0,w,1,'rgba(0,0,0,.5)');q(0,1,w,1,'rgba(0,0,0,.32)');q(0,2,w,1,'rgba(0,0,0,.14)');   // sombra do beiral
   q(0,fh-1,w,1,'rgba(0,0,0,.35)');
   if((tp==='church'||tp==='police')&&window.civicFacade)civicFacade(b,q,night);   // fachada propria (js/61)
+  if(tp==='school'&&window.schoolFacade)schoolFacade(b,q,night);   // fachada da escola (js/82)
   b._fcd=cv;b._fcN=night;
   b._fup=bldUpperBuild(b,night,L);
 }
@@ -1639,6 +1642,8 @@ function render(){
         R(q.x,q.y,q.w,q.h,'rgba(30,32,38,.38)');   // asfalto das vagas
         for(let xx=q.x;xx<=q.x+q.w;xx+=q.step)R(xx,q.y,2,q.h,'rgba(228,228,214,.78)');   // divisorias das vagas
         R(q.x,q.y,q.w+2,1,'rgba(228,228,214,.5)');
+      }else if(q.k==='court'){   // quadra da escola (js/82)
+        if(window.courtDraw)courtDraw(R,q);
       }else if(q.k==='largo'){   // largo de concreto da estatua (js/81): placas, borda clara e meio-fio ao sul (3/4)
         R(q.x,q.y,q.w,q.h,'#aaa69c');
         for(let xx=q.x+13;xx<q.x+q.w;xx+=13)R(xx,q.y,1,q.h,'#918d84');
@@ -1715,6 +1720,7 @@ function render(){
     const flBase=
       b.type==='church'?'#c8b890':
       b.type==='police'?'#3a5a9a':
+      b.type==='school'?'#c8b888':
       b.type==='mil'?'#5a6250':
       b.type==='shop'||b.type==='gas'?'#a09a90':
       b.type==='warehouse'?'#5a5a62':
@@ -1829,7 +1835,7 @@ function render(){
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
     if(e.k===0){drawTree(e.o);fruitOver(e.o);}
-    else if(e.k===20){drawBldTop(e.o);bldTopFx(e.o);if(window.civicRoofTop)civicRoofTop(e.o);treesOverRoof(e.o,list);}
+    else if(e.k===20){drawBldTop(e.o);bldTopFx(e.o);if(window.civicRoofTop)civicRoofTop(e.o);if(window.schoolRoofTop)schoolRoofTop(e.o);treesOverRoof(e.o,list);}
     else if(e.k===3)drawRock(e.o);
     else if(e.k===25){
       const v=e.o;drawVehicleBody(v);
