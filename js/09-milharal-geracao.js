@@ -448,6 +448,7 @@ function genWorld(seed) {
   if(window.hospitalTheme)hospitalTheme();   // hospitais (arquivo 84); gerador proprio
   if(window.fireTheme)fireTheme();   // quarteis dos bombeiros (arquivo 85); gerador proprio
   if(window.marketTheme)marketTheme();   // mercados (arquivo 83); gerador proprio
+  if(window.libraryTheme)libraryTheme();   // bibliotecas (arquivo 86); gerador proprio
   if(window.cityEnfeites)cityEnfeites();   // totens ao lado do comercio e estatuas em largos (arquivo 81); sem sorteio
   if(window.interInstall)for(const b of blds)interInstall(b);   // algumas mesas viram computador e, na cidade, alguns armarios viram fliperama (arquivo 72); so um hash da posicao, nao mexe no _rng
   rebuildSolidGrid();
@@ -526,6 +527,7 @@ function paintMapBase(g,s){
       b.type==='market'?'#3ac06a':
       b.type==='hospital'?'#ffffff':
       b.type==='firehouse'?'#d81818':
+      b.type==='library'?'#a066e0':
       b.type==='mil'?'#7f9a3a':
       b.type==='shop'||b.type==='gas'?'#ec6a6a':
       b.type==='warehouse'?'#8a9aaa':
