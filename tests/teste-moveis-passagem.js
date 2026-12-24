@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
           let t = 0; for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) { const g = gap(f[i], f[j]); if (g > 6 && g < 12 && FURN[f[i].k][2] !== 'free' && FURN[f[j].k][2] !== 'free') t++; }
           if (t) o.apertados++;
           const area = r.w * r.h, max = area < 3600 ? 1 : area < 7000 ? 2 : 3;
-          if (f.filter(q => SL[q.k]).length > max) o.excesso++;
+          if (r.k !== 'fdorm' && f.filter(q => SL[q.k]).length > max) o.excesso++;   // o dormitorio do quartel (js/85) tem 4 beliches de proposito
           if (r.k === 'kitchen') { o.cozinhas++; if (f.some(q => q.k === 'stove')) o.fogao++; }
           if (r.k === 'bedroom') { o.quartos++; if (f.some(q => q.k === 'bed' || q.k === 'bed2')) o.cama++; }
         }

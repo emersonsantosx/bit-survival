@@ -13,6 +13,7 @@ function cityRoofColor(type){
   if(type==='school') return '#a04a36';
   if(type==='market') return '#8a9490';
   if(type==='hospital') return '#b8c2c8';
+  if(type==='firehouse') return '#8a4a44';
   return pick(['#4a4a52','#555560','#3e4248','#5a5860']);
 }
 /* ============ INTERIORES (cômodos, passagens e móveis) ============

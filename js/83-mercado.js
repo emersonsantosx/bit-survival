@@ -29,7 +29,7 @@ Object.assign(FLOOT,{
 /* ---------- onde ficam ---------- */
 function marketPlan(blocks,crash){
   const lr=mkRng(hsh(Math.round(crash.cx),Math.round(crash.cy),83)*.999);
-  const cand=blocks.filter(b=>!b.civic&&!b.hospital&&!b.school&&b.zone==='com'&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>420);
+  const cand=blocks.filter(b=>!b.civic&&!b.hospital&&!b.firehouse&&!b.school&&b.zone==='com'&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>420);
   const picked=[];
   for(let i=0;i<MARKET_N;i++){
     let best=null,bs=-1;
