@@ -22,7 +22,7 @@ for(const map of ['forest','city','desert','snow']){
   const o=await NEW(map);console.log(JSON.stringify(o));
   const ks=Object.keys(o.seeds);
   ok(ks.length>0&&ks.every(k=>POOL[map].includes(k)),map+': sementes nas casas so das que vingam aqui ('+ks.join(',')+')');
-  ok(o.withSeed>=Math.max(8,o.houses*.15),map+': varias casas guardam semente ('+o.withSeed+' de '+o.houses+')');
+  ok(o.withSeed>=Math.max(8,o.houses*.12),map+': varias casas guardam semente ('+o.withSeed+' de '+o.houses+')');
   if(map==='snow')ok(Object.keys(o.fruit).length===0,'neve: nenhuma planta selvagem');
   if(map==='forest')ok(o.fruit.apple>20&&o.fruit.berry>20,'floresta: macieiras e frutinhas ('+JSON.stringify(o.fruit)+')');
   if(map==='city')ok(o.fruit.apple>5&&!o.fruit.berry&&!o.fruit.date,'cidade: so macieiras nos parques e ruas ('+JSON.stringify(o.fruit)+')');

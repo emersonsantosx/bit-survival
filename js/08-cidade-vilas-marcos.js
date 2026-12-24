@@ -61,8 +61,9 @@ function cityPickType(zone){
    9 = desenho 8 + mercados com estacionamento na frente (js/83), um quarteirao de comercio para cada um.
    10 = desenho 9 + hospitais grandes com ambulancia na frente (js/84), um quarteirao inteiro para cada um.
    11 = desenho 10 + quarteis de bombeiros com patio de viaturas na frente (js/85).
+   12 = desenho 11 + bibliotecas com jardim de leitura (js/86).
    Mudar o desenho de novo = aumentar CITY_LAYOUT e conferir o save antigo. */
-const CITY_LAYOUT=11;
+const CITY_LAYOUT=12;
 let cityLayout=CITY_LAYOUT, cityBlocks=[];
 window.CITY_LAYOUT=CITY_LAYOUT;
 window.cityLayoutSet=n=>{cityLayout=n>=1&&n<=CITY_LAYOUT?n|0:CITY_LAYOUT;};
@@ -239,6 +240,7 @@ function genCity(){
   if(cityLayout>=11&&window.firePlan)firePlan(blocks,crash);   // quais quarteiroes viram quartel dos bombeiros (js/85)
   if(cityLayout>=8&&window.schoolPlan)schoolPlan(blocks,crash);   // quais quarteiroes viram escola (js/82)
   if(cityLayout>=9&&window.marketPlan)marketPlan(blocks,crash);   // quais quarteiroes viram mercado (js/83)
+  if(cityLayout>=12&&window.libraryPlan)libraryPlan(blocks,crash);   // quais quarteiroes viram biblioteca (js/86), por ultimo
   const praca=cityLayout>=5&&window.plazaBuild;                  // pracas variadas (js/62); antes: so a cruz
   cityGardens=[];
   for(const b of blocks)if(b.zone==='crash'||b.zone==='park'||b.zone==='empty')cityGardens.push({x:b.bx+8,y:b.by+8,w:b.bw-16,h:b.bh-16});
@@ -250,6 +252,7 @@ function genCity(){
     else if(b.firehouse){b.lots=[];fireBlock(b);}
     else if(b.school){b.lots=[];schoolBlock(b);}
     else if(b.market){b.lots=[];marketBlock(b);}
+    else if(b.library){b.lots=[];libraryBlock(b);}
     else {
       const n0=blds.length;
       b.lots=cityFillBlock(b.bx,b.by,b.bw,b.bh,b.zone,b.civic)||[]; if(b.zone==='ind') cityRubble(b,rint(1,3));

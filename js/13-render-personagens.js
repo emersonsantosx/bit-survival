@@ -962,6 +962,7 @@ function drawDecoration0(d){
   const x=d.x,y=d.y;
   if(d.type==='wreck'||d.type==='billboard'){drawAmbProp(d);return;}
   if(window.fireDeco&&fireDeco(d))return;   // patio dos bombeiros (js/85)
+  if(window.libraryDeco&&libraryDeco(d))return;   // jardim da biblioteca (js/86)
   if(window.hospitalDeco&&hospitalDeco(d))return;   // ambulancia e placa do hospital (js/84)
   if(window.mercadoDeco&&mercadoDeco(d))return;   // carrinhos do mercado (js/83)
   if(window.plazaDeco&&plazaDeco(d))return;   // coreto e brinquedos das pracas (js/62)
