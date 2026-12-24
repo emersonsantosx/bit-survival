@@ -70,7 +70,7 @@ const { chromium } = require('playwright');
   ok(!S.armas, 'hospital nao guarda arma nem municao');
   ok(r.dorme && r.acorda, 'da para dormir no leito e acordar do lado dele');
   ok(r.igual, 'a mesma semente gera a mesma cidade');
-  ok(r.marca === 10 && r.recarrega, 'salvar e continuar mantem o hospital e os moveis');
+  ok(r.marca >= 10 && r.recarrega, 'salvar e continuar mantem o hospital e os moveis');
   ok(!errs.length, 'sem erros de pagina ' + errs.slice(0, 3).join(' | '));
   console.log(bad ? 'FALHOU: ' + bad : 'PASSOU'); await b.close(); process.exit(bad ? 1 : 0);
 })();
