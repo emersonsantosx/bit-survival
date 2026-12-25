@@ -400,12 +400,10 @@ function humanBody(R,o,face){
     if(kind===9){R(-7,-6,2,3,'#f4f8fb');R(5,-7,2,3,'#f4f8fb');R(-3,-13,6,1,'#c8dcec');R(-5,-13,10,1,'#c8dcec');}
   }
 }
-/* armas nas maos: usam os mesmos icones pixel art do inventario, giradas na direcao da mira */
+/* armas nas maos: desenhos prontos em 8 direcoes no arquivo 87 (nada gira nem amplia em fracao). Aqui fica so quem e arma de fogo (espelha pela mira)
+   e o sprite que a katana usa; as pecas de construcao sao carregadas em pe. */
 const HELD={
-  pistol:{ax:2,ay:3,gun:1,s:.8},smg:{ax:3,ay:3,gun:1,s:.88},shotgun:{ax:6,ay:3,gun:1,s:.92},rifle:{ax:5,ay:3,gun:1,s:.92},
-  bow:{ax:3,ay:5,off:3},
-  bat:{ax:1,ay:9,rot:Math.PI/4},axe:{ax:4,ay:9,rot:Math.PI/4},pickaxe:{ax:2,ay:9,rot:Math.PI/4},
-  hoe:{ax:1,ay:9,rot:Math.PI/4,s:1.1},fence:{ax:1,ay:9,rot:Math.PI/4,s:1.0},gate:{ax:1,ay:9,rot:Math.PI/4,s:1.0},wall:{ax:1,ay:9,rot:Math.PI/4,s:1.0},door:{ax:1,ay:9,rot:Math.PI/4,s:1.0},floor:{ax:1,ay:9,rot:Math.PI/4,s:1.0},roof:{ax:1,ay:9,rot:Math.PI/4,s:1.0},mattress:{ax:1,ay:9,rot:Math.PI/4,s:1.0},log:{ax:1,ay:9,rot:Math.PI/4,s:1.0},katana:{ic:'katana_h',ax:3,ay:4,rot:0,s:1},spear:{ax:1,ay:9,rot:Math.PI/4,s:1.5},fishingrod:{ax:1,ay:9,rot:Math.PI/4,s:1.3}
+  pistol:{gun:1},smg:{gun:1},shotgun:{gun:1},rifle:{gun:1},bow:{},bat:{},axe:{},pickaxe:{},hoe:{},fence:{},gate:{},wall:{},door:{},floor:{},roof:{},mattress:{},log:{},katana:{ic:'katana_h'},spear:{},fishingrod:{}
 };
 /* arma branca (machado, picareta, taco, espada, lanca): olhando para a esquerda o desenho e o balanco sao o ESPELHO do golpe para a direita (antes, para a esquerda a arma ia de baixo para cima e a cabeca ficava de ponta-cabeca) */
 function meleeLeft(wpn,face){const H=HELD[wpn];return !!H&&!H.gun&&wpn!=='bow'&&Math.cos(face)<0;}
@@ -414,26 +412,15 @@ function swingAngle(o,face){
   const d=(o.swing/.18-.5)*2.2;
   return meleeLeft(o.wpn,face)?face-d:face+d;
 }
-/* a arma gira com a mira, mas a luz nao: ela e desenhada num quadro auxiliar (o mesmo zoom do jogo), a luz do jogo entra por cima no espaco da tela
-   (noroeste claro, sudeste escuro) e so entao o quadro vai para a cena. Antes o brilho pintado no icone girava junto com a arma. */
-let _heldCv=null,_heldG=null,_heldZ=0;
+/* peca de construcao: carregada em pe na frente das maos, sem girar; de costas ela vai atras do corpo */
+function drawCarga(wpn,hx,hy,a){
+  const cv=pxCanvasLit(WEAPON_ICON[wpn]||wpn);if(!cv)return;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,Math.round(hx+Math.cos(a)*4-cv.width/2),Math.round(hy+Math.sin(a)*3-cv.height/2));ctx.restore();
+}
 function drawHeld(wpn,hx,hy,a,left){
-  const H=HELD[wpn];if(!H)return false;
-  const cv=pxCanvas(H.ic||WEAPON_ICON[wpn]||wpn);if(!cv)return false;
-  const N=Math.ceil(64*Z);
-  if(!_heldCv||_heldZ!==Z){_heldCv=document.createElement('canvas');_heldCv.width=_heldCv.height=N;_heldG=_heldCv.getContext('2d');_heldZ=Z;}
-  const g=_heldG;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,N,N);g.setTransform(Z,0,0,Z,0,0);g.imageSmoothingEnabled=false;
-  g.save();g.translate(32,32);
-  if(left){g.scale(-1,1);g.rotate(Math.PI-a+(H.rot||0));}
-  else g.rotate(a+(H.rot||0));
-  if(H.gun&&Math.cos(a)<0)g.scale(1,-1);
-  const sc=H.s||1;g.scale(sc,sc);
-  g.drawImage(cv,(H.off||0)/sc-H.ax,-H.ay);
-  g.restore();
-  const d=Math.max(5,Math.hypot(cv.width,cv.height)*sc*.5),e=d*.7071;
-  pxLight(g,32-e,32-e,32+e,32+e);
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(_heldCv,hx-32,hy-32,N/Z,N/Z);ctx.restore();
-  return true;
+  const H=HELD[wpn];if(!H||!window.ARMAS)return false;
+  if(ARMAS.carga(wpn)){if(Math.sin(a)>-.7)drawCarga(wpn,hx,hy,a);return true;}   // de costas, a peca ja foi desenhada atras do corpo
+  return ARMAS.desenha(wpn,hx,hy,a,H.gun?Math.cos(a)<0:!!left);
 }
 /* braço = um traço reto de 2 px (sem cotovelo): manga na primeira metade, pele na segunda; coordenadas = centros do ombro e da mão */
 function armLine(sx,sy,ex,ey,sleeve,skin,fr){
@@ -499,8 +486,10 @@ function humanDraw(x,y,face,o){
     else if(!(o.swing>0))o.ub=Math.sin(T*2.4+x*.05)>.55?1:0;        // parado: respira (afunda 1 px por um instante)
   }
   if(o.petT>0&&!o.zombie)o.ub=2;   // fazendo carinho: se abaixa
+  if(!o.zombie&&!o.hold&&!(o.petT>0)&&fy<=-.7&&window.ARMAS&&ARMAS.carga(o.wpn))drawCarga(o.wpn,Math.round(fx*6),Math.round(fy*4)-5,face);
   humanBody(R,o,bface);
   let hx=Math.round(fx*6),hy=Math.round(fy*4)-5;
+  let apoio=null;   // mao de apoio numa arma (desenhada de novo por cima do cabo)
   if(o.zombie){
     const px=Math.round(-fy*3),py=Math.round(fx*3);
     const l=o.lunge?3:0;
@@ -557,11 +546,13 @@ function humanDraw(x,y,face,o){
       } else if(two){
         // duas mãos no cabo: a de trás no encaixe da arma, a da frente alguns pixels adiante, as duas seguem o balanço do golpe
         const sa=swingAngle(o,face);
-        const cx=Math.cos(sa),cy=Math.sin(sa);
-        hx=Math.round(cx*5);hy=-6+Math.round(cy*3);
-        const gap={bow:2,pistol:2,smg:3,shotgun:5,rifle:5}[o.wpn]||4;
-        let ox=hx+Math.round(cx*gap),oy=hy+Math.round(cy*gap*.75);
-        if(oy<-11)oy=-11;
+        let ox,oy;
+        if(window.ARMAS&&ARMAS.tem(o.wpn)){const m=ARMAS.maos(o.wpn,sa,meleeLeft(o.wpn,face));hx=m.hx;hy=m.hy;ox=m.ox;oy=m.oy;apoio=[ox,oy];}   // maos sobre o desenho da arma
+        else{
+          const cx=Math.cos(sa),cy=Math.sin(sa);
+          hx=Math.round(cx*5);hy=-6+Math.round(cy*3);
+          ox=hx+Math.round(cx*4);oy=Math.max(-11,hy+Math.round(cy*3));
+        }
         armLine(oS,sY,ox,oy,sl,gk,o.slv);armLine(mS,sY,hx,hy,sl,gk,o.slv);
         R(ox-1,oy-1,2,2,gk);
       } else {
@@ -589,13 +580,15 @@ function humanDraw(x,y,face,o){
       }
     }
     R(hx-1,hy-1,2,2,o.glove||o.skin);
-    const a=swingAngle(o,face);
+    const a0=swingAngle(o,face),arma=!!(window.ARMAS&&ARMAS.tem(o.wpn));
+    const a=arma?ARMAS.ang(a0):a0;   // arma pronta: a direcao e a do desenho (8)
     const wx=Math.cos(a),wy=Math.sin(a);
-    if(!pet)drawHeld(o.wpn,hx,hy,a,meleeLeft(o.wpn,face));
+    if(!pet&&drawHeld(o.wpn,hx,hy,a0,meleeLeft(o.wpn,face))&&arma){   // os dedos ficam por cima do cabo; na arma de fogo a mao de apoio segura por baixo
+      R(hx-1,hy-1,2,2,o.glove||o.skin);if(apoio&&!HELD[o.wpn].gun)R(apoio[0]-1,apoio[1]-1,2,2,o.glove||o.skin);
+    }
     if(!pet&&o.kit&&wy>-.7){const kc=pxCanvasLit(o.kit);if(kc){ctx.imageSmoothingEnabled=false;ctx.drawImage(kc,Math.round(hx+wx*5-kc.width/2),Math.round(hy+wy*3-kc.height/2-1));}}   // kit de construção carregado com as duas mãos (de costas, o corpo esconde)
     if(!pet&&o.hold&&ITEMS[o.hold]){const hc=pxCanvas(ITEMS[o.hold].e);if(hc){ctx.imageSmoothingEnabled=false;ctx.drawImage(hc,Math.round(hx+wx*5-hc.width/2),Math.round(hy+wy*4-hc.height/2));}}
-    const _fl={pistol:8,smg:10,shotgun:11,rifle:13}[o.wpn];
-    if(_fl&&o.flash>0)R(hx+wx*_fl-2,hy+wy*_fl-2,5,4,'#ffe27a');
+    if(!pet&&o.flash>0&&HELD[o.wpn]&&HELD[o.wpn].gun&&arma){const b=ARMAS.ponta(o.wpn,hx,hy,a0,Math.cos(a0)<0);R(Math.round(b[0]+wx*3)-2,Math.round(b[1]+wy*3)-2,5,4,'#ffe27a');}   // clarao na boca do cano
     if(o.wpn==='bow'&&o.swing>0){ const bx=hx+wx*4, by=hy+wy*4; R(bx+wx*6,by+wy*6-1,8,1,'#c0c0c8'); R(bx+wx*14,by+wy*14-1,2,2,'#a0a0a8'); }
   }
   ctx.restore();

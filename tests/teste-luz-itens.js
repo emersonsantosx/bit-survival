@@ -41,8 +41,8 @@ const { chromium } = require('playwright');
     const luz = (desenha, cx, cy, r) => {
       const pL = window.pxLight, pC = window.pxCanvasLit;
       fundo(); desenha(); const A = snap(cx, cy, r);
-      window.pxLight = function () { }; window.pxCanvasLit = n => pxCanvas(n);
-      try { fundo(); desenha(); } finally { var B = snap(cx, cy, r); window.pxLight = pL; window.pxCanvasLit = pC; }
+      window.pxLight = function () { }; window.pxCanvasLit = n => pxCanvas(n); ARMAS.luz = false;
+      try { fundo(); desenha(); } finally { var B = snap(cx, cy, r); window.pxLight = pL; window.pxCanvasLit = pC; ARMAS.luz = true; }
       const pts = []; let mx = 0, my = 0;
       for (let j = 0; j < A.h; j++) for (let i = 0; i < A.w; i++) {
         const q = (j * A.w + i) * 4, pa = [A.d[q], A.d[q + 1], A.d[q + 2]], pb = [B.d[q], B.d[q + 1], B.d[q + 2]];
@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
     // desenho de teste: um quadrado de cor uniforme. Como todos os pixels tem a mesma cor, qualquer diferenca de claridade entre o lado noroeste e o sudeste vem so da luz
     // do jogo (e nao do desenho pintado no icone), em qualquer mira.
     PXG.__teste = Array.from({ length: 16 }, () => 'h'.repeat(16)); delete PXCV.__teste; if (typeof PXLIT !== 'undefined') delete PXLIT.__teste;
-    HELD.__teste = { ic: '__teste', ax: 8, ay: 8, s: 1 }; ITEMS.__teste = { n: 'teste', e: '__teste' };
+    HELD.__teste = {}; const q = Array.from({ length: 16 }, () => 'n'.repeat(16)); ARMAS.sprites.__teste = { gap: 4, h: { g: q, a: [8, 8], t: [15, 8] }, d: { g: q, a: [8, 8], t: [15, 0] } }; ARMAS.limpar(); ITEMS.__teste = { n: 'teste', e: '__teste' };
     // armas de verdade: todas aparecem desenhadas na mao
     const armas = ['pistol', 'smg', 'shotgun', 'rifle', 'bow', 'bat', 'axe', 'pickaxe', 'katana', 'spear', 'fishingrod', 'hoe'];
     dia(12);
