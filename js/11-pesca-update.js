@@ -108,12 +108,9 @@ function tickFishing(dt){
 }
 function drawFishLine(px,py,face,fx,fy,left,bite,sit){
   const bob=Math.sin(T*4)*0.8,dip=(left<1&&Math.sin(T*28)>0)?2:0;
-  // ponta real da vara na mao: mesma geometria de human() + drawHeld() (js/13): mao em (cos*5, -6+sin*3), vara girada a+45 graus,
-  // espelhada quando olha para a esquerda (meleeLeft), escala 1.3, ponta a (8,-7) do cabo; sentado, o corpo todo desce 3 px (o.sit)
-  const hxx=Math.round(Math.cos(face)*5),hyy=-6+Math.round(Math.sin(face)*3),sc=HELD.fishingrod.s,vx=8*sc,vy=-7*sc;
-  const esq=Math.cos(face)<0,rang=esq?Math.PI-face+Math.PI/4:face+Math.PI/4;
-  const ox=vx*Math.cos(rang)-vy*Math.sin(rang),oy=vx*Math.sin(rang)+vy*Math.cos(rang);
-  const tx=Math.round(px)+hxx+(esq?-ox:ox),ty=Math.round(py)+hyy+oy+(sit?3:0);
+  // ponta real da vara na mao: a do desenho pronto (arquivo 87), na mesma mao de human() (js/13); sentado, o corpo todo desce 3 px (o.sit)
+  const m=ARMAS.maos('fishingrod',face,Math.cos(face)<0),pt=ARMAS.ponta('fishingrod',m.hx,m.hy,face,Math.cos(face)<0);
+  const tx=Math.round(px)+pt[0]+.5,ty=Math.round(py)+pt[1]+.5+(sit?3:0);
   ctx.strokeStyle='rgba(235,235,235,.75)';ctx.lineWidth=.6;
   ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(fx,fy-1+bob+dip);ctx.stroke();
   ctx.strokeStyle='rgba(190,230,250,.5)';ctx.lineWidth=.7;
