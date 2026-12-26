@@ -477,6 +477,12 @@ const W_A='#6e0c0c',W_B='#b01e1e',W_D='#360505',W_O='#e4dcc4',W_G='#c2566a';
 const BARE_HEAD={short:1,bald:1,long:1,wild:1,spiky:1,band:1,pony:1,buns:1,pig:1,mohawk:1,afro:1};
 /* o lado e o desenho do ferimento variam de um zumbi para outro (e são sempre os mesmos no mesmo zumbi, nas duas telas) */
 function woundSeed(z){const s=String(z.netId||'');let h=z.si|0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h>>>0;}
+/* tudo que muda o desenho de um zumbi ferido (chave da figura guardada, js/13) */
+window.goreFigKey=function(z){
+  if(!z)return '';
+  const h=woundSeed(z);
+  return woundLv(z)+'.'+(h&1)+'.'+((h>>>1)%3)+'.'+(z.mut|0)+'.'+(z.nl?1:0);
+};
 window.goreWounds=function(R,o,face){
   const z=o.gz;if(!z)return;const lv=woundLv(z);if(!lv)return;
   const h=woundSeed(z),m=!!(h&1),v=(h>>>1)%3,Q=(x,y,w,h,c)=>{if(z.nl&&y>=-1)return;R(m?-x-w:x,y,w,h,c);};
@@ -530,11 +536,10 @@ function leanOf(fx,fy){
   if(Math.abs(fx)>.6){const d=fx>0?1:-1;return{hx:d*3,hy:1,mx:d};}
   return{hx:0,hy:fy>0?2:1,mx:0};
 }
-window.goreLegless=function(R,o,face){
-  const z=o.gz,fx=Math.cos(face),fy=Math.sin(face),sv=Math.abs(fx)>.6,L=leanOf(fx,fy);
+window.goreLegless=function(F,o,face){
+  const R=F.r,z=o.gz,fx=Math.cos(face),fy=Math.sin(face),sv=Math.abs(fx)>.6,L=leanOf(fx,fy);
   const ph=o.moving?o.anim*.6:0,pull=Math.sin(ph),bob=o.moving&&Math.abs(pull)>.7?-1:0,drop=LEG_DROP+bob;
   const lost=goreArmLost(z,fx,fy),zs=zstyle(o.kind|0,o.zv|0),slv=(zs.os==='bare'||zs.os==='tank'||zs.os==='dress'||zs.os==='gown')?o.skin:o.shirt;
-  shadow(0,2,8,3.2);
   /* o que sobra arrastando atrás */
   const bx=-fx,by=-fy*.7,w=Math.round(Math.sin(ph*2));
   for(let n=1;n<=3;n++){const j=(n===2?1:(n===3?-1:0))+(n>1?w*(n&1?1:-1):0);   // tortuoso, nunca uma linha reta
@@ -543,17 +548,18 @@ window.goreLegless=function(R,o,face){
   const arm=second=>{
     const side=second?1:-1,e=o.lunge?1:pull*side;
     const sx=sv?(fx>0?3:-3)+L.mx:side*4,sy=-8+drop+(sv?side:0);
-    if(lost===(second?2:1)){ctx.save();ctx.translate(L.mx,drop);goreStump(R,sv?(fx>0?3:-3):side*4,fx,sv,second,slv);ctx.restore();return;}
+    if(lost===(second?2:1)){F.mover(L.mx,drop);goreStump(R,sv?(fx>0?3:-3):side*4,fx,sv,second,slv);F.mover();return;}
     const hx=Math.round((sv?0:side*6)+fx*(7+e*2)),hy=Math.round((sv?side*2+1:1)+fy*(1+e*2));
-    armLine(sx,sy,hx,hy,slv,o.skin);R(hx-1,hy-1,3,3,o.skin);R(hx,hy,1,1,Sh(o.skin,-.3));
+    F.braco(sx,sy,hx,hy,slv,o.skin);F.ehBraco=true;R(hx-1,hy-1,3,3,o.skin);R(hx,hy,1,1,Sh(o.skin,-.3));
     R(hx+(fx>.3?1:(fx<-.3?-1:0)),hy+(fy<-.3?-1:1),1,1,'#d8d0b8');   // unhas cravadas no chão
+    F.ehBraco=false;
   };
   const arms=()=>{arm(false);arm(true);};
   if(fy<-.5)arms();   // indo para cima: os braços passam por trás do tronco
   /* o tronco é o mesmo desenho do zumbi de pé, em três faixas (baixo, meio e cabeça) sem as pernas */
   const band=(y0,y1,dx,dy)=>{
-    ctx.save();ctx.translate(dx,drop+dy);ctx.beginPath();ctx.rect(-20,y0,40,y1-y0);ctx.clip();
-    humanBody(R,o,face);goreWounds(R,o,face);ctx.restore();
+    F.mover(dx,drop+dy);F.recorte(y0,y1);
+    humanBody(R,o,face);goreWounds(R,o,face);F.mover();F.recorte();
   };
   band(-5,-1,0,0);band(-9,-5,L.mx,0);
   /* cintura rasgada, com a ponta da coluna */
@@ -567,9 +573,9 @@ window.goreLegless=function(R,o,face){
   }
 };
 /* os olhos que brilham no escuro acompanham a cabeça caída */
-window.goreEyeShift=function(z){
+window.goreEyeShift=function(z,face){
   if(!z.nl)return null;
-  const L=leanOf(Math.cos(z.face||0),Math.sin(z.face||0));return[L.hx,LEG_DROP+L.hy];
+  const f=face===undefined?z.face||0:face,L=leanOf(Math.cos(f),Math.sin(f));return[L.hx,LEG_DROP+L.hy];
 };
 
 /* ================= MOVIMENTO ================= */

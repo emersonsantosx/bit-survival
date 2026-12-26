@@ -1,5 +1,5 @@
 /* Personagem na biblia de arte (js/13, PERSONAGEM): bracos na grade do mundo (nada girado), contorno suave em toda a volta, luz de um tom no alto a
-   esquerda, mesma coisa no menu de skins e dormindo, e cada pose gerada uma vez so. Zumbi fica como era.
+   esquerda, mesma coisa no menu de skins e dormindo, e cada pose gerada uma vez so.
    Uso: node tests/teste-personagem-arte.js [caminho/index.html]. */
 const path = require('path');
 const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
@@ -63,9 +63,6 @@ const { chromium } = require('playwright');
     if (typeof PERSONAGEM !== 'undefined') {
       PERSONAGEM.limpar(); for (let k = 0; k < 50; k++) { limpa(); human(32, 40, 0, { ...skinLook(0), ...base }); } o.cache = PERSONAGEM.tamanho();
     }
-    // zumbi continua como era (e o proximo item da biblia): sem contorno
-    limpa(); human(32, 40, 0, { zombie: true, kind: 0, zv: 0, skin: '#8a9a7a', shirt: '#5a4a3a', hair: '#222', moving: false, anim: 0 });
-    o.zumbi = borda(ler());
     return o;
   });
   ok(r.fora === 0, `personagem na grade do mundo (${(r.fora * 100).toFixed(2)}% dos pixels fora)`);
@@ -74,7 +71,6 @@ const { chromium } = require('playwright');
   ok(r.menu > 20, `menu de skins com contorno (${r.menu} pixels)`);
   ok(r.dorme > .99, `dormindo com contorno (${(r.dorme * 100).toFixed(0)}% da borda)`);
   ok(r.cache === 1, `cada pose e gerada uma vez (50 quadros iguais = ${r.cache} figura)`);
-  ok(r.zumbi < .05, `zumbi segue como era, sem contorno (${(r.zumbi * 100).toFixed(0)}% da borda)`);
   ok(!errs.length, 'sem erros de script ' + errs.join('|'));
   await b.close(); process.exit(bad ? 1 : 0);
 })();
