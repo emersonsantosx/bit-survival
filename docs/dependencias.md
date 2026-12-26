@@ -20,7 +20,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 10-jogo-saves | 121 | 88 | 33 | 0 | 17 | 25 |
 | 11-pesca-update | 49 | 14 | 35 | 0 | 17 | 27 |
 | 12-crafting-multiplayer | 76 | 30 | 46 | 0 | 15 | 30 |
-| 13-render-personagens | 96 | 55 | 41 | 0 | 16 | 41 |
+| 13-render-personagens | 99 | 54 | 45 | 0 | 16 | 41 |
 | 14-arquitetura-luz-ambiente | 0 | 0 | 0 | 0 | 18 | 0 |
 | 15-missoes-ui-controles | 107 | 24 | 83 | 0 | 11 | 18 |
 | 16-orientacao | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -112,8 +112,8 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 10-jogo-saves | 98 | 53 | 62 | 781 | 26 | 3 | 12 | 12 | 16 | . | 83 | 30 | 10 |  | 20 |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 | 2 |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 11-pesca-update | 285 | 40 | 89 | 989 | 74 | 2 | 3 | 6 | 27 | 70 | . | 14 | 12 |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  | 2 | 6 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 12-crafting-multiplayer | 62 | 30 | 33 | 732 | 9 | 1 | 11 | 7 | 13 | 51 | 34 | . | 9 |  | 10 |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 7 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 13-render-personagens | 257 | 25 | 24 | 231 | 16 | 21 | 2 | 1 | 1 | 2 | 7 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 14-arquitetura-luz-ambiente | 728 | 13 | 25 | 357 | 14 |  | 10 | 9 | 24 | 10 | 6 | 1 | 156 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  | 1 |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 13-render-personagens | 253 | 25 | 24 | 232 | 16 | 21 | 2 | 1 | 2 | 2 | 7 | 2 | . |  | 1 |  |  |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 14-arquitetura-luz-ambiente | 725 | 13 | 25 | 357 | 14 |  | 10 | 9 | 22 | 10 | 6 | 1 | 156 | . |  |  |  |  |  |  |  |  |  |  |  | 5 |  |  |  | 2 |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  | 2 |  | 1 |  |  |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 15-missoes-ui-controles | 186 | 69 | 28 | 287 |  |  | 17 |  |  | 69 | 12 | 25 | 6 |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 16-orientacao | 2 |  |  | 5 |  |  |  |  |  |  |  |  |  |  | 2 | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 17-arte-menu |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -139,7 +139,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | 37-interiores-lojas | 7 |  | 2 | 9 |  | 98 |  |  |  |  |  |  | 4 |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 38-interiores-casas | 6 |  |  | 9 |  | 20 |  |  |  |  |  |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 39-interiores-genericos |  |  |  | 1 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 40-gore | 32 |  | 2 | 12 | 8 |  |  |  | 6 |  |  |  | 13 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 40-gore | 23 |  | 2 | 12 | 8 |  |  |  | 6 |  |  |  | 12 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 41-gore-final | 17 | 19 |  | 29 | 3 |  |  |  | 3 |  |  |  | 9 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 42-posicionar | 38 | 5 | 2 | 76 | 10 |  | 1 | 1 |  | 4 | 5 | 6 | 2 |  | 2 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 43-novidades |  | 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | . |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -195,10 +195,10 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | Nome | Tipo | Definida em | Usada em N arquivos | Usos |
 |---|---|---|---:|---:|
 | P | let | 04-estado:15 | 44 | 2718 |
-| ctx | const | 01-base:28 | 42 | 1432 |
-| selectedMap | let | 04-estado:3 | 42 | 272 |
+| ctx | const | 01-base:28 | 42 | 1418 |
+| selectedMap | let | 04-estado:3 | 42 | 273 |
 | MP | let | 04-estado:20 | 37 | 794 |
-| R | funcao | 13-render-personagens:2 | 32 | 1251 |
+| R | funcao | 13-render-personagens:2 | 32 | 1200 |
 | T | let | 04-estado:15 | 32 | 196 |
 | clamp | const | 01-base:4 | 30 | 194 |
 | items | let | 04-estado:11 | 30 | 88 |
@@ -245,7 +245,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 | cityPaths | let | 08-cidade-vilas-marcos:6 | 10 | 18 |
 | bldNear | funcao | 05-geometria:691 | 10 | 15 |
 | $ | const | 01-base:2 | 9 | 195 |
-| Z | let | 01-base:49 | 9 | 126 |
+| Z | let | 01-base:49 | 9 | 124 |
 | H | let | 01-base:49 | 9 | 102 |
 | joy | const | 04-estado:206 | 9 | 68 |
 | myNetId | funcao | 12-crafting-multiplayer:1314 | 9 | 37 |
@@ -271,7 +271,7 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 - **10-jogo-saves** (33): SAVE_KEY, SAVE_PREFIX, SAVE_VER, slotKey, autoSlot, packObj, canSave, saveWorldOk, saveDayScale, iceLoad, doorsLoad, normalizeLoadout, GUEST_SKIP, guestKey, guestForget, FRUIT_FOOD, eatLock, SEED_OF, seedGain, giveSeedFor, applyUse, consumeOne, chooseWeapon, dropWeaponFromArsenal, buildWeaponWheel, ...
 - **11-pesca-update** (35): fishPop, reelHeld, rr, fishCastWait, fishPickSpecies, tryFish, fishStartReel, fishEnd, drawFishLine, autoSwitchMelee, meleeDmg, TEMP_MAP, coldWx, envTemp, tempTick, BURN_R, BURN_T, BURN_DPS, burnTick, updateP, updateZ, CHAINSAW_LEN, CHAINSAW_R, chainsawHit, CAM_FAR, ...
 - **12-crafting-multiplayer** (46): craftLock, craft, STRUCT_EVT, LOCAL_GRACE, handleEvt, loadPeerJS, makeRoomCode, joinFormSync, joinErrMsg, lastRoomForget, hostRetryTimer, hostOpenPeer, hostSignalRetry, RECONN_MAX_MS, showReconnectUI, updateReconnectUI, hideReconnectUI, mpReconnectFail, mpGuestReconnectAttempt, hostResumeGuest, guestResumed, hostBuildWorld, MAP_NOME, hostSync, hostBroadcastLobby, ...
-- **13-render-personagens** (41): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, HELD, meleeLeft, swingAngle, drawCarga, drawHeld, TWO_HAND, TURN_K, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, TREE_ALTS, treeAlt, SNOWTOP, DECO_POLO, ...
+- **13-render-personagens** (45): skinLook, snowOutfit, _shc, ZS_COMMON, ZSTYLE, ZEYE, HELD, meleeLeft, swingAngle, drawCarga, drawHeld, TWO_HAND, TURN_K, ZDIR, zombieDir, zombieParts, drawZombie, humanDraw, RSP, rockKind, rockSprite, TSP, treeSprite, treeShadow, treeShadow0, ...
 - **15-missoes-ui-controles** (83): MS_GROUPS, msRng, MS, msDef, MS_REWARD_SKILL, MS_SKILL_N, msRewardOptions, MS_REWARD_LOCK, MS_REWARD_CAT, msRewardCard, msRewardIcon, msRewardQueue, msRewardTry, msRewardPick, ACH, ACH_MAPS, ACHD, achSave, achFila, achT, achAviso, achProximo, achCheck, achSet, achMeta, ...
 - **29-sala-multiplayer** (2): LOB_COL, lobbyLeave
 - **30-desempenho** (8): GC_SZ, GC_M, GC_MAX, GC, layerBlock, layerDraw, layerWarm, groundPaint

@@ -1343,13 +1343,12 @@ function drawLighting(sx,sy){
       ctx.fillStyle=luaOn?'#ff1408':'#ff3a1e';
       for(const z of zombies){
         if(z.dead||z.crawler||z.x<camX-10||z.x>camX+W/Z+10||z.y<camY-10||z.y>camY+H/Z+10)continue;   // quem rasteja não tem olho brilhando
-        const [zx,zy]=sp(z.x,z.y),sc=(typeof zombieScale==='function'?zombieScale(z):1);
-        if(Math.sin(z.face||0)<-.5)continue; // de costas
+        const olhos=zumbiOlhos(z);if(!olhos)continue; // de costas
+        const [zx,zy]=sp(Math.round(z.x),Math.round(z.y));
         const zbd=bldAt(z.x,z.y);if(zbd&&P.inside!==zbd&&zbd.roofA>.2)continue; // dentro de uma casa com o teto fechado: os olhos não aparecem através da parede
         ctx.globalAlpha=Math.min(1,(dark-.4)*2)*(z.kind===9||luaOn?1:.8);
-        const low=window.goreEyeShift&&goreEyeShift(z),ex=zx+(low?low[0]*Z*sc:0),ey=zy-(12-(low?low[1]:0))*Z*sc;   // sem pernas: olhos mais baixos
         const ew=(luaOn?2.1:1.6)*Z,eh=(luaOn?1.7:1.3)*Z;
-        ctx.fillRect(ex-2.5*Z*sc,ey,ew,eh);ctx.fillRect(ex+1*Z*sc,ey,ew,eh);
+        for(const [ox,oy] of olhos)ctx.fillRect(zx+ox*Z-ew/2,zy+oy*Z-eh/2,ew,eh);
       }
       ctx.globalAlpha=1;
     }

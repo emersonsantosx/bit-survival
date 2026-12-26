@@ -15,13 +15,14 @@ const SKINS=[
 let SKIN_SEL=0;
 try{const v=parseInt(localStorage.getItem('minisurv_skin'),10);if(v>=0&&v<SKINS.length)SKIN_SEL=v;}catch(e){}
 /* ============ PERSONAGEM NA BIBLIA DE ARTE ============
-   O personagem (jogador, aliados, dormindo e menu de skins) e montado como uma figura na grade do mundo e so depois vai para a tela:
+   O personagem (jogador, aliados, dormindo, menu de skins) e os zumbis sao montados como uma figura na grade do mundo e so depois vai para a tela:
    - bracos: tracos de 2 px desenhados pixel a pixel (antes eram retangulos girados, que saiam da grade);
    - luz: borda de cima e da esquerda um pouco mais clara, de baixo e da direita um pouco mais escura (somadas, cerca de um tom),
      e o braco se separa do corpo por uma sombra de 1 px (mais fraca do lado da luz);
    - contorno: 1 px suave, o mesmo dos animais (js/53) e das armas (js/87).
    A figura pronta fica guardada pela lista de retangulos, entao cada pose e gerada uma vez e depois vira um drawImage.
-   Zumbis continuam como eram (sao o proximo item da biblia). So visual: nada muda em movimento, mira, save ou rede. */
+   Zumbis maiores e menores (zombieScale) nao sao ampliados na tela: cada retangulo e levado para o tamanho final ja na grade (ver ZUMBIS, abaixo).
+   So visual: nada muda em movimento, mira, save ou rede. */
 (function(){
 const LUZ=.12,SOMBRA=.86,SOMBRA_BRACO=.8,CONTATO=.9,MAX=600;
 const cache=new Map(),CORES={};
@@ -37,8 +38,9 @@ function gerar(ops){
   x0--;y0--;x1++;y1++;
   const w=x1-x0,h=y1-y0,cv=document.createElement('canvas');cv.width=w;cv.height=h;
   const g=cv.getContext('2d'),id=g.createImageData(w,h),d=id.data,cheio=new Uint8Array(w*h),braco=new Uint8Array(w*h);
+  let ult='#000';
   for(const o of ops){
-    const c=cor(o[4]);
+    const c=cor(ult=o[4]||ult);   // cor ausente (ex.: zumbi sem cabelo proprio): vale a anterior, como o canvas fazia
     for(let y=o[1]-y0;y<o[1]-y0+o[3];y++)for(let x=o[0]-x0;x<o[0]-x0+o[2];x++){
       const i=y*w+x,k=cheio[i]?c[3]:1;   // cor translucida mistura com o que ja estava embaixo
       for(let j=0;j<3;j++)d[i*4+j]=c[j]*k+d[i*4+j]*(1-k);
@@ -61,36 +63,63 @@ function gerar(ops){
   g.putImageData(id,0,0);
   return {cv,x0,y0};
 }
-/* uma figura: r() tem a mesma assinatura de R(); braco() liga os centros do ombro e da mao; cola() poe na tela */
-function figura(){
-  const ops=[];let dy=0;
-  const r=(x,y,w,h,c)=>{ops.push([Math.round(x),Math.round(y)+dy,Math.round(w),Math.round(h),c,f.ehBraco?1:0]);};
+/* uma figura: r() tem a mesma assinatura de R(); braco() liga os centros do ombro e da mao; cola() poe na tela.
+   s = tamanho (zumbis grandes e pequenos): as bordas de cada retangulo sao arredondadas ja no tamanho final, entao nada sai da grade nem abre fresta.
+   mover() e recorte() fazem o papel do translate e do clip para o zumbi sem pernas (js/40) */
+const rs=v=>v<0?-Math.round(-v):Math.round(v);   // arredonda igual dos dois lados do eixo do corpo
+function figura(s){
+  s=s||1;
+  const ops=[];let dy=0,ox=0,oy=0,c0=-1e9,c1=1e9;
+  const poe=(x,y,w,h,c)=>{ops.push([x,y,w,h,c,f.ehBraco?1:0]);};
+  const r=(x,y,w,h,c)=>{
+    x=Math.round(x)+ox;y=Math.round(y)+dy;w=Math.round(w);h=Math.round(h);
+    if(y<c0){h-=c0-y;y=c0;}
+    if(y+h>c1)h=c1-y;
+    if(w<=0||h<=0)return;
+    y+=oy;
+    if(s!==1){const X=rs(x*s),Y=rs(y*s);w=Math.max(1,rs((x+w)*s)-X);h=Math.max(1,rs((y+h)*s)-Y);x=X;y=Y;}
+    poe(x,y,w,h,c);
+  };
   r.sobe=u=>{dy+=u;};   // humanBody avisa o balanco do tronco (as pernas, desenhadas antes, ficam)
   const f={r,ehBraco:false,
-    /* 2 px de espessura, sem girar: anda no eixo maior e desce ou sobe 1 px por vez no outro. fr = parte que e manga */
+    mover(x,y){ox=x||0;oy=y||0;},
+    recorte(y0,y1){c0=y0===undefined?-1e9:y0;c1=y1===undefined?1e9:y1;},
+    /* 2 px de espessura (3 nos zumbis grandes), sem girar: anda no eixo maior e desce ou sobe 1 px por vez no outro. fr = parte que e manga */
     braco(sx,sy,ex,ey,manga,pele,fr){
+      sx=rs((sx+ox)*s);ex=rs((ex+ox)*s);sy=rs((sy+dy+oy)*s);ey=rs((ey+dy+oy)*s);
+      const e=Math.max(2,Math.round(2*s)),meio=Math.floor(e/2);
       const dx=ex-sx,dyy=ey-sy,len=Math.hypot(dx,dyy);
       if(len<.5)return;
-      const emX=Math.abs(dx)>=Math.abs(dyy),n=Math.round(Math.abs(emX?dx:dyy)),s=(emX?dx:dyy)<0?-1:1,m=Math.max(1,Math.round(n*(fr||.5)));
+      const emX=Math.abs(dx)>=Math.abs(dyy),n=Math.round(Math.abs(emX?dx:dyy)),lado=(emX?dx:dyy)<0?-1:1,m=Math.max(1,Math.round(n*(fr||.5)));
       const antes=f.ehBraco;f.ehBraco=true;
       for(let i=0;i<=n;i++){
-        const c=i<m?manga:pele,a=s>0?i:-i-1,t=Math.min(1,i/n);
-        if(emX)r(sx+a,Math.round(sy+dyy*t)-1,1,2,c);else r(Math.round(sx+dx*t)-1,sy+a,2,1,c);
+        const c=i<m?manga:pele,a=lado>0?i:-i-1,t=Math.min(1,i/n);
+        if(emX)poe(sx+a,Math.round(sy+dyy*t)-meio,1,e,c);else poe(Math.round(sx+dx*t)-meio,sy+a,e,1,c);
       }
       f.ehBraco=antes;
     },
+    gerar(){return gerar(ops);},
     sprite(){
-      const k=ops.join(';');let s=cache.get(k);
-      if(!s){s=gerar(ops);cache.set(k,s);if(cache.size>MAX)cache.delete(cache.keys().next().value);}
-      return s;
+      const k=ops.join(';');let q=cache.get(k);
+      if(!q){q=gerar(ops);cache.set(k,q);if(cache.size>MAX)cache.delete(cache.keys().next().value);}
+      return q;
     },
     cola(g,x,y){
-      const s=f.sprite(),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
-      g.drawImage(s.cv,(x||0)+s.x0,(y||0)+s.y0);g.imageSmoothingEnabled=sm;
+      const q=f.sprite(),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
+      g.drawImage(q.cv,(x||0)+q.x0,(y||0)+q.y0);g.imageSmoothingEnabled=sm;
     }};
   return f;
 }
-window.PERSONAGEM={figura,limpar:()=>cache.clear(),tamanho:()=>cache.size};
+/* figuras dos zumbis: guardadas pelo estado da pose (mais barato que montar a lista de retangulos a cada quadro). A menos usada sai primeiro */
+const zc=new Map(),ZMAX=900;
+function zumbi(chave,monta){
+  let q=zc.get(chave);
+  if(q){zc.delete(chave);zc.set(chave,q);return q;}
+  q=monta();zc.set(chave,q);
+  if(zc.size>ZMAX)zc.delete(zc.keys().next().value);
+  return q;
+}
+window.PERSONAGEM={figura,zumbi,limpar:()=>{cache.clear();zc.clear();},tamanho:()=>cache.size,zumbis:()=>zc.size};
 })();
 function skinLook(i,alt){
   const s=SKINS[(i>=0&&i<SKINS.length)?i:0];
@@ -500,16 +529,6 @@ function drawHeld(wpn,hx,hy,a,left){
   if(ARMAS.carga(wpn)){if(Math.sin(a)>-.7)drawCarga(wpn,hx,hy,a);return true;}   // de costas, a peca ja foi desenhada atras do corpo
   return ARMAS.desenha(wpn,hx,hy,a,H.gun?Math.cos(a)<0:!!left);
 }
-/* braço = um traço reto de 2 px (sem cotovelo): manga na primeira metade, pele na segunda; coordenadas = centros do ombro e da mão */
-function armLine(sx,sy,ex,ey,sleeve,skin,fr){
-  const dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy);
-  if(len<.5)return;
-  ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.atan2(dy,dx));
-  const h=Math.max(1,Math.round(len*(fr||.5)));
-  ctx.fillStyle=sleeve;ctx.fillRect(0,-1,h,2);
-  ctx.fillStyle=skin;ctx.fillRect(h,-1,len-h+1,2);
-  ctx.restore();
-}
 function punchHand(h,sw){if(sw>0&&!h._pon)h._ph=(h._ph|0)^1;h._pon=sw>0;return h._ph|0;} // alterna soco direito/esquerdo a cada golpe
 const TWO_HAND={pistol:1,rifle:1,shotgun:1,smg:1,bow:1,bat:1,axe:1,pickaxe:1,katana:1,spear:1,fishingrod:1,hoe:1,fence:1,gate:1,wall:1,door:1,floor:1,roof:1,mattress:1,log:1,kit:1}; // armas de duas mãos
 /* Direcao so do DESENHO do corpo (jogador e aliados): gira aos poucos pelo caminho mais curto (passa pelas poses de frente/costas/lado em vez de saltar de uma vez).
@@ -530,68 +549,48 @@ function human(x,y,face,o){
   if(d>=1)d+=waterDeep(x,y)*.25;   // alem da margem a agua continua subindo: no fundo so sobra a cabeca
   if(d>=.04){if(o.crawler||(o.gz&&o.gz.nl))d*=.4;const k=o.s||1;waterSurface(x,y+(3-3*d)*k,d,k);}
 }
-function humanDraw(x,y,face,o){
-  if(o.pose){o.wpn=null;o.hold=null;o.kit=null;}   // brincando ou usando um aparelho: maos livres (arquivo 72)
-  const fx=Math.cos(face),fy=Math.sin(face);
-  ctx.save();
-  ctx.translate(Math.round(x),Math.round(y));
-  let depth=lakeDepth(x,y);if(depth<.04)depth=0;else if(depth>=1)depth+=waterDeep(x,y)*.25;   // fundo: sobe mais um pouco (mesma conta de human)
-  const legless=!!(o.gz&&o.gz.nl);                             // zumbi sem pernas, se arrastando (arquivo 40)
-  if(depth&&(o.crawler||legless))depth*=.4;                    // quem rasteja fica mais por cima
-  let scaleM=o.s||1,offsetY=0;
-  if(depth){offsetY=depth*9+Math.sin(T*5+x*.07)*.6*depth;if(!o.zombie)offsetY=Math.round(offsetY);}   // afunda até só a cabeça ficar para fora e balança na água
-  if(scaleM!==1)ctx.scale(scaleM,scaleM);
-  ctx.translate(0,offsetY);
-  if(o.sit)ctx.translate(0,3);   // sentado: o quadril desce para o tronco
-  if(depth){ctx.beginPath();ctx.rect(-40,-80,80,80+(3-depth*12)-0);ctx.clip();}   // corta tudo abaixo da linha d'água (pescoço quando fundo)
-  if(legless){goreLegless(R,o,face);ctx.restore();return;}
+/* ============ ZUMBIS ============
+   Mesma regra do personagem (grade, luz e contorno), nos 16 rumos prontos. Cada pose e montada uma vez e guardada pelo estado dela;
+   o que anima (passada, serra, rastejo) anda em poucos quadros fixos. */
+const ZDIR=16;
+function zombieDir(face){return ((Math.round((face||0)/(Math.PI*2)*ZDIR)%ZDIR)+ZDIR)%ZDIR*(Math.PI*2/ZDIR);}
+function zombieParts(F,o,face){
+  const R=F.r,fx=Math.cos(face),fy=Math.sin(face);
+  if(o.gz&&o.gz.nl){goreLegless(F,o,face);return;}   // sem pernas, se arrastando (arquivo 40)
   if(o.crawler){
-    shadow(0,2,8,3);
-    const gone=o.gz?o.gz.mut|0:0;
-    const bx=fx>=0?-1:1,ca=Math.sin(o.anim*0.5);
+    const gone=o.gz?o.gz.mut|0:0,bx=fx>=-.01?-1:1,ca=o.ca;   // folga: reto para cima ou para baixo o rastro fica do mesmo lado de sempre
     R(bx*9,-2,3,3,'#5a1212');R(bx*11,-1,4,1,'#8a2a2a');R(bx*13,0,3,1,'#6a1a1a');           // tronco cortado e rastro
     R(-7,-3,14,5,o.shirt);R(-7,-3,14,1,Sh(o.shirt,-.25));R(-3,-2,2,2,'#5a1212');R(2,0,1,2,o.skin);R(-1,-3,1,4,'#d8d0b8');
     R(-2,-5,5,4,o.skin);R(-2,-5,5,1,o.hair);R(-2,-4,1,1,'#1a1410');R(1,-4,1,1,'#1a1410');R(-1,-2,2,1,'#7a1010');
     if(window.goreWounds)goreWounds(R,o,face);
+    F.ehBraco=true;
     if(gone!==1){R(-9+ca*2,-2,3,3,o.skin);R(-10+ca*2,-1,1,1,'#d8d0b8');}else{R(-8,-2,1,3,'#b01e1e');R(-9,-1,1,1,'#e4dcc4');}   // braço arrancado: fica o toco
     if(gone!==2){R(6-ca*2,-2,3,3,o.skin);R(9-ca*2,-1,1,1,'#d8d0b8');}else{R(7,-2,1,3,'#b01e1e');R(8,-1,1,1,'#e4dcc4');}
-    ctx.restore();return;
+    F.ehBraco=false;return;
   }
-  shadowBody(0,0,17,4.2);
-  const bface=o.vface!==undefined?o.vface:face,bfx=Math.cos(bface);   // corpo na direcao suavizada; mao e arma seguem a direcao real
-  if(!o.zombie&&!o.sit&&!(WEAPONS[o.wpn]&&WEAPONS[o.wpn].rod)){     // vara na mao: sem balanco, a linha da pesca sai da ponta exata
-    if(o.moving)o.ub=Math.abs(Math.sin(o.anim))<.45?-1:0;           // andando: o corpo sobe 1 px quando as pernas se cruzam
-    else if(!(o.swing>0))o.ub=Math.sin(T*2.4+x*.05)>.55?1:0;        // parado: respira (afunda 1 px por um instante)
-  }
-  if(o.petT>0&&!o.zombie)o.ub=2;   // fazendo carinho: se abaixa
-  if(!o.zombie&&!o.hold&&!(o.petT>0)&&fy<=-.7&&window.ARMAS&&ARMAS.carga(o.wpn))drawCarga(o.wpn,Math.round(fx*6),Math.round(fy*4)-5,face);
-  /* jogador e aliados: corpo e bracos viram uma figura so, que ganha luz e contorno antes de ir para a tela (PERSONAGEM, acima). Zumbi desenha direto. */
-  const fig=o.zombie?null:PERSONAGEM.figura(),Q=fig?fig.r:R;
-  humanBody(Q,o,bface);
-  let hx=Math.round(fx*6),hy=Math.round(fy*4)-5;
-  let apoio=null;   // mao de apoio numa arma (desenhada de novo por cima do cabo)
-  if(o.zombie){
-    const px=Math.round(-fy*3),py=Math.round(fx*3);
-    const l=o.lunge?3:0;
-    const zs=zstyle(o.kind|0,o.zv|0),zsl=(zs.os==='bare'||zs.os==='tank'||zs.os==='dress'||zs.os==='gown')?o.skin:(zs.os==='fur'?'#f4f8fb':o.shirt);
-    const sv=Math.abs(fx)>.6,l2=(o.lunge?3:0);
-    const sLx=sv?(fx>0?3:-3):-4,sRx=sv?(fx>0?3:-3):4;
-    const aLx=sLx+Math.round(fx*(6+l2))+(sv?0:-1),aLy=-6+Math.round(fy*(3+l2))+(sv?-2:0);
-    const aRx=sRx+Math.round(fx*(6+l2))+(sv?0:1),aRy=-6+Math.round(fy*(3+l2))+(sv?2:0);
-    const gone=window.goreArmLost?goreArmLost(o.gz,fx,fy):0;   // 1 ou 2: qual dos dois braços do desenho foi arrancado (arquivo 40)
-    if(window.goreWounds&&!o.yeti)goreWounds(R,o,bface);       // ferimentos no corpo, embaixo dos braços
-    if(gone===1)goreStump(R,sLx,fx,sv,false,zsl);else armLine(sLx,-8,aLx,aLy,zsl,o.skin);
-    if(gone===2)goreStump(R,sRx,fx,sv,true,zsl);else armLine(sRx,-8,aRx,aRy,zsl,o.skin);
-    if(gone!==1){R(aLx-1,aLy-1,3,3,o.skin);R(aLx,aLy,1,1,Sh(o.skin,-.3));}
-    if(gone!==2){R(aRx-1,aRy-1,3,3,o.skin);R(aRx,aRy,1,1,Sh(o.skin,-.3));}
-    if(o.spitter)R(hx+fx*2,hy+fy*2-1,3,2,'#40ff40');
-    if(o.wind)R(hx+fx*2-2,hy+fy*2-3,6,5,'#b0ff80'); // pré-aviso do cuspe
-    if(o.screamer){R(hx+fx*2,hy+fy*2-2,3,3,'#600');R(hx+fx*2,hy+fy*2-1,2,1,'#fff');}
+  humanBody(R,o,face);
+  const hx=Math.round(fx*6),hy=Math.round(fy*4)-5;
+  const zs=zstyle(o.kind|0,o.zv|0),zsl=(zs.os==='bare'||zs.os==='tank'||zs.os==='dress'||zs.os==='gown')?o.skin:(zs.os==='fur'?'#f4f8fb':o.shirt);
+  const sv=Math.abs(fx)>.6,l2=(o.lunge?3:0);
+  const sLx=sv?(fx>0?3:-3):-4,sRx=sv?(fx>0?3:-3):4;
+  const aLx=sLx+Math.round(fx*(6+l2))+(sv?0:-1),aLy=-6+Math.round(fy*(3+l2))+(sv?-2:0);
+  const aRx=sRx+Math.round(fx*(6+l2))+(sv?0:1),aRy=-6+Math.round(fy*(3+l2))+(sv?2:0);
+  const gone=window.goreArmLost?goreArmLost(o.gz,fx,fy):0;   // 1 ou 2: qual dos dois braços do desenho foi arrancado (arquivo 40)
+  if(window.goreWounds&&!o.yeti)goreWounds(R,o,face);       // ferimentos no corpo, embaixo dos braços
+  if(gone===1)goreStump(R,sLx,fx,sv,false,zsl);else F.braco(sLx,-8,aLx,aLy,zsl,o.skin);
+  if(gone===2)goreStump(R,sRx,fx,sv,true,zsl);else F.braco(sRx,-8,aRx,aRy,zsl,o.skin);
+  F.ehBraco=true;
+  if(gone!==1){R(aLx-1,aLy-1,3,3,o.skin);R(aLx,aLy,1,1,Sh(o.skin,-.3));}
+  if(gone!==2){R(aRx-1,aRy-1,3,3,o.skin);R(aRx,aRy,1,1,Sh(o.skin,-.3));}
+  F.ehBraco=false;
+  if(o.spitter)R(hx+fx*2,hy+fy*2-1,3,2,'#40ff40');
+  if(o.wind)R(hx+fx*2-2,hy+fy*2-3,6,5,'#b0ff80'); // pré-aviso do cuspe
+  if(o.screamer){R(hx+fx*2,hy+fy*2-2,3,3,'#600');R(hx+fx*2,hy+fy*2-1,2,1,'#fff');}
     if(o.brute){ // motosserra: cabo, motor laranja, lâmina com corrente girando
-      const hz=Math.abs(fx)>=Math.abs(fy),sg=(hz?fx:fy)>=0?1:-1,vib=Math.sin(T*70)>0?1:0;
+      const hz=Math.abs(fx)>=Math.abs(fy)-1e-9,sg=(hz?fx:fy)>=0?1:-1,vib=o.vib;
       const Q=(u,v,w,h,c)=>{ // u = ao longo da direção, v = de lado (h = espessura)
         if(hz)R(hx+(sg>0?u:-u-w),hy+v+vib-3,w,h,c);else R(hx+v,hy+(sg>0?u:-u-w)-3+vib,h,w,c);};
-      const ph=Math.floor(T*14)%3;
+      const ph=o.elo;
       Q(-1,-1,5,4,'#1a1a1e');
       Q(2,-4,9,8,'#e07a20');Q(2,-4,9,2,'#f4a040');Q(2,2,9,2,'#a84a10');
       Q(4,-6,5,2,'#1a1a1e');Q(4,-5,1,2,'#1a1a1e');Q(8,-5,1,2,'#1a1a1e');
@@ -601,9 +600,65 @@ function humanDraw(x,y,face,o){
       for(let u=14+ph;u<23;u+=3){Q(u,-3,1,1,'#d8d8d8');Q(u,2,1,1,'#d8d8d8');}
       Q(23,-1,2,2,'#2a2a30');
     }
-    if(o.yeti){R(-6,-10,12,3,'#f4f8fb');R(-5,-15,10,3,'#f4f8fb');R(-4,-3,8,3,'#e6edf3');R(-2,-12,1,1,'#ff3030');R(1,-12,1,1,'#ff3030');R(-2,-10,1,2,'#fff');R(1,-10,1,2,'#fff');R(hx-3,hy+1,2,3,'#f4f8fb');R(hx+2,hy+1,2,3,'#f4f8fb');if(window.goreWounds)goreWounds(R,o,bface);}   // no Yeti os ferimentos vão por cima do pelo
-    if(o.boss){R(hx-3,hy-3,7,2,'#ffe040');R(hx-3,hy-5,2,2,'#ffe040');R(hx+2,hy-5,2,2,'#ffe040');R(hx,hy-6,2,3,'#ffe040');}
-  }else{
+    if(o.yeti){R(-6,-10,12,3,'#f4f8fb');R(-5,-15,10,3,'#f4f8fb');R(-4,-3,8,3,'#e6edf3');R(-2,-12,1,1,'#ff3030');R(1,-12,1,1,'#ff3030');R(-2,-10,1,2,'#fff');R(1,-10,1,2,'#fff');R(hx-3,hy+1,2,3,'#f4f8fb');R(hx+2,hy+1,2,3,'#f4f8fb');if(window.goreWounds)goreWounds(R,o,face);}   // no Yeti os ferimentos vão por cima do pelo
+  if(o.boss){R(hx-3,hy-3,7,2,'#ffe040');R(hx-3,hy-5,2,2,'#ffe040');R(hx+2,hy-5,2,2,'#ffe040');R(hx,hy-6,2,3,'#ffe040');}
+}
+function drawZombie(o,face){
+  const z=o.gz,f=zombieDir(face),s=o.s||1,legless=!!(z&&z.nl),p=Object.assign({},o);
+  let ciclo=0;
+  if(legless){ciclo=o.moving?((Math.round(o.anim*.6/(Math.PI*2)*16)%16)+16)%16:0;p.anim=ciclo*Math.PI*2/16/.6;}
+  else if(o.crawler){ciclo=Math.round(Math.sin(o.anim*.5)*2);p.ca=ciclo/2;}
+  else{const st=o.moving?Math.sin(o.anim):0;ciclo=st>.3?1:(st<-.3?-1:0);p.anim=ciclo*Math.PI/2;}
+  const serra=!!o.brute&&!legless&&!o.crawler;
+  if(serra){p.vib=Math.sin(T*70)>0?1:0;p.elo=Math.floor(T*14)%3;}
+  const chave=[selectedMap,o.kind|0,o.zv|0,o.skin,o.shirt,o.hair,s,f.toFixed(3),o.moving?1:0,ciclo,o.crawler?1:0,o.lunge?1:0,o.spitter?1:0,o.wind?1:0,o.screamer?1:0,
+    serra?p.vib+''+p.elo:'',o.boss?1:0,o.yeti?1:0,window.goreFigKey?goreFigKey(z):''].join('|');
+  const q=PERSONAGEM.zumbi(chave,()=>{const F=PERSONAGEM.figura(s);zombieParts(F,p,f);return F.gerar();});
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(q.cv,q.x0,q.y0);
+}
+/* onde brilham os olhos a noite (em px do mundo, a partir dos pes): os mesmos pixels do desenho. null = de costas */
+window.zumbiOlhos=function(z){
+  const f=zombieDir(z.face),fx=Math.cos(f),s=zombieScale(z);
+  if(Math.sin(f)<-.5)return null;
+  const ex=fx>.45?1:(fx<-.45?-1:0),eL=ex>0?0:(ex<0?-3:-2),eR=ex>0?2:(ex<0?-1:1);
+  const low=window.goreEyeShift&&goreEyeShift(z,f);
+  const rs=v=>v<0?-Math.round(-v):Math.round(v);
+  const meio=v=>{const a=rs(v*s);return a+Math.max(1,rs((v+1)*s)-a)/2;};
+  return [eL,eR].map(x=>[meio(x+(low?low[0]:0)),meio(-12+(low?low[1]:0))]);
+};
+function humanDraw(x,y,face,o){
+  if(o.pose){o.wpn=null;o.hold=null;o.kit=null;}   // brincando ou usando um aparelho: maos livres (arquivo 72)
+  const fx=Math.cos(face),fy=Math.sin(face);
+  ctx.save();
+  ctx.translate(Math.round(x),Math.round(y));
+  let depth=lakeDepth(x,y);if(depth<.04)depth=0;else if(depth>=1)depth+=waterDeep(x,y)*.25;   // fundo: sobe mais um pouco (mesma conta de human)
+  const legless=!!(o.gz&&o.gz.nl);                             // zumbi sem pernas, se arrastando (arquivo 40)
+  if(depth&&(o.crawler||legless))depth*=.4;                    // quem rasteja fica mais por cima
+  const scaleM=o.s||1;let offsetY=0;
+  if(depth){offsetY=depth*9+Math.sin(T*5+x*.07)*.6*depth;if(!o.zombie)offsetY=Math.round(offsetY);}   // afunda até só a cabeça ficar para fora e balança na água
+  if(o.zombie){   // zumbi: a figura ja vem no tamanho certo, entao nada de ctx.scale (ZUMBIS, abaixo)
+    ctx.translate(0,Math.round(offsetY*scaleM));
+    if(depth){ctx.beginPath();ctx.rect(-40*scaleM,-80*scaleM,80*scaleM,(83-depth*12)*scaleM);ctx.clip();}
+    if(legless||o.crawler)shadow(0,2*scaleM,8*scaleM,(legless?3.2:3)*scaleM);else shadowBody(0,0,17*scaleM,4.2*scaleM);
+    drawZombie(o,face);ctx.restore();return;
+  }
+  ctx.translate(0,offsetY);
+  if(o.sit)ctx.translate(0,3);   // sentado: o quadril desce para o tronco
+  if(depth){ctx.beginPath();ctx.rect(-40,-80,80,80+(3-depth*12)-0);ctx.clip();}   // corta tudo abaixo da linha d'água (pescoço quando fundo)
+  shadowBody(0,0,17,4.2);
+  const bface=o.vface!==undefined?o.vface:face,bfx=Math.cos(bface);   // corpo na direcao suavizada; mao e arma seguem a direcao real
+  if(!o.sit&&!(WEAPONS[o.wpn]&&WEAPONS[o.wpn].rod)){     // vara na mao: sem balanco, a linha da pesca sai da ponta exata
+    if(o.moving)o.ub=Math.abs(Math.sin(o.anim))<.45?-1:0;           // andando: o corpo sobe 1 px quando as pernas se cruzam
+    else if(!(o.swing>0))o.ub=Math.sin(T*2.4+x*.05)>.55?1:0;        // parado: respira (afunda 1 px por um instante)
+  }
+  if(o.petT>0)o.ub=2;   // fazendo carinho: se abaixa
+  if(!o.hold&&!(o.petT>0)&&fy<=-.7&&window.ARMAS&&ARMAS.carga(o.wpn))drawCarga(o.wpn,Math.round(fx*6),Math.round(fy*4)-5,face);
+  /* corpo e bracos viram uma figura so, que ganha luz e contorno antes de ir para a tela (PERSONAGEM, acima) */
+  const fig=PERSONAGEM.figura(),Q=fig.r;
+  humanBody(Q,o,bface);
+  let hx=Math.round(fx*6),hy=Math.round(fy*4)-5;
+  let apoio=null;   // mao de apoio numa arma (desenhada de novo por cima do cabo)
+  {
     const pet=!!(o.petT>0);let faisca=null;   // carinho: sem arma na mao, braco estendido para o bicho e a mao vai e volta
     {
       const sl=(o.os==='tank'||o.os==='bare')?o.skin:o.shirt,sgn=bfx>=-.15?1:-1,sv=Math.abs(bfx)>.6;
