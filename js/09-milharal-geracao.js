@@ -337,6 +337,7 @@ function genWorld(seed) {
   const centers=[];
   for(let i=0,nc=Math.round(40*WAREA);i<nc;i++)centers.push({x:rnd(100,WW-100),y:rnd(100,WH-100),r:rnd(140,400)*FL.clr});
   const cityPlanned=selectedMap==='city'&&cityLayout>=3;   // desenho 3 da cidade: arvores e adereços vem do planejamento por lote (js/52, chamado no genCity)
+  const ondasIni={arvores:trees.length,pedras:0,enfeites:0};   // o que nasce daqui para baixo pode mudar de lugar nas ondas (js/88); palmeiras do oasis e coisas das vilas ficam
   let count=0,g=0;
   while(!cityPlanned&&count<treeCount&&g<12000*WAREA){
     g++;
@@ -360,6 +361,7 @@ function genWorld(seed) {
 
   const rockCount=Math.round((selectedMap==='desert'?240:selectedMap==='snow'?260:selectedMap==='city'?0:320)*WAREA*FL.rock);
   let rc=0,rg=0;
+  ondasIni.pedras=rocks.length;
   while(rc<rockCount&&rg<12000*WAREA){
     rg++;
     let x,y;
@@ -377,6 +379,7 @@ function genWorld(seed) {
   const decorList = DECOR_BY_MAP[selectedMap] || DECOR_BY_MAP.forest;
   const decorCount = Math.round((selectedMap==='city'?280:selectedMap==='desert'?320:selectedMap==='snow'?340:450)*WAREA*FL.decor);
   let dc=0,dg=0;
+  ondasIni.enfeites=decorations.length;
   while(!cityPlanned&&dc<decorCount&&dg<14000*WAREA){
     dg++;
     const x=rnd(40,WW-40),y=rnd(40,WH-40);
@@ -430,6 +433,7 @@ function genWorld(seed) {
       ac++;
     }
   }
+  if(window.ondasNaturais)ondasNaturais(seed,ondasIni);   // mata, clareira e campo de pedra nos mapas naturais (js/88); depois de todos os sorteios de lugar e antes dos ursos (eles tem gerador proprio e desviam do que mudou)
   bearSpawn(seed);
   faunaCountOrig();   // populacao original dos bichos que podem morrer: base do teto de reposicao
   genField(seed);

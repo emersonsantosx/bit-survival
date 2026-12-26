@@ -58,9 +58,7 @@ const file=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
     T=T0+5;towerLootLoad(pack);at(furn('shelf'),0,4);ok('carregar o save mantem o estado (ainda esperando)',key()!=='shelf'&&towerLootPack().shelf===pack.shelf);
     towerLootLoad(undefined);ok('save antigo: tudo disponivel',towerLootPack()===0&&key()==='shelf');
     // inventario cheio nao gasta o saque
-    P.inv=[];const cap=invCap();for(let i=0;i<cap;i++)P.inv.push({t:['stone','wood','cloth','ammo','bandage','food','water','fish','meat','corn','potato','apple','log','seed_corn','arrows','spear','bow','bat','axe','pickaxe','katana','hoe','fence','wall','door','floor','roof','mattress','stash','gate'][i%30]+'',n:1});
-    P.inv=P.inv.filter((s,i,a)=>ITEMS[s.t]&&a.findIndex(q=>q.t===s.t)===i);
-    while(P.inv.length<cap)P.inv.push({t:'x'+P.inv.length,n:1});
+    P.inv=[];const cap=invCap();while(P.inv.length<cap)P.inv.push({t:'x'+P.inv.length,n:1});   // mochila cheia so de coisas que a revista nao da: nao depende do sorteio
     at(furn('desk'),0,4);const antes=P.inv.length;toasts.length=0;pickup();
     ok('inventario cheio avisa',toasts.some(m=>/cheio/.test(m)));
     ok('inventario cheio nao gasta o saque',key()==='desk'&&P.inv.length===antes);
