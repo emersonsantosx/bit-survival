@@ -14,6 +14,84 @@ const SKINS=[
 ];
 let SKIN_SEL=0;
 try{const v=parseInt(localStorage.getItem('minisurv_skin'),10);if(v>=0&&v<SKINS.length)SKIN_SEL=v;}catch(e){}
+/* ============ PERSONAGEM NA BIBLIA DE ARTE ============
+   O personagem (jogador, aliados, dormindo e menu de skins) e montado como uma figura na grade do mundo e so depois vai para a tela:
+   - bracos: tracos de 2 px desenhados pixel a pixel (antes eram retangulos girados, que saiam da grade);
+   - luz: borda de cima e da esquerda um pouco mais clara, de baixo e da direita um pouco mais escura (somadas, cerca de um tom),
+     e o braco se separa do corpo por uma sombra de 1 px (mais fraca do lado da luz);
+   - contorno: 1 px suave, o mesmo dos animais (js/53) e das armas (js/87).
+   A figura pronta fica guardada pela lista de retangulos, entao cada pose e gerada uma vez e depois vira um drawImage.
+   Zumbis continuam como eram (sao o proximo item da biblia). So visual: nada muda em movimento, mira, save ou rede. */
+(function(){
+const LUZ=.12,SOMBRA=.86,SOMBRA_BRACO=.8,CONTATO=.9,MAX=600;
+const cache=new Map(),CORES={};
+function cor(c){
+  let v=CORES[c];if(v)return v;
+  if(c[0]==='#'){const h=c.length===4?c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c.slice(1),n=parseInt(h,16);v=[n>>16&255,n>>8&255,n&255,1];}
+  else{const p=c.slice(c.indexOf('(')+1,-1).split(',').map(Number);v=[p[0],p[1],p[2],p.length>3?p[3]:1];}
+  return CORES[c]=v;
+}
+function gerar(ops){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const o of ops){x0=Math.min(x0,o[0]);y0=Math.min(y0,o[1]);x1=Math.max(x1,o[0]+o[2]);y1=Math.max(y1,o[1]+o[3]);}
+  x0--;y0--;x1++;y1++;
+  const w=x1-x0,h=y1-y0,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d'),id=g.createImageData(w,h),d=id.data,cheio=new Uint8Array(w*h),braco=new Uint8Array(w*h);
+  for(const o of ops){
+    const c=cor(o[4]);
+    for(let y=o[1]-y0;y<o[1]-y0+o[3];y++)for(let x=o[0]-x0;x<o[0]-x0+o[2];x++){
+      const i=y*w+x,k=cheio[i]?c[3]:1;   // cor translucida mistura com o que ja estava embaixo
+      for(let j=0;j<3;j++)d[i*4+j]=c[j]*k+d[i*4+j]*(1-k);
+      d[i*4+3]=cheio[i]?255:Math.round(c[3]*255);cheio[i]=1;braco[i]=o[5];
+    }
+  }
+  const tem=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&cheio[y*w+x]===1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x,p=i*4;
+    if(cheio[i]){
+      const claro=!tem(x,y-1)||!tem(x-1,y),escuro=!tem(x,y+1)||!tem(x+1,y);
+      if(claro&&!escuro){for(let j=0;j<3;j++)d[p+j]=Math.round(d[p+j]+(255-d[p+j])*LUZ);}
+      else if(escuro&&!claro){for(let j=0;j<3;j++)d[p+j]=Math.round(d[p+j]*SOMBRA);}
+      if(!braco[i]){   // sombra do braco no corpo; do lado da luz fica so uma linha de contato, mais fraca, para o braco nao sumir no tronco
+        const k=(tem(x,y-1)&&braco[i-w])||(tem(x-1,y)&&braco[i-1])?SOMBRA_BRACO:(tem(x+1,y)&&braco[i+1]?CONTATO:1);
+        if(k<1){for(let j=0;j<3;j++)d[p+j]=Math.round(d[p+j]*k);}
+      }
+    }else if(tem(x-1,y)||tem(x+1,y)||tem(x,y-1)||tem(x,y+1)){d[p]=28;d[p+1]=20;d[p+2]=16;d[p+3]=135;}
+  }
+  g.putImageData(id,0,0);
+  return {cv,x0,y0};
+}
+/* uma figura: r() tem a mesma assinatura de R(); braco() liga os centros do ombro e da mao; cola() poe na tela */
+function figura(){
+  const ops=[];let dy=0;
+  const r=(x,y,w,h,c)=>{ops.push([Math.round(x),Math.round(y)+dy,Math.round(w),Math.round(h),c,f.ehBraco?1:0]);};
+  r.sobe=u=>{dy+=u;};   // humanBody avisa o balanco do tronco (as pernas, desenhadas antes, ficam)
+  const f={r,ehBraco:false,
+    /* 2 px de espessura, sem girar: anda no eixo maior e desce ou sobe 1 px por vez no outro. fr = parte que e manga */
+    braco(sx,sy,ex,ey,manga,pele,fr){
+      const dx=ex-sx,dyy=ey-sy,len=Math.hypot(dx,dyy);
+      if(len<.5)return;
+      const emX=Math.abs(dx)>=Math.abs(dyy),n=Math.round(Math.abs(emX?dx:dyy)),s=(emX?dx:dyy)<0?-1:1,m=Math.max(1,Math.round(n*(fr||.5)));
+      const antes=f.ehBraco;f.ehBraco=true;
+      for(let i=0;i<=n;i++){
+        const c=i<m?manga:pele,a=s>0?i:-i-1,t=Math.min(1,i/n);
+        if(emX)r(sx+a,Math.round(sy+dyy*t)-1,1,2,c);else r(Math.round(sx+dx*t)-1,sy+a,2,1,c);
+      }
+      f.ehBraco=antes;
+    },
+    sprite(){
+      const k=ops.join(';');let s=cache.get(k);
+      if(!s){s=gerar(ops);cache.set(k,s);if(cache.size>MAX)cache.delete(cache.keys().next().value);}
+      return s;
+    },
+    cola(g,x,y){
+      const s=f.sprite(),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
+      g.drawImage(s.cv,(x||0)+s.x0,(y||0)+s.y0);g.imageSmoothingEnabled=sm;
+    }};
+  return f;
+}
+window.PERSONAGEM={figura,limpar:()=>cache.clear(),tamanho:()=>cache.size};
+})();
 function skinLook(i,alt){
   const s=SKINS[(i>=0&&i<SKINS.length)?i:0];
   return {skin:s.skin,hair:s.hair,shirt:alt?s.alt:s.shirt,pants:s.pants,female:s.f,os:s.os,hs:s.hs,slv:s.slv,bow:s.bow,hat:s.hat,band:s.band,acc:s.acc,pack:s.pack,under:s.under,beard:s.beard,boot:s.boot,bag:false};
@@ -39,10 +117,10 @@ function remoteLook(rp){
   const lk=skinLook(rp.skin|0,!rp.isHost&&(rp.skin|0)===SKIN_SEL);lk.bag=!!rp.pk;return snowOutfit(lk,rp.skin|0);
 }
 function drawSkinPreview(cv,i){
-  const c=cv.getContext('2d'),o=skinLook(i,false);
+  const c=cv.getContext('2d'),o=skinLook(i,false),F=PERSONAGEM.figura();
   c.clearRect(0,0,cv.width,cv.height);
-  const Rr=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x+8,y+21,w,h);};
-  humanBody(Rr,o,Math.PI/2);
+  humanBody(F.r,o,Math.PI/2);
+  F.cola(c,8,21);
 }
 /* clareia (k>0) ou escurece (k<0) uma cor #rrggbb, com cache */
 const _shc={};
@@ -152,7 +230,7 @@ function humanBody(R,o,face){
   else{R(-4+lx1,-2+l1,3,5,pants);R(1+lx2,-2+l2,3,5,pants);}
   if(!o.sit){R(-4+lx1,1+l1,3,2,boot);R(1+lx2,1+l2,3,2,boot);}
   if(z&&kind===0&&S.os==='gown'){R(-4,-1+l1,3,1,'#e8e4d8');}                 // bandagem na perna do paciente
-  if(o.ub)ctx.translate(0,o.ub);   // balanco do corpo (tronco, cabeca e bracos; as pernas ficam): sobe ao passar a perna, desce ao respirar. So no jogo (o.ub vem de humanDraw)
+  if(o.ub){if(R.sobe)R.sobe(o.ub);else ctx.translate(0,o.ub);}   // balanco do corpo (tronco, cabeca e bracos; as pernas ficam): sobe ao passar a perna, desce ao respirar. So no jogo (o.ub vem de humanDraw)
   // mochila (de lado/frente aparece atrás; de costas cobre as costas)
   if(S.acc==='pack'&&!back){R(-5,-8,1,5,S.pack);R(4,-8,1,5,S.pack);}
   // mochila craftada/encontrada (P.pack): de lado fica atras do tronco, de frente so aparecem as bordas, de costas cobre as costas
@@ -461,7 +539,7 @@ function humanDraw(x,y,face,o){
   const legless=!!(o.gz&&o.gz.nl);                             // zumbi sem pernas, se arrastando (arquivo 40)
   if(depth&&(o.crawler||legless))depth*=.4;                    // quem rasteja fica mais por cima
   let scaleM=o.s||1,offsetY=0;
-  if(depth){offsetY=depth*9+Math.sin(T*5+x*.07)*.6*depth;}   // afunda até só a cabeça ficar para fora e balança na água
+  if(depth){offsetY=depth*9+Math.sin(T*5+x*.07)*.6*depth;if(!o.zombie)offsetY=Math.round(offsetY);}   // afunda até só a cabeça ficar para fora e balança na água
   if(scaleM!==1)ctx.scale(scaleM,scaleM);
   ctx.translate(0,offsetY);
   if(o.sit)ctx.translate(0,3);   // sentado: o quadril desce para o tronco
@@ -487,7 +565,9 @@ function humanDraw(x,y,face,o){
   }
   if(o.petT>0&&!o.zombie)o.ub=2;   // fazendo carinho: se abaixa
   if(!o.zombie&&!o.hold&&!(o.petT>0)&&fy<=-.7&&window.ARMAS&&ARMAS.carga(o.wpn))drawCarga(o.wpn,Math.round(fx*6),Math.round(fy*4)-5,face);
-  humanBody(R,o,bface);
+  /* jogador e aliados: corpo e bracos viram uma figura so, que ganha luz e contorno antes de ir para a tela (PERSONAGEM, acima). Zumbi desenha direto. */
+  const fig=o.zombie?null:PERSONAGEM.figura(),Q=fig?fig.r:R;
+  humanBody(Q,o,bface);
   let hx=Math.round(fx*6),hy=Math.round(fy*4)-5;
   let apoio=null;   // mao de apoio numa arma (desenhada de novo por cima do cabo)
   if(o.zombie){
@@ -524,13 +604,14 @@ function humanDraw(x,y,face,o){
     if(o.yeti){R(-6,-10,12,3,'#f4f8fb');R(-5,-15,10,3,'#f4f8fb');R(-4,-3,8,3,'#e6edf3');R(-2,-12,1,1,'#ff3030');R(1,-12,1,1,'#ff3030');R(-2,-10,1,2,'#fff');R(1,-10,1,2,'#fff');R(hx-3,hy+1,2,3,'#f4f8fb');R(hx+2,hy+1,2,3,'#f4f8fb');if(window.goreWounds)goreWounds(R,o,bface);}   // no Yeti os ferimentos vão por cima do pelo
     if(o.boss){R(hx-3,hy-3,7,2,'#ffe040');R(hx-3,hy-5,2,2,'#ffe040');R(hx+2,hy-5,2,2,'#ffe040');R(hx,hy-6,2,3,'#ffe040');}
   }else{
-    const pet=!!(o.petT>0);   // carinho: sem arma na mao, braco estendido para o bicho e a mao vai e volta
+    const pet=!!(o.petT>0);let faisca=null;   // carinho: sem arma na mao, braco estendido para o bicho e a mao vai e volta
     {
       const sl=(o.os==='tank'||o.os==='bare')?o.skin:o.shirt,sgn=bfx>=-.15?1:-1,sv=Math.abs(bfx)>.6;
       const gk=o.glove||o.skin;                                         // luvas: a mão usa a cor da luva
       const two=TWO_HAND[o.wpn]&&!o.hold&&!pet,ph=o.moving?Math.sin(o.anim):0,am=o.sprint?2.4:1.5;   // ph: fase da passada (o braco solto balanca ao contrario)
       const shR=sv?(fx>0?3:-3):4,shL=sv?shR:-4,sY=-8;                 // centros dos ombros
       const mS=sgn>0?shR:shL,oS=sgn>0?shL:shR;                        // ombro do braço principal / do outro
+      fig.ehBraco=true;   // daqui em diante so bracos e maos
       if(o.pose&&!pet){
         /* poses do arquivo 72: rest = maos nas coxas; type = maos no teclado ou nos controles; grip = segurando a barra; up = bracos para cima (corda do balanco, descida) */
         const ty=Math.floor(T*9)%2,wob=o.pose==='type'?1:0;
@@ -541,8 +622,8 @@ function humanDraw(x,y,face,o){
           return [sx+(sv?sgn*2:0),-14];
         };
         const a=tgt(oS,0),c=tgt(mS,1);
-        armLine(oS,sY,a[0],a[1],sl,gk,o.slv);R(a[0]-1,a[1]-1,2,2,gk);
-        armLine(mS,sY,c[0],c[1],sl,gk,o.slv);hx=c[0];hy=c[1];
+        fig.braco(oS,sY,a[0],a[1],sl,gk,o.slv);Q(a[0]-1,a[1]-1,2,2,gk);
+        fig.braco(mS,sY,c[0],c[1],sl,gk,o.slv);hx=c[0];hy=c[1];
       } else if(two){
         // duas mãos no cabo: a de trás no encaixe da arma, a da frente alguns pixels adiante, as duas seguem o balanço do golpe
         const sa=swingAngle(o,face);
@@ -553,8 +634,8 @@ function humanDraw(x,y,face,o){
           hx=Math.round(cx*5);hy=-6+Math.round(cy*3);
           ox=hx+Math.round(cx*4);oy=Math.max(-11,hy+Math.round(cy*3));
         }
-        armLine(oS,sY,ox,oy,sl,gk,o.slv);armLine(mS,sY,hx,hy,sl,gk,o.slv);
-        R(ox-1,oy-1,2,2,gk);
+        fig.braco(oS,sY,ox,oy,sl,gk,o.slv);fig.braco(mS,sY,hx,hy,sl,gk,o.slv);
+        Q(ox-1,oy-1,2,2,gk);
       } else {
         // uma mão só (punhos, pistola, item): braço principal em direção à mira, o outro solto ao lado, balançando ao andar
         hx=Math.round(fx*(o.female?4:5))+(sv?mS:mS+sgn);hy=-6+Math.round(fy*(o.female?2:3));
@@ -565,21 +646,24 @@ function humanDraw(x,y,face,o){
           const pS=o.ph?oS:mS,gS=o.ph?mS:oS;
           const px=Math.round(pS+fx*(5+ext*4))+(sv?0:(o.ph?-sgn:sgn)),py=-6+Math.round(fy*(3+ext*3));
           const gx=gS+Math.round(fx*3),gy=-6+Math.round(fy*2);
-          armLine(gS,sY,gx,gy,sl,gk,o.slv);R(gx-1,gy-1,2,2,gk);
-          armLine(pS,sY,px,py,sl,gk,o.slv);
+          fig.braco(gS,sY,gx,gy,sl,gk,o.slv);Q(gx-1,gy-1,2,2,gk);
+          fig.braco(pS,sY,px,py,sl,gk,o.slv);
           hx=px;hy=py;
-          if(ext>.85){R(hx-2,hy-2,4,4,o.skin);R(hx-1,hy-1,2,2,Sh(o.skin,-.15)); // impacto
-            const ix=Math.round(hx+fx*4),iy=Math.round(hy+fy*3);R(ix-3,iy-1,1,1,'#fff');R(ix+2,iy-2,1,1,'#fff');R(ix,iy-3,1,1,'#ffe27a');R(ix+1,iy+2,1,1,'#ffe27a');}
+          if(ext>.85){Q(hx-2,hy-2,4,4,o.skin);Q(hx-1,hy-1,2,2,Sh(o.skin,-.15)); // impacto
+            const ix=Math.round(hx+fx*4),iy=Math.round(hy+fy*3);faisca=[ix,iy];}
         }else{
         let sx2=oS,sy2=-3;
         if(o.moving){if(sv){sx2=oS+sgn*Math.round(-ph*am);sy2=-3-(ph<-.3?1:0);}else sy2=-3+Math.round(ph*am);}   // de lado balanca para frente e para tras; de frente e de costas sobe e desce
-        armLine(oS,sY,sx2,sy2,sl,gk,o.slv);R(sx2-1,sy2-1,2,2,gk);
+        fig.braco(oS,sY,sx2,sy2,sl,gk,o.slv);Q(sx2-1,sy2-1,2,2,gk);
         if(o.moving&&!o.hold&&o.wpn==='fists'){if(sv)hx+=sgn*Math.round(ph*(o.sprint?1.6:1));else hy+=Math.round(-ph*(o.sprint?1.6:1));}   // sem arma: o braco da guarda tambem balanca (ao contrario do solto)
-        armLine(mS,sY,hx,hy,sl,gk,o.slv);
+        fig.braco(mS,sY,hx,hy,sl,gk,o.slv);
         }
       }
     }
-    R(hx-1,hy-1,2,2,o.glove||o.skin);
+    fig.ehBraco=true;Q(hx-1,hy-1,2,2,o.glove||o.skin);
+    fig.cola(ctx);
+    if(o.ub)ctx.translate(0,o.ub);   // arma, item e clarao acompanham o balanco do tronco
+    if(faisca){const[ix,iy]=faisca;R(ix-3,iy-1,1,1,'#fff');R(ix+2,iy-2,1,1,'#fff');R(ix,iy-3,1,1,'#ffe27a');R(ix+1,iy+2,1,1,'#ffe27a');}
     const a0=swingAngle(o,face),arma=!!(window.ARMAS&&ARMAS.tem(o.wpn));
     const a=arma?ARMAS.ang(a0):a0;   // arma pronta: a direcao e a do desenho (8)
     const wx=Math.cos(a),wy=Math.sin(a);
@@ -1550,9 +1634,11 @@ function sleepSkipApply(nT){
 }
 function drawSleeper(x,y,sl,look){
   const hx=Math.round(x+sl.hx),hy=Math.round(y+sl.hy);
-  R(hx-3,hy-3,6,6,look.skin);R(hx-3,hy-3,6,2,look.hair);R(hx-2,hy+1,4,1,'rgba(30,20,20,.45)');
-  if(sl.s==='t')R(hx-4,hy+3,8,3,look.shirt);else if(sl.s==='b')R(hx-4,hy-6,8,3,look.shirt);
-  else if(sl.s==='l')R(hx+3,hy-4,3,8,look.shirt);else R(hx-6,hy-4,3,8,look.shirt);
+  const F=PERSONAGEM.figura(),Q=F.r;   // mesma luz e contorno do personagem de pe (PERSONAGEM, acima)
+  Q(-3,-3,6,6,look.skin);Q(-3,-3,6,2,look.hair);Q(-2,1,4,1,'rgba(30,20,20,.45)');
+  if(sl.s==='t')Q(-4,3,8,3,look.shirt);else if(sl.s==='b')Q(-4,-6,8,3,look.shirt);
+  else if(sl.s==='l')Q(3,-4,3,8,look.shirt);else Q(-6,-4,3,8,look.shirt);
+  F.cola(ctx,hx,hy);
   ctx.save();ctx.font='bold 7px "Courier New",monospace';ctx.textAlign='center';
   for(let i=0;i<3;i++){const ph=(T*.7+i*.33)%1;ctx.globalAlpha=Math.sin(ph*3.14)*.9;ctx.fillStyle='#e8e0cc';ctx.fillText('z',hx+6+ph*7,hy-5-ph*14);}
   ctx.restore();
