@@ -14,7 +14,7 @@ const shade=(c,k)=>'#'+[1,3,5].map(i=>{const v=parseInt(c.substr(i,2),16);return
 function civicPlan(blocks,crash){
   const lr=mkRng(hsh(Math.round(crash.cx),Math.round(crash.cy),5)*.999+hsh(blocks[0].bw,blocks[0].bh,9)*.0009);
   const picked=[],n={church:0,police:0};
-  const fits=(b,t)=>{const s=CIVIC_SIZE[t];if(b.civic||!s.zones.includes(b.zone))return false;const r=cityLotRoom(b);
+  const fits=(b,t)=>{const s=CIVIC_SIZE[t];if(b.civic||!s.zones.includes(b.zone)||(window.bairroAceita&&!bairroAceita(b,t)))return false;const r=cityLotRoom(b);
     return r.avail>=s.minW&&r.rem>=s.minH&&(t!=='police'||Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>640);};   // delegacia longe do ponto de partida
   for(let i=0;i<CIVIC_N.church+CIVIC_N.police;i++){
     const t=(i%2===0&&n.police<CIVIC_N.police)||n.church>=CIVIC_N.church?'police':'church';

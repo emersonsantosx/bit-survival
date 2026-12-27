@@ -27,7 +27,7 @@ Object.assign(FLOOT,{
 /* ---------- onde ficam ---------- */
 function hospitalPlan(blocks,crash){
   const lr=mkRng(hsh(Math.round(crash.cx),Math.round(crash.cy),97)*.999);
-  const cand=blocks.filter(b=>!b.civic&&(b.zone==='res'||b.zone==='com')&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>640);
+  const cand=blocks.filter(b=>(!window.bairroAceita||bairroAceita(b,'hospital'))&&!b.civic&&(b.zone==='res'||b.zone==='com')&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>640);
   const picked=[];
   for(let i=0;i<HOSP_N;i++){
     let best=null,bs=-1;
