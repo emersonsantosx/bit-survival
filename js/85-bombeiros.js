@@ -31,7 +31,7 @@ Object.assign(FLOOT,{
 /* ---------- onde ficam ---------- */
 function firePlan(blocks,crash){
   const lr=mkRng(hsh(Math.round(crash.cx),Math.round(crash.cy),111)*.999);
-  const cand=blocks.filter(b=>!b.civic&&!b.hospital&&(b.zone==='res'||b.zone==='com'||b.zone==='ind')&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>520);
+  const cand=blocks.filter(b=>(!window.bairroAceita||bairroAceita(b,'firehouse'))&&!b.civic&&!b.hospital&&(b.zone==='res'||b.zone==='com'||b.zone==='ind')&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>520);
   const picked=[];
   for(let i=0;i<FIRE_N;i++){
     let best=null,bs=-1;

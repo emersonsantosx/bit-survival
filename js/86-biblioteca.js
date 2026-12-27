@@ -34,7 +34,7 @@ Object.assign(FLOOT,{
 /* ---------- onde ficam ---------- */
 function libraryPlan(blocks,crash){
   const lr=mkRng(hsh(Math.round(crash.cx),Math.round(crash.cy),131)*.999);
-  const cand=blocks.filter(b=>!b.civic&&!b.hospital&&!b.firehouse&&!b.school&&!b.market&&(b.zone==='res'||b.zone==='com')&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>450);
+  const cand=blocks.filter(b=>(!window.bairroAceita||bairroAceita(b,'library'))&&!b.civic&&!b.hospital&&!b.firehouse&&!b.school&&!b.market&&(b.zone==='res'||b.zone==='com')&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>450);
   const far=blocks.filter(b=>b.school),picked=[];                        // longe das escolas: os livros se espalham pelo mapa
   for(let i=0;i<LIB_N;i++){
     let best=null,bs=-1;

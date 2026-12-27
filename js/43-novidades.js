@@ -7,6 +7,7 @@
    A tela abre sozinha no menu uma vez a cada versao nova e reabre pelo botao da versao no canto do menu. */
 (function(){
 const NOTAS=[
+ {v:'1.58.0',data:'27/12/2026',titulo:'Melhorias e correções',melhor:['Melhorias na cidade.'],corr:['Correções de problemas conhecidos.']},
  {v:'1.57.4',data:'26/12/2026',titulo:'Ajustes e melhorias',melhor:['Ajustes e melhorias no jogo.']},
  {v:'1.57.3',data:'26/12/2026',titulo:'Ajustes e melhorias',melhor:['Ajustes e melhorias no jogo.']},
  {v:'1.57.2',data:'26/12/2026',titulo:'Ajustes e melhorias',melhor:['Ajustes e melhorias no jogo.']},

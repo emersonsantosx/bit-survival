@@ -62,8 +62,9 @@ function cityPickType(zone){
    10 = desenho 9 + hospitais grandes com ambulancia na frente (js/84), um quarteirao inteiro para cada um.
    11 = desenho 10 + quarteis de bombeiros com patio de viaturas na frente (js/85).
    12 = desenho 11 + bibliotecas com jardim de leitura (js/86).
+   13 = desenho 12 + bairros com transicao suave (js/89): centro, faixa mista, residencial, casas na borda, industria, base militar e orla.
    Mudar o desenho de novo = aumentar CITY_LAYOUT e conferir o save antigo. */
-const CITY_LAYOUT=12;
+const CITY_LAYOUT=13;
 let cityLayout=CITY_LAYOUT, cityBlocks=[];
 window.CITY_LAYOUT=CITY_LAYOUT;
 window.cityLayoutSet=n=>{cityLayout=n>=1&&n<=CITY_LAYOUT?n|0:CITY_LAYOUT;};
@@ -77,7 +78,7 @@ function cityMargins(zone){
   return {side:res?40:14, top:res?26:14, front:res?72:(cityLayout>=4&&zone==='com'?46:28)};
 }
 function cityLotRoom(b){const m=cityMargins(b.zone);return {avail:b.bw-2*m.side,rem:b.bh-m.top-m.front};}   // largura e altura livres para um predio
-function cityFillBlock(bx,by,bw,bh,zone,civic){
+function cityFillBlock(bx,by,bw,bh,zone,civic,bairro){   // bairro: o quarteirao, no desenho 13 (js/89)
   if(cityLayout===1)return cityFillBlockOld(bx,by,bw,bh,zone);
   const res=zone==='res';
   const GAPX=res?70:34, LANE=res?60:40;                       // vao minimo entre predios da fileira e entre fileiras
@@ -92,10 +93,10 @@ function cityFillBlock(bx,by,bw,bh,zone,civic){
       items.push({type:civic,w:Math.min(s.w,avail),h:Math.min(s.h,rem),vago:false,fixo:true}); used=items[0].w;
     }
     for(let g=0;g<8;g++){
-      const type=cityPickType(zone), sz=bldSize(type);
+      const type=bairro?bairroPickType(bairro):cityPickType(zone), sz=bldSize(type);
       let w=sz[0]; const h=Math.min(sz[1],rem);
       const room=avail-used-(items.length?GAPX:0);
-      if(w>room){ if(room>=Math.max(48,w*.75))w=room; else break; }
+      if(w>room){ if(room>=Math.max(48,w*.75))w=room; else if(bairro&&!items.length&&!rows.length)continue; else break; }   // desenho 13: tipo largo demais nao deixa a quadra vazia, sorteia outro
       if(w<48||h<(rows.length?90:44))break;
       items.push({type,w,h,vago:_rng()<(res?.08:.1)}); used+=w+(items.length>1?GAPX:0);
     }
@@ -224,9 +225,13 @@ function genCity(){
   const crash=pick(inner.length?inner:blocks);
   crash.zone='crash'; cityCrash={x:crash.cx,y:crash.cy,bx:crash.bx,by:crash.by,bw:crash.bw,bh:crash.bh};
   // bases militares longe do ponto de partida
-  const far=shuffle(blocks.filter(b=>b!==crash&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>800));
-  for(let k=0;k<Math.min(Math.round(3*WAREA*.6),far.length);k++) far[k].zone='mil';
-  for(const b of blocks){
+  if(cityLayout<13){
+    const far=shuffle(blocks.filter(b=>b!==crash&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>800));
+    for(let k=0;k<Math.min(Math.round(3*WAREA*.6),far.length);k++) far[k].zone='mil';
+  }
+  const bairros=cityLayout>=13&&window.bairrosPlan;                       // desenho 13: a cidade tem forma (js/89)
+  if(bairros)bairrosPlan(blocks,crash);
+  else for(const b of blocks){
     if(b.zone!=='res') continue;
     const r=_rng(), d=Math.hypot(b.cx-WW/2,b.cy-WH/2)/(2400*WSC);
     if(r<.11) b.zone='park';
@@ -241,6 +246,7 @@ function genCity(){
   if(cityLayout>=8&&window.schoolPlan)schoolPlan(blocks,crash);   // quais quarteiroes viram escola (js/82)
   if(cityLayout>=9&&window.marketPlan)marketPlan(blocks,crash);   // quais quarteiroes viram mercado (js/83)
   if(cityLayout>=12&&window.libraryPlan)libraryPlan(blocks,crash);   // quais quarteiroes viram biblioteca (js/86), por ultimo
+  if(cityLayout>=13&&window.schoolSobra)schoolSobra(blocks,crash);   // completa as escolas quando faltam quadras largas (js/82)
   const praca=cityLayout>=5&&window.plazaBuild;                  // pracas variadas (js/62); antes: so a cruz
   cityGardens=[];
   for(const b of blocks)if(b.zone==='crash'||b.zone==='park'||b.zone==='empty')cityGardens.push({x:b.bx+8,y:b.by+8,w:b.bw-16,h:b.bh-16});
@@ -255,7 +261,7 @@ function genCity(){
     else if(b.library){b.lots=[];libraryBlock(b);}
     else {
       const n0=blds.length;
-      b.lots=cityFillBlock(b.bx,b.by,b.bw,b.bh,b.zone,b.civic)||[]; if(b.zone==='ind') cityRubble(b,rint(1,3));
+      b.lots=cityFillBlock(b.bx,b.by,b.bw,b.bh,b.zone,b.civic,b.bairro?b:null)||[]; if(b.zone==='ind') cityRubble(b,rint(1,3));
       for(const h of blds.slice(n0)){
         const fenced=cityHouseFence(h,b);
         if(cityLayout>=3&&!fenced&&b.zone==='res'&&h.type==='house'&&window.cityFrontLawn)cityFrontLawn(h,b);   // casa sem cerca ganha gramado e caminho na frente (js/52)

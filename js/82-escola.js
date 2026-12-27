@@ -4,7 +4,7 @@
    Interior: schoolTheme roda DEPOIS que o mundo inteiro nasceu (como igrejas e delegacias), so com gerador proprio: nao consome o _rng.
    Planta: duas salas de aula nos fundos; na frente o corredor de entrada e a biblioteca. Os livros de habilidade so existem aqui. */
 (function(){
-const SCHOOL_N=6, NEED={w:304,h:236};
+const SCHOOL_N=6, NEED={w:304,h:236}, ESTREITA=250;   // ESTREITA: quadra mais estreita da cidade; o predio (172 a 196 px) ainda cabe com folga
 const BOOKS=['book_coleta','book_combate','book_oficio','book_exploracao'];
 const BOOK_XP=40;
 const hsh=(x,y,k)=>(((x*73856093)^(y*19349663)^((k||0)*83492791))>>>0)%1000/1000;
@@ -51,11 +51,11 @@ Object.assign(FLOOT,{
 });
 
 /* ---------- onde ficam ---------- */
-function schoolPlan(blocks,crash){
+function schoolPlan(blocks,crash,minW){
   const lr=mkRng(hsh(Math.round(crash.cx),Math.round(crash.cy),71)*.999);
-  const cand=blocks.filter(b=>!b.civic&&!b.hospital&&!b.firehouse&&(b.zone==='res'||b.zone==='com')&&b.bw>=NEED.w&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>500);
-  const picked=[];
-  for(let i=0;i<SCHOOL_N;i++){
+  const cand=blocks.filter(b=>(!window.bairroAceita||bairroAceita(b,'school'))&&!b.civic&&!b.hospital&&!b.firehouse&&!b.market&&!b.library&&(b.zone==='res'||b.zone==='com')&&b.bw>=(minW||NEED.w)&&b.bh>=NEED.h&&Math.hypot(b.cx-crash.cx,b.cy-crash.cy)>500);
+  const picked=blocks.filter(b=>b.school);
+  while(picked.length<SCHOOL_N){
     let best=null,bs=-1;
     for(const b of cand){
       if(b.school)continue;
@@ -66,6 +66,9 @@ function schoolPlan(blocks,crash){
     best.school=1;picked.push(best);
   }
 }
+/* desenho 13: ha cidades em que quase nenhuma quadra tem a largura de sempre. Roda depois de todos os outros predios especiais
+   (mercado e biblioteca ficam onde ficariam) e completa as escolas que faltarem em quadras mais estreitas */
+function schoolSobra(blocks,crash){schoolPlan(blocks,crash,ESTREITA);}
 
 /* ---------- o quarteirao: predio e entrada ---------- */
 function schoolBlock(b){
@@ -211,5 +214,5 @@ function schoolRoofTop(b){
   ctx.globalAlpha=a;
 }
 
-Object.assign(window,{schoolPlan,schoolBlock,schoolTheme,bookRead,schoolFacade,schoolRoofTop,SCHOOL_N,BOOK_XP});
+Object.assign(window,{schoolPlan,schoolSobra,schoolBlock,schoolTheme,bookRead,schoolFacade,schoolRoofTop,SCHOOL_N,BOOK_XP});
 })();
