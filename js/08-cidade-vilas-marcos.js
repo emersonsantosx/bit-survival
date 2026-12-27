@@ -246,6 +246,7 @@ function genCity(){
   if(cityLayout>=8&&window.schoolPlan)schoolPlan(blocks,crash);   // quais quarteiroes viram escola (js/82)
   if(cityLayout>=9&&window.marketPlan)marketPlan(blocks,crash);   // quais quarteiroes viram mercado (js/83)
   if(cityLayout>=12&&window.libraryPlan)libraryPlan(blocks,crash);   // quais quarteiroes viram biblioteca (js/86), por ultimo
+  if(cityLayout>=13&&window.schoolSobra)schoolSobra(blocks,crash);   // completa as escolas quando faltam quadras largas (js/82)
   const praca=cityLayout>=5&&window.plazaBuild;                  // pracas variadas (js/62); antes: so a cruz
   cityGardens=[];
   for(const b of blocks)if(b.zone==='crash'||b.zone==='park'||b.zone==='empty')cityGardens.push({x:b.bx+8,y:b.by+8,w:b.bw-16,h:b.bh-16});

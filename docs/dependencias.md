@@ -295,6 +295,6 @@ Gerado por `node tools/dependencias.js`. So leitura: nada do jogo e alterado.
 ## Possivelmente mortas (revisar antes de apagar: podem ser chamadas por onclick no HTML ou pelos testes)
 
 - `updateCreatureVoices` (funcao, 02-audio:470)
-- `drawAurora` (funcao, 08-cidade-vilas-marcos:736)
+- `drawAurora` (funcao, 08-cidade-vilas-marcos:737)
 - `vozAberto` (const, 59-voz:46)
 - `vozFaixa` (const, 59-voz:47)

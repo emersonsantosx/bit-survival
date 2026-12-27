@@ -22,7 +22,8 @@ const D12 = [1096055420, 2316699332, 4163126482, 444229341];   // digitais do de
     for (const sd of [1, 3, 8, 22]) {
       worldSeed = sd; cityLayoutSet(12); genWorld(sd); velho.push(hash()); const esp12 = contar();
       worldSeed = sd; cityLayoutSet(CITY_LAYOUT); genWorld(sd); S.mundos++;
-      if (contar() !== esp12) S.especiaisDiferentes.push(sd + ' [' + esp12 + '] [' + contar() + ']');
+      const semEscola = t => t.replace(/school:\d+ /, '');
+      if (semEscola(contar()) !== semEscola(esp12)) S.especiaisDiferentes.push(sd + ' [' + esp12 + '] [' + contar() + ']');
       const B = cityBlocks, at = {}; for (const q of B) at[q.i + ',' + q.j] = q;
       const urb = z => z === 'res' || z === 'com' || z === 'ind' || z === 'mil';
       for (const q of B) for (const o of [at[(q.i + 1) + ',' + q.j], at[q.i + ',' + (q.j + 1)]]) {
@@ -47,6 +48,7 @@ const D12 = [1096055420, 2316699332, 4163126482, 444229341];   // digitais do de
       const oeste = ind.filter(q => q.i < nx / 2).length; S.industriaUmLado.push(ind.length ? Math.max(oeste, ind.length - oeste) / ind.length : 0);
       S.orlaFora += B.filter(q => q.bairro === 'orla' && q.j < ny - 2).length + B.filter(q => q.j === ny - 1 && q.bairro !== 'orla' && q.zone !== 'crash').length;
     }
+    S.escolas = [1, 3, 8, 22, 41].map(sd => { worldSeed = sd; cityLayoutSet(CITY_LAYOUT); genWorld(sd); return blds.filter(q => q.type === 'school').length; });
     worldSeed = 8; cityLayoutSet(CITY_LAYOUT); genWorld(8); const a = hash(); genWorld(8);
     S.igual = a === hash();
     newGame(); saveGame(); S.marca = JSON.parse(localStorage.getItem(slotKey(1))).cl;
@@ -66,7 +68,8 @@ const D12 = [1096055420, 2316699332, 4163126482, 444229341];   // digitais do de
   ok(S.baseTam.every(n => n >= 5) && S.baseSolta === 0, 'base militar num bloco so (' + S.baseTam.join(',') + ' quarteiroes, ' + S.baseSolta + ' soltos)');
   ok(S.industriaUmLado.every(v => v >= .9), 'industria de um lado so da cidade (' + S.industriaUmLado.map(v => Math.round(v * 100) + '%').join(' ') + ')');
   ok(S.tot.orla > 0 && S.orlaFora === 0, 'orla na fileira junto ao mar (' + S.orlaFora + ' fora do lugar)');
-  ok(!S.especiaisDiferentes.length, 'mesma quantidade de igreja, delegacia, escola, mercado, hospital, bombeiros e biblioteca do desenho 12 ' + S.especiaisDiferentes.join(' | '));
+  ok(!S.especiaisDiferentes.length, 'mesma quantidade de igreja, delegacia, mercado, hospital, bombeiros e biblioteca do desenho 12 ' + S.especiaisDiferentes.join(' | '));
+  ok(S.escolas.every(n => n === 6), 'toda cidade tem 6 escolas, mesmo sem quadras largas (semente 41): ' + S.escolas.join(','));
   ok(S.tot.centro > 0 && S.especialFora === 0, 'predio especial so em bairro que faz sentido (' + S.especialFora + ' fora)');
   ok(S.quadraSemPredio === 0, 'nenhuma quadra de predio ficou vazia (' + S.quadraSemPredio + ')');
   ok(JSON.stringify(r.velho) === JSON.stringify(D12), 'desenho 12 (mundos ja criados) continua identico: ' + JSON.stringify(r.velho));
