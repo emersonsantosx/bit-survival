@@ -410,6 +410,8 @@ function spgSync(){
   for(;g.nd<decorations.length;g.nd++)if(decorations[g.nd].solid)put(decorations[g.nd]);
   return g.m;
 }
+/* objeto que mudou de lugar (js/88): entra tambem na celula nova, sem refazer a grade */
+function spgMoved(o){if(!SPG)return;const k=(Math.floor(o.x/SPG_C)+8)*4096+Math.floor(o.y/SPG_C)+8;let a=SPG.m.get(k);if(!a){a=[];SPG.m.set(k,a);}a.push(o);}
 function solidPoint(x,y,m){
   if(window.towerArea&&towerArea(x,y,m))return true;   // nada nasce nem se coloca no posto de vigia
   for(const b of blds){if(x>b.x-m&&x<b.x+b.w+m&&y>b.y-m&&y<b.y+b.h+m)return true;}
