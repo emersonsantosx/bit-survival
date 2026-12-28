@@ -413,6 +413,7 @@ function spgSync(){
 /* objeto que mudou de lugar (js/88): entra tambem na celula nova, sem refazer a grade */
 function spgMoved(o){if(!SPG)return;const k=(Math.floor(o.x/SPG_C)+8)*4096+Math.floor(o.y/SPG_C)+8;let a=SPG.m.get(k);if(!a){a=[];SPG.m.set(k,a);}a.push(o);}
 function solidPoint(x,y,m){
+  if(window.radioSolid&&radioSolid(x,y,m))return true;
   if(window.towerArea&&towerArea(x,y,m))return true;   // nada nasce nem se coloca no posto de vigia
   for(const b of blds){if(x>b.x-m&&x<b.x+b.w+m&&y>b.y-m&&y<b.y+b.h+m)return true;}
   {
@@ -537,6 +538,7 @@ function pushOut(e,r){
   }
   if(FIELD&&FIELD.fence)for(const w of FIELD.fence)pushRect(e,r,w);
   fenceHit(e,r);
+  if(window.radioPush)radioPush(e,r);   // alambrado, mastro e objetos da torre de radio (js/90)
   if(ORLA)orlaHit(e,r);
   for(let i=0;i<blds.length;i++){      // portas fechadas e móveis (só do prédio onde a pessoa está)
     const b=blds[i];
@@ -669,6 +671,7 @@ function vehicleOverlap(v){
     if(obbHitsRect(cx,cy,c,s,L,W,o.x-o._hx+2,o.y-o._hy+2,o.x+o._hx-2,o.y+o._hy-2))cnt++;
   }
   if(plane&&obbHitsRect(cx,cy,c,s,L,W,plane.x-35,plane.y-16,plane.x+35,plane.y+16))cnt++;
+  if(window.radioHitVehicle)cnt+=radioHitVehicle(cx,cy,c,s,L,W);
   if(window.towerHitVehicle)cnt+=towerHitVehicle(cx,cy,c,s,L,W);
   if(window.wallsHitVehicle)cnt+=wallsHitVehicle(cx,cy,c,s,L,W,R);   // parede e porta fechada do jogador: carro nao atravessa
   return cnt;

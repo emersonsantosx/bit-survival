@@ -69,6 +69,7 @@ const ARCH={
     hospital:{shape:['flat'],tex:['gravel'],roof:['#aab4ba','#b4bec4'],mat:['concrete'],wall:['#e8ecee'],win:['plain'],porch:['steps'],ext:[]},
     firehouse:{shape:['flat'],tex:['gravel'],roof:['#7e4a44','#86524a'],mat:['brick'],wall:['#a84430'],win:['plain'],porch:['steps'],ext:[]},
     school:{shape:['hip','gableH'],tex:['shingle'],roof:['#a04a36','#98503a','#8a4434'],mat:['stucco'],wall:['#e8c878','#e0bc6a','#dcc88e'],win:['plain'],porch:['steps'],ext:[]},
+    radio:{shape:['flat'],tex:['gravel'],roof:['#4a5058'],mat:['concrete'],wall:['#b4babe'],win:['plain'],porch:['steps'],ext:[]},
     library:{shape:['hip'],tex:['slate'],roof:['#4f6f66','#587a6e'],mat:['stucco'],wall:['#d9d2c0'],win:['plain'],porch:['steps'],ext:[]},
     police:{shape:['flat'],tex:['gravel'],roof:['#3a4a66','#42526e'],mat:['concrete'],wall:['#c8ccd2','#b0b8c4','#9aa8b8'],win:['plain'],porch:['steps'],ext:[['antenna',1],['ac',.8],['vent',.5]]}
   }
@@ -322,6 +323,7 @@ function bldFH(b){
   else if(t==='market')h=30;                                  // letreiro MERCADO acima das vitrines
   else if(t==='hospital')h=40;                                // dois andares com o letreiro HOSPITAL
   else if(t==='firehouse')h=40;                               // portoes altos e o letreiro BOMBEIROS
+  else if(t==='radio')h=30;                                   // letreiro RADIO
   else if(t==='library')h=38;                                 // colunas e o letreiro BIBLIOTECA
   else if(t==='school')h=23+Math.round(j*3);                  // 23 a 26 (cabe a placa acima da porta)
   else if(t==='warehouse'||t==='barn')h=18+Math.round(j*6);   // 18 a 24
@@ -614,9 +616,10 @@ function bldFacadeBuild(b,night){
   if(tp==='market'&&window.marketFacade)marketFacade(b,q,night);   // fachada do mercado (js/83)
   if(tp==='hospital'&&window.hospitalFacade)hospitalFacade(b,q,night);   // fachada do hospital (js/84)
   if(tp==='firehouse'&&window.fireFacade)fireFacade(b,q,night);   // fachada do quartel (js/85)
+  if(tp==='radio'&&window.radioFacade)radioFacade(b,q,night);   // fachada da emissora (js/90)
   if(tp==='library'&&window.libraryFacade)libraryFacade(b,q,night);   // fachada da biblioteca (js/86)
   b._fcd=cv;b._fcN=night;
-  b._fup=tp==='market'&&window.marketUpper?marketUpper(b,night):tp==='hospital'&&window.hospitalUpper?hospitalUpper(b,night):tp==='firehouse'&&window.fireUpper?fireUpper(b,night):tp==='library'&&window.libraryUpper?libraryUpper(b,night):bldUpperBuild(b,night,L);
+  b._fup=tp==='radio'&&window.radioUpper?radioUpper(b,night):tp==='market'&&window.marketUpper?marketUpper(b,night):tp==='hospital'&&window.hospitalUpper?hospitalUpper(b,night):tp==='firehouse'&&window.fireUpper?fireUpper(b,night):tp==='library'&&window.libraryUpper?libraryUpper(b,night):bldUpperBuild(b,night,L);
 }
 function drawFacade(b){
   const nt=dark>.4?1:0;
@@ -1248,6 +1251,7 @@ function drawLighting(sx,sy){
       if(qx<-qr||qy<-qr||qx>W+qr||qy>H+qr)continue;
       punch(qx,qy,qr,.85);
     }
+    if(window.radioLight)radioLight(punch,sp,Z,W,H);   // luz do topo da torre de radio
     if(dark>.15){
       for(const v of vehicles){
         if(v.destroyed)continue;
@@ -1310,6 +1314,7 @@ function drawLighting(sx,sy){
       ctx.globalAlpha=Math.min(1,dark*1.1)*(Math.sin(T*23+sg.ph)>.93?.5:.95);
       ctx.drawImage(SIGN_SP[sg.ci],qx-qr,qy-qr,2*qr,2*qr);
     }
+    if(window.radioGlow)radioGlow(sp,Z,dark,W,H);
     ctx.globalAlpha=Math.min(1,dark*1.1)*GL;
     ctx.globalAlpha=1;
     // lanterna: brilho do feixe
@@ -1649,7 +1654,8 @@ function render(){
     if(window.plazaDraw)plazaDraw(vx0,vy0,vx1,vy1);
     for(const q of cityPaint){   // piso pintado: vagas das lojas e patio das industrias (js/52)
       if(q.x>vx1||q.x+q.w<vx0||q.y>vy1||q.y+q.h<vy0)continue;
-      if(q.k==='bay'){
+      if(q.k==='radio'){if(window.radioGround)radioGround(q);}
+      else if(q.k==='bay'){
         R(q.x,q.y,q.w,q.h,'rgba(30,32,38,.38)');   // asfalto das vagas
         for(let xx=q.x;xx<=q.x+q.w;xx+=q.step)R(xx,q.y,2,q.h,'rgba(228,228,214,.78)');   // divisorias das vagas
         R(q.x,q.y,q.w+2,1,'rgba(228,228,214,.5)');
@@ -1794,6 +1800,7 @@ function render(){
   drawGreenhouses(vx0,vx1,vy0,vy1);drawPlots(vx0,vx1,vy0,vy1);drawFloors(vx0,vx1,vy0,vy1);if(window.drawBloodDrops)drawBloodDrops(vx0,vx1,vy0,vy1,true);if(window.goreDrawGround)goreDrawGround(vx0,vx1,vy0,vy1,true);drawBeds(vx0,vx1,vy0,vy1);
   const fv=fencesInView(vx0,vx1,vy0,vy1);drawFenceShadows(fv);drawRoofShadows(vx0,vx1,vy0,vy1);   // sombras de cerca, parede e telhado: no chao, antes de tudo que fica de pe
   if(window.drawTowerShadow)drawTowerShadow(vx0,vx1,vy0,vy1);
+  if(window.radioShadows)radioShadows(vx0,vx1,vy0,vy1);
   drawPlantShadows(vx0,vx1,vy0,vy1);drawCornShadows(vx0,vx1,vy0,vy1);   // sombras das culturas e do milharal (pes, cerca e fardos)
   for(const it of items){
     if(it.x<vx0||it.x>vx1||it.y<vy0||it.y>vy1||itemIndoor(it))continue;
@@ -1846,10 +1853,11 @@ function render(){
   for(const v of vehView)list.push({y:v.y,k:25,o:v});
   if(planeView)list.push({y:plane.y+8,k:26,o:plane});
   for(const g of ghList())if(g.x+48>vx0&&g.x<vx1&&g.y+48>vy0-10&&g.y<vy1+30)list.push({y:g.y,k:27,o:g});   // vidro do fundo da estufa: atras de quem esta dentro
+  if(window.radioList)radioList(list,vx0,vx1,vy0,vy1);   // alambrado, mastro e objetos da torre de radio (js/90)
   list.sort((a,b)=>a.y-b.y);
   for(const e of list){
     if(e.k===0){drawTree(e.o);fruitOver(e.o);}
-    else if(e.k===20){drawBldTop(e.o);bldTopFx(e.o);if(window.civicRoofTop)civicRoofTop(e.o);if(window.schoolRoofTop)schoolRoofTop(e.o);if(window.hospitalRoofTop)hospitalRoofTop(e.o);if(window.fireRoofTop)fireRoofTop(e.o);if(window.libraryRoofTop)libraryRoofTop(e.o);treesOverRoof(e.o,list);}
+    else if(e.k===20){drawBldTop(e.o);bldTopFx(e.o);if(window.civicRoofTop)civicRoofTop(e.o);if(window.schoolRoofTop)schoolRoofTop(e.o);if(window.hospitalRoofTop)hospitalRoofTop(e.o);if(window.fireRoofTop)fireRoofTop(e.o);if(window.libraryRoofTop)libraryRoofTop(e.o);if(window.radioRoofTop)radioRoofTop(e.o);treesOverRoof(e.o,list);}
     else if(e.k===3)drawRock(e.o);
     else if(e.k===25){
       const v=e.o;drawVehicleBody(v);
@@ -1866,6 +1874,7 @@ function render(){
     else if(e.k===9)drawTent(e.o);
     else if(e.k===17)drawStash(e.o);
     else if(e.k===28)drawDef(e.o);
+    else if(e.k===29)e.o.draw();
     else if(e.k===18)drawWell(e.o);
     else if(e.k===19)drawLog(e.o);
     else if(e.k===21)drawTowerLegs();else if(e.k===22)drawTowerStairs();

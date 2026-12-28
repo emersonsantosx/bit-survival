@@ -64,7 +64,7 @@ function cityPickType(zone){
    12 = desenho 11 + bibliotecas com jardim de leitura (js/86).
    13 = desenho 12 + bairros com transicao suave (js/89): centro, faixa mista, residencial, casas na borda, industria, base militar e orla.
    Mudar o desenho de novo = aumentar CITY_LAYOUT e conferir o save antigo. */
-const CITY_LAYOUT=13;
+const CITY_LAYOUT=14;
 let cityLayout=CITY_LAYOUT, cityBlocks=[];
 window.CITY_LAYOUT=CITY_LAYOUT;
 window.cityLayoutSet=n=>{cityLayout=n>=1&&n<=CITY_LAYOUT?n|0:CITY_LAYOUT;};
@@ -204,7 +204,7 @@ function cityPlaza(b,fountain){
   for(const a of [trees,rocks])for(let i=a.length-1;i>=0;i--){const o=a[i];if(o.x>b.bx&&o.x<b.bx+b.bw&&o.y>b.by&&o.y<b.by+b.bh&&hit(o))a.splice(i,1);}
 }
 function genCity(){
-  const M=170, xs=[], ys=[]; cityBlocks=[]; if(window.plazaReset)plazaReset();
+  const M=170, xs=[], ys=[]; cityBlocks=[]; if(window.plazaReset)plazaReset();if(window.radioReset)radioReset();
   for(const arr of [xs,ys]){ let p=M+rint(0,30); while(p<WW-M){ arr.push(p); p+=rint(330,400); } }   // vãos maiores: os quarteirões mantêm o tamanho com as ruas mais largas
   const rw=i=>(i%3===1?92:68);                 // a cada 3 ruas, uma avenida mais larga
   const ya=ys[0]-80, yb=ys[ys.length-1]+80, xa=xs[0]-80, xb=xs[xs.length-1]+80;
@@ -247,6 +247,7 @@ function genCity(){
   if(cityLayout>=9&&window.marketPlan)marketPlan(blocks,crash);   // quais quarteiroes viram mercado (js/83)
   if(cityLayout>=12&&window.libraryPlan)libraryPlan(blocks,crash);   // quais quarteiroes viram biblioteca (js/86), por ultimo
   if(cityLayout>=13&&window.schoolSobra)schoolSobra(blocks,crash);   // completa as escolas quando faltam quadras largas (js/82)
+  if(cityLayout>=14&&window.radioPlan)radioPlan(blocks,crash);   // o marco da torre de radio (js/90), depois de todos para nao mudar o lugar deles
   const praca=cityLayout>=5&&window.plazaBuild;                  // pracas variadas (js/62); antes: so a cruz
   cityGardens=[];
   for(const b of blocks)if(b.zone==='crash'||b.zone==='park'||b.zone==='empty')cityGardens.push({x:b.bx+8,y:b.by+8,w:b.bw-16,h:b.bh-16});
@@ -259,6 +260,7 @@ function genCity(){
     else if(b.school){b.lots=[];schoolBlock(b);}
     else if(b.market){b.lots=[];marketBlock(b);}
     else if(b.library){b.lots=[];libraryBlock(b);}
+    else if(b.radio){b.lots=[];radioBlock(b);}
     else {
       const n0=blds.length;
       b.lots=cityFillBlock(b.bx,b.by,b.bw,b.bh,b.zone,b.civic,b.bairro?b:null)||[]; if(b.zone==='ind') cityRubble(b,rint(1,3));
