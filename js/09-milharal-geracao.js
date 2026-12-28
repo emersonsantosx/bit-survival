@@ -233,6 +233,7 @@ function genWorld(seed) {
   solidGrid=null;SPG=null;FIELD=null;LM=null;chestList=[];   // grades de colisão do mundo anterior não podem vazar para a geração (senão o mesmo seed gera mundos diferentes)
   try {
   roadReset();cityGardens=[];cityYards=[];cityPaths=[];cityDecor=[];cityPaint=[];fenceCityClear();ghLoad([]);
+  if(window.radioReset)radioReset();
   if(window.towerReset)towerReset();   // o posto do mundo anterior nao pode interferir na geracao deste
   trees=[];rocks=[];blds=[];walls=[];items=[];zombies=[];roads=[];decals=[];parts=[];tracers=[];towns=[];lakes=[];vehicles=[];campfires=[];tents=[];spits=[];decorations=[];animals=[];if(window.stashReset)stashReset();if(window.defReset)defReset();if(window.bloodReset)bloodReset();if(window.goreReset)goreReset();if(window.wellReset)wellReset();if(window.logReset)logReset();
   cityInter=[];cityCrash=null;lampList=[];ORLA=null;
@@ -452,6 +453,7 @@ function genWorld(seed) {
   if(window.hospitalTheme)hospitalTheme();   // hospitais (arquivo 84); gerador proprio
   if(window.fireTheme)fireTheme();   // quarteis dos bombeiros (arquivo 85); gerador proprio
   if(window.marketTheme)marketTheme();   // mercados (arquivo 83); gerador proprio
+  if(window.radioTheme)radioTheme();   // torre de radio (arquivo 90); gerador proprio
   if(window.libraryTheme)libraryTheme();   // bibliotecas (arquivo 86); gerador proprio
   if(window.cityEnfeites)cityEnfeites();   // totens ao lado do comercio e estatuas em largos (arquivo 81); sem sorteio
   if(window.interInstall)for(const b of blds)interInstall(b);   // algumas mesas viram computador e, na cidade, alguns armarios viram fliperama (arquivo 72); so um hash da posicao, nao mexe no _rng
@@ -532,6 +534,7 @@ function paintMapBase(g,s){
       b.type==='hospital'?'#ffffff':
       b.type==='firehouse'?'#d81818':
       b.type==='library'?'#a066e0':
+      b.type==='radio'?'#c04030':
       b.type==='mil'?'#7f9a3a':
       b.type==='shop'||b.type==='gas'?'#ec6a6a':
       b.type==='warehouse'?'#8a9aaa':
@@ -548,6 +551,7 @@ function paintMapBase(g,s){
     if(b.type==='firehouse'){const a=Math.max(2,Math.min(bw,bh)*.34);g.fillStyle='#ffd030';g.fillRect(bx+bw/2-a/2,by+bh/2-a/2,a,a);}   // quartel: miolo amarelo
     g.strokeStyle=C.edge;
   }
+  if(window.radioMapMark)radioMapMark(g,s);
 }
 let bigBase=null;
 function zombieScale(z){
@@ -1122,6 +1126,7 @@ function populate(){
       spawnZ(x,y);break;
     }
   }
+  if(window.radioZombies)radioZombies();   // torre de radio: zumbis dentro e no patio (js/90)
   if(window.civicZombies)civicZombies();   // delegacias: zumbis a mais dentro e em volta (js/61)
   let c=0,g=0;
   const openCap=Math.round(40*cityBonus*ini*WAREA);

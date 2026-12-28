@@ -459,6 +459,7 @@ function addBuilding(x,y,w,h,type){
   if(type==='hospital'){ n=rint(7,10); }
   else if(type==='firehouse'){ n=rint(6,9); }
   else if(type==='library'){ n=rint(2,4); }
+  else if(type==='radio'){ n=rint(2,4); }
   else if(type==='church'||type==='police'||type==='school'||type==='market'){ n=type==='church'?rint(1,3):type==='school'?rint(2,4):type==='market'?rint(9,12):rint(4,6); }   // igreja: loot leve; delegacia: bem abastecida (+ municao do js/61)
   else {
   if(_rng()<0.18) n=0; // 18% vazia

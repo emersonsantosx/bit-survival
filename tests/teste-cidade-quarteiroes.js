@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
       for (let i = 0; i < vs.length - 1; i++) for (let j = 0; j < hs.length - 1; j++) {
         const bx = vs[i].x + vs[i].w, by = hs[j].y + hs[j].h, bw = vs[i + 1].x - bx, bh = hs[j + 1].y - by;
         const bl = blds.filter(q => q.x >= bx && q.x + q.w <= bx + bw && q.y >= by && q.y + q.h <= by + bh);
-        if (!bl.length) continue; blocos++;
+        if (!bl.length || bl.some(q => q.type === 'radio')) continue; blocos++;   // torre de radio: planta feita a mao, fora das fileiras (js/90)
         const base = by + bh - Math.max(...bl.map(q => q.y + q.h)), topo = Math.min(...bl.map(q => q.y)) - by;
         if (!bl.some(q => q.type === 'market' || q.type === 'hospital' || q.type === 'firehouse') && Math.abs(base - 28) > 1 && Math.abs(base - 46) > 1 && Math.abs(base - 72) > 1) baseErrada++;   // mercado, hospital e bombeiros recuam para o patio da frente (js/83, js/84 e js/85)
           // comercio/industria: 28; residencial: 72 (gramado da frente)
