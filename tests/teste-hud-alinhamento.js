@@ -11,6 +11,7 @@ const { chromium } = require('playwright');
   for (const [w, h] of [[844, 390], [740, 340], [932, 430]]) {
     const pg = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true })).newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(e.message)); await pg.goto('file://' + file); await pg.waitForTimeout(300);
+    await pg.evaluate(() => document.fonts.load('10px BitHUD'));   // medir com a fonte da HUD ja carregada, nao com a reserva do navegador
     const r = await pg.evaluate(() => {
       window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = 'forest'; pendingSlot = 1; showScreen(null); $('hud').classList.remove('hide'); newGame();
       const R = e => { const q = $(e).getBoundingClientRect(); return { t: q.top, b: q.bottom, l: q.left, r: q.right }; };

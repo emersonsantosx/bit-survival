@@ -1,18 +1,18 @@
 /* ===== HUD PIXEL ART (Bit Survival): so aparencia. Posicoes, tamanhos, IDs e eventos continuam nos arquivos originais =====
    Carregado DEPOIS de estilo.css; cada regra aqui so troca fundo, moldura, fonte e estados.
    Sistema unico (para tudo parecer da mesma familia):
-   - UM pixel de arte: --hu (frame) e --tu (texto). Sao ajustados ao pixel fisico da tela em applyUiScale (js/01-base.js).
+   - UM pixel de arte: --hu (molduras, icones e barras; o mesmo tamanho do pixel do mundo) e UM pixel de texto: --su (toda a fonte). Ajustados ao pixel fisico em applyUiScale (js/01-base.js).
    - Mesma linguagem do menu, configuracoes, crafting, inventario e arsenal (css/estilo.css): painel plano #1f242c, borda quadrada #3f4652, sombra dura #0c0e12 embaixo, musgo e ambar.
    - Moldura: sprite 9-slice gerado por tools/gerar-sprites-hud.py (plana, quadrada, borda de 2 pixels da arte).
    - Cor por funcao (borda da moldura): cinza-azulado = neutro, musgo = interagir, vermelho = atacar, ambar = na mao/ativo, cinza escuro = indisponivel.
    - Estados: repouso (sprite 'u'), pressionado (sprite 'd' + conteudo 1 pixel abaixo), selecionado/ativo (ouro), indisponivel (cinza).
    - Texto: fonte BitHUD 5x7 (tools/gerar-fonte-hud.py), em caixa alta (menos os baloes do chat, fonte BitHUDChat), numeros com largura fixa.
-   - Linhas de texto: line-height par (8 ou 10 x --tu) para a letra cair exatamente na grade de pixels. */
+   - Linhas de texto: line-height par (8 ou 10 x --su) para a letra cair exatamente na grade de pixels. */
 :root{
   --hu:calc(2px*var(--ui,1));--tu:calc(1.5px*var(--ui,1));
   --h-ink:#0c0e12;--h-cream:#E8E0CC;--h-gold:#C79A54;--h-amber:#C79A54;--h-red:#d9785c;   /* mesmas cores das telas (--c-deep, --c-cream, --c-amber) */
   --f-hud:"BitHUD","Courier New",monospace;
-  --h-out:var(--tu) 0 0 var(--h-ink),calc(-1*var(--tu)) 0 0 var(--h-ink),0 var(--tu) 0 var(--h-ink),0 calc(-1*var(--tu)) 0 var(--h-ink),var(--tu) var(--tu) 0 var(--h-ink),calc(-1*var(--tu)) var(--tu) 0 var(--h-ink),var(--tu) calc(-1*var(--tu)) 0 var(--h-ink),calc(-1*var(--tu)) calc(-1*var(--tu)) 0 var(--h-ink);
+  --h-out:var(--su) 0 0 var(--h-ink),calc(-1*var(--su)) 0 0 var(--h-ink),0 var(--su) 0 var(--h-ink),0 calc(-1*var(--su)) 0 var(--h-ink),var(--su) var(--su) 0 var(--h-ink),calc(-1*var(--su)) var(--su) 0 var(--h-ink),var(--su) calc(-1*var(--su)) 0 var(--h-ink),calc(-1*var(--su)) calc(-1*var(--su)) 0 var(--h-ink);
 }
 
 /* ---------- moldura fina (2 pixels): botoes do inventario, canto superior, placas de texto, etiquetas ---------- */
@@ -64,10 +64,10 @@
 
 /* ---------- A. inventario (coluna da esquerda) ---------- */
 #inv .slot{font-family:var(--f-hud);color:var(--h-cream)}
-#inv .slot .count{right:calc(1*var(--tu));bottom:calc(1*var(--tu));font:calc(10*var(--tu))/calc(8*var(--tu)) var(--f-hud);color:var(--h-cream);text-shadow:var(--h-out);letter-spacing:0}
-body.kbm #inv .slot[data-key]::after{left:calc(1*var(--tu));top:calc(1*var(--tu));border:0;border-radius:0;background:transparent;color:var(--h-gold);font:calc(10*var(--tu))/calc(8*var(--tu)) var(--f-hud);padding:0;text-shadow:var(--h-out)}
-#bpack{width:calc(58px*var(--ui,1));font-family:var(--f-hud);color:var(--h-gold);gap:calc(2*var(--tu))}
-#bpack b{font:calc(10*var(--tu))/calc(8*var(--tu)) var(--f-hud);color:var(--h-cream);text-shadow:var(--h-out)}
+#inv .slot .count{right:calc(1*var(--su));bottom:calc(1*var(--su));font:calc(10*var(--su))/calc(8*var(--su)) var(--f-hud);color:var(--h-cream);text-shadow:var(--h-out);letter-spacing:0}
+body.kbm #inv .slot[data-key]::after{left:calc(1*var(--su));top:calc(1*var(--su));border:0;border-radius:0;background:transparent;color:var(--h-gold);font:calc(10*var(--su))/calc(8*var(--su)) var(--f-hud);padding:0;text-shadow:var(--h-out)}
+#bpack{width:calc(58px*var(--ui,1));font-family:var(--f-hud);color:var(--h-gold);gap:calc(2*var(--su))}
+#bpack b{font:calc(10*var(--su))/calc(8*var(--su)) var(--f-hud);color:var(--h-cream);text-shadow:var(--h-out)}
 #bpack.full b{color:var(--h-red)}
 
 /* ---------- B. acoes (direita) ---------- */
@@ -103,7 +103,7 @@ body.kbm #inv .slot[data-key]::after{left:calc(1*var(--tu));top:calc(1*var(--tu)
 
 /* ---------- D. avisos temporarios (topo) ---------- */
 #toast{
-  max-width:max(calc(160px*var(--ui,1)),min(60%,calc(100% - 2*200px*var(--ui,1))));   /* nao passa por cima das missoes: em tela estreita a mensagem quebra em duas linhas */
+  max-width:max(calc(160px*var(--ui,1)),min(60%,calc(100% - 2*232px*var(--ui,1))));   /* nao passa por cima das missoes: em tela estreita a mensagem quebra em duas linhas */
   padding:calc(1*var(--su)) calc(4*var(--su)) calc(2*var(--su));
   font:calc(10*var(--su))/calc(10*var(--su)) var(--f-hud);color:var(--h-cream);letter-spacing:0;text-align:center;   /* --su: texto ~20% menor que o --tu, igual ao das etiquetas de arma */
 }
@@ -112,7 +112,7 @@ body.kbm #inv .slot[data-key]::after{left:calc(1*var(--tu));top:calc(1*var(--tu)
 /* ---------- D2. conquista desbloqueada: mesmo lugar do aviso, mas com trofeu, borda dourada e entrada de cima ---------- */
 #achv{
   position:absolute;left:50%;top:calc(6px*var(--ui,1));transform:translate(-50%,-8px);z-index:3;pointer-events:none;
-  display:flex;align-items:center;gap:calc(5*var(--su));box-sizing:border-box;width:max-content;max-width:max(calc(190px*var(--ui,1)),min(60%,calc(100% - 2*200px*var(--ui,1))));
+  display:flex;align-items:center;gap:calc(5*var(--su));box-sizing:border-box;width:max-content;max-width:max(calc(190px*var(--ui,1)),min(60%,calc(100% - 2*232px*var(--ui,1))));
   padding:calc(3*var(--su)) calc(7*var(--su)) calc(3*var(--su)) calc(5*var(--su));
   background:#2a2418;border:var(--hu) solid var(--h-gold);box-shadow:0 0 0 var(--hu) var(--h-ink),0 calc(2*var(--hu)) 0 var(--h-ink);
   font:calc(10*var(--su))/calc(10*var(--su)) var(--f-hud);color:var(--h-cream);text-align:left;
@@ -137,15 +137,16 @@ body.kbm #inv .slot[data-key]::after{left:calc(1*var(--tu));top:calc(1*var(--tu)
 }
 
 /* ---------- barras de status (vida, fome, sede, energia, temperatura): mesma linguagem, sem translucido nem contorno branco ---------- */
-#bars .bar{box-sizing:border-box;height:calc(6*var(--tu));background:#14171c;border:var(--tu) solid #3f4652;border-radius:0;box-shadow:0 var(--tu) 0 #0c0e12}
-#bars .bar b{box-shadow:inset 0 var(--tu) 0 rgba(255,255,255,.28),inset 0 calc(-1*var(--tu)) 0 rgba(0,0,0,.22)}   /* brilho de 1 pixel no alto e sombra embaixo: da volume sem gradiente */
-#stc{background:repeating-linear-gradient(45deg,#0c0e12 0 var(--tu),#2e343e var(--tu) calc(2*var(--tu)))}   /* energia perdida (limite): listras na paleta das telas */
+#bars .row i{width:calc(9 * var(--hu))}
+#bars .bar{box-sizing:border-box;height:calc(5*var(--hu));background:#14171c;border:var(--hu) solid #3f4652;border-radius:0;box-shadow:0 var(--hu) 0 #0c0e12}
+#bars .bar b{box-shadow:inset 0 var(--hu) 0 rgba(255,255,255,.28),inset 0 calc(-1*var(--hu)) 0 rgba(0,0,0,.22)}   /* brilho de 1 pixel no alto e sombra embaixo: da volume sem gradiente */
+#stc{background:repeating-linear-gradient(45deg,#0c0e12 0 var(--hu),#2e343e var(--hu) calc(2*var(--hu)))}   /* energia perdida (limite): listras na paleta das telas */
 
 /* ---------- aviso de estado (SANGRANDO etc.): mesma placa dos avisos ---------- */
 #stat{
   --sp:var(--hs-night-2u);--spd:var(--hs-night-2d);
-  margin-top:calc(2*var(--hu));padding:calc(1*var(--tu)) calc(3*var(--tu)) calc(2*var(--tu));
-  font:calc(10*var(--tu))/calc(8*var(--tu)) var(--f-hud);letter-spacing:0;font-weight:400;
+  margin-top:calc(2*var(--hu));padding:calc(1*var(--su)) calc(3*var(--su)) calc(2*var(--su));
+  font:calc(10*var(--su))/calc(8*var(--su)) var(--f-hud);letter-spacing:0;font-weight:400;
   color:var(--h-red);
 }
 #stat.s-hp{color:#ff7a66;border-color:transparent}
@@ -156,21 +157,29 @@ body.kbm #inv .slot[data-key]::after{left:calc(1*var(--tu));top:calc(1*var(--tu)
 #stat.s-sick{color:#b5e04a;border-color:transparent}
 #stat.s-hot{color:#ff6a50;border-color:transparent}
 
+/* ---------- objetivos, relogio, minimapa e mapa grande: mesma fonte e mesmo pixel do resto da HUD ---------- */
+#missions .ms-row{font:calc(10*var(--su))/calc(8*var(--su)) var(--f-hud);letter-spacing:0;word-spacing:calc(-1*var(--su));border-right-width:var(--hu);padding-left:calc(4*var(--su));padding-right:calc(3*var(--su));gap:calc(3*var(--su))}   /* a fonte pixel e mais larga: espacos justos para a lista nao avancar na tela */
+#missions .ms-row b{font:calc(10*var(--su))/calc(8*var(--su)) var(--f-hud);color:var(--h-gold)}
+#top #clk{font:calc(10*var(--su))/calc(10*var(--su)) var(--f-hud);text-shadow:var(--h-out);letter-spacing:0;margin-top:calc(4px*var(--ui,1))}
+:where(html.land.hle350) #top #clk{font-size:calc(10*var(--su));word-spacing:calc(-2*var(--su))}   /* minimapa menor: o relogio nao sai para o lado */
+#mm{border:0;outline:var(--hu) solid #3f4652;outline-offset:calc(-1*var(--hu))}
+#bmleg,#bmhint{font-family:var(--f-hud);font-weight:400;font-size:calc(10*var(--su));letter-spacing:0}
+
 /* ---------- veiculo: mesma linguagem ---------- */
 .veh-btn{color:var(--h-cream)}
 #v-exit{font-family:var(--f-hud)}
 
 /* ---------- chat (botao): mesma linguagem ---------- */
 #bchat{color:var(--h-cream)}
-#bchat[data-n]::after{border-radius:0;background:var(--h-gold);color:var(--h-ink);font:calc(10*var(--tu))/calc(8*var(--tu)) var(--f-hud);box-shadow:0 0 0 var(--tu) var(--h-ink);min-width:calc(8*var(--tu));height:calc(8*var(--tu));padding:0 var(--tu);top:calc(-3*var(--hu));right:calc(-3*var(--hu))}
+#bchat[data-n]::after{border-radius:0;background:var(--h-gold);color:var(--h-ink);font:calc(10*var(--su))/calc(8*var(--su)) var(--f-hud);box-shadow:0 0 0 var(--su) var(--h-ink);min-width:calc(8*var(--su));height:calc(8*var(--su));padding:0 var(--su);top:calc(-3*var(--hu));right:calc(-3*var(--hu))}
 
 /* ---------- teclado e mouse: etiqueta da tecla ---------- */
-body.kbm [data-key]::after{border-radius:0;border:var(--tu) solid var(--h-ink);background:var(--h-gold);color:var(--h-ink);font:calc(10*var(--tu))/calc(8*var(--tu)) var(--f-hud);padding:0 var(--tu)}
+body.kbm [data-key]::after{border-radius:0;border:var(--su) solid var(--h-ink);background:var(--h-gold);color:var(--h-ink);font:calc(10*var(--su))/calc(8*var(--su)) var(--f-hud);padding:0 var(--su)}
 
 /* ---------- E. mapa grande: zoom (+ e -), centralizar em voce e fechar ---------- */
 /* Tamanho = 2 molduras + 9 pixels de arte (--pu = 2 pixels de texto): o desenho de 5 pixels fica EXATO no centro (2 de folga de cada lado), sem depender da fonte. */
 #bmz button,#bmx{
-  --b:2;--sp:var(--hs-wood-2u);--spd:var(--hs-wood-2d);--pu:calc(2*var(--tu));
+  --b:2;--sp:var(--hs-wood-2u);--spd:var(--hs-wood-2d);--pu:calc(2*var(--hu));
   position:absolute;box-sizing:border-box;margin:0;padding:0;
   border-style:solid;border-color:transparent;border-radius:0;background:transparent;box-shadow:none;
   border-width:calc(2*var(--hu));
