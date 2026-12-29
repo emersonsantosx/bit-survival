@@ -73,14 +73,12 @@ const { chromium } = require('playwright');
     fundo(); drawTent({ x: 100, y: 80 });                  // duas aguas: oeste e leste da cumeeira
     o.luz.barraca = { oeste: area(89, 59, 93, 63), leste: area(107, 59, 111, 63) };
     // cerca baixa, parede e telhado no mundo de verdade: o chao dos dois lados, em pedacos de varios pixels (o capim varia um pouco)
+    P.x = 4096; P.y = 4096; lakes = []; FIELD = null; plane = null; animals = []; walls = [];   // lugar fixo e limpo: nao depende de onde o mundo sorteado poe o jogador
     const X0 = Math.round(P.x / 16) * 16, Y0 = Math.round(P.y / 16) * 16, bx = X0 / 16, by = Y0 / 16;
     const far = q => Math.abs(q.x - X0) > 330 || Math.abs(q.y - Y0) > 480;
     trees = trees.filter(far); rocks = rocks.filter(far); decorations = decorations.filter(far); items = items.filter(far); campfires = campfires.filter(far); tents = tents.filter(far);
+    vehicles = []; RM.t = null; if (window.layerCachesFlush) layerCachesFlush();   // sem carro nem caminho no chao medido
     blds = blds.filter(q => q.x > X0 + 400 || q.x + q.w < X0 - 400 || q.y > Y0 + 520 || q.y + q.h < Y0 - 520);
-    for (let i = 0; i < 6; i++) fenceRemote({ x: bx, y: by + 20 + i, d: 'v', g: 0 });          // cerca baixa vertical
-    for (let i = 0; i < 6; i++) fenceRemote({ x: bx + 8, y: by + 20 + i, d: 'v', g: 2 });      // parede vertical (8 de manha, 14 px de altura)
-    for (let i = 0; i < 3; i++) fenceRemote({ x: bx + 16 + i, y: by + 20, d: 'h', g: 2 });     // o telhado precisa de uma parede para se apoiar
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) cellRemote({ k: 'r', x: bx + 16 + i, y: by + 20 + j, on: 1 });   // telhado 3x2
     const faixa = (cx, cy, hw, hh) => { let s = 0, n = 0; for (let i = -hw; i <= hw; i++) for (let j = -hh; j <= hh; j++) { s += lum(cx + i, cy + j); n++; } return s / n; };
     const mundo = (wx, wy) => [wx - camX, wy - camY];
     const quadro = (h, wx, wy) => {   // quadro do jogo com o jogador (camera) em (wx,wy), na hora h
@@ -102,7 +100,14 @@ const { chromium } = require('playwright');
       res.telhado = { oeste: faixa(t2[0] - 29, t2[1], 1, 6), leste: faixa(t2[0] + 29, t2[1], 1, 6) };
       return res;
     };
-    o.manha = mede(8.5); o.tarde = mede(16.5);
+    const limpoM = mede(8.5), limpoT = mede(16.5);   // o mesmo chao ainda sem nada: o capim varia de um pedaco para outro
+    for (let i = 0; i < 6; i++) fenceRemote({ x: bx, y: by + 20 + i, d: 'v', g: 0 });          // cerca baixa vertical
+    for (let i = 0; i < 6; i++) fenceRemote({ x: bx + 8, y: by + 20 + i, d: 'v', g: 2 });      // parede vertical (8 de manha, 14 px de altura)
+    for (let i = 0; i < 3; i++) fenceRemote({ x: bx + 16 + i, y: by + 20, d: 'h', g: 2 });     // o telhado precisa de uma parede para se apoiar
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) cellRemote({ k: 'r', x: bx + 16 + i, y: by + 20 + j, on: 1 });   // telhado 3x2
+    // so o que a construcao mudou: (chao com sombra) - (chao limpo), somado ao mesmo valor medio dos dois lados
+    const tira = (com, sem) => { for (const k in com) { const m = (sem[k].oeste + sem[k].leste) / 2; com[k] = { oeste: com[k].oeste - sem[k].oeste + m, leste: com[k].leste - sem[k].leste + m }; } return com; };
+    o.manha = tira(mede(8.5), limpoM); o.tarde = tira(mede(16.5), limpoT);
     // emendas: o escuro onde duas pecas vizinhas se encostam e o mesmo do resto da sombra (um caminho so). Parede h de 6 celulas, ao meio-dia
     for (let i = 0; i < 6; i++) fenceRemote({ x: bx + 24 + i, y: by + 20, d: 'h', g: 2 });
     quadro(12, (bx + 27) * 16, (by + 20) * 16 + 40);

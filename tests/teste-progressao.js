@@ -67,6 +67,7 @@ const { chromium } = require('playwright');
 
   /* 5) morte de zumbi por tipo, animal, fabricar, cozinhar, colher, pescar, bau, dia */
   r = await pg.evaluate(() => {
+    const ms0 = MS; MS = null;   // missao sorteada que se completa no meio da conta daria XP a mais
     const out = {}; const k0 = () => xps().k;
     let a = k0(); PROG.kill({ kind: 0 }); out.comum = k0() - a;
     a = k0(); PROG.kill({ kind: 3 }); out.chefe = k0() - a;
@@ -80,6 +81,7 @@ const { chromium } = require('playwright');
     e = xps().e; dayAdvanced(1); out.dia = xps().e - e;
     e = xps().e; PROG.ev('bau'); out.bau = xps().e - e;
     c = xps().c; track('get_wood', 5); out.get = xps().c - c;
+    MS = ms0;
     return out;
   });
   ok(r.comum === 2 && r.chefe === 20 && r.bruto === 4 && r.animal === 3, 'Combate: zumbi comum 2, Chefe 20, especial 4, animal 3');

@@ -232,7 +232,7 @@ function genWorld(seed) {
   if(window.layerCachesFlush)layerCachesFlush();   // blocos prontos de chao/ruas (js/30) eram do mundo anterior
   solidGrid=null;SPG=null;FIELD=null;LM=null;chestList=[];   // grades de colisão do mundo anterior não podem vazar para a geração (senão o mesmo seed gera mundos diferentes)
   try {
-  roadReset();cityGardens=[];cityYards=[];cityPaths=[];cityDecor=[];cityPaint=[];fenceCityClear();ghLoad([]);
+  roadReset();if(window.estradasReset)estradasReset();cityGardens=[];cityYards=[];cityPaths=[];cityDecor=[];cityPaint=[];fenceCityClear();ghLoad([]);
   if(window.radioReset)radioReset();
   if(window.towerReset)towerReset();   // o posto do mundo anterior nao pode interferir na geracao deste
   trees=[];rocks=[];blds=[];walls=[];items=[];zombies=[];roads=[];decals=[];parts=[];tracers=[];towns=[];lakes=[];vehicles=[];campfires=[];tents=[];spits=[];decorations=[];animals=[];if(window.stashReset)stashReset();if(window.defReset)defReset();if(window.bloodReset)bloodReset();if(window.goreReset)goreReset();if(window.wellReset)wellReset();if(window.logReset)logReset();
@@ -446,6 +446,7 @@ function genWorld(seed) {
     const inY=(o,pd)=>cityYards.some(q=>o.x>q.x-pd&&o.x<q.x+q.w+pd&&o.y>q.y-pd&&o.y<q.y+q.h+pd);
     trees=trees.filter(t=>!inY(t,12));rocks=rocks.filter(t=>!inY(t,6));decorations=decorations.filter(d=>!inY(d,6));
   }
+  if(window.trilhasGen)trilhasGen(seed);   // trilhas ate os pontos de interesse (arquivo 91): depois de todos eles no lugar; nao mexe no _rng
   if(window.shopsTheme)shopsTheme();   // lojas da cidade com interior do ramo (arquivo 37); gerador proprio, nao mexe no _rng
   if(window.homesTheme)homesTheme();   // casas, cabanas, celeiros, galpoes e bases com moveis por comodo (arquivo 38); gerador proprio
   if(window.civicTheme)civicTheme();   // igrejas e delegacias (arquivo 61); gerador proprio
@@ -514,7 +515,11 @@ function paintMapBase(g,s){
   g.fillStyle=C.road;
   if(M!=='city'&&roadLines.length){   // caminhos naturais: tracos com ponta e juncao redondas, como no chao
     g.strokeStyle=C.road;g.lineCap='round';g.lineJoin='round';
-    for(const L of roadLines){g.lineWidth=Math.max(1.5,L.w*s);g.beginPath();L.pts.forEach((p,i)=>i?g.lineTo(p[0]*s,p[1]*s):g.moveTo(p[0]*s,p[1]*s));g.stroke();}
+    for(const L of roadLines){const c=roadCurve(L);g.lineWidth=Math.max(1.5,L.w*s);g.beginPath();g.moveTo(c.x[0]*s,c.y[0]*s);for(let i=4;i<c.n;i+=4)g.lineTo(c.x[i]*s,c.y[i]*s);g.lineTo(c.x[c.n-1]*s,c.y[c.n-1]*s);g.stroke();}
+    if(window.estradasInfo){   // trilhas: pontilhado na cor da estrada
+      g.fillStyle=C.road;
+      for(const L of estradasInfo().trilhas){const c=roadCurve(L),passo=4.5/s;let prox=0;for(let i=0;i<c.n;i++)if(c.s[i]>=prox){prox=c.s[i]+passo;g.fillRect(c.x[i]*s-.75,c.y[i]*s-.75,1.5,1.5);}}
+    }
     g.lineCap='butt';
   }else for(const r of roads)g.fillRect(r.x*s,r.y*s,Math.max(1,r.w*s),Math.max(1,r.h*s));
   if(FIELD){g.fillStyle='#d9b84a';g.fillRect(FIELD.x*s,FIELD.y*s,Math.max(2,FIELD.w*s),Math.max(2,FIELD.h*s));}

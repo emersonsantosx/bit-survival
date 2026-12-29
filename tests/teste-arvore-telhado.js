@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     const r = await pg.evaluate((map) => {
       window.requestAnimationFrame = () => 0; localStorage.clear(); selectedMap = map; pendingSlot = 1; showScreen(null); newGame();
       zombies.length = 0; animals.length = 0; weather = 'none'; P.dead = false;
-      const h = blds.filter(q => q.w >= 60 && q.h >= 50 && q.x > 500 && q.y > 500 && q.x < WW - 600 && q.y < WH - 500)[0];
+      const cand = blds.filter(q => q.w >= 60 && q.h >= 50 && q.x > 500 && q.y > 500 && q.x < WW - 600 && q.y < WH - 500), h = cand.find(q => q.type === 'house') || cand[0];   // casa comum: a copa nem sempre alcanca o telhado de um predio grande
       if (!h) return { none: true };
       blds = [h]; trees = []; decorations = []; rocks = []; items = []; vehicles = [];
       P.x = h.x + h.w + 90; P.y = h.y + h.h / 2; P.inside = false; h.roofA = 1;
