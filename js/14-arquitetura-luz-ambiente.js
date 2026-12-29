@@ -200,7 +200,7 @@ const rfT={
   bulkhead(q,p){const x=p[0],y=p[1];q(x+3,y+11,14,3,'rgba(0,0,0,.26)');q(x,y+5,14,8,'#8e8e8a');q(x,y,14,5,'#c0c0bc');q(x,y,14,1,'#dcdcd8');q(x+5,y+7,4,6,'#26262a');q(x+13,y+5,1,8,'#6a6a66');q(x,y+12,14,1,'rgba(0,0,0,.3)');},
   tank(q,p){const x=p[0],y=p[1];q(x+5,y+22,12,3,'rgba(0,0,0,.26)');q(x+1,y+16,2,7,'#3a2e24');q(x+11,y+16,2,7,'#3a2e24');q(x+2,y+19,10,1,'#4a3a2c');q(x,y+7,14,10,'#8a5a3a');q(x,y+7,5,10,'#b07448');q(x+10,y+7,4,10,'#6a4228');for(const j of [10,14])q(x,y+j,14,1,'#3a2418');q(x+2,y+3,10,4,'#a06a44');q(x+4,y,6,3,'#b07448');q(x+6,y-1,2,1,'#3a2418');},
   antenna(q,p){const x=p[0],y=p[1];q(x+3,y+25,5,2,'rgba(0,0,0,.25)');q(x+2,y,1,26,'#3a3e44');q(x,y+6,5,1,'#3a3e44');q(x+1,y+11,3,1,'#3a3e44');q(x-1,y+16,7,1,'#3a3e44');q(x+1,y-1,3,1,'#e04040');q(x+2,y-2,1,1,'#ff8a80');q(x,y+24,5,2,'#5a6068');},
-  stack(q,p,L){const x=p[0],y=p[1],c=shadeCol(L.wall,-.1);q(x+4,y+8,12,3,'rgba(0,0,0,.28)');q(x,y-26,9,35,c);q(x,y-26,3,35,shadeCol(c,.2));q(x+6,y-26,3,35,shadeCol(c,-.25));for(const j of [-18,-8,2])q(x,y+j,9,1,'rgba(0,0,0,.28)');q(x-1,y-28,11,3,shadeCol(c,.3));q(x+1,y-27,7,1,'#1a1a1e');q(x,y+8,9,1,'rgba(0,0,0,.35)');}
+  stack(q,p,L){const x=p[0],y=p[1],c=shadeCol(L.wall,-.1);q(x+4,y+8,10,3,'rgba(0,0,0,.28)');q(x,y-26,9,35,c);q(x,y-26,3,35,shadeCol(c,.2));q(x+6,y-26,3,35,shadeCol(c,-.25));for(const j of [-18,-8,2])q(x,y+j,9,1,'rgba(0,0,0,.28)');q(x-1,y-28,11,3,shadeCol(c,.3));q(x+1,y-27,7,1,'#1a1a1e');q(x,y+8,9,1,'rgba(0,0,0,.35)');}
 };
 function rfExtras(q,w,h,L,H,snowNow){
   const used=L._blk?[L._blk.slice()]:[];let sd=0;L._used=used;
@@ -252,7 +252,7 @@ function rfExtras(q,w,h,L,H,snowNow){
       case 'helipad':{if(w<80||h<64)break;p=spot(22,22,6,h-24);if(!p)break;q(p[0],p[1],22,22,'#3a3e44');q(p[0],p[1],22,1,'#e8e8e0');q(p[0],p[1]+21,22,1,'#e8e8e0');q(p[0],p[1],1,22,'#e8e8e0');q(p[0]+21,p[1],1,22,'#e8e8e0');q(p[0]+6,p[1]+5,2,12,'#e8e8e0');q(p[0]+14,p[1]+5,2,12,'#e8e8e0');q(p[0]+6,p[1]+10,10,2,'#e8e8e0');break;}
       case 'camo':{
         const r=mkRng(H(70)),cols=selectedMap==='desert'?['#a08850','#6a6a3a','#8a7040']:['#3e5030','#6a6a3a','#4a4030'];
-        for(let i=0;i<26;i++){const x=4+r()*(w-24),y=4+r()*(h-14),pw=10+r()*14,ph=5+r()*7;telhadoMancha(q,x,y,Math.min(pw,w-Math.round(x)),Math.min(ph,h-Math.round(y)),cols[Math.floor(r()*cols.length)],null,r);}   // as manchas param na borda do telhado
+        for(let i=0;i<26;i++){const x=4+r()*(w-24),y=4+r()*(h-14),pw=10+r()*14,ph=5+r()*7;telhadoMancha((ax,ay,aw,ah,c)=>{const x0=Math.max(0,ax),y0=Math.max(0,ay),x1=Math.min(w,ax+aw),y1=Math.min(h,ay+ah);if(x1>x0&&y1>y0)q(x0,y0,x1-x0,y1-y0,c);},x,y,pw,ph,cols[Math.floor(r()*cols.length)],null,r);}   // as manchas param na borda do telhado
         break;}
       case 'sign':{const sc=['#c04030','#2f6aa0','#2a7a4a','#d0a030'][Math.floor(H(71)*4)],sw=Math.round(w*.5),sx=Math.round((w-sw)/2),sy=h-13;
         q(sx+1,sy+2,sw,7,'rgba(0,0,0,.25)');q(sx,sy,sw,7,'#e8e0d0');q(sx+1,sy+1,sw-2,5,sc);
