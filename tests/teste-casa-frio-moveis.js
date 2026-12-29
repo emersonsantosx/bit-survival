@@ -9,7 +9,7 @@ await pg.goto('file://'+file);await pg.waitForTimeout(300);
 // ---------- frio ----------
 const f=await pg.evaluate(()=>{localStorage.clear();selectedMap='snow';pendingSlot=1;showScreen(null);newGame();window.requestAnimationFrame=()=>0;zombies=[];animals=[];items.length=0;vehicles.length=0;trees.length=0;rocks.length=0;if(window.logList)logList().length=0;decorations.length=0;rebuildSolidGrid();
  const real=performance.now.bind(performance);let off=0;performance.now=()=>real()+off;const tick=()=>{off+=1000;};
- const o={};weather='snow';if(typeof blizzK!=='undefined')blizzK=0;T=DAY_SECONDS*.1;P.inside=null;P.inVehicle=null;P.dead=false;
+ const o={};weather='snow';wxF=1;/* neve ja assentada: o mundo sorteado nao muda o frio */if(typeof blizzK!=='undefined')blizzK=0;T=DAY_SECONDS*.1;P.inside=null;P.inVehicle=null;P.dead=false;
  let cx=0,cy=0,found=false;for(let i=0;i<900&&!found;i++){cx=30+(i*7)%100;cy=30+(i*11)%80;let free=true;for(let a=-2;a<=5&&free;a++)for(let c=-2;c<=5&&free;c++){const x=(cx+a)*16+8,y=(cy+c)*16+8;if(bldNear(x,y,24)||pointInLake(x,y)||solidPoint(x,y,10))free=false;}found=free;}
  o.spot=found;fenceLoad([]);cellLoad(null);
  const wall=(d,x,y,g,op)=>fenceRemote({x,y,d,g:g||2,o:op||0});

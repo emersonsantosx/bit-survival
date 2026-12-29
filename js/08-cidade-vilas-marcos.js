@@ -421,7 +421,7 @@ function genTown(cx,cy,mil){
   roads.push({x:ox-47,y:Math.round(hubs[0]-RD/2),w:RD,h:Math.round(hubs[hubs.length-1]-hubs[0]+RD),vert:true});
   for(const hy of hubs) roadLineAdd([[ox-30,hy],[ox+W+44-RD/2,hy]],RD,.35);   // linha central de cada rua (arquivo 34); a ponta redonda fecha onde o retangulo acaba
   roadLineAdd([[ox-30,hubs[0]],[ox-30,hubs[hubs.length-1]]],RD,.35);
-  return {x:cx,y:cy,mil:mil,hubx:ox-30,huby:Math.round(hubs[0])};
+  return {x:cx,y:cy,mil:mil,hubx:ox-30,huby:Math.round(hubs[0]),hubs:hubs,box:{x0:ox-47,y0:oy,x1:ox+W+44,y1:oy+H}};
 }
 function genRural(){
   const count=Math.max(selectedMap==='desert'?4:6,Math.round((selectedMap==='desert'?4:6)*WAREA*.8*FL.towns));
@@ -442,53 +442,7 @@ function genRural(){
     }
     if(t) towns.push(t);
   }
-  // estradas entre vilas: só trajetos livres de prédios
-  const HW=28, MARG=24;
-  const hit=r=>blds.some(b=>r.x<b.x+b.w+MARG&&r.x+r.w>b.x-MARG&&r.y<b.y+b.h+MARG&&r.y+r.h>b.y-MARG);
-  const H=(x1,x2,y)=>({x:Math.round(Math.min(x1,x2)-HW/2),y:Math.round(y-HW/2),w:Math.round(Math.abs(x2-x1)+HW),h:HW,vert:false});
-  const V=(x,y1,y2)=>({x:Math.round(x-HW/2),y:Math.round(Math.min(y1,y2)-HW/2),w:HW,h:Math.round(Math.abs(y2-y1)+HW),vert:true});
-  const routes=(A,B)=>{
-    const out=[   // cada trajeto leva a sua linha central (pts), usada so no desenho (arquivo 34)
-      Object.assign([H(A.hubx,B.hubx,A.huby),V(B.hubx,A.huby,B.huby)],{pts:[[A.hubx,A.huby],[B.hubx,A.huby],[B.hubx,B.huby]]}),
-      Object.assign([V(A.hubx,A.huby,B.huby),H(A.hubx,B.hubx,B.huby)],{pts:[[A.hubx,A.huby],[A.hubx,B.huby],[B.hubx,B.huby]]})
-    ];
-    for(const f of [.5,.3,.7,.15,.85]){      // H-V-H
-      const mx=A.hubx+(B.hubx-A.hubx)*f;
-      out.push(Object.assign([H(A.hubx,mx,A.huby),V(mx,A.huby,B.huby),H(mx,B.hubx,B.huby)],{pts:[[A.hubx,A.huby],[mx,A.huby],[mx,B.huby],[B.hubx,B.huby]]}));
-    }
-    const mid=(A.huby+B.huby)/2, lo=Math.min(A.huby,B.huby), hi=Math.max(A.huby,B.huby);
-    for(const my of [mid,mid-120,mid+120,mid-250,mid+250,lo-130,hi+130]){   // V-H-V
-      if(my<80||my>WH-80) continue;
-      out.push(Object.assign([V(A.hubx,A.huby,my),H(A.hubx,B.hubx,my),V(B.hubx,my,B.huby)],{pts:[[A.hubx,A.huby],[A.hubx,my],[B.hubx,my],[B.hubx,B.huby]]}));
-    }
-    return out;
-  };
-  const tryLink=(A,B)=>{
-    const ok=routes(A,B).find(o=>!o.some(hit));
-    if(ok){ for(const r of ok) roads.push(r); roadLineAdd(ok.pts,HW,1); return true; }
-    return false;
-  };
-  // 1) cada vila liga à mais próxima já ligada; se não houver trajeto livre, tenta as outras por distância
-  for(let i=1;i<towns.length;i++){
-    const A=towns[i];
-    const order=towns.slice(0,i).sort((p,q)=>Math.hypot(p.hubx-A.hubx,p.huby-A.huby)-Math.hypot(q.hubx-A.hubx,q.huby-A.huby));
-    for(const B of order) if(tryLink(A,B)) break;
-  }
-  // 2) garante rede única: vilas isoladas tentam ligar com qualquer vila do grupo principal
-  const touch=(p,q)=>p.x<=q.x+q.w&&p.x+p.w>=q.x&&p.y<=q.y+q.h&&p.y+p.h>=q.y;
-  for(let pass=0;pass<3;pass++){
-    const comp=roads.map((_,i)=>i), find=i=>comp[i]===i?i:(comp[i]=find(comp[i]));
-    for(let i=0;i<roads.length;i++) for(let j=i+1;j<roads.length;j++) if(touch(roads[i],roads[j])) comp[find(i)]=find(j);
-    const grp=t=>find(roads.findIndex(r=>t.hubx>=r.x&&t.hubx<=r.x+r.w&&t.huby>=r.y&&t.huby<=r.y+r.h));
-    const g0=grp(towns[0]);
-    let linked=false;
-    for(const A of towns){
-      if(grp(A)===g0) continue;
-      const order=towns.filter(B=>grp(B)===g0).sort((p,q)=>Math.hypot(p.hubx-A.hubx,p.huby-A.huby)-Math.hypot(q.hubx-A.hubx,q.huby-A.huby));
-      for(const B of order) if(tryLink(A,B)){linked=true;break;}
-    }
-    if(!linked) break;
-  }
+  if(window.estradasEntreVilas)estradasEntreVilas();   // estradas em qualquer angulo, com bifurcacoes (arquivo 91)
 }
 function ruralCarFree(x,y){
   for(const b of blds) if(x+18>b.x-4&&x-18<b.x+b.w+4&&y+10>b.y-4&&y-10<b.y+b.h+4) return false;
@@ -519,6 +473,7 @@ function genRuralVehicles(vId,carCols){
       if(clear) add(x,y,face);
     }
   }
+  if(window.estradasCarros)estradasCarros(add);   // nas estradas entre vilas (arquivo 91)
   // estacionados ao lado da porta (sem bloquear a entrada)
   for(const b of blds){
     if(b.type==='mil'||_rng()>.22) continue;

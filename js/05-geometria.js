@@ -385,6 +385,7 @@ function carTopAt(x,y){const wf=(weather==='rain'||weather==='sand')?wxMix(.92):
 function terrainFor(x,y){
   if(pointInLake(x,y)) return TERR.water;
   if(selectedMap==='city'||!RM.a?onCityRoad(x,y,0):roadMaskAt(x,y)) return selectedMap==='snow'?TERR.icy:TERR.road;   // mapas naturais: o caminho desenhado (arquivo 34)
+  const tt=window.trailTerr&&trailTerr(x,y);if(tt)return tt;   // trilha de terra batida (arquivo 91)
   if(onSand(x,y)) return TERR.sand;
   return selectedMap==='city'?TERR.lot:(selectedMap==='desert'?TERR.sand:(selectedMap==='snow'?TERR.snow:TERR.grass));
 }

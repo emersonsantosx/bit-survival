@@ -50,15 +50,25 @@ function roadDense(pts,R){
   const L=pts[pts.length-1];seg(cx,cy,L[0],L[1]);
   return out;
 }
-function roadStamp(L){
-  const d=roadDense(L.pts,L.r),n=d.length/2,s=new Float32Array(n);
+/* curva desenhada de uma linha: pontos a cada ~3 px ja com o serpenteio. n, x, y e s (distancia percorrida) */
+function roadCurve(L){
+  if(L._c)return L._c;
+  const d=roadDense(L.pts,L.r),n=d.length/2,s=new Float32Array(n),x=new Float32Array(n),y=new Float32Array(n),wp=[0,0];
   for(let i=1;i<n;i++)s[i]=s[i-1]+Math.hypot(d[2*i]-d[2*i-2],d[2*i+1]-d[2*i-1]);
-  const S=s[n-1],sd=L.seed,W2=L.w/2,w=RM.w,h=RM.h,a=RM.a,wp=[0,0];
+  const S=s[n-1];
   for(let i=0;i<n;i++){
-    const k=L.k>=1?.35+.65*Math.min(1,Math.min(s[i],S-s[i])/170):L.k;   // perto da vila a estrada acompanha a rua
+    /* perto da vila a estrada acompanha a rua (serpenteio menor); numa bifurcacao (j1) as duas linhas entortam juntas */
+    const k=L.k>=1?.35+.65*Math.min(1,Math.min(L.j0?1e9:s[i],L.j1?1e9:S-s[i])/170):L.k;
     roadWarp(d[2*i],d[2*i+1],wp);
-    const hw=W2+2.4*(rmN1(s[i]/60,sd+13)*2-1);
-    const px=d[2*i]+wp[0]*k,py=d[2*i+1]+wp[1]*k,r=hw+4.5;
+    const q=k*(L.curva||1);x[i]=d[2*i]+wp[0]*q;y[i]=d[2*i+1]+wp[1]*q;
+  }
+  return L._c={n:n,x:x,y:y,s:s};
+}
+function roadStamp(L){
+  const c=roadCurve(L),sd=L.seed,W2=L.w/2,w=RM.w,h=RM.h,a=RM.a;
+  for(let i=0;i<c.n;i++){
+    const hw=W2+2.4*(rmN1(c.s[i]/60,sd+13)*2-1);
+    const px=c.x[i],py=c.y[i],r=hw+4.5;
     const x0=Math.max(0,Math.floor((px-r)/RC)),x1=Math.min(w-1,Math.floor((px+r)/RC)),y0=Math.max(0,Math.floor((py-r)/RC)),y1=Math.min(h-1,Math.floor((py+r)/RC));
     for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){
       if(a[cy*w+cx])continue;
@@ -104,6 +114,8 @@ function roadTileDraw(q,tx,ty){
       else{const n=rmNoise(cx,cy,6,3);col=P_.t[n<.36?0:n<.68?1:2];if(hh>.93)col=P_.t[(n<.5?2:0)];}
       q(px,py,RC,RC,col);
       if(rmHash(cx,cy,9)>.97)q(px+1,py+2,2,1,P_.peb);
+    }else if(a[cy*w+cx]>1){   // trilha (arquivo 91): 2 miolo, 3 borda
+      if(window.trailCell)trailCell(q,cx,cy,px,py,a[cy*w+cx]===3);
     }else if(g(cx-1,cy)||g(cx+1,cy)||g(cx,cy-1)||g(cx,cy+1)){
       const hh=rmHash(cx,cy,5);
       if(hh<.32)q(px+1,py+1,2,2,P_.fr);
