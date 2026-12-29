@@ -2,7 +2,7 @@
    menos a lista abaixo (o que os outros arquivos realmente usam). Para expor mais um nome, acrescente-o aqui. */
 (function(){
 // funcoes (ja existem desde o inicio do bloco)
-window.mkRng=mkRng;
+window.mkRng=mkRng;window.shadeCol=shadeCol;
 window.genAmbientProps=genAmbientProps;
 window.shadow=shadow;
 window.addPulse=addPulse;
@@ -150,7 +150,6 @@ const RF={
     for(let i=0,n=Math.round(w*h/34);i<n;i++)q(r()*w,r()*h,1,1,r()<.5?'rgba(255,255,255,.1)':'rgba(0,0,0,.14)');
     q(0,0,w,2,shadeCol(c,.22));q(0,0,2,h,shadeCol(c,.12));q(w-2,0,2,h,shadeCol(c,-.12));q(0,h-3,w,3,shadeCol(c,-.32));
     q(2,2,w-4,1,'rgba(0,0,0,.22)');q(2,2,1,h-5,'rgba(0,0,0,.16)');
-    for(let x=22;x<w-6;x+=24){q(x,3,1,h-7,'rgba(0,0,0,.1)');q(x+1,3,1,h-7,'rgba(255,255,255,.05)');}   // emendas das mantas
     if(selectedMap==='desert'){cut(0,0,2,2);cut(w-2,0,2,2);cut(0,h-2,2,2);cut(w-2,h-2,2,2);}
   },
   flatStep(q,w,h,L,H,cut){
@@ -169,8 +168,8 @@ const RF={
     L._blk=[cx-rd,cy-rd,rd*2,rd*2];
   },
   shed(q,w,h,L,H){
-    const c=L.roof,n=4,bh=h/n;
-    for(let i=0;i<n;i++)q(0,i*bh,w,bh+1,shadeCol(c,.16-i*.1));
+    const c=L.roof,bh=Math.round(h/2);
+    q(0,0,w,bh,shadeCol(c,.08));q(0,bh,w,h-bh,shadeCol(c,-.03));
     rfTex(q,1,1,w-2,h-4,L,'h',H(14));
     rfEdges(q,w,h,c);q(0,0,w,2,shadeCol(c,.35));
   },
@@ -194,22 +193,6 @@ const RF={
 };
 RF.aframe=RF.gableH;
 RF.cross=RF.gableH;   // telhado em cruz: a ala vertical foi removida (na vista de cima parecia um bloco colado); fica um telhado de duas aguas
-function rfSnow(q,w,h,L,H,lite){
-  const r=mkRng(H(18)),sn='#f2f8fc',sh='#c8dcec',hv=(L.heavy&&!lite)?1:0,rg=L._rg;
-  if(L.shape==='flat'||L.shape==='flatStep'||L.shape==='dome'){
-    if(lite){q(3,3,w-6,3,sn);for(let i=0;i<5;i++)q(3+r()*(w-12),3+r()*(h-10),4+r()*6,2,sn);return;}
-    for(let y=3;y<h-5;y+=3){const x0=3+Math.floor(r()*5),x1=w-3-Math.floor(r()*5);q(x0,y,x1-x0,3,sn);q(x0,y+3,x1-x0,1,sh);}for(let i=0;i<9;i++)q(4+r()*(w-16),4+r()*(h-14),4+r()*6,2+Math.floor(r()*2),shadeCol(L.roof,-.05));q(3,h-6,w-6,2,sh);return;
-  }
-  for(let x=0;x<w;x+=3){const d=lite?2+Math.floor(r()*2):hv?3+Math.floor(r()*6):3+Math.floor(r()*5);q(x,0,3,d,sn);q(x,d,3,1,sh);}
-  if(L.shape==='gableV'){for(let y=0;y<h;y+=6)if(r()<.75)q(rg-1,y,2,6,sn);}
-  else if(rg){
-    if(hv){
-      let dd=rg*.85;for(let x=0;x<w;x+=3){dd=Math.max(rg*.6,Math.min(rg-1,dd+(r()-.5)*4));const d=Math.round(dd);q(x,0,3,d,sn);q(x,d,3,1,sh);}
-      let d2=(h-rg)*.25;for(let x=0;x<w;x+=4){d2=Math.max((h-rg)*.1,Math.min((h-rg)*.5,d2+(r()-.5)*4));const d=Math.round(d2);q(x,rg,4,d,sn);q(x,rg+d,4,1,sh);}
-    }else for(let x=0;x<w;x+=6)if(r()<.75)q(x,rg-1,6,2,sn);
-  }
-  for(let i=0;i<(lite?3:hv?5:16);i++){const pw=lite?4+Math.floor(r()*7):6+Math.floor(r()*13);const px=2+r()*(w-pw-4),py=Math.round(h*.3+r()*h*.55),ph=2+Math.floor(r()*(lite?2:3));q(px,py,pw,ph,sn);q(px,py+ph,pw,1,sh);}
-}
 function rfDisc(q,cx,cy,rd,col){for(let y=-rd;y<=rd;y++){const hf=Math.floor(Math.sqrt(rd*rd-y*y+.5));q(cx-hf,cy+y,hf*2+1,1,col);}}
 /* equipamentos de telhado em 3/4 (so prédio alto): base no telhado e corpo subindo, com face de cima clara e frente escura */
 const rfT={
@@ -220,7 +203,7 @@ const rfT={
   stack(q,p,L){const x=p[0],y=p[1],c=shadeCol(L.wall,-.1);q(x+4,y+8,12,3,'rgba(0,0,0,.28)');q(x,y-26,9,35,c);q(x,y-26,3,35,shadeCol(c,.2));q(x+6,y-26,3,35,shadeCol(c,-.25));for(const j of [-18,-8,2])q(x,y+j,9,1,'rgba(0,0,0,.28)');q(x-1,y-28,11,3,shadeCol(c,.3));q(x+1,y-27,7,1,'#1a1a1e');q(x,y+8,9,1,'rgba(0,0,0,.35)');}
 };
 function rfExtras(q,w,h,L,H,snowNow){
-  const used=L._blk?[L._blk.slice()]:[];let sd=0;
+  const used=L._blk?[L._blk.slice()]:[];let sd=0;L._used=used;
   /* nada de equipamento em cima da cumeeira ou das diagonais do telhado: cada peca fica inteira numa agua so (telhados de duas aguas e de quatro aguas) */
   const hipM=Math.floor(Math.min(w,h)/2);
   const facet=(px,py)=>{const d=[py,h-py,px,w-px];let k=0;for(let i=1;i<4;i++)if(d[i]<d[k])k=i;return k;};
@@ -269,7 +252,7 @@ function rfExtras(q,w,h,L,H,snowNow){
       case 'helipad':{if(w<80||h<64)break;p=spot(22,22,6,h-24);if(!p)break;q(p[0],p[1],22,22,'#3a3e44');q(p[0],p[1],22,1,'#e8e8e0');q(p[0],p[1]+21,22,1,'#e8e8e0');q(p[0],p[1],1,22,'#e8e8e0');q(p[0]+21,p[1],1,22,'#e8e8e0');q(p[0]+6,p[1]+5,2,12,'#e8e8e0');q(p[0]+14,p[1]+5,2,12,'#e8e8e0');q(p[0]+6,p[1]+10,10,2,'#e8e8e0');break;}
       case 'camo':{
         const r=mkRng(H(70)),cols=selectedMap==='desert'?['#a08850','#6a6a3a','#8a7040']:['#3e5030','#6a6a3a','#4a4030'];
-        for(let i=0;i<26;i++){const x=4+r()*(w-24),y=4+r()*(h-14),pw=10+r()*14,ph=5+r()*7;q(x,y,Math.min(pw,w-Math.round(x)),Math.min(ph,h-Math.round(y)),cols[Math.floor(r()*cols.length)]);}   // as manchas param na borda do telhado
+        for(let i=0;i<26;i++){const x=4+r()*(w-24),y=4+r()*(h-14),pw=10+r()*14,ph=5+r()*7;telhadoMancha(q,x,y,Math.min(pw,w-Math.round(x)),Math.min(ph,h-Math.round(y)),cols[Math.floor(r()*cols.length)],null,r);}   // as manchas param na borda do telhado
         break;}
       case 'sign':{const sc=['#c04030','#2f6aa0','#2a7a4a','#d0a030'][Math.floor(H(71)*4)],sw=Math.round(w*.5),sx=Math.round((w-sw)/2),sy=h-13;
         q(sx+1,sy+2,sw,7,'rgba(0,0,0,.25)');q(sx,sy,sw,7,'#e8e0d0');q(sx+1,sy+1,sw-2,5,sc);
@@ -300,12 +283,14 @@ function bldRoofBuild(b,snowNow){
   c.save();c.beginPath();c.rect(M,M,w,h);c.clip();
   (RF[L.shape]||RF.gableH)(q,w,h,L,H,cut);
   rfOverlay(q,w,h,L,H);
+  telhadoSuperficie(q,w,h,L,H,b);   // emendas, remendos e reparos (js/93)
   if(L._tall&&(L.shape==='flat'||L.shape==='flatStep')){   // parapeito: a face de dentro do muro de tras e a borda dos lados
     const wc=L.wall;q(0,0,w,3,shadeCol(wc,.12));q(0,3,w,1,'rgba(0,0,0,.38)');q(0,0,w,1,shadeCol(wc,.38));q(0,0,2,h,shadeCol(wc,.22));q(w-2,0,2,h,shadeCol(wc,-.2));
   }
-  if(snowNow)rfSnow(q,w,h,L,H,!L.snow);
+  if(snowNow)telhadoNeve(q,w,h,L,H,!L.snow);
   c.restore();
   rfExtras(q,w,h,L,H,snowNow);
+  telhadoObjetos(q,w,h,L,H,b,snowNow);   // pecas em 3/4 nos telhados planos (js/93)
   /* cantos chanfrados do deserto: os extras e a neve nao podem pintar de volta o canto que foi recortado */
   if(selectedMap==='desert'&&(L.shape==='flat'||L.shape==='flatStep'||L.shape==='dome')){cut(0,0,2,2);cut(w-2,0,2,2);cut(0,h-2,2,2);cut(w-2,h-2,2,2);}
   b._rc=cv;b._rx=b.x-3-M;b._ry=b.y-6-M-(bldFH(b)-13);b._rcS=snowNow;   // o telhado sobe junto com a parede (altura por tipo: bldFH)
