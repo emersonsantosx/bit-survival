@@ -840,7 +840,7 @@ function treeSprite(k,v,snow,a){
   const px=(x,y,w,h,col)=>{x=Math.round(x);y=Math.round(y);if(w<=0||h<=0)return;c.fillStyle=col;c.fillRect(ox+x,oy+y,w,h);if(-y>top)top=-y;if(Math.abs(x)>half)half=Math.abs(x);if(Math.abs(x+w)>half)half=Math.abs(x+w);};
   const ell=(cx,cy,rx,ry,col)=>{for(let y=-ry;y<=ry;y++){const hf=Math.round(rx*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry+.01))));px(cx-hf,cy+y,hf*2+1,1,col);}};
   const line=(x0,y0,x1,y1,t,col)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n-(t>>1),y0+(y1-y0)*i/n-(t>>1),t,t,col);};
-  const WH='#f2f8fc',WS='#c8dcec';
+  const NV=NEVE_ARVORE,ferr={c,ox,oy,px,r};   // neve das arvores: js/94
   const trunk=(w,h,b,bend)=>{   // tronco afunilado, com raizes na base, veios de casca, nos e leve curvatura
     const bd=bend===undefined?Math.round((r()-.5)*2):bend;
     const cxAt=i=>Math.round(bd*Math.sin(i/h*2.5)*1.2);
@@ -863,23 +863,22 @@ function treeSprite(k,v,snow,a){
     ell(cx+1,cy+2,rx,ry,p[0]);ell(cx,cy,rx,ry,p[1]);
     ell(cx-Math.round(rx*.22),cy-Math.round(ry*.28),Math.max(2,Math.round(rx*.62)),Math.max(2,Math.round(ry*.58)),p[2]);
     for(let i=0,n=Math.round(rx*ry/8);i<n;i++){const a=r()*6.283,d=Math.sqrt(r());px(cx+Math.cos(a)*rx*.85*d,cy+Math.sin(a)*ry*.85*d,2,1,r()<.55?p[3]:p[0]);}
-    if(sn){ell(cx-1,cy-Math.round(ry*.5),Math.round(rx*.72),Math.max(2,Math.round(ry*.36)),WH);ell(cx,cy-Math.round(ry*.3),Math.round(rx*.5),Math.max(1,Math.round(ry*.14)),WS);}
+    if(sn)NV.capa(ferr,cx,cy,rx,ry);
   };
-  const tier=(cy,hw,h,p,sn)=>{
+  const tier=(cy,hw,h,p)=>{
     for(let i=0;i<h;i++){
       const hf=Math.max(1,Math.round(hw*(i+1)/h)),y=cy-h+i;
       px(-hf,y,hf+1,1,i<h*.5?p[2]:p[1]);px(1,y,hf,1,p[0]);
       if(r()<.35)px(-hf,y,1,1,p[0]);
-      if(sn&&i>1&&i<h*.7){px(-hf+1,y,Math.max(2,Math.round(hf*.55)),1,WH);}
     }
     px(-hw,cy-1,hw*2+1,1,'rgba(0,0,0,.4)');px(-hw+1,cy,hw*2-1,1,'rgba(0,0,0,.2)');
-    if(sn){for(let x=-hw+1;x<hw;x+=4)px(x,cy-2,2,1,WH);}
   };
   const pine=(H,hw,n,p,tw,b,sn)=>{
     trunk(tw,12,b);
+    if(sn){NV.pinheiro(ferr,H,hw,n,p.length>3?p:[p[0],p[0],p[1],p[2]]);return;}   // com neve: andares e neve de js/94
     const step=Math.round((H-14)/(n-.2)*.8);
-    for(let i=0;i<n;i++){const cy=-10-i*step,w=Math.max(4,Math.round(hw*(1-i/n*.7)));tier(cy,w,Math.round(step*1.25)+4,p,sn);}
-    px(-1,-10-(n-1)*step-Math.round(step*1.25)-3,2,3,sn?WH:p[2]);
+    for(let i=0;i<n;i++){const cy=-10-i*step,w=Math.max(4,Math.round(hw*(1-i/n*.7)));tier(cy,w,Math.round(step*1.25)+4,p);}
+    px(-1,-10-(n-1)*step-Math.round(step*1.25)-3,2,3,p[2]);
   };
   const FB=['#3e2918','#5e402a','#7e5a3a'];
   const sn0=!!snow;
@@ -888,7 +887,7 @@ function treeSprite(k,v,snow,a){
     const OAKP=[0,-54-v*2,11,9],OAKS=[[0,-54-v*2,11,9],[-13,-42,12,10],[13,-43,12,10],[0,-40,17,12],[-7,-50,9,8],[8,-51,9,8]];
     const oak=(pal,sn)=>{trunk(7,38,FB);for(const q of OAKS)fol(q[0],q[1],q[2],q[3],pal,sn);};
     const column=(n,rx,ry,gap,y0,pal)=>{for(let i=0;i<n;i++)fol((i%2?1:-1)*(1+(i>>1)%2),y0-i*gap,Math.max(4,rx-(i>n-3?(i-(n-3))*2:0)),ry,pal);};
-    const SB=['#2a2a30','#4a4038','#6a5a4a'],SP=['#10303b','#1b4a5a','#2d6676'];
+    const SB=NV.TRONCO,SP=NV.FOLHA;
     const DB=['#3a2c1c','#5a4630','#7a6444'],CP=['#1f5f2c','#2f8a3c','#52b34e','#a4e47e'];
     const key=map+k+':'+a;
     switch(key){
@@ -908,11 +907,11 @@ function treeSprite(k,v,snow,a){
       // ---- neve ----
       case'snow2:1':pine(86+v*3,12+v,7,SP,4,SB,true);return true;                                                         // abeto alto
       case'snow2:2':pine(40+v*3,11,3,SP,3,SB,true);return true;                                                           // abeto novo
-      case'snow4:1':{trunk(4,38,['#b8b4a8','#e8e4da','#fffaf0'],0);for(let i=0;i<7;i++)px(-2+(i%2),-6-i*5,3,1,'#3a3a3a');   // betula nua com neve
-        br(0,-26,-11,-40,2,SB[1]);br(0,-30,11,-44,2,SB[1]);br(0,-36,-6,-52,2,SB[1]);br(0,-38,7,-54,2,SB[1]);br(0,-40,0,-58,2,SB[1]);
-        for(const q of [[-11,-41],[11,-45],[-6,-53],[7,-55],[0,-59]])px(q[0]-2,q[1]-1,5,2,WH);return true;}
-      case'snow4:2':{const p=['#2a4a42','#3a6458','#5a8a7a','#9cc0b8'];fol(-7,-8,10,7,p,true);fol(7,-8,10,7,p,true);fol(0,-14,9,7,p,true);return true;}   // arbusto nevado
-      case'snow5:1':{trunk(6,26,SB);const p=['#223d38','#33564d','#4f7568','#9cc0b8'];for(const q of [[0,-38,9,7],[-9,-30,9,8],[9,-31,9,8],[0,-28,12,9]])fol(q[0],q[1],q[2],q[3],p,true);return true;}   // carvalho baixo
+      case'snow4:1':{trunk(4,38,NV.BETULA,0);for(let i=0;i<7;i++)px(-2+(i%2),-6-i*5,3,1,SB[0]);                                  // betula nua com neve
+        const g=[[0,-26,-11,-40],[0,-30,11,-44],[0,-36,-6,-52],[0,-38,7,-54],[0,-40,0,-58]];
+        for(const q of g)br(q[0],q[1],q[2],q[3],2,SB[1]);NV.galhos(ferr,g);return true;}
+      case'snow4:2':{const p=NV.COPA;fol(-7,-8,10,7,p,true);fol(7,-8,10,7,p,true);fol(0,-14,9,7,p,true);return true;}   // arbusto nevado
+      case'snow5:1':{trunk(6,26,SB);const p=NV.COPA;for(const q of [[0,-38,9,7],[-9,-30,9,8],[9,-31,9,8],[0,-28,12,9]])fol(q[0],q[1],q[2],q[3],p,true);return true;}   // carvalho baixo
       // ---- deserto ----
       case'desert3:1':{trunk(14,32,DB);const p=['#4f6a28','#6f8a3a','#8fae4c','#c4dc88'];fol(-9,-44,11,6,p);fol(9,-45,11,6,p);fol(0,-51,12,6,p);   // baoba
         for(let i=0;i<26;i++){const wi=Math.round(11+4*Math.sin(i/26*3.1)),x0=-(wi>>1);px(x0,-1-i,wi,1,DB[1]);px(x0,-1-i,2,1,DB[2]);px(x0+wi-2,-1-i,2,1,DB[0]);if((i*7)%11<2)px(x0+3+(i%3)*2,-1-i,1,3,DB[0]);}
@@ -943,16 +942,14 @@ function treeSprite(k,v,snow,a){
   };
   if(a&&altTree()){}
   else if(map==='snow'){
-    if(k===2){pine(66+v*3,16+v,5,['#10303b','#1b4a5a','#2d6676'],4,['#2a2a30','#4a4038','#6a5a4a'],true);}
+    if(k===2){pine(66+v*3,16+v,5,NV.FOLHA,4,NV.TRONCO,true);}
     else if(k===4){ // árvore seca com neve
-      const b=['#2a2a30','#4a4038','#6a5a4a'];trunk(5,34+v*3,b);
-      br(0,-26,-12,-40-v*2,3,b[1]);br(0,-30,12,-44,3,b[1]);br(-6,-34,-10,-52,2,b[1]);br(5,-36,9,-54-v,2,b[1]);br(0,-34-v*3,-2,-58-v*3,2,b[1]);
-      for(const q of [[-12,-41],[12,-45],[-10,-53],[9,-55],[-2,-59]])px(q[0]-2,q[1]-1,5,2,WH);
-      px(-3,-8,7,2,WH);
+      const b=NV.TRONCO;trunk(5,34+v*3,b);
+      const g=[[0,-26,-12,-40-v*2],[0,-30,12,-44],[-6,-34,-10,-52],[5,-36,9,-54-v],[0,-34-v*3,-2,-58-v*3]];
+      g.forEach((q,i)=>br(q[0],q[1],q[2],q[3],i<2?3:2,b[1]));NV.galhos(ferr,g);NV.monte(ferr,6+(v&1));
     }else{ // carvalho carregado de neve
-      trunk(7,34,['#2a2a30','#4a4038','#6a5a4a']);
-      const p=['#223d38','#33564d','#4f7568','#9cc0b8'];
-      for(const q of [[0,-50-v*2,10,8],[-12,-40,11,9],[12,-41,11,9],[0,-36,14,10],[-6,-46,9,8],[7,-47,9,8]])fol(q[0],q[1],q[2],q[3],p,true);
+      trunk(7,34,NV.TRONCO);
+      for(const q of [[0,-50-v*2,10,8],[-12,-40,11,9],[12,-41,11,9],[0,-36,14,10],[-6,-46,9,8],[7,-47,9,8]])fol(q[0],q[1],q[2],q[3],NV.COPA,true);
     }
   }else if(map==='desert'){
     if(k===3){
