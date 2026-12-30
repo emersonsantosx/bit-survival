@@ -886,7 +886,8 @@ function treeSprite(k,v,snow,a){
   const altTree=()=>{
     const OAKP=[0,-54-v*2,11,9],OAKS=[[0,-54-v*2,11,9],[-13,-42,12,10],[13,-43,12,10],[0,-40,17,12],[-7,-50,9,8],[8,-51,9,8]];
     const oak=(pal,sn)=>{trunk(7,38,FB);for(const q of OAKS)fol(q[0],q[1],q[2],q[3],pal,sn);};
-    const column=(n,rx,ry,gap,y0,pal)=>{for(let i=0;i<n;i++)fol((i%2?1:-1)*(1+(i>>1)%2),y0-i*gap,Math.max(4,rx-(i>n-3?(i-(n-3))*2:0)),ry,pal);};
+    const column=(n,rx,ry,gap,y0,pal,sn)=>{const q=[];for(let i=0;i<n;i++){const e=[(i%2?1:-1)*(1+(i>>1)%2),y0-i*gap,Math.max(4,rx-(i>n-3?(i-(n-3))*2:0)),ry];fol(e[0],e[1],e[2],e[3],pal);q.push(e);}
+      if(sn)for(const i of [2,5,n-1]){const e=q[i];if(e)NV.capa(ferr,e[0],e[1],e[2],Math.round(e[3]*.7));}};   // neve depois de todos os tufos, senão o de cima esconde
     const SB=NV.TRONCO,SP=NV.FOLHA;
     const DB=['#3a2c1c','#5a4630','#7a6444'],CP=['#1f5f2c','#2f8a3c','#52b34e','#a4e47e'];
     const key=map+k+':'+a;
@@ -932,11 +933,11 @@ function treeSprite(k,v,snow,a){
         for(const q of [[-8,-10],[5,-14],[9,-8],[-2,-16],[0,-8]])px(q[0],q[1],2,2,'#e87aa8');return true;}
       // ---- cidade ----
       case'city8:1':{px(-5,-3,11,3,'#3a3a40');px(-4,-2,9,1,'#5a5a62');trunk(4,26,FB);const p=['#8a2a58','#c04a82','#e878aa','#f8c0d8'];   // arvore florida
-        fol(0,-34,14+(v>>1),12,p);fol(-8,-26,8,7,p);fol(9,-27,8,7,p);return true;}
-      case'city8:2':{px(-5,-3,11,3,'#3a3a40');px(-4,-2,9,1,'#5a5a62');trunk(3,24,FB);fol(0,-36,12,12,CP);fol(-3,-30,7,7,CP);return true;}   // copa podada
-      case'city0:1':trunk(4,12,FB);column(8,8,8,6,-16,['#0f3a24','#17502f','#236a3d','#3c8a54']);return true;                // cipreste
-      case'city1:1':oak(['#7a1c14','#b03a1c','#dc6428','#f4a448'],false);return true;                                       // bordo vermelho
-      case'city1:2':{trunk(6,34,FB);const p=['#2a6a34','#43903f','#6cb85a','#b4e88a'];for(const q of [[0,-48,10,8],[-10,-38,10,9],[10,-39,10,9],[0,-36,13,10]])fol(q[0],q[1],q[2],q[3],p);return true;}   // tilia
+        fol(0,-34,14+(v>>1),12,p,sn0);fol(-8,-26,8,7,p,sn0);fol(9,-27,8,7,p,sn0);return true;}
+      case'city8:2':{px(-5,-3,11,3,'#3a3a40');px(-4,-2,9,1,'#5a5a62');trunk(3,24,FB);fol(0,-36,12,12,CP,sn0);fol(-3,-30,7,7,CP,sn0);return true;}   // copa podada
+      case'city0:1':trunk(4,12,FB);column(8,8,8,6,-16,['#0f3a24','#17502f','#236a3d','#3c8a54'],sn0);return true;                // cipreste
+      case'city1:1':oak(['#7a1c14','#b03a1c','#dc6428','#f4a448'],sn0);return true;                                       // bordo vermelho
+      case'city1:2':{trunk(6,34,FB);const p=['#2a6a34','#43903f','#6cb85a','#b4e88a'];for(const q of [[0,-48,10,8],[-10,-38,10,9],[10,-39,10,9],[0,-36,13,10]])fol(q[0],q[1],q[2],q[3],p,sn0);return true;}   // tilia
     }
     return false;
   };
@@ -1202,8 +1203,8 @@ function drawDecoration0(d){
       R(x-6,y-19,12,2,'#333');R(x-2,y-22,4,3,'#333');
       break;
     case'pine_sm':
-      R(x-1,y-6,2,4,'#4a3a1a');
-      R(x-5,y-10,10,5,'#1a5a2a');R(x-4,y-14,8,5,'#1a5a2a');R(x-2,y-17,4,4,'#1a5a2a');
+{const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;   // pinheirinho nevado: js/94
+        ctx.drawImage(NEVE_ARVORE.mini(((d.seed||0)*97|0)&1),Math.round(x)-6,Math.round(y)-19);ctx.imageSmoothingEnabled=sm;}
       break;
     case'icicle':
       R(x,y-8,2,8,'#c0e8f8');R(x-3,y-6,2,6,'#a0d0e8');R(x+3,y-5,2,5,'#a0d0e8');

@@ -48,6 +48,33 @@ const { chromium } = require('playwright');
       const um = s.cv.toDataURL(); for (const key in TSP) delete TSP[key];
       if (treeSprite(k, v, false, a).cv.toDataURL() !== um) o.instavel++;
     }
+    /* arvores alternativas da cidade nevando e o pinheirinho de enfeite do mapa de neve */
+    const conta = (cv, chao) => {
+      const W = cv.width, H = cv.height, d = cv.getContext('2d').getImageData(0, 0, W, H).data, m = { neve: 0, soltas: 0, fora: 0, pixels: 0 };
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+        const p = (j * W + i) * 4; if (!d[p + 3]) continue;
+        const c = hex([d[p], d[p + 1], d[p + 2]]); m.pixels++; if (!PALETA.has(c)) m.fora++;
+        if (NEVE.has(c)) { m.neve++; if (j + 1 < chao && !d[p + W * 4 + 3]) m.soltas++; }
+      }
+      return m;
+    };
+    selectedMap = 'city'; o.cidade = { min: 1e9, soltas: 0, semNeve: [] };
+    for (const [k, a] of [[0, 1], [1, 1], [1, 2], [8, 1], [8, 2]]) for (let v = 0; v < 4; v++) {
+      const s = treeSprite(k, v, true, a), m = conta(s.cv, s.oy);
+      o.cidade.min = Math.min(o.cidade.min, m.neve); o.cidade.soltas += m.soltas;
+      if (conta(treeSprite(k, v, false, a).cv, s.oy).neve > m.neve / 2) o.cidade.semNeve.push(k + ':' + a);
+    }
+    selectedMap = 'snow';
+    const cv = document.createElement('canvas'); cv.width = cv.height = 48; const q = cv.getContext('2d');
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    o.mini = [0.1, 0.6].map(seed => {
+      ctx.fillStyle = '#ff00ff'; ctx.fillRect(0, 0, 48, 48); drawDecoration0({ type: 'pine_sm', x: 24, y: 40, seed });
+      q.clearRect(0, 0, 48, 48); q.drawImage(ctx.canvas, 0, 0, 48, 48, 0, 0, 48, 48);
+      const im = q.getImageData(0, 0, 48, 48), d = im.data;   // magenta (puro ou sob a sombra) = fundo, vira transparente
+      for (let p = 0; p < d.length; p += 4) if (d[p + 1] < 16 && d[p] > 90 && d[p + 2] > 90) d[p + 3] = 0;
+      q.putImageData(im, 0, 0); return conta(cv, 40 - 2);
+    });
+    ctx.restore();
     Math.random = rnd; o.sorteios = usados;
     return o;
   });
@@ -58,6 +85,9 @@ const { chromium } = require('playwright');
   ok(pct(r.fora, r.pixels) === 0, 'so cores da paleta fechada (' + pct(r.fora, r.pixels) + '% fora)');
   ok(Math.min(...r.neve) >= 12, 'toda arvore de neve continua com neve (minimo ' + Math.min(...r.neve) + ' px)');
   ok(!r.instavel && !r.sorteios, 'desenho estavel e sem gastar sorteio (' + r.instavel + ', ' + r.sorteios + ')');
+  ok(r.cidade.min >= 12 && !r.cidade.semNeve.length, 'arvores alternativas da cidade ganham neve (minimo ' + r.cidade.min + ' px)');
+  ok(r.cidade.soltas === 0, 'neve das arvores alternativas apoiada (' + r.cidade.soltas + ' soltas)');
+  ok(r.mini.every(m => m.neve >= 12 && m.soltas === 0 && m.fora === 0), 'pinheirinho da neve com neve apoiada e paleta fechada (' + r.mini.map(m => m.neve + ' px de neve, ' + m.soltas + ' soltas, ' + m.fora + ' fora').join('; ') + ')');
   ok(!errs.length, 'sem erros de script ' + errs.join('|'));
   await b.close(); process.exit(bad ? 1 : 0);
 })();

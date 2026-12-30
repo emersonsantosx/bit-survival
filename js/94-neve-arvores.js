@@ -138,5 +138,56 @@ function monte(s,meia){
   }
 }
 
-window.NEVE_ARVORE={SN,FOLHA,COPA,TRONCO,BETULA,pinheiro,capa,galhos,monte};
+/* pinheirinho de enfeite (pine_sm): desenhado à mão na grade, com a neve pousada nos ombros de cada andar.
+   Duas variações pela semente do enfeite; o desenho fica em cache e não sorteia nada. */
+const MINI_COR={a:FOLHA[0],b:FOLHA[1],c:FOLHA[2],W:SN[0],S:SN[1],s:SN[2],t:TRONCO[1],u:TRONCO[2]};
+const MINI=[[
+  '......W......',
+  '.....WWS.....',
+  '.....WcS.....',
+  '....WccbS....',
+  '...WWcbbbb...',
+  '...cscbbaa...',
+  '....ccbbb....',
+  '...WWcbbbS...',
+  '..WWWccbbSS..',
+  '..WscccbbsSa.',
+  '..cccaaaabb..',
+  '....cccbbb...',
+  '..cccccbbbS..',
+  '.WWWcccbbSSS.',
+  'WWWsccbbbsSSa',
+  'cccacbabaabab',
+  '.c...utt...a.',
+  '.....utt.....'
+],[
+  '......W......',
+  '.....WWS.....',
+  '.....ccS.....',
+  '....cccSS....',
+  '...WccbbsS...',
+  '...cccbaaa...',
+  '....ccbbS....',
+  '...cccbbSS...',
+  '..WWccbbbSS..',
+  '.WWscccbbbSa.',
+  '.ccacaaaaab..',
+  '...WWccbbb...',
+  '..WWWccbbbb..',
+  '.WWscccbbbbS.',
+  'cWcccccbbbSSS',
+  'ccacbcbabasab',
+  '.a...utt..aa.',
+  '.....utt.....'
+]];
+const miniCache=[];
+function mini(i){
+  if(miniCache[i])return miniCache[i];
+  const cv=document.createElement('canvas');cv.width=13;cv.height=MINI[i].length;
+  const c=cv.getContext('2d');
+  MINI[i].forEach((lin,y)=>[...lin].forEach((k,x)=>{if(MINI_COR[k]){c.fillStyle=MINI_COR[k];c.fillRect(x,y,1,1);}}));
+  return miniCache[i]=cv;
+}
+
+window.NEVE_ARVORE={SN,FOLHA,COPA,TRONCO,BETULA,pinheiro,capa,galhos,monte,mini};
 })();
